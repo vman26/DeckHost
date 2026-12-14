@@ -299,12 +299,28 @@
 													ToolTip.Tip="{Binding ToolTipText}">
 												<Border.FocusAdorner><FocusAdornerTemplate><Border BorderBrush="{DynamicResource C.93C5FD}" BorderThickness="2" CornerRadius="10" Margin="-4" /></FocusAdornerTemplate></Border.FocusAdorner>
 												<Border.ContextMenu>
-													<ContextMenu DataContext="{Binding}">
+													<ContextMenu DataContext="{Binding}" Opening="ControlMenu_OnOpening">
 														<MenuItem Header="Try it"
 																  IsEnabled="{Binding HasAssignment}"
 																  ToolTip.Tip="Runs its action as if the control was pressed (or swiped), like a double-click"
 																  Click="ControlTry_OnClick" />
-														<MenuItem Header="Remove Assignment"
+														<Separator />
+														<MenuItem Header="Cut"
+																  InputGesture="Ctrl+X"
+																  IsEnabled="{Binding HasAssignment}"
+																  ToolTip.Tip="Takes it off this control, to paste it on another one (on any page or in a folder)"
+																  Click="ControlCut_OnClick" />
+														<MenuItem Header="Copy"
+																  InputGesture="Ctrl+C"
+																  IsEnabled="{Binding HasAssignment}"
+																  ToolTip.Tip="Copies it with its settings, to paste it on another control (on any page or in a folder)"
+																  Click="ControlCopy_OnClick" />
+														<MenuItem Header="Paste"
+																  Tag="paste"
+																  InputGesture="Ctrl+V"
+																  Click="ControlPaste_OnClick" />
+														<MenuItem Header="Delete"
+																  InputGesture="Delete"
 																  IsEnabled="{Binding HasAssignment}"
 																  Click="ControlRemove_OnClick" />
 														<Separator />
@@ -400,7 +416,8 @@
 						<!-- Pages of the profile (and where an open folder is), like the Stream Deck app's page dots. -->
 						<StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="20,0,20,6" Spacing="4">
 							<StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" IsVisible="{Binding IsInFolder}">
-								<Button Classes="tool" Padding="8,3" Click="CloseFolder_OnClick" ToolTip.Tip="Leave the folder">
+								<Button Name="FolderBackButton" Classes="tool" Padding="8,3" Click="CloseFolder_OnClick" DragDrop.AllowDrop="True"
+										ToolTip.Tip="Leave the folder (drop a control here to move it out of the folder, Ctrl to copy)">
 									<StackPanel Orientation="Horizontal" Spacing="4">
 										<Viewbox Width="12" Height="12"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M15.5 4L17 5.5L10.5 12L17 18.5L15.5 20L7.5 12Z" /></Canvas></Viewbox>
 										<TextBlock Text="Back" FontSize="12" Foreground="{DynamicResource C.CBD5E1}" VerticalAlignment="Center" />
@@ -418,7 +435,8 @@
 									<ItemsControl.ItemTemplate>
 										<DataTemplate x:DataType="vm:PageTabViewModel">
 											<Button Classes="page" Classes.current="{Binding IsCurrent}" Content="{Binding Number}" Command="{Binding SelectCommand}"
-													ToolTip.Tip="Page (right-click to remove)">
+													DragDrop.AllowDrop="True"
+													ToolTip.Tip="Page (drop a control here to move it to this page, Ctrl to copy; right-click to remove)">
 												<Button.ContextMenu>
 													<ContextMenu>
 														<MenuItem Header="Remove page" IsEnabled="{Binding CanDelete}" Command="{Binding DeleteCommand}" />

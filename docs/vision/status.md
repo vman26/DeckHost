@@ -125,7 +125,8 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 | 10.2 Images, text, icons, progress, meters | ✅ | `DrawReading`, `DrawTile` |
 | 10.2 Shapes, gauges, composable components, bindable properties | 🟡 | Through actions' drawing code, not as components |
 | 10.3 Preview, drag and drop, properties, live preview, undo/redo, action configuration | ✅ | |
-| 10.3 Alignment guides, layers, reusable styles, copy and paste, asset manager | ⬜ | |
+| 10.3 Copy and paste | ✅ | Controls: cut, copy and paste (keys and right-click), also to other pages and folders (`MainViewModel.Clipboard`) |
+| 10.3 Alignment guides, layers, reusable styles, asset manager | ⬜ | |
 | 10.5 Incremental updates, caches | ✅ | Pixel-diff per frame, image/paint caches |
 | 10.5 Dirty regions, independent scheduling | 🟡 | Per control (`DirtySet`); no sub-control regions |
 | 10.6 Background system and Studio | 🟡 | Layers and bindings, the Studio list with a live preview, per-control dirty tracking; the asset manager is not built |

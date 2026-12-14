@@ -34,7 +34,7 @@ public class ProfileItemViewModel : ViewModelBase
     public string Id { get; }
 
     /// <summary>For a page or folder: the layout it belongs to (see <see cref="DeviceProfile.ParentId"/>).</summary>
-    public string? ParentId { get; init; }
+    public string? ParentId { get; set; }
 
     /// <summary>Null for a profile, else <see cref="ProfileKinds.Page"/> or <see cref="ProfileKinds.Folder"/>.</summary>
     public string? Kind { get; init; }

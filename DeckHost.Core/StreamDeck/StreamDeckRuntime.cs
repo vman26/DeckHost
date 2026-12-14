@@ -538,16 +538,25 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     }
 
     /// <summary>Moves (or copies) the plugin settings of a control, when its binding is dragged to another control.</summary>
-    public void MoveControlSettings(string deviceId, string profileId, string sourceControlId, string targetControlId, bool copy)
+    public void MoveControlSettings(string deviceId, string profileId, string sourceControlId, string targetControlId, bool copy) =>
+        TransferControlSettings(new Plugins.ControlSlot(deviceId, profileId, sourceControlId), new Plugins.ControlSlot(deviceId, profileId, targetControlId), copy);
+
+    /// <summary>Moves (or copies) the plugin settings of a control to a control of another layout (moved to a page or folder, cut or copied and pasted).</summary>
+    public void TransferControlSettings(Plugins.ControlSlot source, Plugins.ControlSlot target, bool copy)
     {
+        if (source == target)
+        {
+            return;
+        }
+
         lock (_settingsLock)
         {
             foreach (var (context, settings) in _instanceSettings.ToList())
             {
                 var parts = context.Split(ContextSeparator);
-                if (parts.Length == 4 && parts[0] == deviceId && parts[1] == profileId && parts[2] == sourceControlId)
+                if (parts.Length == 4 && parts[0] == source.DeviceId && parts[1] == source.ProfileId && parts[2] == source.ControlId)
                 {
-                    _instanceSettings[string.Join(ContextSeparator, deviceId, profileId, targetControlId, parts[3])] = settings?.DeepClone();
+                    _instanceSettings[string.Join(ContextSeparator, target.DeviceId, target.ProfileId, target.ControlId, parts[3])] = settings?.DeepClone();
                     if (!copy)
                     {
                         _instanceSettings.Remove(context);

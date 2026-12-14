@@ -524,10 +524,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings
     }
 
     /// <summary>The folder a binding's Folder key opens, if it is one.</summary>
-    private static string? FolderIdOf(ControlBinding? binding) =>
-        binding is { ActionKind: ProfileActionKind.Single } &&
-        binding.Action.ActionId == SystemPlugins.FolderAction.ActionId &&
-        binding.Action.EffectiveSettings.TryGetValue(SystemPlugins.FolderAction.FolderIdKey, out var id) ? id : null;
+    private static string? FolderIdOf(ControlBinding? binding) => LayoutTransfer.FolderIdOf(binding);
 
     /// <summary>Keeps a folder's name in step with its key's Folder name setting.</summary>
     private void SyncFolderName(ControlBinding? binding)
@@ -709,13 +706,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings
         // A removed Folder key takes its folder along, unless another key still opens it.
         var folderId = FolderIdOf(SelectedProfile.GetBinding(control.Id)?.Model);
         ApplyBinding(control.Id, null);
-        if (folderId is not null &&
-            !AllLayouts.Any(layout => layout.ToModel().Bindings.Any(binding => FolderIdOf(binding) == folderId)) &&
-            AllLayouts.FirstOrDefault(layout => layout.Id == folderId) is { } folder)
-        {
-            RemoveLayoutTree(folder);
-            SyncProfilesToHost();
-        }
+        RemoveFolderIfUnused(folderId);
         StatusMessage = $"Removed the mapping from {control.DisplayName}.";
     }
 
@@ -763,8 +754,15 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings
         // Plugin-held settings (Stream Deck plugins) travel with the binding.
         if (copy)
         {
+            // A copied Folder key gets a folder of its own (a copy of the folder), not a second key into the same one.
+            if (FolderIdOf(moved) is { } folderId)
+            {
+                moved = CopyFolder(moved, folderId, LayoutTransfer.TreeOf(folderId, SelectedProfile.RootProfile.ToModels()), SelectedProfile);
+            }
+
             _pluginState?.MoveControlSettings(deviceId, profileId, sourceControlId, targetControlId, copy: true);
             ApplyBinding(targetControlId, moved);
+            RemoveFolderIfUnused(FolderIdOf(existing?.Model));
             StatusMessage = $"Copied {source.DisplayName} to {targetControl.DisplayName}.";
         }
         else if (existing is null)
@@ -1477,17 +1475,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings
         _pluginState?.CopyProfileSettings(from.Id, to.Id);
         foreach (var binding in from.ToModel().Bindings)
         {
-            var copy = FolderIdOf(binding) is { } folderId && ids.TryGetValue(folderId, out var newFolderId)
-                ? binding with
-                {
-                    Action = binding.Action with
-                    {
-                        Settings = new ActionSettings(binding.Action.EffectiveSettings
-                            .Where(static pair => pair.Key != SystemPlugins.FolderAction.FolderIdKey)
-                            .Append(new KeyValuePair<string, string>(SystemPlugins.FolderAction.FolderIdKey, newFolderId))),
-                    },
-                }
-                : binding;
+            var copy = LayoutTransfer.RepointFolder(binding, ids);
             if (Resolve(copy) is { } resolved)
             {
                 to.SetBinding(resolved);

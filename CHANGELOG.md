@@ -46,6 +46,10 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   your own image. When an action was made for another kind of control, the action list marks it with ⚠ and Customize says
   what doesn't work there (a dial action on a key can't be turned). A wide plugin picture on a knob also shows in the knob's
   strip when its touch zone has an action of its own.
+- Move controls between pages and into or out of folders: drag a control onto a page button, a Folder key, or the folder's
+  Back key or Back button (Ctrl copies). Cut, copy and paste controls with Ctrl+X, Ctrl+C, Ctrl+V or the right-click menu,
+  and remove one with Delete; a copy keeps all its settings, and a copied Folder key gets its own copy of the folder.
+
 - Device support is now plugins like the others: MiraBox, Elgato Stream Deck, Web Deck, generic USB devices and the device simulator
   ship as bundled plugins in the Plugin Manager (you can turn each off there), and device plugins from other developers can be
   installed as packages (`"kind": "device"` in plugin.json).

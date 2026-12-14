@@ -270,17 +270,49 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
-        // Ctrl+Z / Ctrl+Y (Cmd on macOS) undo and redo on the device, unless a text box or a page
-        // (the workflow editor has its own history) takes them.
+        // Ctrl+Z / Ctrl+Y (Cmd on macOS) undo and redo on the device, Ctrl+C/X/V and Delete work on
+        // the selected control, unless a text box or a page (the workflow editor has its own history) takes them.
         var command = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
-        if (e.Handled || _pages.Count > 0 || !e.KeyModifiers.HasFlag(command) || DataContext is not ViewModels.MainViewModel main ||
+        if (e.Handled || _pages.Count > 0 || DataContext is not ViewModels.MainViewModel main ||
             TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox)
         {
             return;
         }
 
+        // The clipboard keys belong to the device, not to a field of the editor below it.
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
+        var onDevice = focused?.FindAncestorOfType<ControlCustomizationView>(includeSelf: true) is null;
+        if (onDevice && e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None && main.SelectedControl is { HasAssignment: true } doomed)
+        {
+            e.Handled = true;
+            main.DeleteControl(doomed.Id);
+            return;
+        }
+
+        if (!e.KeyModifiers.HasFlag(command))
+        {
+            return;
+        }
+
         var redo = e.Key == Key.Y || (e.Key == Key.Z && e.KeyModifiers.HasFlag(KeyModifiers.Shift));
-        if (redo)
+        if (onDevice && main.SelectedControl is { } selected && e.Key is Key.C or Key.X or Key.V)
+        {
+            // Ctrl+C / Ctrl+X / Ctrl+V on the selected control (any page or folder).
+            e.Handled = true;
+            if (e.Key == Key.C)
+            {
+                main.CopyControl(selected.Id);
+            }
+            else if (e.Key == Key.X)
+            {
+                main.CutControl(selected.Id);
+            }
+            else
+            {
+                main.PasteToControl(selected.Id);
+            }
+        }
+        else if (redo)
         {
             e.Handled = true;
             main.Redo();
@@ -866,6 +898,15 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         var fromControl = TryGetDraggedSourceControl(e, out var sourceId);
+        if (fromControl && TryGetDropLayout(e, vm, sourceId, out var layout))
+        {
+            // Onto a page button, a Folder key, a Back key or the Back button: to that page or folder.
+            e.DragEffects = vm.CanMoveToLayout(sourceId, layout)
+                ? IsCopyRequested(e) ? DragDropEffects.Copy : DragDropEffects.Move
+                : DragDropEffects.None;
+            return;
+        }
+
         if (!TryGetDropTargetControl(e, out var targetControl))
         {
             // An assignment dragged off its control can be dropped anywhere to remove it.
@@ -905,6 +946,16 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         var fromControl = TryGetDraggedSourceControl(e, out var sourceId);
+        if (fromControl && TryGetDropLayout(e, vm, sourceId, out var layout))
+        {
+            if (layout is not null && vm.CanMoveToLayout(sourceId, layout))
+            {
+                vm.MoveToLayout(sourceId, layout, copy: IsCopyRequested(e));
+            }
+
+            return;
+        }
+
         if (!TryGetDropTargetControl(e, out var targetControl))
         {
             if (fromControl)
@@ -926,6 +977,43 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         vm.AssignActionToControl(targetControl, action);
+    }
+
+    /// <summary>
+    /// Whether a control is dropped where it goes to another layout: a page button, the folder's Back
+    /// button, or another control that is a Folder key or a Back key. <paramref name="layout"/> is
+    /// that page or folder (null when there is none, e.g. a Back key outside a folder).
+    /// </summary>
+    private static bool TryGetDropLayout(DragEventArgs e, MainViewModel vm, string sourceId, out ProfileItemViewModel? layout)
+    {
+        layout = null;
+        if (e.Source is not Visual visual)
+        {
+            return false;
+        }
+
+        foreach (var ancestor in visual.GetSelfAndVisualAncestors())
+        {
+            switch (ancestor)
+            {
+                case Control { DataContext: PageTabViewModel tab }:
+                    layout = tab.Page;
+                    return true;
+                case Control { Name: "FolderBackButton" }:
+                    layout = vm.FolderParent;
+                    return true;
+                case Control { DataContext: ControlItemViewModel controlItem }:
+                    if (string.Equals(controlItem.Id, sourceId, StringComparison.OrdinalIgnoreCase) || vm.LayoutBehind(controlItem.Id) is not { } behind)
+                    {
+                        return false;
+                    }
+
+                    layout = behind;
+                    return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsCopyRequested(DragEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Control);
@@ -999,7 +1087,48 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
-        vm.RemoveAssignment(controlItem.Control);
+        vm.DeleteControl(controlItem.Id);
+    }
+
+    private void ControlCut_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && TryGetMenuControl(sender, out var controlItem))
+        {
+            vm.SelectControl(controlItem.Control);
+            vm.CutControl(controlItem.Id);
+        }
+    }
+
+    private void ControlCopy_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && TryGetMenuControl(sender, out var controlItem))
+        {
+            vm.SelectControl(controlItem.Control);
+            vm.CopyControl(controlItem.Id);
+        }
+    }
+
+    private void ControlPaste_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && TryGetMenuControl(sender, out var controlItem))
+        {
+            vm.PasteToControl(controlItem.Id);
+        }
+    }
+
+    /// <summary>Paste is only offered when something was cut or copied, and names it.</summary>
+    private void ControlMenu_OnOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || DataContext is not MainViewModel vm)
+        {
+            return;
+        }
+
+        foreach (var item in menu.Items.OfType<MenuItem>().Where(static item => item.Tag is "paste"))
+        {
+            item.IsEnabled = vm.CanPaste;
+            item.Header = vm.CanPaste ? $"Paste {vm.ClipboardName}" : "Paste";
+        }
     }
 
     private static bool TryGetDraggedAction(DragEventArgs e, out IDeckAction action)

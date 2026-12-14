@@ -318,6 +318,26 @@ public sealed class RenderingAndStoreTests : IDisposable
         Assert.That(saved.ContainsKey("dev|p2|key.0|com.test.action"), Is.False);
     }
 
+    [Test]
+    public void TransferControlSettings_CopyToAnotherPage_GivesTheCopyTheSameStreamDeckSettings()
+    {
+        // Arrange
+        const string otherPage = "p1.page.2";
+        const string otherKey = "key.3";
+        var (instances, data) = WriteStreamDeckInstances();
+
+        // Act
+        using (var runtime = new StreamDeckRuntime(data, Path.Combine(_root, "logs"), (_, _) => { }))
+        {
+            ((IPluginStateTransfer)runtime).TransferControlSettings(new ControlSlot("dev", "p1", "key.0"), new ControlSlot("dev", otherPage, otherKey), copy: true);
+        }
+
+        // Assert
+        var saved = JsonNode.Parse(File.ReadAllText(instances))!.AsObject();
+        Assert.That(saved[$"dev|{otherPage}|{otherKey}|com.test.action"]?["channel"]?.GetValue<string>(), Is.EqualTo("general"));
+        Assert.That(saved.ContainsKey("dev|p1|key.0|com.test.action"), Is.True);
+    }
+
     private const string AudioMixerContext = "dev|p1|key.1|com.test.mixer";
 
     [Test]

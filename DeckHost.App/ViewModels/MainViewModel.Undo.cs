@@ -23,6 +23,7 @@ public partial class MainViewModel
     private readonly List<UndoStep> _undo = [];
     private readonly List<UndoStep> _redo = [];
     private List<BindingChange>? _group;
+    private List<ParentChange>? _parentGroup;
     private bool _restoring;
 
     /// <summary>The clock for merging quick edits (tests replace it).</summary>
@@ -83,7 +84,7 @@ public partial class MainViewModel
         }
 
         var now = UndoClock();
-        if (_undo.Count > 0 && _undo[^1] is { Changes: [var last] } previous &&
+        if (_undo.Count > 0 && _undo[^1] is { Changes: [var last], Parents.Count: 0 } previous &&
             last.LayoutId == change.LayoutId && string.Equals(last.ControlId, change.ControlId, StringComparison.OrdinalIgnoreCase) &&
             now - previous.Time < UndoMergeWindow && _redo.Count == 0)
         {
@@ -105,6 +106,7 @@ public partial class MainViewModel
         }
 
         _group = [];
+        _parentGroup = [];
         try
         {
             changes();
@@ -112,10 +114,12 @@ public partial class MainViewModel
         finally
         {
             var group = _group;
+            var parents = _parentGroup;
             _group = null;
-            if (group.Count > 0)
+            _parentGroup = null;
+            if (group.Count > 0 || parents.Count > 0)
             {
-                Push(new UndoStep(group, description, UndoClock()));
+                Push(new UndoStep(group, description, UndoClock()) { Parents = parents });
             }
         }
     }
@@ -155,6 +159,20 @@ public partial class MainViewModel
             {
                 ApplyTo(change.LayoutId, change.ControlId, undo ? change.Before : change.After);
             }
+
+            foreach (var parent in step.Parents)
+            {
+                if (AllLayouts.FirstOrDefault(layout => layout.Id == parent.LayoutId) is { } folder)
+                {
+                    folder.ParentId = undo ? parent.Before : parent.After;
+                }
+            }
+
+            if (step.Parents.Count > 0)
+            {
+                RefreshPageTabs();
+                SyncProfilesToHost();
+            }
         }
         finally
         {
@@ -176,24 +194,46 @@ public partial class MainViewModel
                 return;
             }
 
-            if (model is null)
-            {
-                layout.RemoveBinding(controlId);
-            }
-            else if (Resolve(model) is { } resolved)
-            {
-                layout.SetBinding(resolved);
-            }
-            else
-            {
-                layout.AddUnresolvedBinding(model);
-            }
-
+            PutOn(layout, controlId, model);
             SyncProfilesToHost();
             return;
         }
 
         ApplyBinding(controlId, model);
+    }
+
+    /// <summary>Changes a binding of a layout the editor doesn't show (no history, no host sync).</summary>
+    private void PutOn(ProfileItemViewModel layout, string controlId, ControlBinding? model)
+    {
+        if (model is null)
+        {
+            layout.RemoveBinding(controlId);
+        }
+        else if (Resolve(model) is { } resolved)
+        {
+            layout.SetBinding(resolved);
+            SyncFolderName(model);
+        }
+        else
+        {
+            layout.AddUnresolvedBinding(model);
+        }
+    }
+
+    /// <summary>Hangs a folder from another layout (a Folder key moved there), as part of the current step.</summary>
+    private void Reparent(ProfileItemViewModel folder, string newParentId)
+    {
+        if (folder.ParentId == newParentId)
+        {
+            return;
+        }
+
+        if (!_restoring)
+        {
+            _parentGroup?.Add(new ParentChange(folder.Id, folder.ParentId, newParentId));
+        }
+
+        folder.ParentId = newParentId;
     }
 
     /// <summary>Forgets the history (profiles replaced, another device shown).</summary>
@@ -202,6 +242,7 @@ public partial class MainViewModel
         _undo.Clear();
         _redo.Clear();
         _group = null;
+        _parentGroup = null;
         RaiseUndoChanged();
     }
 
@@ -226,5 +267,11 @@ public partial class MainViewModel
 
     private sealed record BindingChange(string LayoutId, string ControlId, ControlBinding? Before, ControlBinding? After);
 
-    private sealed record UndoStep(IReadOnlyList<BindingChange> Changes, string Description, DateTimeOffset Time);
+    private sealed record ParentChange(string LayoutId, string? Before, string? After);
+
+    private sealed record UndoStep(IReadOnlyList<BindingChange> Changes, string Description, DateTimeOffset Time)
+    {
+        /// <summary>Folders hung from another layout in this step (a Folder key moved to another page).</summary>
+        public IReadOnlyList<ParentChange> Parents { get; init; } = [];
+    }
 }
