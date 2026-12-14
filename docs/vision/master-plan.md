@@ -2438,6 +2438,11 @@ product and are kept as it grows.
 - **Linked displays:** a control without a screen (a knob) can use another control's screen (its
   touch zone): the knob's action fills the zone or shares it as a strip, and a tap on the zone
   presses the knob.
+- **Plugin actions on any control:** an installed Stream Deck or StreamDock action goes on any
+  key, touch zone or knob, whichever device it was made for (a Stream Deck + dial action, a Neo or
+  StreamDock information-display action); the plugin is told the controller that fits, and its
+  pictures are fitted to the control's shape (Customize → Picture fit: automatic, fill, whole,
+  stretch).
 - **Screen backdrop:** devices with one screen behind all keys get the profile's background color
   there.
 - **Firmware API:** device plugins can report firmware and, with the maker's protocol, install it;

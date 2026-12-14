@@ -570,6 +570,76 @@ public sealed class StreamDeckTests : IDisposable
         Assert.That(controller, Is.EqualTo("Encoder"));
     }
 
+    [TestCase("key.3")]
+    [TestCase("touch.1")]
+    public void ControllerFor_ADialOnlyActionOffAKnob_StaysADial(string controlId)
+    {
+        // Arrange
+        var dial = ActionFor("Encoder");
+
+        // Act
+        var controller = dial.ControllerFor(controlId);
+
+        // Assert
+        Assert.That(controller, Is.EqualTo("Encoder"));
+    }
+
+    [Test]
+    public void ControllerFor_AKeyOnlyActionOnAKnob_IsAKey()
+    {
+        // Arrange
+        var key = ActionFor("Keypad");
+
+        // Act
+        var controller = key.ControllerFor("encoder.0");
+
+        // Assert
+        Assert.That(controller, Is.EqualTo("Keypad"));
+    }
+
+    [Test]
+    public void ControllerFor_AnActionWithBothOnAKnob_IsADial()
+    {
+        // Arrange
+        var both = ActionFor("Keypad", "Encoder");
+
+        // Act
+        var controller = both.ControllerFor("encoder.2");
+
+        // Assert
+        Assert.That(controller, Is.EqualTo("Encoder"));
+    }
+
+    [Test]
+    public void ControllerFor_AnInformationDisplayActionOnATouchZone_KeepsItsOwnController()
+    {
+        // Arrange
+        const string information = "Information";
+        var display = ActionFor(information);
+
+        // Act
+        var controller = display.ControllerFor("touch.0");
+
+        // Assert
+        Assert.That(controller, Is.EqualTo(information));
+    }
+
+    [TestCase("Encoder")]
+    [TestCase("Information")]
+    [TestCase("Keypad")]
+    public void RequiredInputsAndOutputs_AnyController_FitEveryControl(string controller)
+    {
+        // Arrange
+        var manifest = ActionFor(controller);
+        var action = new StreamDeckAction(null!, null!, manifest);
+
+        // Act
+        var needs = (action.RequiredInputs, action.RequiredOutputs);
+
+        // Assert
+        Assert.That(needs, Is.EqualTo((InputCapabilities.None, OutputCapabilities.None)));
+    }
+
     private static readonly TimeSpan CrashRestartDelay = TimeSpan.FromMilliseconds(50);
 
     private async Task<(StreamDeckRuntime Runtime, PluginCatalog Catalog)> StartAPluginThatExitsAtOnce()

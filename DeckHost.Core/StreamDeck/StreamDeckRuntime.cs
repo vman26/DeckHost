@@ -433,6 +433,10 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         _log("Debug", $"{manifest.Name}: {context.EventType} on {context.ControlId} → {action.Uuid} (state {state.State}).");
         switch (context.EventType)
         {
+            case InputCapabilities.Press when encoder && context.ControlId.StartsWith("touch.", StringComparison.Ordinal):
+                // A dial action on a touch zone: a tap on its strip segment, like on a Stream Deck +.
+                Send(manifest.Uuid, Envelope("touchTap", state, new JsonObject { ["tapPos"] = new JsonArray(100, 50), ["hold"] = false }));
+                break;
             case InputCapabilities.Press when context.ControlId.StartsWith("touch.", StringComparison.Ordinal):
                 // Touch zones only report a tap: send the full key press.
                 Send(manifest.Uuid, Envelope("keyDown", state));
@@ -444,9 +448,10 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             case InputCapabilities.Release:
                 Send(manifest.Uuid, Envelope(encoder ? "dialUp" : "keyUp", state));
                 break;
-            case InputCapabilities.Rotate:
+            case InputCapabilities.Rotate when encoder:
                 Send(manifest.Uuid, Envelope("dialRotate", state, new JsonObject { ["ticks"] = context.Value, ["pressed"] = false }));
                 break;
+            // A key action on a knob only gets the presses: a plugin made for keys doesn't know dialRotate.
         }
     }
 
@@ -838,12 +843,14 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     {
         var dot = controlId.LastIndexOf('.');
         _ = int.TryParse(controlId.AsSpan(dot + 1), out var index);
-        if (controlId.StartsWith("encoder.", StringComparison.Ordinal))
+        var controller = action.ControllerFor(controlId);
+        if (controlId.StartsWith("encoder.", StringComparison.Ordinal) || IsDial(controller))
         {
-            return (0, index, action.SupportsEncoder ? action.EncoderController : "Keypad");
+            // Dials are numbered along the row (Stream Deck + coordinates: column = dial, row 0).
+            return (0, index, controller);
         }
 
-        return controlId.StartsWith("touch.", StringComparison.Ordinal) ? (2, index, "Keypad") : (index / 5, index % 5, "Keypad");
+        return controlId.StartsWith("touch.", StringComparison.Ordinal) ? (2, index, controller) : (index / 5, index % 5, controller);
     }
 
     private JsonObject Envelope(string eventName, InstanceState state, JsonObject? extra = null, bool includePayload = true)

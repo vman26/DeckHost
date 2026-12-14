@@ -40,7 +40,10 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - Three short tips over the window after the tour (☰ → Show tips), and a hint on an empty layout.
 - The first time you close the window, DeckHost asks whether to keep running in the tray or quit.
 - **What's new** opens once after DeckHost updated, with that version's notes.
-
+- Plugin actions made for another device (a Stream Deck + dial, a Neo or StreamDock information display, a key) can go on
+  any key, touch zone or knob, and their pictures fit the control: shown whole when the shape is very different (no more
+  cut-off clocks on a touch zone). Customize → Display → **Picture fit** picks automatic, fill, whole or stretch, also for
+  your own image.
 - Device support is now plugins like the others: MiraBox, Elgato Stream Deck, Web Deck, generic USB devices and the device simulator
   ship as bundled plugins in the Plugin Manager (you can turn each off there), and device plugins from other developers can be
   installed as packages (`"kind": "device"` in plugin.json).

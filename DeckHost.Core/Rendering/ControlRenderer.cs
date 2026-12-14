@@ -132,6 +132,19 @@ internal static class ControlRenderer
         }
 
         context.TextStyle = binding.Appearance.TextStyle;
+        context.ImageFit = binding.Appearance.ImageFit;
+        try
+        {
+            DrawBindingContent(context, binding, action);
+        }
+        finally
+        {
+            context.ImageFit = null;
+        }
+    }
+
+    private static void DrawBindingContent(SkiaRenderContext context, ControlBinding binding, IDeckAction? action)
+    {
         context.FillColor(binding.Appearance.BackgroundColor);
 
         // A strip only fits a thin slice of a picture, so it shows the text alone.

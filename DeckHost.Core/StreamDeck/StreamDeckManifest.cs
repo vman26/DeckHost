@@ -193,4 +193,22 @@ public sealed record StreamDeckActionManifest(
 
     /// <summary>The controller name the plugin uses for a dial (sent back in its events).</summary>
     public string EncoderController => Controllers.Contains("Encoder", StringComparer.OrdinalIgnoreCase) || !Controllers.Contains("Knob", StringComparer.OrdinalIgnoreCase) ? "Encoder" : "Knob";
+
+    /// <summary>
+    /// The controller the plugin is told for an instance on <paramref name="controlId"/>: a knob
+    /// (<c>encoder.N</c>) is a dial when the action has one, anything else a key when it has one;
+    /// otherwise the action's own first controller, so a dial action on a key or touch zone still
+    /// runs as a dial and an information-display action (StreamDock's <c>Information</c>) as itself.
+    /// </summary>
+    public string ControllerFor(string controlId)
+    {
+        if (controlId.StartsWith("encoder.", StringComparison.Ordinal))
+        {
+            return SupportsEncoder ? EncoderController : SupportsKeypad ? "Keypad" : FirstController;
+        }
+
+        return SupportsKeypad ? "Keypad" : SupportsEncoder ? EncoderController : FirstController;
+    }
+
+    private string FirstController => Controllers.Count > 0 ? Controllers[0] : "Keypad";
 }

@@ -22,6 +22,12 @@ namespace DeckHost.Core.Rendering
 
         private string? _expectedText;
 
+        /// <summary>
+        /// How pictures are fitted to the control while a binding draws (<see cref="ControlAppearance.ImageFit"/>);
+        /// null is <see cref="ImageFits.Auto"/>.
+        /// </summary>
+        internal string? ImageFit { get; set; }
+
         internal bool ExpectedTextDrawn { get; private set; }
 
         private void Note(string text)
@@ -545,11 +551,45 @@ namespace DeckHost.Core.Rendering
 
         private void DrawCover(SKImage image)
         {
-            var scale = Math.Max(Width / (float)image.Width, Height / (float)image.Height);
-            var drawWidth = image.Width * scale;
-            var drawHeight = image.Height * scale;
-            var destination = SKRect.Create((Width - drawWidth) / 2f, (Height - drawHeight) / 2f, drawWidth, drawHeight);
+            var destination = FitImage(image.Width, image.Height, Width, Height, ImageFit);
             _canvas.DrawImage(image, destination, _resources.ImageSampling, _resources.ImagePaint);
+        }
+
+        /// <summary>
+        /// Shapes that differ by more than this (width/height of one over the other's) are fitted
+        /// whole under <see cref="ImageFits.Auto"/>: a square key image on a wide touch zone, a
+        /// Stream Deck + strip image on a key. Closer shapes fill, so nothing shows a thin border.
+        /// </summary>
+        internal const double AutoFillAspectTolerance = 1.25;
+
+        /// <summary>Where a picture of the given size goes on a control of the given size.</summary>
+        internal static SKRect FitImage(int imageWidth, int imageHeight, int width, int height, string? fit)
+        {
+            if (imageWidth <= 0 || imageHeight <= 0)
+            {
+                return SKRect.Create(0, 0, width, height);
+            }
+
+            var mode = fit;
+            if (mode is not (ImageFits.Fill or ImageFits.Fit or ImageFits.Stretch))
+            {
+                var imageAspect = imageWidth / (double)imageHeight;
+                var controlAspect = width / (double)Math.Max(1, height);
+                var ratio = Math.Max(imageAspect, controlAspect) / Math.Min(imageAspect, controlAspect);
+                mode = ratio > AutoFillAspectTolerance ? ImageFits.Fit : ImageFits.Fill;
+            }
+
+            if (mode == ImageFits.Stretch)
+            {
+                return SKRect.Create(0, 0, width, height);
+            }
+
+            var scaleX = width / (float)imageWidth;
+            var scaleY = height / (float)imageHeight;
+            var scale = mode == ImageFits.Fit ? Math.Min(scaleX, scaleY) : Math.Max(scaleX, scaleY);
+            var drawWidth = imageWidth * scale;
+            var drawHeight = imageHeight * scale;
+            return SKRect.Create((width - drawWidth) / 2f, (height - drawHeight) / 2f, drawWidth, drawHeight);
         }
     }
 }

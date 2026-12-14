@@ -311,6 +311,10 @@
 							<Button Grid.Column="1" Content="Browse…" Click="BrowseImage_OnClick" />
 							<Button Grid.Column="2" Content="Clear" Command="{Binding ClearImageCommand}" />
 						</Grid>
+						<TextBlock Classes="label" Text="Picture fit" />
+						<ComboBox ItemsSource="{Binding ImageFitOptions}" SelectedItem="{Binding SelectedImageFit, Mode=TwoWay}"
+								  DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+						<TextBlock Classes="hint" Text="For the image above and for pictures the action draws itself, such as a plugin made for another device's keys, dials or screen." />
 					</StackPanel>
 				</Border>
 

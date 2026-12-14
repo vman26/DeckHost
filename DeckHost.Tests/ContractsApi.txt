@@ -284,6 +284,7 @@
   DeckHost.Contracts.Models.ControlAppearance.Equals(System.Object obj) : System.Boolean
   DeckHost.Contracts.Models.ControlAppearance.GetHashCode() : System.Int32
   DeckHost.Contracts.Models.ControlAppearance.IconPath : System.String {set}
+  DeckHost.Contracts.Models.ControlAppearance.ImageFit : System.String {set}
   DeckHost.Contracts.Models.ControlAppearance.ImagePath : System.String {set}
   DeckHost.Contracts.Models.ControlAppearance.RgbFeedback : DeckHost.Contracts.Models.RgbFeedback {set}
   DeckHost.Contracts.Models.ControlAppearance.ShowOnLinkedDisplay : System.Boolean {set}
@@ -483,6 +484,10 @@
   DeckHost.Contracts.Models.GradientStop.GetHashCode() : System.Int32
   DeckHost.Contracts.Models.GradientStop.Position : System.Double {set}
   DeckHost.Contracts.Models.GradientStop.ToString() : System.String
+  DeckHost.Contracts.Models.ImageFits.Auto : System.String const
+  DeckHost.Contracts.Models.ImageFits.Fill : System.String const
+  DeckHost.Contracts.Models.ImageFits.Fit : System.String const
+  DeckHost.Contracts.Models.ImageFits.Stretch : System.String const
   DeckHost.Contracts.Models.LightColor(System.String ControlId, System.Byte Red, System.Byte Green, System.Byte Blue)
   DeckHost.Contracts.Models.LightColor.<Clone>$() : DeckHost.Contracts.Models.LightColor
   DeckHost.Contracts.Models.LightColor.Blue : System.Byte {set}
@@ -957,6 +962,7 @@ static class DeckHost.Contracts.Icons
 static class DeckHost.Contracts.Models.BackgroundBindingTargets
 static class DeckHost.Contracts.Models.BackgroundLayerKinds
 static class DeckHost.Contracts.Models.ControlInputs
+static class DeckHost.Contracts.Models.ImageFits
 static class DeckHost.Contracts.Models.LightEffects
 static class DeckHost.Contracts.Models.ProfileKinds
 static class DeckHost.Contracts.Models.StepGroups

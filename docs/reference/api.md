@@ -505,7 +505,8 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `ControlAppearance(string Text = null, string ImagePath = null, RgbFeedback RgbFeedback = null, string BackgroundColor = null, TextStyle TextStyle = null)` | Visual appearance of a control, drawn under the action's own content. |
 | `string BackgroundColor { get; init; }` | Solid fill (#RRGGBB) drawn over the profile background. |
 | `string IconPath { get; init; }` | An icon file (SVG, PNG,...) from the icon library that takes the place of the action's own icon on its tile. Unlike `ImagePath` it keeps the tile and the caption; a single-color SVG is drawn in white. An init property, so the constructor stays binary-compatible. |
-| `string ImagePath { get; init; }` | PNG, JPG, WebP or (animated) GIF, scaled to cover the control. |
+| `string ImageFit { get; init; }` | How pictures (`ImagePath` and the images an action draws, such as a Stream Deck plugin's key image) are fitted to the control: one of `ImageFits`. Null is `Auto`. An init property, so the constructor stays binary-compatible. |
+| `string ImagePath { get; init; }` | PNG, JPG, WebP or (animated) GIF, fitted to the control as `ImageFit` says. |
 | `RgbFeedback RgbFeedback { get; init; }` | LED feedback for controls with a light. |
 | `bool ShowOnLinkedDisplay { get; init; }` | For a control that borrows another control's display (`DisplayControlId`, a knob and the touch zone above it): whether its action is shown there. It fills the display when that control has no action of its own, and gets a strip along the edge when it has. A property rather than a constructor parameter, so plugins built against the earlier constructor keep working. |
 | `bool ShowTile { get; init; }` | Draw the action's colored tile behind its icon. Off by default: controls are transparent, so the profile background shows, unless the user picks the tile or a `BackgroundColor`. |
@@ -747,6 +748,17 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `GradientStop(string Color, double Position)` | One color of a gradient and where it starts: `Position` 0 (the start) to 1 (the end). |
 | `string Color { get; init; }` |  |
 | `double Position { get; init; }` |  |
+
+### ImageFits
+
+*static class* — The ways a picture can be fitted to a control (`ImageFit`).
+
+| Member | |
+|---|---|
+| `const string Auto` | Fill when the picture has about the control's shape, else show it whole. |
+| `const string Fill` | Fill the control, cutting off what sticks out. |
+| `const string Fit` | Show the whole picture, with empty space beside or above it. |
+| `const string Stretch` | Stretch the picture to the control's shape. |
 
 ### LightColor
 

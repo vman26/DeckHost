@@ -64,6 +64,7 @@ public partial class ControlCustomizationViewModel : ViewModelBase
         _tileFrom = tile?.From ?? string.Empty;
         _tileTo = tile?.To ?? string.Empty;
         _tileCorner = tile?.CornerPercent ?? TileStyle.DefaultCornerPercent;
+        _imageFit = binding?.Model.Appearance.ImageFit ?? ImageFits.Auto;
         _backgroundMode = !string.IsNullOrWhiteSpace(_backgroundColor) ? BackgroundModeColor
             : binding?.Model.Appearance.ShowTile == true ? BackgroundModeTile
             : BackgroundModeTransparent;
@@ -575,6 +576,33 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     public bool ShowBackgroundColor => _backgroundMode == BackgroundModeColor;
 
+    private string _imageFit;
+
+    /// <summary>How pictures (the image below and the action's own, e.g. a plugin made for another device) fit the control.</summary>
+    public IReadOnlyList<ActionSettingOption> ImageFitOptions { get; } =
+    [
+        new(ImageFits.Auto, "Automatic (fill, or whole when the shape differs)"),
+        new(ImageFits.Fill, "Fill the control (crop the edges)"),
+        new(ImageFits.Fit, "Show the whole picture"),
+        new(ImageFits.Stretch, "Stretch to the control's shape"),
+    ];
+
+    public ActionSettingOption SelectedImageFit
+    {
+        get => ImageFitOptions.FirstOrDefault(option => option.Value == _imageFit) ?? ImageFitOptions[0];
+        set
+        {
+            if (value is null || value.Value == _imageFit)
+            {
+                return;
+            }
+
+            _imageFit = value.Value;
+            OnPropertyChanged();
+            RaiseChanged();
+        }
+    }
+
     public bool ShowTileSettings => _backgroundMode == BackgroundModeTile;
 
     /// <summary>The tile's (first) color; empty for the action's own colors.</summary>
@@ -764,6 +792,7 @@ public partial class ControlCustomizationViewModel : ViewModelBase
             IconPath = icon,
             ShowTile = SupportsAppearance && _backgroundMode == BackgroundModeTile,
             Tile = SupportsAppearance && _backgroundMode == BackgroundModeTile ? BuildTileStyle() : null,
+            ImageFit = SupportsAppearance && _imageFit != ImageFits.Auto ? _imageFit : null,
         };
 
         if (_original is null || _primaryAction is null)
