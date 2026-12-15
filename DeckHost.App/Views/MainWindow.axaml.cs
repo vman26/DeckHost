@@ -27,6 +27,10 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private readonly List<(string Title, Control Page)> _pages = [];
     private (ControlItemViewModel Control, Point Start, PointerPressedEventArgs Press)? _pendingControlDrag;
+    private readonly HoverToOpen _hover = new();
+    private readonly Avalonia.Threading.DispatcherTimer _hoverTimer;
+    private Control? _hoverElement;
+    private Action? _hoverOpen;
     private ControlItemViewModel? _simulatedPress;
 
     public MainWindow()
@@ -36,6 +40,9 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         DragDrop.SetAllowDrop(this, true);
         AddHandler(DragDrop.DragOverEvent, OnControlDragOver, handledEventsToo: true);
         AddHandler(DragDrop.DropEvent, OnControlDrop, handledEventsToo: true);
+        AddHandler(DragDrop.DragLeaveEvent, OnDragLeave, handledEventsToo: true);
+        _hoverTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
+        _hoverTimer.Tick += (_, _) => TickHover();
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Bubble);
 
         if (TryResolve<UpdateViewModel>() is { } updates)
@@ -650,7 +657,115 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         Canvas.SetTop(DragGhostVisual, position.Y + 10);
     }
 
-    public void HideGhost() => DragGhostVisual.IsVisible = false;
+    public void HideGhost()
+    {
+        DragGhostVisual.IsVisible = false;
+        StopHover();
+    }
+
+    // ---------------------------------------------------------------- hover to open while dragging
+
+    /// <summary>What the drag rests on: a page button, a Folder or Back key, the Back button or + (and what opening it does).</summary>
+    private static (string Key, Control Element, Action Open)? FindHoverTarget(DragEventArgs e, MainViewModel vm, string sourceId, bool sameLayout)
+    {
+        if (e.Source is not Visual visual)
+        {
+            return null;
+        }
+
+        foreach (var ancestor in visual.GetSelfAndVisualAncestors())
+        {
+            switch (ancestor)
+            {
+                case Button { DataContext: PageTabViewModel tab } button:
+                    return tab.Page == vm.SelectedProfile ? null : ("page:" + tab.Page.Id, button, () => vm.SelectedProfile = tab.Page);
+                case Button { Name: "FolderBackButton" } back:
+                    return ("back", back, vm.CloseFolder);
+                case Button { Name: "AddPageButton" } add:
+                    return ("add", add, vm.AddPage);
+                case Control { Tag: "ControlCard", DataContext: ControlItemViewModel controlItem } card:
+                    if (sameLayout && string.Equals(controlItem.Id, sourceId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return null;
+                    }
+
+                    return vm.LayoutBehind(controlItem.Id) is { } layout ? ("layout:" + layout.Id, card, () => vm.SelectedProfile = layout) : null;
+            }
+        }
+
+        return null;
+    }
+
+    private void UpdateHover(DragEventArgs e, MainViewModel vm, string sourceId, bool sameLayout)
+    {
+        var target = FindHoverTarget(e, vm, sourceId, sameLayout);
+        if (target?.Key != _hover.Target)
+        {
+            _hoverElement = target?.Element;
+            _hoverOpen = target?.Open;
+        }
+
+        _hover.Hover(target?.Key, DateTimeOffset.UtcNow);
+        if (target is null)
+        {
+            HoverRing.IsVisible = false;
+            _hoverTimer.Stop();
+        }
+        else if (!_hoverTimer.IsEnabled)
+        {
+            _hoverTimer.Start();
+        }
+    }
+
+    /// <summary>Fills the ring around the hovered target and opens it when the wait is over.</summary>
+    private void TickHover()
+    {
+        var (progress, open) = _hover.Hover(_hover.Target, DateTimeOffset.UtcNow);
+        if (open)
+        {
+            HoverRing.IsVisible = false;
+            var action = _hoverOpen;
+            _hoverElement = null;
+            _hoverOpen = null;
+            action?.Invoke();
+            return;
+        }
+
+        if (progress <= 0 || _hoverElement is not { } element || TopLevel.GetTopLevel(element) is null ||
+            element.TranslatePoint(default, DragLayer) is not { } topLeft ||
+            element.TranslatePoint(new Point(element.Bounds.Width, element.Bounds.Height), DragLayer) is not { } bottomRight)
+        {
+            HoverRing.IsVisible = false;
+            return;
+        }
+
+        const double outset = 4;
+        Canvas.SetLeft(HoverRing, topLeft.X - outset);
+        Canvas.SetTop(HoverRing, topLeft.Y - outset);
+        HoverRing.Width = Math.Max(0, bottomRight.X - topLeft.X + 2 * outset);
+        HoverRing.Height = Math.Max(0, bottomRight.Y - topLeft.Y + 2 * outset);
+        HoverRing.Progress = progress;
+        HoverRing.IsVisible = true;
+    }
+
+    private void StopHover()
+    {
+        _hover.Reset();
+        _hoverTimer.Stop();
+        _hoverElement = null;
+        _hoverOpen = null;
+        HoverRing.IsVisible = false;
+    }
+
+    /// <summary>The drag left the window (not just one element for another inside it).</summary>
+    private void OnDragLeave(object? sender, DragEventArgs e)
+    {
+        var position = e.GetPosition(this);
+        if (position.X <= 0 || position.Y <= 0 || position.X >= Bounds.Width || position.Y >= Bounds.Height)
+        {
+            StopHover();
+        }
+    }
 
     // ---------------------------------------------------------------- dragging actions and controls
 
@@ -812,6 +927,11 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
         var dataTransfer = new DataTransfer();
         dataTransfer.Add(DataTransferItem.Create(DragFormats.Control, controlItem.Id));
+        if ((DataContext as MainViewModel)?.SelectedProfile is { } sourceLayout)
+        {
+            // Hovering can open another page or folder before the drop: the drop needs to know where the control came from.
+            dataTransfer.Add(DataTransferItem.Create(DragFormats.Layout, sourceLayout.Id));
+        }
         dataTransfer.Add(DataTransferItem.Create(DragFormats.Action, binding.PrimaryAction.Action));
 
         // The drop handler moves (or with Ctrl copies/swaps) the binding, or removes it when it's
@@ -898,25 +1018,29 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         var fromControl = TryGetDraggedSourceControl(e, out var sourceId);
-        if (fromControl && TryGetDropLayout(e, vm, sourceId, out var layout))
+        var source = SourceLayout(e, vm);
+        var sameLayout = source is null || source == vm.SelectedProfile;
+        UpdateHover(e, vm, sourceId, sameLayout);
+        if (fromControl && TryGetDropLayout(e, vm, sourceId, sameLayout, out var layout))
         {
             // Onto a page button, a Folder key, a Back key or the Back button: to that page or folder.
-            e.DragEffects = vm.CanMoveToLayout(sourceId, layout)
-                ? IsCopyRequested(e) ? DragDropEffects.Copy : DragDropEffects.Move
-                : DragDropEffects.None;
+            // Allowed even when it's full, so the drop arrives and says why it stays where it was.
+            e.DragEffects = layout is null ? DragDropEffects.None : IsCopyRequested(e) ? DragDropEffects.Copy : DragDropEffects.Move;
             return;
         }
 
         if (!TryGetDropTargetControl(e, out var targetControl))
         {
-            // An assignment dragged off its control can be dropped anywhere to remove it.
-            e.DragEffects = fromControl ? DragDropEffects.Move : DragDropEffects.None;
+            // An assignment dragged off its control can be dropped anywhere to remove it (not on +, which adds a page).
+            e.DragEffects = fromControl && !IsOnAddPage(e) ? DragDropEffects.Move : DragDropEffects.None;
             return;
         }
 
         if (fromControl)
         {
-            if (!string.Equals(sourceId, targetControl.Id, StringComparison.OrdinalIgnoreCase) && vm.CanMoveBinding(sourceId, targetControl.Id))
+            // Onto another control: allowed even when it doesn't fit there, so the drop says why it stays where it was.
+            var allowed = !sameLayout || !string.Equals(sourceId, targetControl.Id, StringComparison.OrdinalIgnoreCase);
+            if (allowed)
             {
                 e.DragEffects = IsCopyRequested(e) ? DragDropEffects.Copy : DragDropEffects.Move;
             }
@@ -946,11 +1070,14 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         var fromControl = TryGetDraggedSourceControl(e, out var sourceId);
-        if (fromControl && TryGetDropLayout(e, vm, sourceId, out var layout))
+        var source = SourceLayout(e, vm) ?? vm.SelectedProfile;
+        var sameLayout = source is null || source == vm.SelectedProfile;
+        if (fromControl && source is not null && TryGetDropLayout(e, vm, sourceId, sameLayout, out var layout))
         {
-            if (layout is not null && vm.CanMoveToLayout(sourceId, layout))
+            if (layout is not null)
             {
-                vm.MoveToLayout(sourceId, layout, copy: IsCopyRequested(e));
+                // Refused (a full folder): the binding stays and a warning says why.
+                vm.MoveToLayout(source, sourceId, layout, copy: IsCopyRequested(e));
             }
 
             return;
@@ -958,9 +1085,9 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
         if (!TryGetDropTargetControl(e, out var targetControl))
         {
-            if (fromControl)
+            if (fromControl && source is not null && !IsOnAddPage(e))
             {
-                vm.RemoveAssignment(sourceId);
+                vm.RemoveFromLayout(source, sourceId);
             }
 
             return;
@@ -968,7 +1095,11 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
         if (fromControl)
         {
-            if (!string.Equals(sourceId, targetControl.Id, StringComparison.OrdinalIgnoreCase))
+            if (!sameLayout)
+            {
+                vm.MoveFromLayout(source!, sourceId, targetControl.Id, copy: IsCopyRequested(e));
+            }
+            else if (!string.Equals(sourceId, targetControl.Id, StringComparison.OrdinalIgnoreCase))
             {
                 vm.MoveBinding(sourceId, targetControl.Id, copy: IsCopyRequested(e));
             }
@@ -984,7 +1115,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     /// button, or another control that is a Folder key or a Back key. <paramref name="layout"/> is
     /// that page or folder (null when there is none, e.g. a Back key outside a folder).
     /// </summary>
-    private static bool TryGetDropLayout(DragEventArgs e, MainViewModel vm, string sourceId, out ProfileItemViewModel? layout)
+    private static bool TryGetDropLayout(DragEventArgs e, MainViewModel vm, string sourceId, bool sameLayout, out ProfileItemViewModel? layout)
     {
         layout = null;
         if (e.Source is not Visual visual)
@@ -1003,7 +1134,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
                     layout = vm.FolderParent;
                     return true;
                 case Control { DataContext: ControlItemViewModel controlItem }:
-                    if (string.Equals(controlItem.Id, sourceId, StringComparison.OrdinalIgnoreCase) || vm.LayoutBehind(controlItem.Id) is not { } behind)
+                    if ((sameLayout && string.Equals(controlItem.Id, sourceId, StringComparison.OrdinalIgnoreCase)) || vm.LayoutBehind(controlItem.Id) is not { } behind)
                     {
                         return false;
                     }
@@ -1015,6 +1146,13 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
         return false;
     }
+
+    /// <summary>The page or folder a dragged control came from (null for an action from the list).</summary>
+    private static ProfileItemViewModel? SourceLayout(DragEventArgs e, MainViewModel vm) =>
+        vm.FindLayout(e.DataTransfer.TryGetValue(DragFormats.Layout));
+
+    private static bool IsOnAddPage(DragEventArgs e) =>
+        e.Source is Visual visual && visual.GetSelfAndVisualAncestors().Any(static ancestor => ancestor is Button { Name: "AddPageButton" });
 
     private static bool IsCopyRequested(DragEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Control);
 

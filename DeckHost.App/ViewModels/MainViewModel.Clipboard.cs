@@ -15,6 +15,45 @@ namespace DeckHost.App.ViewModels;
 public partial class MainViewModel
 {
     private BindingClip? _clipboard;
+    private string _dropWarning = string.Empty;
+    private Avalonia.Threading.DispatcherTimer? _warningTimer;
+
+    /// <summary>How long a refused drop or paste is shown above the page buttons.</summary>
+    public static readonly TimeSpan WarningShownFor = TimeSpan.FromSeconds(6);
+
+    /// <summary>Why the last drop or paste didn't happen (a full folder, a control it doesn't fit), shown for a few seconds; empty otherwise.</summary>
+    public string DropWarning
+    {
+        get => _dropWarning;
+        private set
+        {
+            if (SetProperty(ref _dropWarning, value))
+            {
+                OnPropertyChanged(nameof(HasDropWarning));
+            }
+        }
+    }
+
+    public bool HasDropWarning => DropWarning.Length > 0;
+
+    /// <summary>A drop or paste was refused: the binding stays where it was, and the reason shows above the page buttons.</summary>
+    private void Warn(string message)
+    {
+        StatusMessage = message;
+        DropWarning = message;
+        if (_warningTimer is null)
+        {
+            _warningTimer = new Avalonia.Threading.DispatcherTimer { Interval = WarningShownFor };
+            _warningTimer.Tick += (_, _) =>
+            {
+                _warningTimer.Stop();
+                DropWarning = string.Empty;
+            };
+        }
+
+        _warningTimer.Stop();
+        _warningTimer.Start();
+    }
 
     /// <summary>Something was cut or copied, so Paste can put it on a control.</summary>
     public bool CanPaste => _clipboard is not null;
@@ -57,13 +96,13 @@ public partial class MainViewModel
         var model = clip.Binding with { ControlId = target.Id };
         if (Resolve(model) is not { } resolved)
         {
-            StatusMessage = $"Can't paste {clip.Name}: its plugin isn't loaded.";
+            Warn($"Can't paste {clip.Name}: its plugin isn't loaded.");
             return;
         }
 
         if (!resolved.PrimaryAction.FitsControl(target.Control))
         {
-            StatusMessage = $"{clip.Name} doesn't fit on {target.DisplayName}.";
+            Warn($"{clip.Name} doesn't fit on {target.DisplayName}.");
             return;
         }
 
@@ -72,7 +111,7 @@ public partial class MainViewModel
             cutFolder.RootProfile == layout.RootProfile;
         if (moveFolder && Nests(folderId!, layout))
         {
-            StatusMessage = "A folder can't go inside itself.";
+            Warn("A folder can't go inside itself.");
             return;
         }
 
@@ -142,8 +181,12 @@ public partial class MainViewModel
 
     /// <summary>Whether a control's binding can be dropped on another page or folder: it has a free control that fits.</summary>
     public bool CanMoveToLayout(string sourceControlId, ProfileItemViewModel? target) =>
+        CanMoveToLayout(SelectedProfile, sourceControlId, target);
+
+    /// <summary>The same for a control of any layout (a drag that started on another page or folder).</summary>
+    public bool CanMoveToLayout(ProfileItemViewModel? source, string sourceControlId, ProfileItemViewModel? target) =>
         target is not null &&
-        SelectedProfile is { } source &&
+        source is not null &&
         target != source &&
         source.GetBinding(sourceControlId) is { } binding &&
         PlaceOn(target, sourceControlId, binding.PrimaryAction) is not null;
@@ -155,28 +198,127 @@ public partial class MainViewModel
     /// </summary>
     public void MoveToLayout(string sourceControlId, ProfileItemViewModel target, bool copy)
     {
+        if (SelectedProfile is { } source)
+        {
+            MoveToLayout(source, sourceControlId, target, copy);
+        }
+    }
+
+    /// <summary>The same for a control of any layout (a drag that started on another page or folder).</summary>
+    public void MoveToLayout(ProfileItemViewModel source, string sourceControlId, ProfileItemViewModel target, bool copy)
+    {
+        ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
-        if (SelectedProfile is not { } source || SelectedDevice is not { } device || target == source ||
-            source.GetBinding(sourceControlId) is not { } binding)
+        if (target == source || source.GetBinding(sourceControlId) is not { } binding)
         {
             return;
         }
 
         if (PlaceOn(target, sourceControlId, binding.PrimaryAction) is not { } placeId)
         {
-            StatusMessage = $"There's no free control for {binding.DisplayName} on {LayoutName(target)}.";
+            var kind = _controlsById.TryGetValue(sourceControlId, out var sourceItem) ? sourceItem.TypeLabel.ToLowerInvariant() : "control";
+            var where = LayoutName(target);
+            Warn($"{char.ToUpperInvariant(where[0])}{where[1..]} is full: there's no free {kind} for {binding.DisplayName}, so it stays where it was.");
+            return;
+        }
+
+        MoveAcross(source, sourceControlId, target, placeId, copy);
+    }
+
+    /// <summary>
+    /// A drag that started on another page or folder, dropped on a control of the shown layout (the
+    /// drag opened it by hovering): the binding goes onto that control. When the control is taken the
+    /// two swap places (with <paramref name="copy"/> the copy replaces it).
+    /// </summary>
+    public bool CanMoveFromLayout(ProfileItemViewModel? source, string sourceControlId, string targetControlId) =>
+        source is not null &&
+        SelectedProfile is { } target &&
+        source != target &&
+        source.GetBinding(sourceControlId) is { } binding &&
+        _controlsById.TryGetValue(targetControlId, out var targetControl) &&
+        binding.PrimaryAction.FitsControl(targetControl.Control);
+
+    /// <inheritdoc cref="CanMoveFromLayout"/>
+    public void MoveFromLayout(ProfileItemViewModel source, string sourceControlId, string targetControlId, bool copy)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (SelectedProfile is not { } target || source == target || source.GetBinding(sourceControlId) is not { } binding)
+        {
+            return;
+        }
+
+        if (!CanMoveFromLayout(source, sourceControlId, targetControlId))
+        {
+            var place = _controlsById.TryGetValue(targetControlId, out var item) ? item.DisplayName : targetControlId;
+            Warn($"{binding.DisplayName} doesn't fit on {place}, so it stays where it was.");
+            return;
+        }
+
+        MoveAcross(source, sourceControlId, target, targetControlId, copy);
+    }
+
+    /// <summary>Removes a control's binding from any layout (a drag from another page dropped where there is no control).</summary>
+    public void RemoveFromLayout(ProfileItemViewModel layout, string controlId)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        if (layout == SelectedProfile)
+        {
+            RemoveAssignment(controlId);
+            return;
+        }
+
+        if (layout.GetModel(controlId) is not { } model)
+        {
+            return;
+        }
+
+        SetOn(layout, controlId, null);
+        SyncProfilesToHost();
+        RemoveFolderIfUnused(FolderIdOf(model));
+        StatusMessage = $"Removed {model.Action.ActionName} from {LayoutName(layout)}.";
+    }
+
+    /// <summary>A page or folder of the edited device's profiles, by id.</summary>
+    public ProfileItemViewModel? FindLayout(string? layoutId) =>
+        layoutId is null ? null : AllLayouts.FirstOrDefault(layout => layout.Id == layoutId);
+
+    /// <summary>
+    /// Moves or copies a binding from one layout's control to another layout's control, swapping
+    /// with what the target had when it's a move and that fits the source control.
+    /// </summary>
+    private void MoveAcross(ProfileItemViewModel source, string sourceControlId, ProfileItemViewModel target, string targetControlId, bool copy)
+    {
+        if (SelectedDevice is not { } device || source.GetBinding(sourceControlId) is not { } binding)
+        {
             return;
         }
 
         var folderId = FolderIdOf(binding.Model);
         if (folderId is not null && !copy && Nests(folderId, target))
         {
-            StatusMessage = "A folder can't go inside itself.";
+            Warn("A folder can't go inside itself.");
             return;
         }
 
-        var model = binding.Model with { ControlId = placeId };
+        var existing = target.GetBinding(targetControlId);
+        var swap = !copy && existing is not null;
+        if (swap && (!_controlsById.TryGetValue(sourceControlId, out var sourceControl) || !existing!.PrimaryAction.FitsControl(sourceControl.Control)))
+        {
+            Warn($"Can't swap: {existing!.DisplayName} doesn't fit where {binding.DisplayName} was. Remove it first, or hold Ctrl to copy over it.");
+            return;
+        }
+
+        var existingFolder = FolderIdOf(existing?.Model);
+        if (swap && existingFolder is not null && Nests(existingFolder, source))
+        {
+            Warn("A folder can't go inside itself.");
+            return;
+        }
+
+        var model = binding.Model with { ControlId = targetControlId };
         var tree = folderId is null ? [] : LayoutTransfer.TreeOf(folderId, source.RootProfile.ToModels());
+        var from = new ControlSlot(device.Id, source.Id, sourceControlId);
+        var to = new ControlSlot(device.Id, target.Id, targetControlId);
         Grouped(copy ? $"copying {binding.DisplayName} to {LayoutName(target)}" : $"moving {binding.DisplayName} to {LayoutName(target)}", () =>
         {
             if (folderId is not null)
@@ -191,18 +333,59 @@ public partial class MainViewModel
                 }
             }
 
-            _pluginState?.TransferControlSettings(new ControlSlot(device.Id, source.Id, sourceControlId), new ControlSlot(device.Id, target.Id, placeId), copy);
-            RecordBindingChange(target, placeId, model);
-            PutOn(target, placeId, model);
-            if (!copy)
+            if (swap)
             {
-                ApplyBinding(sourceControlId, null);
+                // The plugins' settings of the two controls trade places through a spare slot.
+                var spare = new ControlSlot(device.Id, target.Id, "__swap__");
+                _pluginState?.TransferControlSettings(to, spare, copy: false);
+                _pluginState?.TransferControlSettings(from, to, copy: false);
+                _pluginState?.TransferControlSettings(spare, from, copy: false);
+                if (existingFolder is not null && FindFolder(existingFolder) is { } other)
+                {
+                    Reparent(other, source.Id);
+                }
+
+                SetOn(target, targetControlId, model);
+                SetOn(source, sourceControlId, existing!.Model with { ControlId = sourceControlId });
+            }
+            else
+            {
+                _pluginState?.TransferControlSettings(from, to, copy);
+                SetOn(target, targetControlId, model);
+                if (!copy)
+                {
+                    SetOn(source, sourceControlId, null);
+                }
             }
         });
 
+        if (copy && existingFolder is not null && existingFolder != FolderIdOf(model))
+        {
+            RemoveFolderIfUnused(existingFolder);
+        }
+
         SyncProfilesToHost();
-        var place = _controlsById.TryGetValue(placeId, out var placed) ? placed.DisplayName : placeId;
-        StatusMessage = $"{(copy ? "Copied" : "Moved")} {binding.DisplayName} to {place} on {LayoutName(target)}.";
+        var place = _controlsById.TryGetValue(targetControlId, out var placed) ? placed.DisplayName : targetControlId;
+        StatusMessage = swap
+            ? $"Swapped {binding.DisplayName} with {existing!.DisplayName} on {place} of {LayoutName(target)}."
+            : $"{(copy ? "Copied" : "Moved")} {binding.DisplayName} to {place} on {LayoutName(target)}.";
+        if (target == SelectedProfile && placed is not null)
+        {
+            SelectControl(placed.Control);
+        }
+    }
+
+    /// <summary>Changes a binding on any layout as one recorded change (the shown one through <see cref="ApplyBinding"/>).</summary>
+    private void SetOn(ProfileItemViewModel layout, string controlId, ControlBinding? model)
+    {
+        if (layout == SelectedProfile)
+        {
+            ApplyBinding(controlId, model);
+            return;
+        }
+
+        RecordBindingChange(layout, controlId, model);
+        PutOn(layout, controlId, model);
     }
 
     /// <summary>Copies a control's binding to the clipboard; null when the control has none.</summary>
@@ -234,12 +417,16 @@ public partial class MainViewModel
     }
 
     /// <summary>Where a binding goes on another layout (see <see cref="LayoutTransfer.FindPlace"/>).</summary>
-    private string? PlaceOn(ProfileItemViewModel target, string preferredId, ActionItemViewModel action) =>
-        LayoutTransfer.FindPlace(
+    /// <remarks>Only controls of the same kind (a key goes onto a key), so a full folder is full and a key doesn't end up on a knob.</remarks>
+    private string? PlaceOn(ProfileItemViewModel target, string preferredId, ActionItemViewModel action)
+    {
+        var kind = _controlsById.TryGetValue(preferredId, out var source) ? source.Control.Type : (ControlType?)null;
+        return LayoutTransfer.FindPlace(
             [.. ControlItems.Select(static item => item.Control)],
             preferredId,
             id => target.GetModel(id) is not null,
-            action.FitsControl);
+            control => (kind is null || control.Type == kind) && action.FitsControl(control));
+    }
 
     /// <summary>Adds a copy of a folder (with the folders inside it) under a layout and points the Folder key at it.</summary>
     private ControlBinding CopyFolder(ControlBinding model, string folderId, IReadOnlyList<DeviceProfile> tree, ProfileItemViewModel parent)

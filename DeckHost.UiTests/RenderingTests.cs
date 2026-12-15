@@ -487,4 +487,43 @@ public sealed class RenderingTests
         Assert.That(TileCenter(before, preview, "key.0"), Is.Not.EqualTo(Color.Parse(PreviewRed)), "dark while the CPU is idle");
         Assert.That(TileCenter(after, preview, "key.0"), Is.EqualTo(Color.Parse(PreviewRed)), "red at full load");
     }
+
+    private const int RingSize = 100;
+
+    private static WriteableBitmap RenderRing(double progress)
+    {
+        var ring = new HoldProgressRing { Progress = progress, Stroke = Brushes.Red, Thickness = 6, Radius = 10, Width = RingSize, Height = RingSize };
+        var window = new Window { Width = RingSize, Height = RingSize, Background = Brushes.Black, Content = ring };
+        window.Show();
+        return window.CaptureRenderedFrame()!;
+    }
+
+    [AvaloniaTest]
+    public void Render_AHoldRingHalfWay_FillsTheRightSideOnly()
+    {
+        // Arrange
+        const int edge = 3;
+        const int middle = RingSize / 2;
+
+        // Act
+        using var frame = RenderRing(0.5);
+
+        // Assert
+        Assert.That(Pixel(frame, RingSize - edge, middle), Is.EqualTo(Colors.Red), "clockwise from the top: the right side is filled");
+        Assert.That(Pixel(frame, edge, middle), Is.Not.EqualTo(Colors.Red), "the left side isn't yet");
+    }
+
+    [AvaloniaTest]
+    public void Render_AHoldRingAtTheStart_DrawsNothing()
+    {
+        // Arrange
+        const int edge = 3;
+        const int middle = RingSize / 2;
+
+        // Act
+        using var frame = RenderRing(0);
+
+        // Assert
+        Assert.That(Pixel(frame, RingSize - edge, middle), Is.Not.EqualTo(Colors.Red));
+    }
 }

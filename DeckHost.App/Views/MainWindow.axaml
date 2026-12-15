@@ -292,6 +292,7 @@
 													AutomationProperties.Name="{Binding AccessibleName}"
 													AutomationProperties.HelpText="{Binding AccessibleHelp}"
 													KeyDown="ControlCard_OnKeyDown"
+													Tag="ControlCard"
 													PointerPressed="ControlCard_OnPointerPressed"
 													PointerMoved="ControlCard_OnPointerMoved"
 													PointerReleased="ControlCard_OnPointerReleased"
@@ -415,9 +416,13 @@
 						</Border>
 						<!-- Pages of the profile (and where an open folder is), like the Stream Deck app's page dots. -->
 						<StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="20,0,20,6" Spacing="4">
+							<!-- A refused drop or paste (a full folder, a control it doesn't fit): it stays where it was, and this says why. -->
+							<Border IsVisible="{Binding HasDropWarning}" HorizontalAlignment="Center" Background="{DynamicResource C.7F1D1D}" CornerRadius="8" Padding="12,5">
+								<TextBlock Text="{Binding DropWarning}" Foreground="{DynamicResource C.FBBF24}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="560" />
+							</Border>
 							<StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" IsVisible="{Binding IsInFolder}">
 								<Button Name="FolderBackButton" Classes="tool" Padding="8,3" Click="CloseFolder_OnClick" DragDrop.AllowDrop="True"
-										ToolTip.Tip="Leave the folder (drop a control here to move it out of the folder, Ctrl to copy)">
+										ToolTip.Tip="Leave the folder (drop a control here to move it out of the folder, Ctrl to copy; hold it here to open the folder's page and drop it on a key)">
 									<StackPanel Orientation="Horizontal" Spacing="4">
 										<Viewbox Width="12" Height="12"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M15.5 4L17 5.5L10.5 12L17 18.5L15.5 20L7.5 12Z" /></Canvas></Viewbox>
 										<TextBlock Text="Back" FontSize="12" Foreground="{DynamicResource C.CBD5E1}" VerticalAlignment="Center" />
@@ -436,7 +441,7 @@
 										<DataTemplate x:DataType="vm:PageTabViewModel">
 											<Button Classes="page" Classes.current="{Binding IsCurrent}" Content="{Binding Number}" Command="{Binding SelectCommand}"
 													DragDrop.AllowDrop="True"
-													ToolTip.Tip="Page (drop a control here to move it to this page, Ctrl to copy; right-click to remove)">
+													ToolTip.Tip="Page (drop a control here to move it to this page, Ctrl to copy, or hold it here to open the page and drop it on a key; right-click to remove)">
 												<Button.ContextMenu>
 													<ContextMenu>
 														<MenuItem Header="Remove page" IsEnabled="{Binding CanDelete}" Command="{Binding DeleteCommand}" />
@@ -446,7 +451,8 @@
 										</DataTemplate>
 									</ItemsControl.ItemTemplate>
 								</ItemsControl>
-								<Button Classes="page" Content="+" ToolTip.Tip="Add a page to this profile" Click="AddPage_OnClick" />
+								<Button Name="AddPageButton" Classes="page" Content="+" ToolTip.Tip="Add a page to this profile (or hold a dragged control on it to add a page and drop it there)" Click="AddPage_OnClick"
+										DragDrop.AllowDrop="True" />
 							</StackPanel>
 							<TextBlock Text="{Binding StatusMessage}"
 									   HorizontalAlignment="Center"
@@ -709,6 +715,8 @@
 
 		<!-- The drag ghost: what is being dragged (the action's icon and name) follows the pointer. -->
 		<Canvas x:Name="DragLayer" IsHitTestVisible="False">
+			<!-- Hover to open: fills clockwise around a page button, Folder key, Back or + while a drag rests on it. -->
+			<local:HoldProgressRing x:Name="HoverRing" IsVisible="False" Stroke="{DynamicResource C.3B82F6}" Thickness="3" Radius="10" />
 			<Border x:Name="DragGhostVisual" IsVisible="False" Padding="10,7" CornerRadius="10" Background="{DynamicResource C.E61E222B}" BorderBrush="{DynamicResource C.3B82F6}" BorderThickness="1"
 					BoxShadow="0 6 18 0 #80000000">
 				<StackPanel Orientation="Horizontal" Spacing="8">
