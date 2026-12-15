@@ -10,8 +10,30 @@ namespace DeckHost.App.ViewModels;
 /// </summary>
 internal sealed class HoverToOpen
 {
-    /// <summary>How long the pointer rests on a target before it opens.</summary>
-    public static readonly TimeSpan Delay = TimeSpan.FromSeconds(3);
+    /// <summary>The wait when the user hasn't chosen one (DeckHost settings → Editing).</summary>
+    public static readonly TimeSpan DefaultDelay = TimeSpan.FromSeconds(3);
+
+    /// <summary>The shortest wait the setting allows: shorter opens pages while just passing over them.</summary>
+    public static readonly TimeSpan MinimumDelay = TimeSpan.FromSeconds(0.5);
+
+    /// <summary>The longest wait the setting allows.</summary>
+    public static readonly TimeSpan MaximumDelay = TimeSpan.FromSeconds(10);
+
+    private TimeSpan _delay = DefaultDelay;
+
+    /// <summary>How long the pointer rests on a target before it opens, kept between <see cref="MinimumDelay"/> and <see cref="MaximumDelay"/>.</summary>
+    public TimeSpan Delay
+    {
+        get => _delay;
+        set => _delay = Clamp(value);
+    }
+
+    /// <summary>The stored setting in seconds as a wait (a missing or unusable value is the default).</summary>
+    public static TimeSpan FromSeconds(double seconds) =>
+        double.IsFinite(seconds) && seconds > 0 ? Clamp(TimeSpan.FromSeconds(seconds)) : DefaultDelay;
+
+    private static TimeSpan Clamp(TimeSpan delay) =>
+        delay < MinimumDelay ? MinimumDelay : delay > MaximumDelay ? MaximumDelay : delay;
 
     private string? _target;
     private DateTimeOffset _since;

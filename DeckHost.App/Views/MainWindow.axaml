@@ -286,6 +286,7 @@
 													BorderThickness="{Binding OutlineThickness}"
 													CornerRadius="{Binding CornerRadius}"
 													ClipToBounds="True"
+													Opacity="{Binding CardOpacity}"
 													Cursor="Hand"
 													Focusable="True"
 													IsTabStop="True"

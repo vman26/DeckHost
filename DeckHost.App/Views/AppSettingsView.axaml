@@ -73,6 +73,21 @@
 		</Border>
 
 		<Border Classes="card">
+			<StackPanel Spacing="8">
+				<TextBlock Text="Editing" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+				<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+					<TextBlock Text="Hold to open while dragging" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<Slider Grid.Column="1" Minimum="{Binding HoverOpenMinimum}" Maximum="{Binding HoverOpenMaximum}"
+							SmallChange="0.5" LargeChange="1" TickFrequency="0.5" IsSnapToTickEnabled="True"
+							Value="{Binding HoverOpenSeconds, Mode=TwoWay}" MaxWidth="320" HorizontalAlignment="Stretch"
+							AutomationProperties.Name="Hold to open while dragging, in seconds" />
+					<TextBlock Grid.Column="2" Text="{Binding HoverOpenText}" MinWidth="44" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+				</Grid>
+				<TextBlock Classes="hint" Text="How long a dragged control rests on a page button, a Folder key, Back or + before that page or folder opens (or a page is added). Shorter is quicker; longer avoids opening pages while passing over them. Default 3 seconds." />
+			</StackPanel>
+		</Border>
+
+		<Border Classes="card">
 			<StackPanel Spacing="10">
 				<TextBlock Text="Developer" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
 				<CheckBox Content="Show the debug panel" IsChecked="{Binding ShowDebugPanel}" />

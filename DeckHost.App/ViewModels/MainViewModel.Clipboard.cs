@@ -70,7 +70,10 @@ public partial class MainViewModel
         }
     }
 
-    /// <summary>Takes what a control does off it to paste it elsewhere (Ctrl+X, right-click → Cut). A Folder key keeps its folder until it's pasted.</summary>
+    /// <summary>
+    /// Marks what a control does to move it elsewhere (Ctrl+X, right-click → Cut). Nothing changes yet:
+    /// the control shows faded until the paste moves it (one undo step), and Esc or another cut or copy cancels it.
+    /// </summary>
     public void CutControl(string controlId)
     {
         if (Clip(controlId, cut: true) is not { } binding)
@@ -78,8 +81,46 @@ public partial class MainViewModel
             return;
         }
 
-        Grouped($"cutting {binding.DisplayName}", () => ApplyBinding(controlId, null));
-        StatusMessage = $"Cut {binding.DisplayName}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste.";
+        RefreshCutMarks();
+        StatusMessage = $"Cut {binding.DisplayName}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste; Esc cancels.";
+    }
+
+    /// <summary>Whether something is cut and waits for a paste (its control shows faded).</summary>
+    public bool HasPendingCut => _clipboard is { Cut: true };
+
+    /// <summary>Forgets a cut that wasn't pasted (Esc): the control stays as it is. False when nothing was cut.</summary>
+    public bool CancelCut()
+    {
+        if (_clipboard is not { Cut: true } clip)
+        {
+            return false;
+        }
+
+        _clipboard = null;
+        OnPropertyChanged(nameof(CanPaste));
+        OnPropertyChanged(nameof(ClipboardName));
+        OnPropertyChanged(nameof(HasPendingCut));
+        RefreshCutMarks();
+        StatusMessage = $"Cancelled cutting {clip.Name}.";
+        return true;
+    }
+
+    /// <summary>Whether a control of a layout is the one a pending cut takes from (and still does what was cut).</summary>
+    private bool IsCutSource(ProfileItemViewModel? layout, string controlId) =>
+        _clipboard is { Cut: true } clip &&
+        layout is not null &&
+        clip.Source.DeviceId == SelectedDevice?.Id &&
+        clip.Source.ProfileId == layout.Id &&
+        clip.Source.ControlId == controlId &&
+        Equals(layout.GetModel(controlId), clip.Binding);
+
+    /// <summary>Fades the control a pending cut takes from, and only that one.</summary>
+    private void RefreshCutMarks()
+    {
+        foreach (var item in ControlItems)
+        {
+            item.IsCut = IsCutSource(SelectedProfile, item.Id);
+        }
     }
 
     /// <summary>Puts what was cut or copied on a control (Ctrl+V, right-click → Paste), replacing what it did.</summary>
@@ -106,8 +147,19 @@ public partial class MainViewModel
             return;
         }
 
+        // A cut takes the binding off its control in the same step, if it's still there unchanged
+        // (edited or removed since, the paste is a copy of what was cut).
+        var cutFrom = clip.Cut && FindLayout(clip.Source.ProfileId) is { } from && IsCutSourceOn(from, clip) ? from : null;
+        if (cutFrom == layout && clip.Source.ControlId == target.Id)
+        {
+            CancelCut();
+            StatusMessage = $"{clip.Name} stays on {target.DisplayName}.";
+            return;
+        }
+
         var folderId = FolderIdOf(clip.Binding);
-        var moveFolder = clip.Cut && folderId is not null && FindFolder(folderId) is { } cutFolder && !IsFolderUsed(folderId) &&
+        var moveFolder = clip.Cut && folderId is not null && FindFolder(folderId) is { } cutFolder &&
+            FolderUses(folderId) <= (cutFrom is null ? 0 : 1) &&
             cutFolder.RootProfile == layout.RootProfile;
         if (moveFolder && Nests(folderId!, layout))
         {
@@ -117,8 +169,13 @@ public partial class MainViewModel
 
         var replacedFolder = FolderIdOf(layout.GetModel(target.Id));
         var here = new ControlSlot(device.Id, layout.Id, target.Id);
-        Grouped($"pasting {clip.Name}", () =>
+        Grouped(cutFrom is null ? $"pasting {clip.Name}" : $"moving {clip.Name}", () =>
         {
+            if (cutFrom is not null)
+            {
+                SetOn(cutFrom, clip.Source.ControlId, null);
+            }
+
             if (folderId is not null)
             {
                 if (moveFolder)
@@ -144,6 +201,8 @@ public partial class MainViewModel
         if (clip.Cut)
         {
             _clipboard = clip with { Cut = false, Source = here };
+            OnPropertyChanged(nameof(HasPendingCut));
+            RefreshCutMarks();
             if (!moveFolder)
             {
                 // Pasted as a copy (another profile): the cut folder itself isn't needed any more.
@@ -413,6 +472,12 @@ public partial class MainViewModel
 
         OnPropertyChanged(nameof(CanPaste));
         OnPropertyChanged(nameof(ClipboardName));
+        OnPropertyChanged(nameof(HasPendingCut));
+        if (previous is { Cut: true })
+        {
+            RefreshCutMarks();
+        }
+
         return binding;
     }
 
@@ -466,8 +531,14 @@ public partial class MainViewModel
         AllLayouts.FirstOrDefault(layout => layout.IsFolder && layout.Id == folderId);
 
     /// <summary>Whether some Folder key still opens the folder.</summary>
-    private bool IsFolderUsed(string folderId) =>
-        AllLayouts.Any(layout => layout.ToModel().Bindings.Any(binding => FolderIdOf(binding) == folderId));
+    private bool IsFolderUsed(string folderId) => FolderUses(folderId) > 0;
+
+    /// <summary>How many Folder keys open the folder.</summary>
+    private int FolderUses(string folderId) =>
+        AllLayouts.Sum(layout => layout.ToModel().Bindings.Count(binding => FolderIdOf(binding) == folderId));
+
+    private bool IsCutSourceOn(ProfileItemViewModel layout, BindingClip clip) =>
+        clip.Source.DeviceId == SelectedDevice?.Id && Equals(layout.GetModel(clip.Source.ControlId), clip.Binding);
 
     /// <summary>Whether a layout is the folder or inside it (a folder can't be moved there).</summary>
     private bool Nests(string folderId, ProfileItemViewModel layout) =>
