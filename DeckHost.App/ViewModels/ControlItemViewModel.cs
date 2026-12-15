@@ -14,6 +14,7 @@ public class ControlItemViewModel : ViewModelBase
 
     private ControlBindingViewModel? _assignedBinding;
     private bool _isSelected;
+    private bool _isCut;
 
     /// <param name="placed">Where it is drawn on the canvas (<see cref="Views.DeviceGeometry"/>); its layout bounds when not given.</param>
     public ControlItemViewModel(PhysicalControl control, Rect? placed = null)
@@ -236,6 +237,27 @@ public class ControlItemViewModel : ViewModelBase
     }
 
     public bool IsUnavailable => UnavailableBinding is not null;
+
+    /// <summary>Cut and waiting for a paste: the card shows faded (<see cref="CardOpacity"/>) until then.</summary>
+    public bool IsCut
+    {
+        get => _isCut;
+        set
+        {
+            if (_isCut != value)
+            {
+                _isCut = value;
+                OnPropertyChanged(nameof(IsCut));
+                OnPropertyChanged(nameof(CardOpacity));
+            }
+        }
+    }
+
+    /// <summary>The card's opacity: faded while cut.</summary>
+    public double CardOpacity => IsCut ? CutOpacity : 1;
+
+    /// <summary>How visible a cut control stays: still recognisable, clearly not normal.</summary>
+    internal const double CutOpacity = 0.4;
 
     /// <summary>Why the control does nothing: "Needs the Discord plugin".</summary>
     public string UnavailableText => UnavailableBinding is { } missing ? UnavailableAction.Describe(missing) : string.Empty;

@@ -122,6 +122,59 @@ public sealed class ClipboardAndMoveTests
     }
 
     [AvaloniaTest]
+    public async Task CutControl_BeforePaste_KeepsTheBindingAndFadesTheControl()
+    {
+        // Arrange
+        await using var editor = await OpenEditor();
+        var main = editor.Main;
+        main.ApplyBinding(FirstKey, Counter(FirstKey));
+
+        // Act
+        main.CutControl(FirstKey);
+
+        // Assert
+        Assert.That(StepOf(editor.FirstPage.GetModel(FirstKey)), Is.EqualTo(StepValue));
+        Assert.That(main.ControlItems.First(item => item.Id == FirstKey).IsCut, Is.True);
+    }
+
+    [AvaloniaTest]
+    public async Task CancelCut_AfterCut_KeepsTheBindingAndShowsTheControlAgain()
+    {
+        // Arrange
+        await using var editor = await OpenEditor();
+        var main = editor.Main;
+        main.ApplyBinding(FirstKey, Counter(FirstKey));
+        main.CutControl(FirstKey);
+
+        // Act
+        var cancelled = main.CancelCut();
+
+        // Assert
+        Assert.That(cancelled, Is.True);
+        Assert.That(main.CanPaste, Is.False);
+        Assert.That(main.ControlItems.First(item => item.Id == FirstKey).IsCut, Is.False);
+        Assert.That(StepOf(editor.FirstPage.GetModel(FirstKey)), Is.EqualTo(StepValue));
+    }
+
+    [AvaloniaTest]
+    public async Task Undo_AfterCutAndPaste_PutsTheBindingBackInOneStep()
+    {
+        // Arrange
+        await using var editor = await OpenEditor();
+        var main = editor.Main;
+        main.ApplyBinding(FirstKey, Counter(FirstKey));
+        main.CutControl(FirstKey);
+        main.PasteToControl(ThirdKey);
+
+        // Act
+        main.Undo();
+
+        // Assert
+        Assert.That(StepOf(editor.FirstPage.GetModel(FirstKey)), Is.EqualTo(StepValue));
+        Assert.That(editor.FirstPage.GetModel(ThirdKey), Is.Null);
+    }
+
+    [AvaloniaTest]
     public async Task CopyControl_NothingOnTheControl_LeavesNothingToPaste()
     {
         // Arrange

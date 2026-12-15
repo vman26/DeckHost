@@ -14,6 +14,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 - Hold a dragged control or action on a page button, a Folder key, the folder's Back key or button, or **+** for 3 seconds:
   a border fills around it, then the page or folder opens (or a new page is added) so you can drop it on the key you want.
+  DeckHost settings → Editing → **Hold to open while dragging** sets the wait (half a second to 10 seconds).
+- A cut control stays where it is, faded, until you paste it; Esc cancels the cut, and undo takes back the whole move in one step.
 
 - New built-in actions: **Play Sound** and **Stop All Sounds** (a soundboard), **Microphone Mute** (toggle, mute, unmute or
   push to talk, and the key shows whether the microphone is muted), **Timer** (a countdown or a stopwatch: press to start or

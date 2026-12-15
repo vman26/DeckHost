@@ -268,6 +268,13 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
+        // Esc on the layout cancels a cut that wasn't pasted (the control stops looking faded).
+        if (e.Key == Key.Escape && !e.Handled && _pages.Count == 0 && DataContext is ViewModels.MainViewModel cutting && cutting.CancelCut())
+        {
+            e.Handled = true;
+            return;
+        }
+
         // Ctrl+Home (Cmd+Home) goes back to the layout from any number of pages.
         var homeModifier = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
         if (e.Key == Key.Home && e.KeyModifiers.HasFlag(homeModifier) && !e.Handled && _pages.Count > 0)
@@ -701,6 +708,12 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         var target = FindHoverTarget(e, vm, sourceId, sameLayout);
         if (target?.Key != _hover.Target)
         {
+            if (_hover.Target is null && target is not null)
+            {
+                // Read once per hover, so a change in DeckHost settings counts from the next drag.
+                _hover.Delay = HoverToOpen.FromSeconds(AppSettings.Load().HoverOpenSeconds);
+            }
+
             _hoverElement = target?.Element;
             _hoverOpen = target?.Open;
         }

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -110,6 +111,34 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
             OnPropertyChanged();
         }
     }
+
+    /// <summary>
+    /// Seconds a dragged control rests on a page button, Folder key, Back or + before it opens
+    /// (<see cref="HoverToOpen"/>; used from the next drag).
+    /// </summary>
+    public double HoverOpenSeconds
+    {
+        get => HoverToOpen.FromSeconds(AppSettings.Load().HoverOpenSeconds).TotalSeconds;
+        set
+        {
+            var seconds = Math.Round(HoverToOpen.FromSeconds(value).TotalSeconds * 2) / 2;
+            if (seconds == HoverOpenSeconds)
+            {
+                return;
+            }
+
+            AppSettings.Save(AppSettings.Load() with { HoverOpenSeconds = seconds });
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HoverOpenText));
+        }
+    }
+
+    /// <summary><see cref="HoverOpenSeconds"/> as shown next to the slider.</summary>
+    public string HoverOpenText => HoverOpenSeconds.ToString("0.0", CultureInfo.CurrentCulture) + " s";
+
+    public double HoverOpenMinimum => HoverToOpen.MinimumDelay.TotalSeconds;
+
+    public double HoverOpenMaximum => HoverToOpen.MaximumDelay.TotalSeconds;
 
     /// <summary>Developer option: the device simulator (☰ → Device simulator; DeckHost listens for simulator windows).</summary>
     public bool DeviceSimulator

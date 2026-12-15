@@ -27,6 +27,7 @@ namespace DeckHost.App.Platform;
 /// <param name="DesktopDeckDevice">The device the desktop deck shows (null: the Web Deck).</param>
 /// <param name="TrayNoticeShown">The user was told once that closing the window keeps DeckHost running in the tray.</param>
 /// <param name="CoachMarksShown">The tips over the main window (action list, device, pickers) were shown after the welcome tour.</param>
+/// <param name="HoverOpenSeconds">How long a dragged control rests on a page button, Folder key, Back or + before it opens (<c>HoverToOpen</c>; 0.5–10 s).</param>
 /// <param name="LastSeenVersion">The DeckHost version (without build metadata) last started: a newer one opens What's new once (null: none yet, a fresh install).</param>
 public sealed record AppSettingsData(
     bool StartMinimized = true,
@@ -49,7 +50,8 @@ public sealed record AppSettingsData(
     string? DesktopDeckDevice = null,
     bool TrayNoticeShown = false,
     bool CoachMarksShown = false,
-    string? LastSeenVersion = null)
+    string? LastSeenVersion = null,
+    double HoverOpenSeconds = 3)
 {
     public bool KeepsRunningInTray => CloseToTray ?? !OperatingSystem.IsLinux();
 }

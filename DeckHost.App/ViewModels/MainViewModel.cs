@@ -2380,6 +2380,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings
     {
         controlItem.AssignedBinding = binding;
         controlItem.UnavailableBinding = binding is null ? SelectedProfile?.GetModel(controlItem.Id) : null;
+        controlItem.IsCut = IsCutSource(SelectedProfile, controlItem.Id);
         OnPropertyChanged(nameof(ShowEmptyDeckHint));
 
         if (SelectedControl == controlItem)
