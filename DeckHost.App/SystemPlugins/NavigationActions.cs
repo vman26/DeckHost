@@ -118,6 +118,8 @@ internal sealed class FolderAction() : DeckActionBase(
 
     public override bool CanBeMultiActionStep => false;
 
+    public override bool CanBeWorkflowStep => false;
+
     protected override void Run(ActionContext context)
     {
         if (context.Settings.Get(FolderIdKey) is { Length: > 0 } folderId)
@@ -148,6 +150,8 @@ internal sealed class FolderBackAction() : DeckActionBase(
     public const string ActionId = "builtin.folder-back";
 
     public override bool CanBeMultiActionStep => false;
+
+    public override bool CanBeWorkflowStep => false;
 
     protected override void Run(ActionContext context) => context.Host.CloseFolder(context.DeviceId);
 

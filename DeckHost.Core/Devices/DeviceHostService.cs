@@ -1611,8 +1611,9 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         foreach (var control in device.Controls)
         {
             if (string.Equals(control.DisplayControlId, display.Id, StringComparison.OrdinalIgnoreCase) &&
-                FindBinding(profile, control.Id) is { Appearance.ShowOnLinkedDisplay: true } binding)
+                FindBinding(profile, control.Id) is { Appearance.ShowOnLinkedDisplay: true } found)
             {
+                var binding = WorkflowDisplay.ForDrawing(found);
                 var above = control.Bounds.Y + (control.Bounds.Height / 2) < display.Bounds.Y + (display.Bounds.Height / 2);
                 return new LinkedBinding(control.Id, binding, _actionRouter.FindAction(binding.Action), StripAtTop: above);
             }
@@ -1866,7 +1867,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 continue;
             }
 
-            var binding = FindBinding(profile, control.Id);
+            var binding = FindBinding(profile, control.Id) is { } found ? WorkflowDisplay.ForDrawing(found) : null;
             var action = binding is null ? null : _actionRouter.FindAction(binding.Action);
             var linked = FindLinkedBinding(entry.Device, profile, control);
             var renderer = GetRenderer(control.RenderWidth, control.RenderHeight);
@@ -2390,7 +2391,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
 
             foreach (var binding in profile.Bindings)
             {
-                var interval = _actionRouter.FindAction(binding.Action)?.RefreshInterval;
+                var interval = _actionRouter.FindAction(WorkflowDisplay.ForDrawing(binding).Action)?.RefreshInterval;
                 if (_drawingResources.IsAnimated(binding.Appearance.ImagePath))
                 {
                     interval = interval is null || interval > AnimationInterval ? AnimationInterval : interval;

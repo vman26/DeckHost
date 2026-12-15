@@ -162,6 +162,10 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Changed
 
+- **Turn into a workflow** is offered for every action that can be in a workflow, also Counter, Timer, Clock, System Info and
+  Volume Knob. The workflow does what the action did (a Counter still counts presses and turns and resets when held) and the
+  control keeps showing the action. In the workflow editor an action node can **Run the action as a long press** and be
+  **shown on the control**.
 - A Stream Deck plugin's log no longer starts empty when DeckHost restarts the plugin after a crash: the run
   before is kept as `<plugin id>.previous.log`, and each run starts with a line saying when it started.
 
@@ -200,6 +204,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 - Dragging a control into a full folder (or onto a page with no free key) no longer puts it on a knob or touch zone where
   it seemed to vanish: it stays where it was and a message says the folder is full. Controls only land on the same kind of control.
+- N4 Pro touch zones now report a release after each tap, so **Released** triggers, Key Logic and workflow double presses
+  and Stream Deck key actions (keyUp) work there. The touch screen itself only reports the end of a tap, so it has no long press.
 - Releasing a Folder, Back or Page key no longer reaches the action that the new layout has under it. Stream Deck plugins
   such as Audio Mixer got a key release without a press there, so its Application Placeholder in a folder selected itself
   as soon as the folder opened.

@@ -18,6 +18,8 @@ internal sealed class MultiActionAction() : DeckActionBase(
 {
     public override bool CanBeMultiActionStep => false;
 
+    public override bool CanBeWorkflowStep => false;
+
     protected override string? Icon(IRenderContext context) => Icons.Stack;
 
     protected override (uint From, uint To) TileColors => Palette.Multi;
@@ -38,6 +40,8 @@ internal sealed class MultiActionSwitchAction() : DeckActionBase(
     private const string SecondTitleKey = "title2";
 
     public override bool CanBeMultiActionStep => false;
+
+    public override bool CanBeWorkflowStep => false;
 
     protected override IReadOnlyList<ActionSettingDefinition> OwnSettings { get; } =
     [
@@ -72,6 +76,8 @@ internal sealed class KeyLogicAction() : DeckActionBase(
 {
     public override bool CanBeMultiActionStep => false;
 
+    public override bool CanBeWorkflowStep => false;
+
     protected override string? Icon(IRenderContext context) => Icons.KeyLogic;
 
     protected override (uint From, uint To) TileColors => Palette.Multi;
@@ -88,6 +94,8 @@ internal sealed class WorkflowAction() : DeckActionBase(
     public const string ActionId = "builtin.workflow";
 
     public override bool CanBeMultiActionStep => false;
+
+    public override bool CanBeWorkflowStep => false;
 
     protected override string? Icon(IRenderContext context) => Icons.Workflow;
 
@@ -142,6 +150,8 @@ internal sealed class DisplayContentAction() : DeckActionBase(
     public override bool ShowInPalette => false;
 
     public override bool CanBeMultiActionStep => false;
+
+    public override bool CanBeWorkflowStep => false;
 
     public override bool ShowsAppearanceOnly => true;
 
@@ -298,6 +308,8 @@ internal sealed class CounterAction() : DeckActionBase(
     ];
 
     public override bool CanBeMultiActionStep => false;
+
+    protected override InputCapabilities ReactsTo => InputCapabilities.Press | InputCapabilities.LongPress | InputCapabilities.Rotate | InputCapabilities.Swipe;
 
     protected override void Run(ActionContext context)
     {

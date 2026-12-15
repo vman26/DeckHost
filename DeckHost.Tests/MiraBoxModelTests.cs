@@ -444,6 +444,45 @@ public class MiraBoxModelTests
     }
 
     [Test]
+    public void ReleasesWithPress_N4ProTouchZone_IsTrueBecauseItOnlyReportsTheEndOfATap()
+    {
+        // Arrange
+        var model = MiraBoxModels.N4Pro;
+
+        // Act
+        var releasesWithPress = model.ReleasesWithPress(FirstTouchZone);
+
+        // Assert
+        Assert.That(releasesWithPress, Is.True);
+    }
+
+    [Test]
+    public void ReleasesWithPress_N4ProKey_IsFalse()
+    {
+        // Arrange
+        var model = MiraBoxModels.N4Pro;
+
+        // Act
+        var releasesWithPress = model.ReleasesWithPress("key.0");
+
+        // Assert
+        Assert.That(releasesWithPress, Is.False);
+    }
+
+    [Test]
+    public void Describe_N4ProTouchZone_HasAReleaseButNoLongPress()
+    {
+        // Arrange
+        var device = N4Pro();
+
+        // Act
+        var inputs = device.FindControl(FirstTouchZone)!.Inputs;
+
+        // Assert
+        Assert.That(inputs, Is.EqualTo(InputCapabilities.Press | InputCapabilities.Release));
+    }
+
+    [Test]
     public void Inputs_293sSecondScreenTile_AreNone()
     {
         // Arrange

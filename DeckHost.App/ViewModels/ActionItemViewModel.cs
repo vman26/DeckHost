@@ -77,6 +77,14 @@ public class ActionItemViewModel : ViewModelBase
 
     public bool CanBeMultiActionStep => Action.CanBeMultiActionStep && !IsMultiActionScaffold && !IsDisplayContentAction;
 
+    /// <summary>Whether the action can be a workflow node: every step action, and DeckHost's readouts (Counter, Clock, Timer…).</summary>
+    public bool CanBeWorkflowStep => (Action is SystemPlugins.DeckActionBase own ? own.CanBeWorkflowStep : Action.CanBeMultiActionStep) &&
+                                     !IsMultiActionScaffold && !IsDisplayContentAction;
+
+    /// <summary>How the action reacts on a control, as workflow triggers (see <see cref="SystemPlugins.DeckActionBase.WorkflowEntries"/>); a plugin's action runs on a press.</summary>
+    public IReadOnlyList<Core.Workflows.WorkflowEntry> WorkflowEntries(ActionSettings settings, InputCapabilities controlInputs) =>
+        Action is SystemPlugins.DeckActionBase own ? own.WorkflowEntries(settings, controlInputs) : [new(WorkflowTriggers.Down)];
+
     public string Summary => Description ?? $"{InputsLabel} / {OutputsLabel}";
 
     private bool _isCompatible = true;

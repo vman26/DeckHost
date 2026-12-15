@@ -788,11 +788,15 @@
   DeckHost.Contracts.Models.WorkflowKeys.Operation : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Retries : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.RetryDelay : System.String const
+  DeckHost.Contracts.Models.WorkflowKeys.RunAs : System.String const
+  DeckHost.Contracts.Models.WorkflowKeys.RunAsLongPress : System.String const
+  DeckHost.Contracts.Models.WorkflowKeys.RunAsPress : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Scope : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.ScopeControl : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.ScopeGlobal : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.ScopeProfile : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Set : System.String const
+  DeckHost.Contracts.Models.WorkflowKeys.ShowOnControl : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Subtract : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Times : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.To : System.String const

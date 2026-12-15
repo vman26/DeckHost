@@ -63,6 +63,66 @@ internal abstract class DeckActionBase(
 
     public virtual bool CanBeMultiActionStep => true;
 
+    /// <summary>
+    /// Whether the action can be a node of a workflow (and so turn into one). Wider than
+    /// <see cref="CanBeMultiActionStep"/>: a readout such as Counter or Clock keeps its state per
+    /// control, which a workflow on that control shares, and the control can show it.
+    /// </summary>
+    public virtual bool CanBeWorkflowStep => true;
+
+    /// <summary>The inputs the action does something with (a Counter takes presses, holds, turns and swipes).</summary>
+    protected virtual InputCapabilities ReactsTo => requiredInputs;
+
+    /// <summary>
+    /// How the action reacts on a control with <paramref name="controlInputs"/>, as workflow
+    /// triggers: what "Turn into a workflow" makes, so the workflow does the same. An action with
+    /// a "Run when" setting gets that one trigger; others one per input they react to.
+    /// </summary>
+    public IReadOnlyList<Core.Workflows.WorkflowEntry> WorkflowEntries(ActionSettings settings, InputCapabilities controlInputs)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (UsesTrigger)
+        {
+            return [settings.Get(TriggerKey, "press") switch
+            {
+                "release" => new(WorkflowTriggers.Up),
+                "longpress" => new(WorkflowTriggers.Hold, AsLongPress: true),
+                "rotate-left" => new(WorkflowTriggers.RotateLeft),
+                "rotate-right" => new(WorkflowTriggers.RotateRight),
+                "swipe-left" => new(WorkflowTriggers.SwipeLeft),
+                "swipe-right" => new(WorkflowTriggers.SwipeRight),
+                _ => new Core.Workflows.WorkflowEntry(WorkflowTriggers.Down),
+            }];
+        }
+
+        var inputs = ReactsTo & controlInputs;
+        var entries = new List<Core.Workflows.WorkflowEntry>();
+        if (inputs.HasFlag(InputCapabilities.Press))
+        {
+            entries.Add(new(WorkflowTriggers.Down));
+        }
+
+        if (inputs.HasFlag(InputCapabilities.LongPress))
+        {
+            entries.Add(new(WorkflowTriggers.Hold, AsLongPress: true));
+        }
+
+        if (inputs.HasFlag(InputCapabilities.Rotate))
+        {
+            entries.Add(new(WorkflowTriggers.RotateLeft));
+            entries.Add(new(WorkflowTriggers.RotateRight));
+        }
+
+        if (inputs.HasFlag(InputCapabilities.Swipe))
+        {
+            entries.Add(new(WorkflowTriggers.SwipeLeft));
+            entries.Add(new(WorkflowTriggers.SwipeRight));
+        }
+
+        // A readout that takes no input (a clock) still gets a trigger to build on.
+        return entries.Count == 0 ? [new(WorkflowTriggers.Down)] : entries;
+    }
+
     public virtual TimeSpan? RefreshInterval => null;
 
     public virtual bool ShowsAppearanceOnly => false;

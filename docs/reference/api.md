@@ -1136,11 +1136,15 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `const string Operation` | If: the comparison; Set variable: the operation. |
 | `const string Retries` | Action: how many more times to try when it did not run (0 to `MaxRetries`). |
 | `const string RetryDelay` | Action: the wait between tries, in milliseconds. |
+| `const string RunAs` | Action: how the action is run, `RunAsPress` (the default) or `RunAsLongPress`. |
+| `const string RunAsLongPress` | The action gets a long press and a release, as when the key is held (a Counter or Timer resets). |
+| `const string RunAsPress` | The action gets a press and a release (turns and swipes pass as they happened). |
 | `const string Scope` | Set variable, If, Repeat and the "variable changes" trigger: whose variable it is (`ScopeGlobal`, `ScopeProfile` or `ScopeControl`). |
 | `const string ScopeControl` | Only this control's workflow. |
 | `const string ScopeGlobal` | Shared by every workflow (the default). |
 | `const string ScopeProfile` | Shared by the workflows of the same profile only. |
 | `const string Set` |  |
+| `const string ShowOnControl` | Action: "true" when the control shows this action (its readout, its picture) instead of the workflow's own tile. The first such node counts. |
 | `const string Subtract` |  |
 | `const string Times` | Repeat (`ModeVariable`): the variable that holds the number of rounds. |
 | `const string To` |  |

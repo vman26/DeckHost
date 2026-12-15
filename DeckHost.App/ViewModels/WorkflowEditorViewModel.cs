@@ -80,7 +80,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
         _actionsByKey = all.GroupBy(static action => action.Key, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(static group => group.Key, static group => group.First(), StringComparer.OrdinalIgnoreCase);
         AvailableActions = [.. all
-            .Where(action => action.CanBeMultiActionStep && action.ShowInPalette && action.FitsControl(control))
+            .Where(action => action.CanBeWorkflowStep && action.ShowInPalette && action.FitsControl(control))
             .OrderBy(static action => action.PluginName)
             .ThenBy(static action => action.Name)];
         RefreshActionGroups();
@@ -655,7 +655,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
     public WorkflowNode? AddAction(ActionItemViewModel action, double? x = null, double? y = null, WorkflowLink? into = null)
     {
         ArgumentNullException.ThrowIfNull(action);
-        if (!action.CanBeMultiActionStep)
+        if (!action.CanBeWorkflowStep)
         {
             Status = $"{action.Name} can't be part of a workflow.";
             return null;

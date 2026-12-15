@@ -396,9 +396,9 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     /// <summary>A visual workflow: its editor opens as a page.</summary>
     public bool IsWorkflow => _original?.ActionKind == ProfileActionKind.Workflow;
 
-    /// <summary>Steps or a plain action that can become a workflow doing the same.</summary>
+    /// <summary>Steps or a plain action that can become a workflow doing the same (every action that can be a workflow node).</summary>
     public bool CanConvertToWorkflow => _original is not null && !IsWorkflow && _primaryAction is { IsDisplayContentAction: false } &&
-                                        (IsMultiAction || _primaryAction.CanBeMultiActionStep);
+                                        (IsMultiAction || _primaryAction.CanBeWorkflowStep);
 
     /// <summary>The workflow in a line: what starts it and how many nodes it has.</summary>
     public string WorkflowSummary

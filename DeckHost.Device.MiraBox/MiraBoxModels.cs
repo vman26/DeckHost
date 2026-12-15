@@ -295,13 +295,15 @@ internal static class MiraBoxModels
         for (var index = 0; index < ZoneCount; index++)
         {
             var sdkId = 1 + index;
-            controls.Add(new MiraBoxControl($"{TouchPrefix}{index}", $"Touch {index + 1}", ControlType.TouchSurface, new Rect(Margin + (index * (zoneWidth + ZoneGap)), StripTop, zoneWidth, zoneHeight), InputCapabilities.Press)
+            controls.Add(new MiraBoxControl($"{TouchPrefix}{index}", $"Touch {index + 1}", ControlType.TouchSurface, new Rect(Margin + (index * (zoneWidth + ZoneGap)), StripTop, zoneWidth, zoneHeight), InputCapabilities.Press | InputCapabilities.Release)
             {
                 ImageKeyId = sdkId,
                 Screen = MiraBoxScreen.Second,
 
-                // Touch zones only report the end of a tap; it counts as a press.
+                // Touch zones only report the end of a tap (no touch-down, so no long press): it
+                // counts as a press, and the plugin reports the release right after it.
                 Events = [new(MiraBoxEventType.KeyRelease, sdkId, InputCapabilities.Press, 1)],
+                TapOnly = true,
             });
         }
 
