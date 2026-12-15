@@ -331,7 +331,7 @@ public sealed class StreamDeckTests : IDisposable
     }
 
     /// <summary>Installs a Node plugin made from <paramref name="script"/>, puts its action on key.0 and starts the host.</summary>
-    private async Task<RunningPlugin> StartNodePluginAsync(string script, StreamDeckRuntime runtime, PluginCatalog catalog)
+    private async Task<RunningPlugin> StartNodePluginAsync(string script, StreamDeckRuntime runtime, PluginCatalog catalog, params string[] controlIds)
     {
         var plugin = new FakeDevicePlugin();
         runtime.DevicesProvider = () => plugin.Devices;
@@ -339,7 +339,10 @@ public sealed class StreamDeckTests : IDisposable
         var store = new VariableStore();
         var host = new DeviceHostService([plugin], catalog.EnabledApplicationPlugins, store);
         var reference = new ActionReference(PluginUuid, "Test", ActionUuid, "Test action", InputCapabilities.None, OutputCapabilities.None);
-        host.SetProfiles([new DeviceProfile("p1", "P", FakeDevicePlugin.DeviceId, [new ControlBinding(KeyId, ProfileActionKind.Single, reference, new ControlAppearance(), [])])]);
+        var bindings = (controlIds.Length == 0 ? [KeyId] : controlIds)
+            .Select(controlId => new ControlBinding(controlId, ProfileActionKind.Single, reference, new ControlAppearance(), []))
+            .ToList();
+        host.SetProfiles([new DeviceProfile("p1", "P", FakeDevicePlugin.DeviceId, bindings)]);
         await host.StartAsync(CancellationToken.None);
         var action = catalog.EnabledApplicationPlugins.Single(candidate => candidate.Id == PluginUuid).Actions.Single();
         return new RunningPlugin(runtime, catalog, host, store, action);
@@ -362,6 +365,45 @@ public sealed class StreamDeckTests : IDisposable
 
         // Assert
         Assert.That(await WaitForTitleAsync(running.Action, HelloTitle), Is.True, "willAppear → setTitle: " + string.Join(" | ", logs));
+    }
+
+    private const string SlowAppearScript = """
+        const args = process.argv.slice(2);
+        const value = name => args[args.indexOf(name) + 1];
+        const socket = new WebSocket(`ws://127.0.0.1:${value('-port')}`);
+        let busy = false;
+        let settled = 0;
+        const log = message => socket.send(JSON.stringify({ event: 'logMessage', payload: { message } }));
+        socket.onopen = () => socket.send(JSON.stringify({ event: value('-registerEvent'), uuid: value('-pluginUUID') }));
+        socket.onmessage = message => {
+          const data = JSON.parse(message.data);
+          if (data.event !== 'willAppear') return;
+          if (busy) log('overlap');
+          busy = true;
+          setTimeout(() => { busy = false; settled++; log(`settled ${settled}`); }, 50);
+        };
+        """;
+
+    [Test]
+    public async Task WillAppear_SeveralKeysAtOnce_ReachThePluginOneAfterAnother()
+    {
+        // Arrange
+        Assume.That(NodeJs.IsAvailable, "Node.js isn't installed on this machine; the protocol can't be exercised end to end");
+        var logs = new List<string>();
+        using var runtime = NewRuntime((_, message) => { lock (logs) { logs.Add(message); } });
+        using var catalog = NewCatalog(runtime);
+
+        // Act
+        await using var running = await StartNodePluginAsync(SlowAppearScript, runtime, catalog, "key.0", "key.1", "key.2");
+        for (var attempt = 0; attempt < 100 && !logs.ToList().Any(line => line.EndsWith("settled 3", StringComparison.Ordinal)); attempt++)
+        {
+            await Task.Delay(100);
+        }
+
+        // Assert
+        var seen = logs.ToList();
+        Assert.That(seen.Any(line => line.EndsWith("settled 3", StringComparison.Ordinal)), Is.True, string.Join(" | ", seen));
+        Assert.That(seen.Any(line => line.EndsWith("overlap", StringComparison.Ordinal)), Is.False, string.Join(" | ", seen));
     }
 
     [Test]
@@ -526,6 +568,169 @@ public sealed class StreamDeckTests : IDisposable
 
         // Assert
         Assert.That(controller, Is.EqualTo("Encoder"));
+    }
+
+    [TestCase("key.3")]
+    [TestCase("touch.1")]
+    public void ControllerFor_ADialOnlyActionOffAKnob_StaysADial(string controlId)
+    {
+        // Arrange
+        var dial = ActionFor("Encoder");
+
+        // Act
+        var controller = dial.ControllerFor(controlId);
+
+        // Assert
+        Assert.That(controller, Is.EqualTo("Encoder"));
+    }
+
+    [Test]
+    public void ControllerFor_AKeyOnlyActionOnAKnob_IsAKey()
+    {
+        // Arrange
+        var key = ActionFor("Keypad");
+
+        // Act
+        var controller = key.ControllerFor("encoder.0");
+
+        // Assert
+        Assert.That(controller, Is.EqualTo("Keypad"));
+    }
+
+    [Test]
+    public void ControllerFor_AnActionWithBothOnAKnob_IsADial()
+    {
+        // Arrange
+        var both = ActionFor("Keypad", "Encoder");
+
+        // Act
+        var controller = both.ControllerFor("encoder.2");
+
+        // Assert
+        Assert.That(controller, Is.EqualTo("Encoder"));
+    }
+
+    [Test]
+    public void ControllerFor_AnInformationDisplayActionOnATouchZone_KeepsItsOwnController()
+    {
+        // Arrange
+        const string information = "Information";
+        var display = ActionFor(information);
+
+        // Act
+        var controller = display.ControllerFor("touch.0");
+
+        // Assert
+        Assert.That(controller, Is.EqualTo(information));
+    }
+
+    [TestCase("Encoder")]
+    [TestCase("Information")]
+    [TestCase("Keypad")]
+    public void RequiredInputsAndOutputs_AnyController_FitEveryControl(string controller)
+    {
+        // Arrange
+        var manifest = ActionFor(controller);
+        var action = new StreamDeckAction(null!, null!, manifest);
+
+        // Act
+        var needs = (action.RequiredInputs, action.RequiredOutputs);
+
+        // Assert
+        Assert.That(needs, Is.EqualTo((InputCapabilities.None, OutputCapabilities.None)));
+    }
+
+    private static readonly PhysicalControl KeyControl = new("key.0", "Key 1", ControlType.Key, new Rect(0, 0, 10, 10),
+        InputCapabilities.Press | InputCapabilities.Release, OutputCapabilities.ColorImage);
+
+    private static readonly PhysicalControl KnobControl = new("encoder.0", "Knob 1", ControlType.Encoder, new Rect(0, 0, 10, 10),
+        InputCapabilities.Press | InputCapabilities.Release | InputCapabilities.Rotate, OutputCapabilities.None) { DisplayControlId = "touch.0" };
+
+    [Test]
+    public void AdviceFor_ADialActionOnAKey_SaysItCantBeTurned()
+    {
+        // Arrange
+        var dial = ActionFor("Encoder");
+
+        // Act
+        var advice = dial.AdviceFor(KeyControl);
+
+        // Assert
+        Assert.That(advice, Does.Contain("can't be turned"));
+    }
+
+    [Test]
+    public void AdviceFor_AKeyActionOnAKnob_SaysTurningDoesNothing()
+    {
+        // Arrange
+        var key = ActionFor("Keypad");
+
+        // Act
+        var advice = key.AdviceFor(KnobControl);
+
+        // Assert
+        Assert.That(advice, Does.Contain("turning it does nothing"));
+    }
+
+    [Test]
+    public void AdviceFor_AnInformationActionOnAKnob_SaysItMayNotReact()
+    {
+        // Arrange
+        var display = ActionFor("Information");
+
+        // Act
+        var advice = display.AdviceFor(KnobControl);
+
+        // Assert
+        Assert.That(advice, Does.Contain("information display"));
+    }
+
+    [TestCase("Keypad", "key.0")]
+    [TestCase("Encoder", "encoder.0")]
+    public void AdviceFor_AnActionOnTheControlItWasMadeFor_IsNull(string controller, string controlId)
+    {
+        // Arrange
+        var action = ActionFor(controller);
+        var control = controlId == KeyControl.Id ? KeyControl : KnobControl;
+
+        // Act
+        var advice = action.AdviceFor(control);
+
+        // Assert
+        Assert.That(advice, Is.Null);
+    }
+
+    [Test]
+    public void AdviceFor_AControlWithoutAnyDisplay_SaysThePictureIsntShown()
+    {
+        // Arrange
+        var key = ActionFor("Keypad");
+        var button = KeyControl with { Id = "button.0", Outputs = OutputCapabilities.None };
+
+        // Act
+        var advice = key.AdviceFor(button);
+
+        // Assert
+        Assert.That(advice, Does.Contain("no display"));
+    }
+
+    [TestCase(248, 58, true)]
+    [TestCase(200, 100, false)]
+    [TestCase(144, 144, false)]
+    public void IsWidePicture_APicture_IsWideOnlyForAnInformationBarShape(int width, int height, bool expected)
+    {
+        // Arrange
+        using var runtime = NewRuntime();
+        using var bitmap = new SkiaSharp.SKBitmap(width, height);
+        using var image = SkiaSharp.SKImage.FromBitmap(bitmap);
+        using var encoded = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        var picture = encoded.ToArray();
+
+        // Act
+        var wide = runtime.IsWidePicture(picture);
+
+        // Assert
+        Assert.That(wide, Is.EqualTo(expected));
     }
 
     private static readonly TimeSpan CrashRestartDelay = TimeSpan.FromMilliseconds(50);

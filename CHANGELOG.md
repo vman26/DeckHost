@@ -28,6 +28,27 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - Keyboard and screen readers: Tab to the controls on the device and the actions in the list; Enter, Space, +/−, Delete and the
   arrow keys work on them, and screen readers read each control's name and action.
 - A **Device report** issue form and a tested-hardware table in the docs.
+- The welcome tour follows your devices live and says "Found your …" when one connects; it hides the N4 Pro entry nobody
+  plugged in, explains a missing Linux device rule or another app holding the device (with the exact commands to copy), and
+  offers **Open a deck on this screen**, **Use my phone** and **Try the simulator** when there is no device.
+- Three starter layouts (Media, Streaming, Work) with a preview; the starter goes on your plugged-in deck. The tour also imports
+  a Stream Deck profile and asks whether closing the window keeps DeckHost in the tray.
+- After importing a Stream Deck profile, DeckHost lists the plugins it uses that you don't have, with **Install** from the store.
+  Their keys keep the plugin's action and work by themselves once it's installed.
+- A control whose plugin is missing or turned off is marked on the device; selecting it offers **Install** (from the store),
+  **Turn it on** or **Remove**, and dropping another action replaces it.
+- Three short tips over the window after the tour (☰ → Show tips), and a hint on an empty layout.
+- The first time you close the window, DeckHost asks whether to keep running in the tray or quit.
+- **What's new** opens once after DeckHost updated, with that version's notes.
+- Plugin actions made for another device (a Stream Deck + dial, a Neo or StreamDock information display, a key) can go on
+  any key, touch zone or knob, and their pictures fit the control: shown whole when the shape is very different (no more
+  cut-off clocks on a touch zone). Customize → Display → **Picture fit** picks automatic, fill, whole or stretch, also for
+  your own image. When an action was made for another kind of control, the action list marks it with ⚠ and Customize says
+  what doesn't work there (a dial action on a key can't be turned). A wide plugin picture on a knob also shows in the knob's
+  strip when its touch zone has an action of its own.
+- Move controls between pages and into or out of folders: drag a control onto a page button, a Folder key, or the folder's
+  Back key or Back button (Ctrl copies). Cut, copy and paste controls with Ctrl+X, Ctrl+C, Ctrl+V or the right-click menu,
+  and remove one with Delete; a copy keeps all its settings, and a copied Folder key gets its own copy of the folder.
 
 - Device support is now plugins like the others: MiraBox, Elgato Stream Deck, Web Deck, generic USB devices and the device simulator
   ship as bundled plugins in the Plugin Manager (you can turn each off there), and device plugins from other developers can be
@@ -174,6 +195,15 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Fixed
 
+- Releasing a Folder, Back or Page key no longer reaches the action that the new layout has under it. Stream Deck plugins
+  such as Audio Mixer got a key release without a press there, so its Application Placeholder in a folder selected itself
+  as soon as the folder opened.
+- Stream Deck plugins that save their settings often no longer slow down: DeckHost skips saves that change nothing and
+  writes the rest together shortly after. Audio Mixer saved every key's settings once for each key that appeared, so a folder
+  full of its keys stayed blank or unresponsive for a while the first time it opened.
+- When several keys of a Stream Deck plugin appear at once (opening a folder or page), DeckHost now hands them to the
+  plugin one at a time and lets it settle in between. Audio Mixer drew icons from several threads at once otherwise, failed
+  and reset its settings, so its keys stayed unresponsive.
 - Stream Deck and OpenAction plugins no longer lose their saved settings when the plugin saves them while its
   settings page reads them: DeckHost could hand the plugin empty settings, so the Discord plugin forgot its Client ID
   and Secret right after Discord asked for access and asked again on every press. Settings files are now written

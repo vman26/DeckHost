@@ -72,6 +72,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             UpdatePreviewShown();
         };
         AppSettingsViewModel.Changed += settings => Avalonia.Threading.Dispatcher.UIThread.Post(() => ApplyDebugSetting(settings));
+        SizeChanged += (_, _) => PlaceCoachMark();
     }
 
     private MainViewModel? _workflowSource;
@@ -200,9 +201,11 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         {
             PageContent.Content = null;
             PageHost.IsVisible = false;
+            UpdateCoachLayer();
             return;
         }
 
+        UpdateCoachLayer();
         var (title, page) = _pages[^1];
         PageTitle.Text = title;
         PageContent.MaxWidth = page is IWidePage ? double.PositiveInfinity : 1100;
@@ -235,6 +238,21 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
+        // Esc answers the tray notice with its default (keep running) and ends the tips.
+        if (e.Key == Key.Escape && !e.Handled && TrayNotice.IsVisible)
+        {
+            e.Handled = true;
+            AnswerTrayNotice(keepRunning: true);
+            return;
+        }
+
+        if (e.Key == Key.Escape && !e.Handled && _coachMarks is not null && CoachLayer.IsVisible)
+        {
+            e.Handled = true;
+            _coachMarks.Skip();
+            return;
+        }
+
         // Esc leaves a page (unless something inside used it, like a hotkey recorder).
         if (e.Key == Key.Escape && !e.Handled && _pages.Count > 0)
         {
@@ -252,17 +270,49 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
-        // Ctrl+Z / Ctrl+Y (Cmd on macOS) undo and redo on the device, unless a text box or a page
-        // (the workflow editor has its own history) takes them.
+        // Ctrl+Z / Ctrl+Y (Cmd on macOS) undo and redo on the device, Ctrl+C/X/V and Delete work on
+        // the selected control, unless a text box or a page (the workflow editor has its own history) takes them.
         var command = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
-        if (e.Handled || _pages.Count > 0 || !e.KeyModifiers.HasFlag(command) || DataContext is not ViewModels.MainViewModel main ||
+        if (e.Handled || _pages.Count > 0 || DataContext is not ViewModels.MainViewModel main ||
             TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox)
         {
             return;
         }
 
+        // The clipboard keys belong to the device, not to a field of the editor below it.
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
+        var onDevice = focused?.FindAncestorOfType<ControlCustomizationView>(includeSelf: true) is null;
+        if (onDevice && e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None && main.SelectedControl is { HasAssignment: true } doomed)
+        {
+            e.Handled = true;
+            main.DeleteControl(doomed.Id);
+            return;
+        }
+
+        if (!e.KeyModifiers.HasFlag(command))
+        {
+            return;
+        }
+
         var redo = e.Key == Key.Y || (e.Key == Key.Z && e.KeyModifiers.HasFlag(KeyModifiers.Shift));
-        if (redo)
+        if (onDevice && main.SelectedControl is { } selected && e.Key is Key.C or Key.X or Key.V)
+        {
+            // Ctrl+C / Ctrl+X / Ctrl+V on the selected control (any page or folder).
+            e.Handled = true;
+            if (e.Key == Key.C)
+            {
+                main.CopyControl(selected.Id);
+            }
+            else if (e.Key == Key.X)
+            {
+                main.CutControl(selected.Id);
+            }
+            else
+            {
+                main.PasteToControl(selected.Id);
+            }
+        }
+        else if (redo)
         {
             e.Handled = true;
             main.Redo();
@@ -374,10 +424,13 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     public void OpenWelcome() =>
         OpenSingle("Welcome", () =>
         {
-            var welcome = new WelcomeViewModel(DataContext as MainViewModel, TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>(), TryResolve<UpdateViewModel>());
+            var welcome = new WelcomeViewModel(DataContext as MainViewModel, TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>(), TryResolve<UpdateViewModel>(), TryResolve<DeviceSettingsService>());
 
             // On top of the tour: Back returns to it.
             welcome.DeviceCreatorRequested += (_, _) => OpenDeviceCreator();
+            welcome.Finished += (_, _) => StartCoachMarks();
+            welcome.DesktopDeckRequested += (_, _) => OpenDesktopDeck_OnClick(null, new RoutedEventArgs());
+            welcome.SimulatorRequested += (_, _) => OpenSimulator_OnClick(null, new RoutedEventArgs());
             return new WelcomeView { DataContext = welcome };
         });
 
@@ -390,9 +443,154 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
         else if (WelcomeViewModel.ShouldShow())
         {
+            WhatsNewViewModel.MarkSeen();
             OpenWelcome();
         }
+        else if (WhatsNewViewModel.ShouldShow())
+        {
+            WhatsNewViewModel.MarkSeen();
+            OpenSingle("What's new", () => new WhatsNewView { DataContext = new WhatsNewViewModel() });
+        }
     }
+
+    // ---------------------------------------------------------------- tips (coach marks)
+
+    private CoachMarksViewModel? _coachMarks;
+
+    /// <summary>The tips over the window after the welcome tour, unless they were shown before.</summary>
+    public void StartCoachMarks()
+    {
+        if (!AppSettings.Load().CoachMarksShown)
+        {
+            ShowCoachMarks();
+        }
+    }
+
+    /// <summary>The tips over the window, from the first one (☰ → Show tips).</summary>
+    public void ShowCoachMarks()
+    {
+        if (_coachMarks is not null)
+        {
+            return;
+        }
+
+        var marks = new CoachMarksViewModel();
+        marks.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(CoachMarksViewModel.Index))
+            {
+                PlaceCoachMark();
+            }
+        };
+        marks.Finished += (_, _) =>
+        {
+            _coachMarks = null;
+            CoachLayer.IsVisible = false;
+            CoachCard.DataContext = null;
+            try
+            {
+                AppSettings.Save(AppSettings.Load() with { CoachMarksShown = true });
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            {
+            }
+        };
+        _coachMarks = marks;
+        CoachCard.DataContext = marks;
+
+        // After the page that started them (the welcome tour) has closed and the workspace is laid out.
+        Avalonia.Threading.Dispatcher.UIThread.Post(UpdateCoachLayer, Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    private void ShowCoachMarks_OnClick(object? sender, RoutedEventArgs e)
+    {
+        MenuButton.Flyout?.Hide();
+        GoHome();
+        ShowCoachMarks();
+    }
+
+    /// <summary>The tips point at the workspace, so they wait while a page covers it.</summary>
+    private void UpdateCoachLayer()
+    {
+        CoachLayer.IsVisible = _coachMarks is not null && _pages.Count == 0;
+        if (CoachLayer.IsVisible)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.Post(PlaceCoachMark, Avalonia.Threading.DispatcherPriority.Background);
+        }
+    }
+
+    /// <summary>The highlight around the current tip's part of the window, and its card next to it.</summary>
+    private void PlaceCoachMark()
+    {
+        if (_coachMarks is not { } marks || !CoachLayer.IsVisible)
+        {
+            return;
+        }
+
+        Control target = marks.Current.Target switch
+        {
+            CoachMarkTarget.Actions => ActionsArea,
+            CoachMarkTarget.Device => DeviceArea,
+            _ => PickersArea,
+        };
+        if (target.TranslatePoint(default, CoachLayer) is not { } origin)
+        {
+            return;
+        }
+
+        const double Gap = 12;
+        const double Inflate = 4;
+        var area = CoachLayer.Bounds.Size;
+        var rect = new Avalonia.Rect(origin, target.Bounds.Size).Inflate(Inflate).Intersect(new Avalonia.Rect(area));
+        Canvas.SetLeft(CoachHighlight, rect.X);
+        Canvas.SetTop(CoachHighlight, rect.Y);
+        CoachHighlight.Width = rect.Width;
+        CoachHighlight.Height = rect.Height;
+
+        CoachCard.Measure(Size.Infinity);
+        var place = CoachMarksViewModel.PlaceCard(rect, CoachCard.DesiredSize, area, Gap);
+        Canvas.SetLeft(CoachCard, place.X);
+        Canvas.SetTop(CoachCard, place.Y);
+    }
+
+    // ---------------------------------------------------------------- the first close to the tray
+
+    private Action<bool>? _trayNoticeAnswer;
+
+    /// <summary>
+    /// Says once that closing keeps DeckHost running in the tray, with Keep running and Quit
+    /// (<paramref name="answered"/> gets true for Keep running). The app hides or quits after it.
+    /// </summary>
+    public void AskTrayNotice(Action<bool> answered)
+    {
+        if (_trayNoticeAnswer is not null)
+        {
+            return;
+        }
+
+        _trayNoticeAnswer = answered;
+        TrayNoticeText.Text = TrayCloseNotice.Message;
+        TrayNotice.IsVisible = true;
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        Activate();
+        TrayNoticeKeep.Focus();
+    }
+
+    private void AnswerTrayNotice(bool keepRunning)
+    {
+        var answer = _trayNoticeAnswer;
+        _trayNoticeAnswer = null;
+        TrayNotice.IsVisible = false;
+        answer?.Invoke(keepRunning);
+    }
+
+    private void TrayNoticeKeep_OnClick(object? sender, RoutedEventArgs e) => AnswerTrayNotice(keepRunning: true);
+
+    private void TrayNoticeQuit_OnClick(object? sender, RoutedEventArgs e) => AnswerTrayNotice(keepRunning: false);
 
     private void OpenPluginManager_OnClick(object? sender, RoutedEventArgs e)
     {
@@ -700,6 +898,15 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         var fromControl = TryGetDraggedSourceControl(e, out var sourceId);
+        if (fromControl && TryGetDropLayout(e, vm, sourceId, out var layout))
+        {
+            // Onto a page button, a Folder key, a Back key or the Back button: to that page or folder.
+            e.DragEffects = vm.CanMoveToLayout(sourceId, layout)
+                ? IsCopyRequested(e) ? DragDropEffects.Copy : DragDropEffects.Move
+                : DragDropEffects.None;
+            return;
+        }
+
         if (!TryGetDropTargetControl(e, out var targetControl))
         {
             // An assignment dragged off its control can be dropped anywhere to remove it.
@@ -739,6 +946,16 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         var fromControl = TryGetDraggedSourceControl(e, out var sourceId);
+        if (fromControl && TryGetDropLayout(e, vm, sourceId, out var layout))
+        {
+            if (layout is not null && vm.CanMoveToLayout(sourceId, layout))
+            {
+                vm.MoveToLayout(sourceId, layout, copy: IsCopyRequested(e));
+            }
+
+            return;
+        }
+
         if (!TryGetDropTargetControl(e, out var targetControl))
         {
             if (fromControl)
@@ -760,6 +977,43 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         vm.AssignActionToControl(targetControl, action);
+    }
+
+    /// <summary>
+    /// Whether a control is dropped where it goes to another layout: a page button, the folder's Back
+    /// button, or another control that is a Folder key or a Back key. <paramref name="layout"/> is
+    /// that page or folder (null when there is none, e.g. a Back key outside a folder).
+    /// </summary>
+    private static bool TryGetDropLayout(DragEventArgs e, MainViewModel vm, string sourceId, out ProfileItemViewModel? layout)
+    {
+        layout = null;
+        if (e.Source is not Visual visual)
+        {
+            return false;
+        }
+
+        foreach (var ancestor in visual.GetSelfAndVisualAncestors())
+        {
+            switch (ancestor)
+            {
+                case Control { DataContext: PageTabViewModel tab }:
+                    layout = tab.Page;
+                    return true;
+                case Control { Name: "FolderBackButton" }:
+                    layout = vm.FolderParent;
+                    return true;
+                case Control { DataContext: ControlItemViewModel controlItem }:
+                    if (string.Equals(controlItem.Id, sourceId, StringComparison.OrdinalIgnoreCase) || vm.LayoutBehind(controlItem.Id) is not { } behind)
+                    {
+                        return false;
+                    }
+
+                    layout = behind;
+                    return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsCopyRequested(DragEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Control);
@@ -833,7 +1087,48 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
-        vm.RemoveAssignment(controlItem.Control);
+        vm.DeleteControl(controlItem.Id);
+    }
+
+    private void ControlCut_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && TryGetMenuControl(sender, out var controlItem))
+        {
+            vm.SelectControl(controlItem.Control);
+            vm.CutControl(controlItem.Id);
+        }
+    }
+
+    private void ControlCopy_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && TryGetMenuControl(sender, out var controlItem))
+        {
+            vm.SelectControl(controlItem.Control);
+            vm.CopyControl(controlItem.Id);
+        }
+    }
+
+    private void ControlPaste_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && TryGetMenuControl(sender, out var controlItem))
+        {
+            vm.PasteToControl(controlItem.Id);
+        }
+    }
+
+    /// <summary>Paste is only offered when something was cut or copied, and names it.</summary>
+    private void ControlMenu_OnOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || DataContext is not MainViewModel vm)
+        {
+            return;
+        }
+
+        foreach (var item in menu.Items.OfType<MenuItem>().Where(static item => item.Tag is "paste"))
+        {
+            item.IsEnabled = vm.CanPaste;
+            item.Header = vm.CanPaste ? $"Paste {vm.ClipboardName}" : "Paste";
+        }
     }
 
     private static bool TryGetDraggedAction(DragEventArgs e, out IDeckAction action)

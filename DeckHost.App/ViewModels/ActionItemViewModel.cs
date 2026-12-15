@@ -99,14 +99,54 @@ public class ActionItemViewModel : ViewModelBase
     /// <summary>The action list dims an action that doesn't fit the selected control.</summary>
     public double ListOpacity => _isCompatible ? 1 : 0.4;
 
-    /// <summary>The summary, and why the action doesn't fit the selected control when it doesn't.</summary>
-    public string ListToolTip => _isCompatible || _incompatibleReason is null ? Summary : $"{Summary}\n{_incompatibleReason}";
+    /// <summary>The summary, and why the action doesn't fit the selected control when it doesn't (or what it can't do there).</summary>
+    public string ListToolTip =>
+        !_isCompatible && _incompatibleReason is not null ? $"{Summary}\n{_incompatibleReason}"
+        : _placementAdvice is not null ? $"{Summary}\n⚠ {_placementAdvice}"
+        : Summary;
+
+    private string? _placementAdvice;
+
+    /// <summary>What the action can't do on the selected control although it fits (a dial action on a key); null when nothing.</summary>
+    public string? PlacementAdvice
+    {
+        get => _placementAdvice;
+        private set
+        {
+            if (SetProperty(ref _placementAdvice, value))
+            {
+                OnPropertyChanged(nameof(HasPlacementAdvice));
+            }
+        }
+    }
+
+    /// <summary>The action list marks an action with ⚠ when it works only partly on the selected control.</summary>
+    public bool HasPlacementAdvice => _placementAdvice is not null;
+
+    /// <summary>What <see cref="Action"/> gives up on <paramref name="control"/>, when it says (<see cref="DeckHost.Core.Plugins.IPlacementAdvice"/>).</summary>
+    public string? AdviceFor(PhysicalControl? control)
+    {
+        if (control is null || Action is not DeckHost.Core.Plugins.IPlacementAdvice advice)
+        {
+            return null;
+        }
+
+        try
+        {
+            return advice.AdviceFor(control);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>Works out whether the action fits <paramref name="control"/> (null: nothing selected, everything fits).</summary>
     public void UpdateFit(PhysicalControl? control)
     {
         _incompatibleReason = control is null || FitsControl(control) ? null : WhyNotOn(control);
         IsCompatible = _incompatibleReason is null;
+        PlacementAdvice = IsCompatible ? AdviceFor(control) : null;
         OnPropertyChanged(nameof(ListToolTip));
     }
 

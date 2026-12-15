@@ -2438,6 +2438,12 @@ product and are kept as it grows.
 - **Linked displays:** a control without a screen (a knob) can use another control's screen (its
   touch zone): the knob's action fills the zone or shares it as a strip, and a tap on the zone
   presses the knob.
+- **Plugin actions on any control:** an installed Stream Deck or StreamDock action goes on any
+  key, touch zone or knob, whichever device it was made for (a Stream Deck + dial action, a Neo or
+  StreamDock information-display action); the plugin is told the controller that fits, and its
+  pictures are fitted to the control's shape (Customize → Picture fit: automatic, fill, whole,
+  stretch). Where the action was made for another kind of control, the action list and Customize
+  say what doesn't work there.
 - **Screen backdrop:** devices with one screen behind all keys get the profile's background color
   there.
 - **Firmware API:** device plugins can report firmware and, with the maker's protocol, install it;
@@ -2472,7 +2478,13 @@ product and are kept as it grows.
   right, and swipe.
 - **Key Logic:** press, double press and hold on one key; **Multi Action Switch** for toggles.
 - **Undo and redo** with merged quick edits; **drag a control onto another** to move, swap or copy.
-- **Welcome tour** and a **debug panel**.
+- **Welcome tour** and a **debug panel**. The tour follows devices live, explains a missing Linux
+  device rule or an app holding the device (`Platform/DeviceSetupHelp`), offers the desktop deck, the
+  phone and the simulator without a device, and has three starter layouts with a preview
+  (`StarterLayouts`). Tips over the window after it (`CoachMarksViewModel`), a hint on an empty
+  layout, a one-time tray question on the first close (`TrayCloseNotice`), **What's new** after an
+  update (`WhatsNewViewModel`, the embedded changelog) and the plugins a Stream Deck import needs
+  (`MissingPluginsViewModel`).
 - **Keyboard and screen readers:** the device canvas and the action list are focusable and named;
   Enter, Space, +/−, Delete and arrow keys work on controls (`CanvasNavigation`), and icon buttons
   take their tooltip as their accessible name (`AccessibleNames`, guarded by `AccessibilityTests`).

@@ -4,7 +4,7 @@ namespace DeckHost.Contracts.Models;
 /// Visual appearance of a control, drawn under the action's own content.
 /// </summary>
 /// <param name="Text">Label text; replaces the action's own title.</param>
-/// <param name="ImagePath">PNG, JPG, WebP or (animated) GIF, scaled to cover the control.</param>
+/// <param name="ImagePath">PNG, JPG, WebP or (animated) GIF, fitted to the control as <see cref="ImageFit"/> says.</param>
 /// <param name="RgbFeedback">LED feedback for controls with a light.</param>
 /// <param name="BackgroundColor">Solid fill (#RRGGBB) drawn over the profile background.</param>
 /// <param name="TextStyle">Color, font and alignment of the label (see <see cref="Interfaces.IRenderContext.DrawLabel"/>).</param>
@@ -39,6 +39,29 @@ public sealed record ControlAppearance(
 
     /// <summary>How the tile looks when <see cref="ShowTile"/> is on; null for the action's own colors and corners.</summary>
     public TileStyle? Tile { get; init; }
+
+    /// <summary>
+    /// How pictures (<see cref="ImagePath"/> and the images an action draws, such as a Stream Deck
+    /// plugin's key image) are fitted to the control: one of <see cref="ImageFits"/>. Null is
+    /// <see cref="ImageFits.Auto"/>. An init property, so the constructor stays binary-compatible.
+    /// </summary>
+    public string? ImageFit { get; init; }
+}
+
+/// <summary>The ways a picture can be fitted to a control (<see cref="ControlAppearance.ImageFit"/>).</summary>
+public static class ImageFits
+{
+    /// <summary>Fill when the picture has about the control's shape, else show it whole.</summary>
+    public const string Auto = "auto";
+
+    /// <summary>Fill the control, cutting off what sticks out.</summary>
+    public const string Fill = "fill";
+
+    /// <summary>Show the whole picture, with empty space beside or above it.</summary>
+    public const string Fit = "fit";
+
+    /// <summary>Stretch the picture to the control's shape.</summary>
+    public const string Stretch = "stretch";
 }
 
 /// <summary>

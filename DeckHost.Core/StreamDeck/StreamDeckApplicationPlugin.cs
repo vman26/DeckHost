@@ -28,8 +28,10 @@ public sealed class StreamDeckApplicationPlugin : IApplicationPlugin
     public IReadOnlyCollection<IDeckAction> Actions { get; }
 }
 
-internal sealed class StreamDeckAction(StreamDeckRuntime runtime, StreamDeckManifest manifest, StreamDeckActionManifest action) : IDeckAction
+internal sealed class StreamDeckAction(StreamDeckRuntime runtime, StreamDeckManifest manifest, StreamDeckActionManifest action) : IDeckAction, Plugins.IPlacementAdvice
 {
+    public string? AdviceFor(PhysicalControl control) => action.AdviceFor(control);
+
     /// <summary>The action's icon from its manifest (Icon, without extension, @2x preferred).</summary>
     public string? ListIcon => manifest.ResolveImage(action.Icon);
 
@@ -39,10 +41,13 @@ internal sealed class StreamDeckAction(StreamDeckRuntime runtime, StreamDeckMani
 
     public string? Description => string.IsNullOrWhiteSpace(action.Tooltip) ? "Stream Deck plugin action." : action.Tooltip;
 
-    // Keypad actions go on anything with a display; dial-only actions need a knob.
-    public InputCapabilities RequiredInputs => action.SupportsKeypad ? InputCapabilities.None : InputCapabilities.Rotate;
+    // Any action goes on any control, whatever device its plugin was made for (a Stream Deck key, a
+    // Stream Deck + dial, a StreamDock information display): the runtime tells the plugin the controller
+    // that fits the control best (StreamDeckActionManifest.ControllerFor) and the host fits its pictures
+    // to the control's shape (ControlAppearance.ImageFit).
+    public InputCapabilities RequiredInputs => InputCapabilities.None;
 
-    public OutputCapabilities RequiredOutputs => action.SupportsKeypad && !action.SupportsEncoder ? OutputCapabilities.ColorImage : OutputCapabilities.None;
+    public OutputCapabilities RequiredOutputs => OutputCapabilities.None;
 
     public bool CanBeMultiActionStep => action.SupportedInMultiActions && action.SupportsKeypad;
 

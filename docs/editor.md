@@ -8,6 +8,8 @@ The main window is laid out like the Stream Deck app: the device at the top, the
 
 - **Drag** an action from the list onto a control. A control that already has one gets the new action; a Multi Action or workflow gets it added.
 - **Drag a control onto another** to move its whole setup; the two swap when the other one is taken. Hold **Ctrl** to copy.
+- **Drag a control onto a page button** (under the device) to move it to that page, **onto a Folder key** to move it into the folder, and **onto the folder's Back key or Back button** to move it out again. It lands on the same key there, or the first free one. Hold **Ctrl** to copy instead.
+- **Cut, copy and paste** a control with Ctrl+X, Ctrl+C and Ctrl+V (⌘ on macOS) or by right-clicking it; paste on any control, on another page or in a folder. A copy keeps all its settings; a copied Folder key gets a copy of its folder, a cut one takes its folder along. **Delete** (or right-click → Delete) removes a control's action.
 - **Drag a control off the device** to remove its action.
 - **Double-click** a control to try it. The real action runs.
 
