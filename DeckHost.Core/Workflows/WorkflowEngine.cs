@@ -405,7 +405,7 @@ public sealed class WorkflowEngine
         }
 
         var settings = node.EffectiveSettings;
-        var ran = node.Action is { } action && Pulse(run, action);
+        var ran = node.Action is { } action && Pulse(run, action, settings.Get(WorkflowKeys.RunAs, WorkflowKeys.RunAsPress) == WorkflowKeys.RunAsLongPress);
         var retries = Math.Clamp(settings.GetInt(WorkflowKeys.Retries, 0), 0, WorkflowKeys.MaxRetries);
         if (!ran && node.Action is { } failed && attempt <= retries && Scheduler is { } schedule)
         {
@@ -486,15 +486,16 @@ public sealed class WorkflowEngine
     /// Runs an action for the run's input: turning and swiping as they happened, anything else as a
     /// press and release of the control (like a Multi Action step).
     /// </summary>
-    private bool Pulse(Run run, ActionReference action)
+    private bool Pulse(Run run, ActionReference action, bool asLongPress)
     {
         var input = run.Input;
-        if (input.EventType is InputCapabilities.Rotate or InputCapabilities.Swipe)
+        if (input.EventType is InputCapabilities.Rotate or InputCapabilities.Swipe && !asLongPress)
         {
             return _dispatch(action, input, run.Host, run.ProfileId);
         }
 
-        var ran = _dispatch(action, input with { EventType = InputCapabilities.Press, Value = 1 }, run.Host, run.ProfileId);
+        // A long press goes to the action like a held key: LongPress, then the release.
+        var ran = _dispatch(action, input with { EventType = asLongPress ? InputCapabilities.LongPress : InputCapabilities.Press, Value = 1 }, run.Host, run.ProfileId);
         ran |= _dispatch(action, input with { EventType = InputCapabilities.Release, Value = 0 }, run.Host, run.ProfileId);
         return ran;
     }

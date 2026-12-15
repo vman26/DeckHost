@@ -340,7 +340,7 @@
 										<Button Content="Add case" Command="{Binding AddCaseCommand}" IsEnabled="{Binding CanAddCase}" HorizontalAlignment="Left" />
 									</StackPanel>
 									<StackPanel Spacing="6" IsVisible="{Binding HasFailureOptions}">
-										<TextBlock Classes="section" Text="IF IT DID NOT RUN" />
+										<TextBlock Classes="section" Text="HOW IT RUNS" />
 										<ContentControl Content="{Binding FailureOptions}" />
 									</StackPanel>
 									<StackPanel Spacing="4">

@@ -159,6 +159,9 @@ public class ControlItemViewModel : ViewModelBase
                 IsPressed = true;
                 InputIndicator = string.Empty;
                 return;
+            case Contracts.Enums.InputCapabilities.Release when Type == ControlType.TouchSurface:
+                // A tap's release comes right after its press: let the flash finish.
+                return;
             case Contracts.Enums.InputCapabilities.Release:
                 IsPressed = false;
                 return;
@@ -170,7 +173,7 @@ public class ControlItemViewModel : ViewModelBase
                 Flash("⏱");
                 return;
             default:
-                // Touch zones only report a tap: flash it.
+                // A tap on a touch zone: flash it.
                 Flash(string.Empty);
                 return;
         }

@@ -437,13 +437,11 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                 // A dial action on a touch zone: a tap on its strip segment, like on a Stream Deck +.
                 Send(manifest.Uuid, Envelope("touchTap", state, new JsonObject { ["tapPos"] = new JsonArray(100, 50), ["hold"] = false }));
                 break;
-            case InputCapabilities.Press when context.ControlId.StartsWith("touch.", StringComparison.Ordinal):
-                // Touch zones only report a tap: send the full key press.
-                Send(manifest.Uuid, Envelope("keyDown", state));
-                Send(manifest.Uuid, Envelope("keyUp", state));
-                break;
             case InputCapabilities.Press:
                 Send(manifest.Uuid, Envelope(encoder ? "dialDown" : "keyDown", state));
+                break;
+            case InputCapabilities.Release when encoder && context.ControlId.StartsWith("touch.", StringComparison.Ordinal):
+                // The tap was the whole gesture: a dial action got touchTap and has nothing to release.
                 break;
             case InputCapabilities.Release:
                 Send(manifest.Uuid, Envelope(encoder ? "dialUp" : "keyUp", state));

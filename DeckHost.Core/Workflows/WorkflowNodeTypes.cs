@@ -82,7 +82,10 @@ public static class WorkflowNodeTypes
         Contracts.Icons.Play,
         []);
 
-    /// <summary>What an action node does when its action did not run (shown next to the action's own settings).</summary>
+    /// <summary>
+    /// The action node's own settings, shown next to the action's settings: what happens when its
+    /// action did not run, how the action is run and whether the control shows it.
+    /// </summary>
     public static IReadOnlyList<ActionSettingDefinition> ActionFailureSettings { get; } =
     [
         new(WorkflowKeys.Retries, "Try again when it did not run", ActionSettingKind.Number, "0",
@@ -94,6 +97,14 @@ public static class WorkflowNodeTypes
         {
             Range = WaitRange,
         },
+        new(WorkflowKeys.RunAs, "Run the action as", ActionSettingKind.Choice, WorkflowKeys.RunAsPress,
+            "A long press is what holding the key does on its own: a Counter or Timer resets.",
+            [
+                new(WorkflowKeys.RunAsPress, "A press"),
+                new(WorkflowKeys.RunAsLongPress, "A long press (held down)"),
+            ]),
+        new(WorkflowKeys.ShowOnControl, "Show this action on the control", ActionSettingKind.Toggle, "false",
+            "The control shows what this action draws (a count, a clock, its picture) instead of the workflow's tile."),
     ];
 
     public static WorkflowNodeType Wait { get; } = new(

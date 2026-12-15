@@ -627,7 +627,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings
             }
 
             // What the control did keeps working: its action or steps become the first nodes.
-            var workflow = existing is null || existing.IsDisplayContentOnly ? WorkflowConverter.Starter() : WorkflowConverter.FromBinding(existing.Model);
+            var workflow = existing is null || existing.IsDisplayContentOnly ? WorkflowConverter.Starter() : WorkflowOf(existing, control);
             updated = new ControlBinding(control.Id, ProfileActionKind.Workflow, actionItem.ToActionReference(), appearance, []) { Workflow = workflow };
             ApplyBinding(control.Id, updated);
             StatusMessage = existing is null || existing.IsDisplayContentOnly
@@ -638,7 +638,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings
         }
         else if (existing?.IsWorkflow == true && !actionItem.IsMultiActionScaffold)
         {
-            if (!actionItem.CanBeMultiActionStep)
+            if (!actionItem.CanBeWorkflowStep)
             {
                 StatusMessage = $"{actionItem.Name} cannot be part of a workflow.";
                 return;
@@ -1022,6 +1022,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings
     public void ConvertToWorkflow(string controlId)
     {
         if (SelectedProfile?.GetBinding(controlId) is not { IsWorkflow: false } existing ||
+            !_controlsById.TryGetValue(controlId, out var controlItem) ||
             !_actionsByKey.TryGetValue(EditorActionIds.Key(EditorActionIds.BuiltInPluginId, SystemPlugins.WorkflowAction.ActionId), out var workflowAction))
         {
             return;
@@ -1029,11 +1030,21 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings
 
         ApplyBinding(controlId, new ControlBinding(controlId, ProfileActionKind.Workflow, workflowAction.ToActionReference(), existing.Model.Appearance, [])
         {
-            Workflow = WorkflowConverter.FromBinding(existing.Model),
+            Workflow = WorkflowOf(existing, controlItem.Control),
         });
         StatusMessage = $"Turned {existing.PrimaryAction.Name} into a workflow that does the same; add to it in the editor.";
         OpenWorkflowEditor(controlId);
     }
+
+    /// <summary>
+    /// A workflow that does what the binding does: steps as their chains, a plain action with a
+    /// trigger for each way it reacts on the control (a Counter: press, hold to reset, turns),
+    /// shown on the control so a readout keeps its look.
+    /// </summary>
+    private static Workflow WorkflowOf(ControlBindingViewModel existing, PhysicalControl control) =>
+        existing.Model.ActionKind == ProfileActionKind.Single
+            ? WorkflowConverter.FromAction(existing.Model.Action, existing.PrimaryAction.WorkflowEntries(existing.Model.Action.EffectiveSettings, control.Inputs), show: true)
+            : WorkflowConverter.FromBinding(existing.Model);
 
     /// <summary>Opens the node editor for the workflow on a control of the edited layout.</summary>
     public void OpenWorkflowEditor(string controlId)

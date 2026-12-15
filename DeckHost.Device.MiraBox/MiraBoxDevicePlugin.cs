@@ -477,6 +477,12 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
 
         _context.ReportInputEvent(deviceId, controlId, inputEvent, value);
 
+        if (inputEvent == InputCapabilities.Press && model.ReleasesWithPress(controlId))
+        {
+            // The touch zone only told us the tap ended: the finger is already up.
+            _context.ReportInputEvent(deviceId, controlId, InputCapabilities.Release, 0);
+        }
+
         if (eventType == MiraBoxEventType.KnobPress && model.KnobsReportNoRelease)
         {
             // Without a release the knob would stay "held" for the editor and for "Released" triggers.

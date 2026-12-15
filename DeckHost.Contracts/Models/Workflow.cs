@@ -323,6 +323,21 @@ public static class WorkflowKeys
     /// <summary>The most times an action node is tried again.</summary>
     public const int MaxRetries = 5;
 
+    /// <summary>Action: how the action is run, <see cref="RunAsPress"/> (the default) or <see cref="RunAsLongPress"/>.</summary>
+    public const string RunAs = "run-as";
+
+    /// <summary>The action gets a press and a release (turns and swipes pass as they happened).</summary>
+    public const string RunAsPress = "press";
+
+    /// <summary>The action gets a long press and a release, as when the key is held (a Counter or Timer resets).</summary>
+    public const string RunAsLongPress = "longpress";
+
+    /// <summary>
+    /// Action: "true" when the control shows this action (its readout, its picture) instead of the
+    /// workflow's own tile. The first such node counts.
+    /// </summary>
+    public const string ShowOnControl = "show";
+
     /// <summary>Set variable, If, Repeat and the "variable changes" trigger: whose variable it is (<see cref="ScopeGlobal"/>, <see cref="ScopeProfile"/> or <see cref="ScopeControl"/>).</summary>
     public const string Scope = "scope";
 

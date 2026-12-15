@@ -20,6 +20,43 @@ public static class WorkflowConverter
         WhileRunning = WorkflowConcurrency.Restart,
     };
 
+    /// <summary>
+    /// A plain action as a workflow: one row per way it reacts on its control (a trigger, then the
+    /// action, run as a press or a long press). With <paramref name="show"/> the control keeps
+    /// showing the action (its first node is marked <see cref="WorkflowKeys.ShowOnControl"/>).
+    /// </summary>
+    public static Workflow FromAction(ActionReference action, IReadOnlyList<WorkflowEntry> entries, bool show)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        ArgumentNullException.ThrowIfNull(entries);
+        var builder = new Builder();
+        var row = 0;
+        foreach (var entry in entries.Count == 0 ? [new WorkflowEntry(WorkflowTriggers.Down)] : entries)
+        {
+            var start = builder.Add(Trigger(builder.NextId(), entry.Trigger, row));
+            var settings = new List<KeyValuePair<string, string>>();
+            if (entry.AsLongPress)
+            {
+                settings.Add(new(WorkflowKeys.RunAs, WorkflowKeys.RunAsLongPress));
+            }
+
+            if (show && row == 0)
+            {
+                settings.Add(new(WorkflowKeys.ShowOnControl, "true"));
+            }
+
+            var node = builder.Add(new WorkflowNode(builder.NextId(), WorkflowNodeKinds.Action, X(1), Y(row))
+            {
+                Action = action,
+                Settings = settings.Count == 0 ? null : new ActionSettings(settings),
+            });
+            builder.Link(start.Id, WorkflowPorts.Next, node.Id);
+            row++;
+        }
+
+        return builder.Build();
+    }
+
     public static Workflow FromBinding(ControlBinding binding)
     {
         ArgumentNullException.ThrowIfNull(binding);
@@ -180,3 +217,6 @@ public static class WorkflowConverter
         public Workflow Build() => new() { Nodes = [.. _nodes], Links = [.. _links], WhileRunning = WorkflowConcurrency.Restart };
     }
 }
+
+/// <summary>One way a plain action reacts on its control, for <see cref="WorkflowConverter.FromAction"/>: the trigger and whether the action runs as a long press.</summary>
+public sealed record WorkflowEntry(string Trigger, bool AsLongPress = false);

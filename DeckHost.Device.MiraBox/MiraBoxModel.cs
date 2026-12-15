@@ -35,6 +35,12 @@ internal sealed record MiraBoxControl(string Id, string Name, ControlType Type, 
 
     /// <summary>The SDK ids, for the Key ID diagnostic action and the logs.</summary>
     public string? HardwareId { get; init; }
+
+    /// <summary>
+    /// The hardware reports only the end of a tap (the N4 Pro's touch zones): its press is
+    /// followed by a release at once, so release triggers, double taps and Stream Deck keyUp work.
+    /// </summary>
+    public bool TapOnly { get; init; }
 }
 
 /// <summary>
@@ -217,6 +223,9 @@ internal sealed class MiraBoxModel
         value = 0;
         return false;
     }
+
+    /// <summary>Whether a press of this control is reported together with its release (<see cref="MiraBoxControl.TapOnly"/>).</summary>
+    public bool ReleasesWithPress(string controlId) => Find(controlId) is { TapOnly: true };
 
     /// <summary>Whether DeckHost synthesizes a long press for this control (keys and buttons).</summary>
     public bool TracksLongPress(string controlId) =>
