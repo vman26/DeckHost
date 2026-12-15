@@ -28,8 +28,10 @@ public sealed class StreamDeckApplicationPlugin : IApplicationPlugin
     public IReadOnlyCollection<IDeckAction> Actions { get; }
 }
 
-internal sealed class StreamDeckAction(StreamDeckRuntime runtime, StreamDeckManifest manifest, StreamDeckActionManifest action) : IDeckAction
+internal sealed class StreamDeckAction(StreamDeckRuntime runtime, StreamDeckManifest manifest, StreamDeckActionManifest action) : IDeckAction, Plugins.IPlacementAdvice
 {
+    public string? AdviceFor(PhysicalControl control) => action.AdviceFor(control);
+
     /// <summary>The action's icon from its manifest (Icon, without extension, @2x preferred).</summary>
     public string? ListIcon => manifest.ResolveImage(action.Icon);
 

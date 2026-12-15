@@ -478,21 +478,19 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             // The user's own image (Customize) replaces the plugin's image. A strip is too low for one.
             var hasOwnImage = context.Variables.TryGetValue<string>(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.AppearanceImage), out var ownImage) &&
                               !string.IsNullOrWhiteSpace(ownImage);
-            if (!hasOwnImage && !context.IsCompact)
+            var picture = hasOwnImage ? null : state?.Image ?? DefaultImage(manifest, manifestState?.Image ?? action.Icon);
+
+            // A knob's strip on a shared touch zone is too low for a key picture, but a wide one (an
+            // information-bar clock) fits it, and says more than the action's name.
+            var wideInStrip = context.IsCompact && picture is not null && IsWidePicture(picture);
+            if (picture is not null && (!context.IsCompact || wideInStrip))
             {
                 // Drawn for a Stream Deck, where an unlit key is black: that black becomes transparent,
                 // so the control's and the profile's background show around the plugin's picture.
-                if (state?.Image is { } custom)
-                {
-                    context.DrawEncodedImage(custom, clearEdgeBlack: true);
-                }
-                else if (DefaultImage(manifest, manifestState?.Image ?? action.Icon) is { } defaultImage)
-                {
-                    context.DrawEncodedImage(defaultImage, clearEdgeBlack: true);
-                }
+                context.DrawEncodedImage(picture, clearEdgeBlack: true);
             }
 
-            var title = ownTitle ?? state?.Title ?? manifestState?.Title ?? (context.IsCompact ? action.Name : null);
+            var title = wideInStrip ? null : ownTitle ?? state?.Title ?? manifestState?.Title ?? (context.IsCompact ? action.Name : null);
             if (!string.IsNullOrWhiteSpace(title))
             {
                 context.DrawLabel(title, TextVerticalAlignment.Bottom, Math.Max(10f, context.Height * 0.14f));
@@ -562,6 +560,20 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     }
 
     /// <summary>The plugin's default image (PNG/JPG/GIF, or SVG rendered to PNG), cached.</summary>
+    /// <summary>Pictures at least this many times wider than high are drawn in a knob's strip (see <see cref="IsWidePicture"/>).</summary>
+    internal const double WidePictureAspect = 3;
+
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<byte[], object> _wideness = [];
+
+    /// <summary>Whether an encoded picture is a wide strip (a Neo or StreamDock information-bar image), from its header.</summary>
+    internal bool IsWidePicture(byte[] picture) =>
+        (bool)_wideness.GetValue(picture, static bytes =>
+        {
+            using var data = SkiaSharp.SKData.CreateCopy(bytes);
+            using var codec = SkiaSharp.SKCodec.Create(data);
+            return codec is { Info.Height: > 0 } && codec.Info.Width >= codec.Info.Height * WidePictureAspect;
+        });
+
     private byte[]? DefaultImage(StreamDeckManifest manifest, string? relativePath)
     {
         if (manifest.ResolveImage(relativePath) is not { } path)

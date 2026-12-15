@@ -640,6 +640,99 @@ public sealed class StreamDeckTests : IDisposable
         Assert.That(needs, Is.EqualTo((InputCapabilities.None, OutputCapabilities.None)));
     }
 
+    private static readonly PhysicalControl KeyControl = new("key.0", "Key 1", ControlType.Key, new Rect(0, 0, 10, 10),
+        InputCapabilities.Press | InputCapabilities.Release, OutputCapabilities.ColorImage);
+
+    private static readonly PhysicalControl KnobControl = new("encoder.0", "Knob 1", ControlType.Encoder, new Rect(0, 0, 10, 10),
+        InputCapabilities.Press | InputCapabilities.Release | InputCapabilities.Rotate, OutputCapabilities.None) { DisplayControlId = "touch.0" };
+
+    [Test]
+    public void AdviceFor_ADialActionOnAKey_SaysItCantBeTurned()
+    {
+        // Arrange
+        var dial = ActionFor("Encoder");
+
+        // Act
+        var advice = dial.AdviceFor(KeyControl);
+
+        // Assert
+        Assert.That(advice, Does.Contain("can't be turned"));
+    }
+
+    [Test]
+    public void AdviceFor_AKeyActionOnAKnob_SaysTurningDoesNothing()
+    {
+        // Arrange
+        var key = ActionFor("Keypad");
+
+        // Act
+        var advice = key.AdviceFor(KnobControl);
+
+        // Assert
+        Assert.That(advice, Does.Contain("turning it does nothing"));
+    }
+
+    [Test]
+    public void AdviceFor_AnInformationActionOnAKnob_SaysItMayNotReact()
+    {
+        // Arrange
+        var display = ActionFor("Information");
+
+        // Act
+        var advice = display.AdviceFor(KnobControl);
+
+        // Assert
+        Assert.That(advice, Does.Contain("information display"));
+    }
+
+    [TestCase("Keypad", "key.0")]
+    [TestCase("Encoder", "encoder.0")]
+    public void AdviceFor_AnActionOnTheControlItWasMadeFor_IsNull(string controller, string controlId)
+    {
+        // Arrange
+        var action = ActionFor(controller);
+        var control = controlId == KeyControl.Id ? KeyControl : KnobControl;
+
+        // Act
+        var advice = action.AdviceFor(control);
+
+        // Assert
+        Assert.That(advice, Is.Null);
+    }
+
+    [Test]
+    public void AdviceFor_AControlWithoutAnyDisplay_SaysThePictureIsntShown()
+    {
+        // Arrange
+        var key = ActionFor("Keypad");
+        var button = KeyControl with { Id = "button.0", Outputs = OutputCapabilities.None };
+
+        // Act
+        var advice = key.AdviceFor(button);
+
+        // Assert
+        Assert.That(advice, Does.Contain("no display"));
+    }
+
+    [TestCase(248, 58, true)]
+    [TestCase(200, 100, false)]
+    [TestCase(144, 144, false)]
+    public void IsWidePicture_APicture_IsWideOnlyForAnInformationBarShape(int width, int height, bool expected)
+    {
+        // Arrange
+        using var runtime = NewRuntime();
+        using var bitmap = new SkiaSharp.SKBitmap(width, height);
+        using var image = SkiaSharp.SKImage.FromBitmap(bitmap);
+        using var encoded = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        var picture = encoded.ToArray();
+
+        // Act
+        var wide = runtime.IsWidePicture(picture);
+
+        // Assert
+        Assert.That(wide, Is.EqualTo(expected));
+    }
+
     private static readonly TimeSpan CrashRestartDelay = TimeSpan.FromMilliseconds(50);
 
     private async Task<(StreamDeckRuntime Runtime, PluginCatalog Catalog)> StartAPluginThatExitsAtOnce()

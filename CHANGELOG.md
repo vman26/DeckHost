@@ -43,7 +43,9 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - Plugin actions made for another device (a Stream Deck + dial, a Neo or StreamDock information display, a key) can go on
   any key, touch zone or knob, and their pictures fit the control: shown whole when the shape is very different (no more
   cut-off clocks on a touch zone). Customize → Display → **Picture fit** picks automatic, fill, whole or stretch, also for
-  your own image.
+  your own image. When an action was made for another kind of control, the action list marks it with ⚠ and Customize says
+  what doesn't work there (a dial action on a key can't be turned). A wide plugin picture on a knob also shows in the knob's
+  strip when its touch zone has an action of its own.
 - Device support is now plugins like the others: MiraBox, Elgato Stream Deck, Web Deck, generic USB devices and the device simulator
   ship as bundled plugins in the Plugin Manager (you can turn each off there), and device plugins from other developers can be
   installed as packages (`"kind": "device"` in plugin.json).

@@ -2442,7 +2442,8 @@ product and are kept as it grows.
   key, touch zone or knob, whichever device it was made for (a Stream Deck + dial action, a Neo or
   StreamDock information-display action); the plugin is told the controller that fits, and its
   pictures are fitted to the control's shape (Customize → Picture fit: automatic, fill, whole,
-  stretch).
+  stretch). Where the action was made for another kind of control, the action list and Customize
+  say what doesn't work there.
 - **Screen backdrop:** devices with one screen behind all keys get the profile's background color
   there.
 - **Firmware API:** device plugins can report firmware and, with the maker's protocol, install it;

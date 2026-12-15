@@ -55,6 +55,7 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
         _original = binding?.Model;
         _primaryAction = binding?.PrimaryAction;
+        PlacementWarning = _primaryAction?.AdviceFor(control.Control);
         _displayContentAction = displayContentAction;
         _displayText = binding?.AppearanceText ?? string.Empty;
         _imagePath = binding?.AppearanceImagePath ?? string.Empty;
@@ -143,6 +144,11 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     public string ActionName => _primaryAction?.Name ?? string.Empty;
 
     public string ActionPluginName => _primaryAction?.PluginName ?? string.Empty;
+
+    /// <summary>What the action can't do on this control because it was made for another kind (a dial action on a key); null when it all works.</summary>
+    public string? PlacementWarning { get; }
+
+    public bool HasPlacementWarning => PlacementWarning is not null;
 
     public string ActionDescription => _primaryAction?.Description ?? string.Empty;
 

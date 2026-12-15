@@ -1,3 +1,4 @@
+using DeckHost.Contracts.Models;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -211,4 +212,44 @@ public sealed record StreamDeckActionManifest(
     }
 
     private string FirstController => Controllers.Count > 0 ? Controllers[0] : "Keypad";
+
+    /// <summary>
+    /// What doesn't work when this action is on <paramref name="control"/> because its plugin was made
+    /// for another kind of control (see <see cref="ControllerFor"/>); null when it fits.
+    /// </summary>
+    public string? AdviceFor(PhysicalControl control)
+    {
+        ArgumentNullException.ThrowIfNull(control);
+        var controller = ControllerFor(control.Id);
+        var onKnob = control.Id.StartsWith("encoder.", StringComparison.Ordinal);
+        var onTouch = control.Id.StartsWith("touch.", StringComparison.Ordinal);
+        var dial = controller is "Encoder" or "Knob";
+        var advice = new List<string>();
+
+        if (dial && !onKnob)
+        {
+            advice.Add(onTouch
+                ? "Made for dials: here it can't be turned. A tap works like touching its strip on a Stream Deck +."
+                : "Made for dials: here it can't be turned. A press works like pressing the dial.");
+        }
+        else if (controller == "Keypad" && onKnob)
+        {
+            advice.Add("Made for keys: pressing this knob works, turning it does nothing.");
+        }
+        else if (controller == "Information")
+        {
+            advice.Add("Made for an information display: it shows its picture here, but may not react to presses or turns.");
+        }
+        else if (!dial && controller != "Keypad")
+        {
+            advice.Add($"Made for {controller} controls: it may not react to every input here.");
+        }
+
+        if (control.Outputs == Contracts.Enums.OutputCapabilities.None && !control.HasLinkedDisplay)
+        {
+            advice.Add("This control has no display, so its picture isn't shown.");
+        }
+
+        return advice.Count == 0 ? null : string.Join(' ', advice);
+    }
 }

@@ -608,7 +608,7 @@
 																	<MenuItem Header="Plugin documentation" Click="ActionDocs_OnClick" />
 																</ContextMenu>
 															</Border.ContextMenu>
-															<Grid ColumnDefinitions="22,*" ColumnSpacing="10">
+															<Grid ColumnDefinitions="22,*,Auto" ColumnSpacing="10">
 																<Panel Width="22" Height="22">
 																	<Viewbox IsVisible="{Binding Icon.HasGeometry}">
 																		<Canvas Width="24" Height="24"><Path Data="{Binding Icon.Geometry}" Fill="{Binding Icon.Brush}" /></Canvas>
@@ -616,6 +616,8 @@
 																	<Image Source="{Binding Icon.Image}" IsVisible="{Binding Icon.HasImage}" Stretch="Uniform" />
 																</Panel>
 																<TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{DynamicResource C.E2E8F0}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+																<!-- Fits, but only partly on the selected control (a dial action on a key): the tool tip says what. -->
+																<TextBlock Grid.Column="2" Text="⚠" Foreground="{DynamicResource C.FBBF24}" VerticalAlignment="Center" IsVisible="{Binding HasPlacementAdvice}" />
 															</Grid>
 														</Border>
 													</DataTemplate>

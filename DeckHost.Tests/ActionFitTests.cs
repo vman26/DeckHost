@@ -73,6 +73,44 @@ public sealed class ActionFitTests
         Assert.That(action.ListToolTip, Is.EqualTo(action.Summary));
     }
 
+    private const string Advice = "Made for dials: here it can't be turned.";
+
+    [Test]
+    public void UpdateFit_AnActionWithAdviceForTheControl_StaysBrightAndWarnsInTheToolTip()
+    {
+        // Arrange
+        var action = ActionItemViewModel.Create("p", "P", new AdvisingAction());
+
+        // Act
+        action.UpdateFit(KeyWithDisplay);
+
+        // Assert
+        Assert.That(action.IsCompatible, Is.True);
+        Assert.That(action.HasPlacementAdvice, Is.True);
+        Assert.That(action.ListToolTip, Does.Contain(Advice));
+    }
+
+    private sealed class AdvisingAction : IDeckAction, DeckHost.Core.Plugins.IPlacementAdvice
+    {
+        public string Id => "dial";
+
+        public string Name => "Dial";
+
+        public InputCapabilities RequiredInputs => InputCapabilities.None;
+
+        public OutputCapabilities RequiredOutputs => OutputCapabilities.None;
+
+        public string? AdviceFor(PhysicalControl control) => Advice;
+
+        public void Execute(ActionContext context)
+        {
+        }
+
+        public void Render(IRenderContext context)
+        {
+        }
+    }
+
     private sealed class ImageAction : IDeckAction
     {
         public string Id => "image";

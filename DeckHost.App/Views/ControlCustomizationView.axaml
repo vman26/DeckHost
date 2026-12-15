@@ -162,6 +162,11 @@
 							<TextBlock Text="{Binding ActionPluginName}" Classes="hint" />
 							<TextBlock Text="{Binding ActionDescription}" Classes="hint" IsVisible="{Binding HasActionDescription}" />
 						</StackPanel>
+						<!-- A plugin action made for another kind of control: what doesn't work here. -->
+						<Border IsVisible="{Binding HasPlacementWarning}" Background="{DynamicResource C.1E293B}" BorderBrush="{DynamicResource C.FBBF24}"
+								BorderThickness="1" CornerRadius="8" Padding="10,8">
+							<TextBlock Text="{Binding PlacementWarning, StringFormat='⚠ {0}'}" FontSize="12" Foreground="{DynamicResource C.FDE68A}" TextWrapping="Wrap" />
+						</Border>
 						<ContentControl Content="{Binding ActionSettings}" IsVisible="{Binding HasActionSettings}" />
 						<StackPanel Spacing="8" IsVisible="{Binding IsWorkflow}">
 							<TextBlock Text="{Binding WorkflowSummary}" Foreground="{DynamicResource C.E2E8F0}" TextWrapping="Wrap" />
