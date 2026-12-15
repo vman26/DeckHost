@@ -1,0 +1,29 @@
+{
+  "version": "0.1.0-rc.9+ff403a0",
+  "measured": "2026-12-15T08:05:30.632403+00:00",
+  "machine": {
+    "system": "windows",
+    "description": "Microsoft Windows 10.0.26100",
+    "architecture": "x64",
+    "processors": 4,
+    "memoryGb": 16
+  },
+  "metrics": {
+    "startup.firstFrameSeconds": 1.3914593,
+    "idleWindow.cpuPercent": 3.6530046324094037,
+    "idleWindow.cpuPercentP95": 12.318538079262007,
+    "idleWindow.memoryMb": 266.96263020833334,
+    "busy.cpuPercent": 25.22932567593549,
+    "busy.cpuPercentP95": 74.75850014114404,
+    "busy.memoryMaxMb": 317.47265625,
+    "busy.memoryGrowthMb": 42.778906250000034,
+    "busy.framesPerSecond": 10.466666666666667,
+    "latency.p50Ms": 0.7386,
+    "latency.p95Ms": 1.182,
+    "latency.maxMs": 41.7618,
+    "process.threads": 33,
+    "process.count": 1,
+    "idleTray.cpuPercent": 0.8581423838276189,
+    "idleTray.memoryMb": 175.12115885416668
+  }
+}
