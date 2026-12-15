@@ -742,7 +742,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings
 
         if (!source.PrimaryAction.FitsControl(targetControl.Control))
         {
-            StatusMessage = $"{source.DisplayName} doesn't fit on {targetControl.DisplayName}.";
+            Warn($"{source.DisplayName} doesn't fit on {targetControl.DisplayName}.");
             return;
         }
 
@@ -784,7 +784,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings
         }
         else
         {
-            StatusMessage = $"Can't swap: {existing.DisplayName} doesn't fit on {sourceControl.DisplayName}. Remove it first, or Ctrl+drag to copy.";
+            Warn($"Can't swap: {existing.DisplayName} doesn't fit on {sourceControl.DisplayName}. Remove it first, or Ctrl+drag to copy.");
             return;
         }
 

@@ -16,6 +16,9 @@ public sealed class ClipboardAndMoveTests
     private const string FirstKey = "key.0";
     private const string SecondKey = "key.1";
     private const string ThirdKey = "key.2";
+    private const string FourthKey = "key.3";
+    private const string Knob = "encoder.0";
+    private const string OtherText = "Other";
     private const string CounterAction = "builtin.counter";
     private const string StepSetting = "step";
     private const string StepValue = "5";
@@ -278,7 +281,129 @@ public sealed class ClipboardAndMoveTests
         Assert.That(folder.ParentId, Is.EqualTo(editor.FirstPage.Id));
     }
 
-    /// <summary>A device with four keys in a row.</summary>
+    [AvaloniaTest]
+    public async Task MoveFromLayout_DraggedFromThePageOntoAKeyOfTheOpenedFolder_PutsItOnThatKey()
+    {
+        // Arrange
+        await using var editor = await OpenEditor();
+        var main = editor.Main;
+        var page = editor.FirstPage;
+        var folder = MakeFolderOn(main, FirstKey);
+        main.ApplyBinding(SecondKey, Counter(SecondKey));
+        main.SelectedProfile = folder; // the drag held on the Folder key opened it
+
+        // Act
+        main.MoveFromLayout(page, SecondKey, FourthKey, copy: false);
+
+        // Assert
+        Assert.That(StepOf(folder.GetModel(FourthKey)), Is.EqualTo(StepValue));
+        Assert.That(page.GetModel(SecondKey), Is.Null);
+    }
+
+    [AvaloniaTest]
+    public async Task MoveFromLayout_OntoATakenKey_SwapsTheTwo()
+    {
+        // Arrange
+        await using var editor = await OpenEditor();
+        var main = editor.Main;
+        var page = editor.FirstPage;
+        var other = AddPageAndReturn(main);
+        main.ApplyBinding(FirstKey, Counter(FirstKey));
+        main.SelectedProfile = other;
+        main.ApplyBinding(ThirdKey, Counter(ThirdKey) with { Appearance = new ControlAppearance { Text = OtherText } });
+
+        // Act
+        main.MoveFromLayout(page, FirstKey, ThirdKey, copy: false);
+
+        // Assert
+        Assert.That(other.GetModel(ThirdKey)!.Appearance.Text, Is.EqualTo("Mine"));
+        Assert.That(page.GetModel(FirstKey)!.Appearance.Text, Is.EqualTo(OtherText));
+    }
+
+    [AvaloniaTest]
+    public async Task MoveFromLayout_WithCopy_KeepsTheOriginal()
+    {
+        // Arrange
+        await using var editor = await OpenEditor();
+        var main = editor.Main;
+        var page = editor.FirstPage;
+        var other = AddPageAndReturn(main);
+        main.ApplyBinding(FirstKey, Counter(FirstKey));
+        main.SelectedProfile = other;
+
+        // Act
+        main.MoveFromLayout(page, FirstKey, ThirdKey, copy: true);
+
+        // Assert
+        Assert.That(StepOf(other.GetModel(ThirdKey)), Is.EqualTo(StepValue));
+        Assert.That(StepOf(page.GetModel(FirstKey)), Is.EqualTo(StepValue));
+    }
+
+    [AvaloniaTest]
+    public async Task Undo_AfterMoveFromLayout_PutsTheBindingBackOnItsPage()
+    {
+        // Arrange
+        await using var editor = await OpenEditor();
+        var main = editor.Main;
+        var page = editor.FirstPage;
+        var other = AddPageAndReturn(main);
+        main.ApplyBinding(FirstKey, Counter(FirstKey));
+        main.SelectedProfile = other;
+        main.MoveFromLayout(page, FirstKey, ThirdKey, copy: false);
+
+        // Act
+        main.Undo();
+
+        // Assert
+        Assert.That(StepOf(page.GetModel(FirstKey)), Is.EqualTo(StepValue));
+        Assert.That(other.GetModel(ThirdKey), Is.Null);
+    }
+
+    [AvaloniaTest]
+    public async Task RemoveFromLayout_ADragFromAnotherPageDroppedOffTheDevice_RemovesItThere()
+    {
+        // Arrange
+        await using var editor = await OpenEditor();
+        var main = editor.Main;
+        var page = editor.FirstPage;
+        var other = AddPageAndReturn(main);
+        main.ApplyBinding(FirstKey, Counter(FirstKey));
+        main.SelectedProfile = other;
+
+        // Act
+        main.RemoveFromLayout(page, FirstKey);
+
+        // Assert
+        Assert.That(page.GetModel(FirstKey), Is.Null);
+    }
+
+    [AvaloniaTest]
+    public async Task MoveToLayout_IntoAFullFolder_KeepsTheBindingAndWarns()
+    {
+        // Arrange
+        await using var editor = await OpenEditor();
+        var main = editor.Main;
+        var page = editor.FirstPage;
+        var folder = MakeFolderOn(main, FirstKey); // its Back key is on the first key
+        main.SelectedProfile = folder;
+        foreach (var key in new[] { SecondKey, ThirdKey, FourthKey })
+        {
+            main.ApplyBinding(key, Counter(key));
+        }
+
+        main.SelectedProfile = page;
+        main.ApplyBinding(SecondKey, Counter(SecondKey) with { Appearance = new ControlAppearance { Text = OtherText } });
+
+        // Act
+        main.MoveToLayout(SecondKey, folder, copy: false);
+
+        // Assert
+        Assert.That(page.GetModel(SecondKey)!.Appearance.Text, Is.EqualTo(OtherText));
+        Assert.That(folder.GetModel(Knob), Is.Null);
+        Assert.That(main.HasDropWarning, Is.True);
+    }
+
+    /// <summary>A device with four keys in a row and a knob.</summary>
     private sealed class FourKeyDevice : IDevicePlugin, IDeviceOutput
     {
         public string Id => "test.four-keys";
@@ -291,6 +416,8 @@ public sealed class ClipboardAndMoveTests
             [
                 .. Enumerable.Range(0, 4).Select(static index => new PhysicalControl($"key.{index}", $"Key {index + 1}", ControlType.Key,
                     new Rect(index * 10, 0, 10, 10), InputCapabilities.Press | InputCapabilities.Release, OutputCapabilities.ColorImage | OutputCapabilities.Text, 8, 8)),
+                new PhysicalControl(Knob, "Knob", ControlType.Encoder, new Rect(0, 10, 10, 10),
+                    InputCapabilities.Press | InputCapabilities.Release | InputCapabilities.Rotate, OutputCapabilities.ColorImage | OutputCapabilities.Text, 8, 8),
             ], true),
         ];
 
