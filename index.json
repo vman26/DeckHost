@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "tag": "v0.1.0-rc",
+      "systems": {
+        "linux": "releases/v0.1.0-rc/linux.json",
+        "macos": "releases/v0.1.0-rc/macos.json",
+        "windows": "releases/v0.1.0-rc/windows.json"
+      }
+    },
+    {
       "tag": "v0.1.0-rc.9",
       "systems": {
         "linux": "releases/v0.1.0-rc.9/linux.json",
