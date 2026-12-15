@@ -1,0 +1,29 @@
+{
+  "version": "0.1.0-rc.11+dde8845",
+  "measured": "2026-12-15T23:32:57.825783+00:00",
+  "machine": {
+    "system": "macos",
+    "description": "macOS 26.7.3",
+    "architecture": "arm64",
+    "processors": 3,
+    "memoryGb": 7
+  },
+  "metrics": {
+    "startup.firstFrameSeconds": 3.1443585,
+    "idleWindow.cpuPercent": 2.6768584931059785,
+    "idleWindow.cpuPercentP95": 7.3354852775523565,
+    "idleWindow.memoryMb": 241.51590401785714,
+    "busy.cpuPercent": 9.978122268815943,
+    "busy.cpuPercentP95": 26.132909930378283,
+    "busy.memoryMaxMb": 254.6875,
+    "busy.memoryGrowthMb": 24.909374999999983,
+    "busy.framesPerSecond": 7.233333333333333,
+    "latency.p50Ms": 2.09275,
+    "latency.p95Ms": 13.342041,
+    "latency.maxMs": 280.861667,
+    "process.threads": 31,
+    "process.count": 1,
+    "idleTray.cpuPercent": 1.4728551586692116,
+    "idleTray.memoryMb": 252.421875
+  }
+}
