@@ -3,7 +3,8 @@
 # DeckHost
 
 [![Downloads](https://img.shields.io/github/downloads/vman26/DeckHost/total?label=downloads)](https://github.com/vman26/DeckHost/releases)
-[![Latest release](https://img.shields.io/github/v/release/vman26/DeckHost?include_prereleases&label=release)](https://github.com/vman26/DeckHost/releases)
+[![Latest release](https://img.shields.io/github/v/release/vman26/DeckHost?include_prereleases&sort=semver&label=release)](https://github.com/vman26/DeckHost/releases)
+[![Latest stable release](https://img.shields.io/github/v/release/vman26/DeckHost?sort=semver&label=stable)](https://github.com/vman26/DeckHost/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![Documentation](https://img.shields.io/badge/docs-vman26.github.io%2FDeckHost-0f172a)](https://vman26.github.io/DeckHost/)
 [![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a%20coffee-Vman26-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/Vman26)
