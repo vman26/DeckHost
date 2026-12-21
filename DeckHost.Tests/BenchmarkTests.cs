@@ -59,6 +59,30 @@ public sealed class BenchmarkTests
     }
 
     [Test]
+    public void Quietest_TwoRounds_IsTheRoundWithTheLowerAverage()
+    {
+        // Arrange (a noisy minute averaging 5 % and a quiet one averaging 2 %)
+        IReadOnlyList<double> noisy = [4, 6];
+        IReadOnlyList<double> quiet = [1, 3];
+
+        // Act
+        var kept = Stats.Quietest([noisy, quiet], static value => value);
+
+        // Assert
+        Assert.That(kept, Is.SameAs(quiet));
+    }
+
+    [Test]
+    public void Quietest_NoRounds_IsEmpty()
+    {
+        // Act
+        var kept = Stats.Quietest<double>([], static value => value);
+
+        // Assert
+        Assert.That(kept, Is.Empty);
+    }
+
+    [Test]
     public void For_ASystemWithItsOwnLimit_OverridesOnlyThatLimit()
     {
         // Arrange
