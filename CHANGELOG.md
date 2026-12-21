@@ -12,7 +12,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [0.1.0] - 2026-12-21
 
-The first stable release. Everything since 0.1.0-rc.1:
+The first stable release.
 
 ### Added
 
