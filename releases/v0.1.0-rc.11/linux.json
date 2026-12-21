@@ -1,6 +1,6 @@
 {
   "version": "0.1.0-rc.11+dde8845",
-  "measured": "2026-12-15T23:32:10.6206046+00:00",
+  "measured": "2026-12-21T00:29:15.3527996+00:00",
   "machine": {
     "system": "linux",
     "description": "Ubuntu 22.04.5 LTS",
@@ -9,21 +9,21 @@
     "memoryGb": 15.6
   },
   "metrics": {
-    "startup.firstFrameSeconds": 1.0605029,
-    "idleWindow.cpuPercent": 4.759903748872696,
-    "idleWindow.cpuPercentP95": 5.972266585656189,
-    "idleWindow.memoryMb": 265.95,
-    "busy.cpuPercent": 29.19808143043407,
-    "busy.cpuPercentP95": 38.82737736298193,
-    "busy.memoryMaxMb": 269.5078125,
-    "busy.memoryGrowthMb": 11.065624999999983,
-    "busy.framesPerSecond": 11.016666666666667,
-    "latency.p50Ms": 1.030068,
-    "latency.p95Ms": 2.369463,
-    "latency.maxMs": 6.593098,
+    "startup.firstFrameSeconds": 0.9928971,
+    "idleWindow.cpuPercent": 2.0448732099161027,
+    "idleWindow.cpuPercentP95": 2.9926515441333805,
+    "idleWindow.memoryMb": 263.96796875,
+    "busy.cpuPercent": 23.85869712947234,
+    "busy.cpuPercentP95": 33.91112927684296,
+    "busy.memoryMaxMb": 274.91796875,
+    "busy.memoryGrowthMb": 13.050000000000011,
+    "busy.framesPerSecond": 10.733333333333333,
+    "latency.p50Ms": 0.918764,
+    "latency.p95Ms": 3.358767,
+    "latency.maxMs": 13.412178,
     "process.threads": 32,
     "process.count": 1,
-    "idleTray.cpuPercent": 0.5652734607167084,
-    "idleTray.memoryMb": 248.69381510416667
+    "idleTray.cpuPercent": 0.6327078978946773,
+    "idleTray.memoryMb": 248.16959635416666
   }
 }
