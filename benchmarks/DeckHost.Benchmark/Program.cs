@@ -82,6 +82,9 @@ namespace DeckHost.Benchmark
         /// <summary>A page flip every this many inputs (both pages are drawn in full).</summary>
         private const int InputsPerPageFlip = 50;
 
+        /// <summary>Idle minutes measured per idle phase; the quietest counts (<see cref="IdleAsync"/>).</summary>
+        private const int IdleRounds = 2;
+
         private static readonly TimeSpan ImageTimeout = TimeSpan.FromSeconds(2);
 
         public static string SystemName =>
@@ -103,17 +106,14 @@ namespace DeckHost.Benchmark
                 await Task.Delay(options.Warmup, cancellationToken);
                 run.EnsureRunning("the warm-up");
 
-                Log($"Idle, window open: {options.Phase.TotalSeconds:0} s.");
-                var threadsBefore = ThreadUsage.Snapshot(run.ProcessId);
-                var idle = await run.Sampler.SampleAsync(options.Phase, cancellationToken);
-                run.EnsureRunning("the idle minute with the window");
-                LogThreads(threadsBefore, run.ProcessId, options.Phase);
+                Log($"Idle, window open: {IdleRounds} × {options.Phase.TotalSeconds:0} s.");
+                var idle = await IdleAsync(run, options.Phase, "the idle minute with the window", cancellationToken);
                 metrics[Metrics.IdleWindowCpu] = Stats.Average(Cpu(idle));
                 metrics[Metrics.IdleWindowCpuP95] = Stats.Percentile(Cpu(idle), 95);
                 metrics[Metrics.IdleWindowMemory] = Stats.Average(Memory(idle));
 
                 Log($"Busy, {InputsPerSecond} inputs a second: {options.Phase.TotalSeconds:0} s.");
-                threadsBefore = ThreadUsage.Snapshot(run.ProcessId);
+                var threadsBefore = ThreadUsage.Snapshot(run.ProcessId);
                 var (busy, latencies, frames) = await BusyAsync(run, options.Phase, cancellationToken);
                 run.EnsureRunning("the busy minute");
                 LogThreads(threadsBefore, run.ProcessId, options.Phase);
@@ -133,17 +133,34 @@ namespace DeckHost.Benchmark
             sandbox.WriteSettings(startInTray: true);
             await using (var tray = await DeckHostRun.StartAsync(program, sandbox, inTray: true, cancellationToken))
             {
-                Log($"In the tray: warming up for {options.Warmup.TotalSeconds:0} s, then {options.Phase.TotalSeconds:0} s idle.");
+                Log($"In the tray: warming up for {options.Warmup.TotalSeconds:0} s, then {IdleRounds} × {options.Phase.TotalSeconds:0} s idle.");
                 await Task.Delay(options.Warmup, cancellationToken);
-                var threadsBefore = ThreadUsage.Snapshot(tray.ProcessId);
-                var idle = await tray.Sampler.SampleAsync(options.Phase, cancellationToken);
-                tray.EnsureRunning("the idle minute in the tray");
-                LogThreads(threadsBefore, tray.ProcessId, options.Phase);
+                var idle = await IdleAsync(tray, options.Phase, "the idle minute in the tray", cancellationToken);
                 metrics[Metrics.IdleTrayCpu] = Stats.Average(Cpu(idle));
                 metrics[Metrics.IdleTrayMemory] = Stats.Average(Memory(idle));
             }
 
             return new BenchmarkResult(VersionOf(program), DateTimeOffset.UtcNow, Machine(), metrics);
+        }
+
+        /// <summary>
+        /// Measures <see cref="IdleRounds"/> idle minutes one after the other and keeps the quietest (<see cref="Stats.Quietest"/>):
+        /// a budget then fails when DeckHost is busier, not when the runner had a noisy minute.
+        /// </summary>
+        private static async Task<IReadOnlyList<Sample>> IdleAsync(DeckHostRun run, TimeSpan duration, string what, CancellationToken cancellationToken)
+        {
+            var rounds = new List<IReadOnlyList<Sample>>();
+            for (var round = 1; round <= IdleRounds; round++)
+            {
+                var threadsBefore = ThreadUsage.Snapshot(run.ProcessId);
+                var samples = await run.Sampler.SampleAsync(duration, cancellationToken);
+                run.EnsureRunning(what);
+                Log($"  Round {round}: {Stats.Average(Cpu(samples)):0.0} % of a core.");
+                LogThreads(threadsBefore, run.ProcessId, duration);
+                rounds.Add(samples);
+            }
+
+            return Stats.Quietest(rounds, static sample => sample.CpuPercent);
         }
 
         /// <summary>

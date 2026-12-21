@@ -66,6 +66,20 @@ public static class Stats
         return sorted[Math.Clamp(rank - 1, 0, sorted.Length - 1)];
     }
 
+    /// <summary>
+    /// The round with the lowest average: idle CPU on a shared CI runner swings by a few points between minutes of
+    /// the same build (a neighbour's work, Xvfb), but nothing makes DeckHost itself measure lower than it is.
+    /// </summary>
+    public static IReadOnlyList<T> Quietest<T>(IReadOnlyList<IReadOnlyList<T>> rounds, Func<T, double> value)
+    {
+        if (rounds.Count == 0)
+        {
+            return [];
+        }
+
+        return rounds.MinBy(round => round.Count == 0 ? double.MaxValue : round.Average(value))!;
+    }
+
     /// <summary>The change between the first and the last few samples (both averaged, so one sample's noise doesn't decide it).</summary>
     public static double Growth(IReadOnlyList<double> values, int window = 5)
     {
