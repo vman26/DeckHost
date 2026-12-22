@@ -387,6 +387,9 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     /// willAppear, willDisappear and the inputs (keyDown/keyUp, dial and touch events) go out in
     /// order per plugin: a willAppear lets the plugin settle (<see cref="AppearQuietTime"/>) before
     /// the next of these is sent, so a press waits until the keys before it have appeared.
+    /// A willAppear and a willDisappear of the same key that both still wait cancel each other:
+    /// going in and out of a folder quickly used to leave seconds of stale appears and disappears
+    /// queued, which the plugin played back (keys loading twice) while a press waited behind them.
     /// </summary>
     private void SendInTurn(string pluginUuid, JsonObject message, bool settle)
     {
@@ -395,10 +398,34 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             return;
         }
 
+        var eventName = message["event"]?.GetValue<string>();
+        var context = message["context"]?.GetValue<string>();
         lock (running.TurnLock)
         {
+            if (context is not null && eventName is "willAppear" or "willDisappear"
+                && running.Waiting.FindLast(turn => turn.Context == context) is { } last
+                && last.Event != eventName && last.Event is "willAppear" or "willDisappear")
+            {
+                // Nothing of this key went out in between: the plugin keeps what it has, as if neither happened.
+                running.Waiting.Remove(last);
+                last.Cancelled = true;
+                return;
+            }
+
+            var queued = new QueuedTurn(context, eventName);
+            running.Waiting.Add(queued);
             running.Turns = running.Turns.ContinueWith(async _ =>
             {
+                lock (running.TurnLock)
+                {
+                    if (queued.Cancelled)
+                    {
+                        return;
+                    }
+
+                    running.Waiting.Remove(queued);
+                }
+
                 Send(pluginUuid, message);
                 if (settle && running.Connection is not null)
                 {
@@ -408,24 +435,34 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         }
     }
 
+    /// <summary>
+    /// Waits until the plugin went quiet after a willAppear. A plugin that answered a willAppear
+    /// before (<see cref="RunningPlugin.AnswersAppear"/>) is first given the time to answer this
+    /// one too: a plugin busy with the keys before it sends nothing, which looked like quiet, and
+    /// the rest of the keys arrived at once.
+    /// </summary>
     private async Task WaitUntilSettledAsync(RunningPlugin running)
     {
         var quiet = (long)AppearQuietTime.TotalMilliseconds;
-        var deadline = Environment.TickCount64 + (long)AppearMaxWait.TotalMilliseconds;
         var sentAt = Environment.TickCount64;
+        Volatile.Write(ref running.LastAppearSentAt, sentAt);
+        var deadline = sentAt + (long)AppearMaxWait.TotalMilliseconds;
         while (true)
         {
             var now = Environment.TickCount64;
-            var lastHeard = Math.Max(sentAt, Volatile.Read(ref running.LastMessageAt));
-            var wait = Math.Min(lastHeard + quiet, deadline) - now;
+            var heard = Volatile.Read(ref running.LastMessageAt);
+            var waitingForAnswer = heard <= sentAt && running.AnswersAppear;
+            var wait = (waitingForAnswer ? deadline : Math.Min(Math.Max(sentAt, heard) + quiet, deadline)) - now;
             if (wait <= 0)
             {
                 return;
             }
 
-            await Task.Delay(TimeSpan.FromMilliseconds(wait)).ConfigureAwait(false);
+            await Task.Delay(TimeSpan.FromMilliseconds(waitingForAnswer ? Math.Min(wait, AnswerPollMilliseconds) : wait)).ConfigureAwait(false);
         }
     }
+
+    private const long AnswerPollMilliseconds = 10;
 
     internal void Execute(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext context)
     {
@@ -677,7 +714,12 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                 {
                     if (_plugins.TryGetValue(pluginUuid, out var sender))
                     {
-                        Volatile.Write(ref sender.LastMessageAt, Environment.TickCount64);
+                        var heardAt = Environment.TickCount64;
+                        Volatile.Write(ref sender.LastMessageAt, heardAt);
+                        if (heardAt - Volatile.Read(ref sender.LastAppearSentAt) <= (long)AppearMaxWait.TotalMilliseconds)
+                        {
+                            sender.AnswersAppear = true;
+                        }
                     }
 
                     HandlePluginMessage(pluginUuid, eventName, message);
@@ -1250,6 +1292,16 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     /// <summary>A dial's controller name: Stream Deck's Encoder or MiraBox's Knob.</summary>
     private static bool IsDial(string controller) => controller is "Encoder" or "Knob";
 
+    /// <summary>A message waiting in <see cref="RunningPlugin.Turns"/>.</summary>
+    private sealed class QueuedTurn(string? context, string? eventName)
+    {
+        public string? Context { get; } = context;
+
+        public string? Event { get; } = eventName;
+
+        public bool Cancelled { get; set; }
+    }
+
     private sealed class RunningPlugin(StreamDeckManifest manifest)
     {
         /// <summary>
@@ -1296,6 +1348,15 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         public Task Turns = Task.CompletedTask;
 
         public Lock TurnLock { get; } = new();
+
+        /// <summary>The turns not started yet, in order (under <see cref="TurnLock"/>).</summary>
+        public List<QueuedTurn> Waiting { get; } = [];
+
+        /// <summary>Whether the plugin sent something within <see cref="AppearMaxWait"/> of a willAppear (<see cref="WaitUntilSettledAsync"/>).</summary>
+        public bool AnswersAppear;
+
+        /// <summary>When the last willAppear went out (<see cref="Environment.TickCount64"/>).</summary>
+        public long LastAppearSentAt = long.MinValue / 2;
     }
 
     private sealed class InstanceState(string context, string pluginUuid, string actionUuid, string deviceId, string controlId, string controller, int row, int column)

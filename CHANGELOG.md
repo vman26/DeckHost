@@ -14,6 +14,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 - A Stream Deck plugin now gets a key press only after the keys that were still loading have appeared.
   In Audio Mixer, an app you picked while a folder was still loading no longer disappears again a moment later.
+- Going in and out of a folder quickly no longer makes a Stream Deck plugin load the folder's keys again afterwards,
+  with your next press waiting behind it. A plugin that is still busy with one key gets the next only after it answers.
 
 ## [0.1.0] - 2026-12-22
 
