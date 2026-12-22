@@ -406,6 +406,55 @@ public sealed class StreamDeckTests : IDisposable
         Assert.That(seen.Any(line => line.EndsWith("overlap", StringComparison.Ordinal)), Is.False, string.Join(" | ", seen));
     }
 
+    private const string CountingAppearScript = """
+        const args = process.argv.slice(2);
+        const value = name => args[args.indexOf(name) + 1];
+        const socket = new WebSocket(`ws://127.0.0.1:${value('-port')}`);
+        let appeared = 0;
+        const log = message => socket.send(JSON.stringify({ event: 'logMessage', payload: { message } }));
+        socket.onopen = () => socket.send(JSON.stringify({ event: value('-registerEvent'), uuid: value('-pluginUUID') }));
+        socket.onmessage = message => {
+          const data = JSON.parse(message.data);
+          if (data.event === 'willAppear') { appeared++; setTimeout(() => log(`settled ${appeared}`), 50); }
+          if (data.event === 'keyDown') log(`keyDown after ${appeared}`);
+        };
+        """;
+
+    [Test]
+    public async Task KeyDown_WhileKeysAreStillAppearing_ReachesThePluginAfterThem()
+    {
+        // Arrange
+        Assume.That(NodeJs.IsAvailable, "Node.js isn't installed on this machine; the protocol can't be exercised end to end");
+        const int keyCount = 3;
+        var logs = new List<string>();
+        using var runtime = NewRuntime((_, message) => { lock (logs) { logs.Add(message); } });
+        using var catalog = NewCatalog(runtime);
+        await using var running = await StartNodePluginAsync(CountingAppearScript, runtime, catalog, "key.0", "key.1", "key.2");
+        for (var attempt = 0; attempt < 100 && !Snapshot(logs).Any(line => line.EndsWith("settled 1", StringComparison.Ordinal)); attempt++)
+        {
+            await Task.Delay(20);
+        }
+
+        // Act
+        PressKey(running.Host);
+        for (var attempt = 0; attempt < 100 && !Snapshot(logs).Any(line => line.Contains("keyDown after", StringComparison.Ordinal)); attempt++)
+        {
+            await Task.Delay(50);
+        }
+
+        // Assert
+        var seen = Snapshot(logs);
+        Assert.That(seen.Any(line => line.EndsWith($"keyDown after {keyCount}", StringComparison.Ordinal)), Is.True, string.Join(" | ", seen));
+    }
+
+    private static List<string> Snapshot(List<string> logs)
+    {
+        lock (logs)
+        {
+            return [.. logs];
+        }
+    }
+
     [Test]
     public async Task KeyDown_ANodePlugin_AnswersWithAnUpdatedTitle()
     {
