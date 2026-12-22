@@ -10,6 +10,10 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-22
+
+The first release.
+
 ### Added
 
 - Hold a dragged control or action on a page button, a Folder key, the folder's Back key or button, or **+** for 3 seconds:
@@ -283,5 +287,6 @@ The first public pre-release.
 - Updates from GitHub releases, verified against their checksums.
 - Windows, Linux and macOS (Apple silicon) packages.
 
-[Unreleased]: https://github.com/vman26/DeckHost/compare/v0.1.0-rc.1...HEAD
+[Unreleased]: https://github.com/vman26/DeckHost/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/vman26/DeckHost/compare/v0.1.0-rc.1...v0.1.0
 [0.1.0-rc.1]: https://github.com/vman26/DeckHost/releases/tag/v0.1.0-rc.1
