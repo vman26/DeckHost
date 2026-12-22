@@ -47,7 +47,9 @@ if [[ -n "${VELOPACK_REPOSITORY:-}" ]]; then
     pre=()
     if [[ "$version" == *-* ]]; then pre=(--pre); fi
     # Nothing published for the channel yet (the first Velopack release): a full package only.
-    vpk download github --repoUrl "https://github.com/$VELOPACK_REPOSITORY" --channel "$channel" "${pre[@]}" -o "$feed" || true
+    # ${pre[@]+...}: macOS's bash 3.2 calls an empty array unbound under set -u, which stopped the
+    # script on the first stable version (v0.1.0) before it packaged anything.
+    vpk download github --repoUrl "https://github.com/$VELOPACK_REPOSITORY" --channel "$channel" ${pre[@]+"${pre[@]}"} -o "$feed" || true
 fi
 
 args=(pack -u DeckHost -v "$version" -p "$pack" --channel "$channel" -o "$feed" -r "$rid"
