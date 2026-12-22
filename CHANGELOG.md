@@ -10,7 +10,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-21
+## [0.1.0] - 2026-12-22
 
 The first release.
 
