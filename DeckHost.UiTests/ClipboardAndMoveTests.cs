@@ -31,6 +31,7 @@ public sealed class ClipboardAndMoveTests
 
         public async ValueTask DisposeAsync()
         {
+            Main.Dispose();
             await host.DisposeAsync();
             store.Dispose();
             catalog.Dispose();
