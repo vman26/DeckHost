@@ -1,0 +1,686 @@
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.Input;
+using DeckHost.Contracts.Models;
+using DeckHost.Core.Interfaces;
+using DeckHost.Core.Plugins;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace DeckHost.App.ViewModels;
+
+public class PluginActionGroupViewModel : ViewModelBase
+{
+    private bool _isExpanded;
+
+    public PluginActionGroupViewModel(string pluginId, string pluginName, IEnumerable<ActionItemViewModel> actions, string? icon = null, bool isExpanded = false)
+    {
+        PluginId = pluginId;
+        PluginName = pluginName;
+        _isExpanded = isExpanded;
+        foreach (var action in actions)
+        {
+            Actions.Add(action);
+        }
+
+        Icon = icon is null && Actions.Count > 0 ? Actions[0].Icon : ListIcon.From(icon, 0xFFE2E8F0, Contracts.Icons.Apps);
+    }
+
+    /// <summary>The plugin's icon (its own, else its first action's).</summary>
+    public ListIcon Icon { get; }
+
+    public string PluginId { get; }
+
+    public string PluginName { get; }
+
+    public ObservableCollection<ActionItemViewModel> Actions { get; } = new();
+
+    public string ActionCountLabel => $"{Actions.Count} action{(Actions.Count == 1 ? string.Empty : "s")}";
+
+    public bool IsExpanded
+    {
+        get => _isExpanded;
+        set => SetProperty(ref _isExpanded, value);
+    }
+}
+
+/// <summary>
+/// Plugin Manager: lists plugins in sections that fold up (remembered in <c>AppSettingsData.CollapsedPluginSections</c>),
+/// installs, uninstalls, enables and disables. The devices themselves are on the Devices page (<see cref="CreateDeviceManager"/>).
+/// </summary>
+public partial class PluginManagerViewModel : ViewModelBase
+{
+    private readonly PluginCatalog _catalog;
+    private readonly IDeviceHostService _host;
+    private string _statusMessage = string.Empty;
+    private bool _statusIsError;
+
+    private readonly DeviceSettingsService? _deviceSettings;
+
+    /// <summary>The list icon of a loaded plugin's first action that has one.</summary>
+    internal string? FirstActionIcon(string pluginId) =>
+        _catalog.EnabledApplicationPlugins.FirstOrDefault(plugin => string.Equals(plugin.Id, pluginId, StringComparison.OrdinalIgnoreCase))?
+            .Actions.Select(static action => action.ListIcon).FirstOrDefault(static icon => !string.IsNullOrWhiteSpace(icon));
+
+    public PluginManagerViewModel(PluginCatalog catalog, IDeviceHostService host, DeviceSettingsService? deviceSettings = null, PluginUpdatesViewModel? updates = null)
+    {
+        _catalog = catalog;
+        _host = host;
+        _deviceSettings = deviceSettings;
+        Updates = updates;
+        if (updates is not null)
+        {
+            updates.Changed += OnUpdatesChanged;
+        }
+
+        _catalog.Changed += OnCatalogChanged;
+        _host.DevicesChanged += OnDevicesChanged;
+        Store = new PluginStoreViewModel(catalog);
+        Store.StatusReported += ShowStatus;
+        Refresh();
+    }
+
+    public PluginStoreViewModel Store { get; }
+
+    /// <summary>Plugins that connect hardware (and the Web Deck): what DeckHost can talk to.</summary>
+    public ObservableCollection<PluginEntryViewModel> DevicePlugins { get; } = [];
+
+    /// <summary>Action plugins that ship with DeckHost.</summary>
+    public ObservableCollection<PluginEntryViewModel> SystemPlugins { get; } = [];
+
+    /// <summary>Action plugins the user installed (DeckHost, Stream Deck and OpenAction plugins).</summary>
+    public ObservableCollection<PluginEntryViewModel> InstalledPlugins { get; } = [];
+
+    /// <summary>The Devices page: the devices, their firmware and settings (they used to be listed here too).</summary>
+    public DeviceManagerViewModel CreateDeviceManager() => new(_host, _deviceSettings);
+
+    /// <summary>How many devices are listed, for the Devices… button.</summary>
+    public string DevicesButtonLabel => _host.Devices.Count switch
+    {
+        0 => "Devices…",
+        1 => "1 device…",
+        var count => $"{count} devices…",
+    };
+
+    // ---------------------------------------------------------------- sections that fold up
+
+    public const string DevicePluginsSection = "device-plugins";
+    public const string SystemPluginsSection = "builtin-plugins";
+    public const string InstalledPluginsSection = "installed-plugins";
+    public const string FoldersSection = "folders";
+
+    private readonly HashSet<string> _collapsed = new(Platform.AppSettings.Load().CollapsedPluginSections ?? [], StringComparer.Ordinal);
+
+    public bool DevicePluginsExpanded
+    {
+        get => IsExpanded(DevicePluginsSection);
+        set => SetExpanded(DevicePluginsSection, value);
+    }
+
+    public bool SystemPluginsExpanded
+    {
+        get => IsExpanded(SystemPluginsSection);
+        set => SetExpanded(SystemPluginsSection, value);
+    }
+
+    public bool InstalledPluginsExpanded
+    {
+        get => IsExpanded(InstalledPluginsSection);
+        set => SetExpanded(InstalledPluginsSection, value);
+    }
+
+    public bool FoldersExpanded
+    {
+        get => IsExpanded(FoldersSection);
+        set => SetExpanded(FoldersSection, value);
+    }
+
+    public string DevicePluginsHeader => Header("DEVICE PLUGINS", DevicePlugins.Count);
+
+    public string SystemPluginsHeader => Header("ACTION PLUGINS: BUILT IN", SystemPlugins.Count);
+
+    public string InstalledPluginsHeader => Header("ACTION PLUGINS: INSTALLED", InstalledPlugins.Count);
+
+    private static string Header(string title, int count) => $"{title} · {count}";
+
+    private bool IsExpanded(string section) => !_collapsed.Contains(section);
+
+    private void SetExpanded(string section, bool expanded, [System.Runtime.CompilerServices.CallerMemberName] string? property = null)
+    {
+        if (!(expanded ? _collapsed.Remove(section) : _collapsed.Add(section)))
+        {
+            return;
+        }
+
+        OnPropertyChanged(property);
+        try
+        {
+            Platform.AppSettings.Save(Platform.AppSettings.Load() with { CollapsedPluginSections = [.. _collapsed.Order(StringComparer.Ordinal)] });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Not remembered this time; the page still folds.
+        }
+    }
+
+    public bool HasInstalledPlugins => InstalledPlugins.Count > 0;
+
+    public bool HasNoInstalledPlugins => InstalledPlugins.Count == 0;
+
+    public string InstallDirectory => _catalog.InstallDirectory;
+
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        private set
+        {
+            if (SetProperty(ref _statusMessage, value))
+            {
+                OnPropertyChanged(nameof(HasStatus));
+            }
+        }
+    }
+
+    public bool StatusIsError
+    {
+        get => _statusIsError;
+        private set => SetProperty(ref _statusIsError, value);
+    }
+
+    public bool HasStatus => !string.IsNullOrEmpty(StatusMessage);
+
+    public string StreamDeckDirectory => _catalog.StreamDeckDirectory;
+
+    public string LogDirectory => Platform.Logging.LogDirectory;
+
+    public async Task InstallAsync(string packagePath)
+    {
+        await RunBusyAsync(
+            $"Installing {Path.GetFileName(packagePath)}…",
+            progress => _catalog.Install(packagePath, progress: progress, origin: "File"),
+            entry => entry.Error is null
+                ? $"Installed {entry.Name} {entry.Version}. Its actions are in the action list now.{PermissionNote(entry)}"
+                : $"Installed {entry.Name}, but it can't run: {entry.Error}");
+    }
+
+    /// <summary>What an installed DeckHost plugin declared it may do (Stream Deck plugins declare nothing).</summary>
+    internal static string PermissionNote(PluginEntry entry) =>
+        entry.Source == PluginCatalog.DeckHostSource && entry.Permissions is { Count: > 0 } ? " " + PluginPermissions.Describe(entry.Permissions) : string.Empty;
+
+    internal async Task SetRunInOwnProcessAsync(PluginEntryViewModel plugin, bool ownProcess)
+    {
+        var ok = await RunBusyAsync<object?>(
+            ownProcess ? $"Moving {plugin.Name} to its own process…" : $"Moving {plugin.Name} inside DeckHost…",
+            progress =>
+            {
+                _catalog.SetRunInOwnProcess(plugin.Id, ownProcess, progress);
+                return null;
+            },
+            _ => ownProcess
+                ? $"{plugin.Name} runs in its own process again."
+                : $"{plugin.Name} runs inside DeckHost now. Move it back if DeckHost becomes slow or unstable.",
+            plugin);
+        if (!ok)
+        {
+            Refresh();
+        }
+    }
+
+    internal async Task RollBackAsync(PluginEntryViewModel plugin)
+    {
+        await RunBusyAsync(
+            $"Going back to {plugin.Name} {plugin.Entry.PreviousVersion}…",
+            progress => _catalog.RollBack(plugin.Id, progress),
+            entry => entry.Error is null
+                ? $"{entry.Name} is back at {entry.Version}. Use the same button to return to {entry.PreviousVersion}."
+                : $"{entry.Name} {entry.Version} is back, but it can't run: {entry.Error}",
+            plugin);
+    }
+
+    /// <summary>Plugin updates (check, update one or all, automatic); null in tests.</summary>
+    public PluginUpdatesViewModel? Updates { get; }
+
+    public bool HasUpdatesPanel => Updates is not null;
+
+    private void OnUpdatesChanged(object? sender, EventArgs e) => Refresh();
+
+    public void Detach()
+    {
+        if (Updates is not null)
+        {
+            Updates.Changed -= OnUpdatesChanged;
+        }
+
+        _catalog.Changed -= OnCatalogChanged;
+        _host.DevicesChanged -= OnDevicesChanged;
+    }
+
+    [RelayCommand]
+    private void OpenPluginFolder() => OpenFolder(Path.GetDirectoryName(_catalog.InstallDirectory)!);
+
+    [RelayCommand]
+    private void OpenLogFolder() => OpenFolder(LogDirectory);
+
+    internal async Task SetEnabledAsync(PluginEntryViewModel plugin, bool enabled)
+    {
+        plugin.BusyText = enabled ? "Enabling…" : "Disabling…";
+        var ok = await RunBusyAsync<object?>(
+            plugin.BusyText,
+            progress =>
+            {
+                _catalog.SetEnabled(plugin.Id, enabled, progress);
+                return null;
+            },
+            _ => enabled ? $"Enabled {plugin.Name}." : $"Disabled {plugin.Name}. Controls using it keep their mapping but do nothing until you enable it again.",
+            plugin);
+        if (!ok)
+        {
+            Refresh();
+        }
+    }
+
+    internal async Task UninstallAsync(PluginEntryViewModel plugin)
+    {
+        await RunBusyAsync<object?>(
+            $"Uninstalling {plugin.Name}…",
+            progress =>
+            {
+                _catalog.Uninstall(plugin.Id, progress);
+                return null;
+            },
+            _ => $"Uninstalled {plugin.Name}. Controls that used it keep their mapping as unavailable.",
+            plugin);
+    }
+
+    /// <summary>
+    /// Runs slow catalog work on a background thread (so the window keeps responding) while the
+    /// status line shows each step, e.g. "Stopping Discord…", "Removing files…".
+    /// </summary>
+    private async Task<bool> RunBusyAsync<T>(string startText, Func<IProgress<string>, T> work, Func<T, string> doneText, PluginEntryViewModel? plugin = null)
+    {
+        IsBusy = true;
+        ShowStatus(startText, isError: false);
+        if (plugin is not null)
+        {
+            plugin.BusyText = startText;
+        }
+
+        var progress = new Progress<string>(step =>
+        {
+            ShowStatus(step, isError: false);
+            if (plugin is not null)
+            {
+                plugin.BusyText = step;
+            }
+        });
+
+        try
+        {
+            var result = await Task.Run(() => work(progress));
+            ShowStatus(doneText(result), isError: false);
+            return true;
+        }
+        catch (PluginException ex)
+        {
+            ShowStatus(ex.Message, isError: true);
+            return false;
+        }
+        finally
+        {
+            IsBusy = false;
+            if (plugin is not null)
+            {
+                plugin.BusyText = string.Empty;
+            }
+        }
+    }
+
+    private bool _isBusy;
+
+    /// <summary>True while an install, uninstall or enable/disable is running.</summary>
+    public bool IsBusy
+    {
+        get => _isBusy;
+        private set => SetProperty(ref _isBusy, value);
+    }
+
+    private static void OpenFolder(string folder)
+    {
+        Directory.CreateDirectory(folder);
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(folder) { UseShellExecute = true })?.Dispose();
+    }
+
+    private void ShowStatus(string message, bool isError)
+    {
+        StatusIsError = isError;
+        StatusMessage = message;
+    }
+
+    // The catalog raises Changed on whatever thread did the work.
+    private void OnCatalogChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() =>
+    {
+        Refresh();
+        Store.RefreshInstalledState();
+    });
+
+    private void OnDevicesChanged() => Dispatcher.UIThread.Post(() => OnPropertyChanged(nameof(DevicesButtonLabel)));
+
+    private void Refresh()
+    {
+        DevicePlugins.Clear();
+        SystemPlugins.Clear();
+        InstalledPlugins.Clear();
+        var entries = _catalog.Entries;
+        Store.RememberInstalledPlatforms(entries);
+        foreach (var entry in entries)
+        {
+            if (entry.Kind == PluginKind.Device && entry.IsSystem)
+            {
+                // A part of DeckHost, not a plugin of its own: the OpenAction bridge (part of the Stream Deck plugin support)
+                // shows the devices of the OpenAction device plugins, which are listed here themselves.
+                continue;
+            }
+
+            (entry.Kind == PluginKind.Device ? DevicePlugins : entry.IsSystem ? SystemPlugins : InstalledPlugins).Add(new PluginEntryViewModel(this, entry));
+        }
+
+        OnPropertyChanged(nameof(HasInstalledPlugins));
+        OnPropertyChanged(nameof(HasNoInstalledPlugins));
+        OnPropertyChanged(nameof(DevicePluginsHeader));
+        OnPropertyChanged(nameof(SystemPluginsHeader));
+        OnPropertyChanged(nameof(InstalledPluginsHeader));
+        OnPropertyChanged(nameof(DevicesButtonLabel));
+    }
+}
+
+public partial class PluginEntryViewModel : ViewModelBase
+{
+    private readonly PluginManagerViewModel _owner;
+    private bool _isEnabled;
+
+    public PluginEntryViewModel(PluginManagerViewModel owner, PluginEntry entry)
+    {
+        _owner = owner;
+        Entry = entry;
+        _isEnabled = entry.IsEnabled;
+        _runsInOwnProcess = entry.RunsInOwnProcess ?? false;
+    }
+
+    public PluginEntry Entry { get; }
+
+    public string Id => Entry.Id;
+
+    /// <summary>
+    /// The plugin's picture, as in the store: its own icon (Stream Deck manifest, plugin.json), the
+    /// icon of a DeckHost system plugin or of its first action; null shows <see cref="Initials"/>.
+    /// </summary>
+    public ListIcon? Icon => _icon ??= IconSource() is { } source ? ListIcon.From(source, 0xFFE2E8F0, Contracts.Icons.Apps) : null;
+
+    private ListIcon? _icon;
+
+    public bool HasIcon => Icon is not null;
+
+    public string Initials => string.Concat(Entry.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(static word => char.ToUpperInvariant(word[0])));
+
+    private string? IconSource() => Entry.IconPath ?? (Entry.Kind == PluginKind.Device ? Contracts.Icons.Chip : Entry.Id switch
+    {
+        SystemPlugins.SystemPluginSet.BuiltInPluginId => Contracts.Icons.Apps,
+        SystemPlugins.SystemPluginSet.MediaPluginId => Contracts.Icons.PlayPause,
+        SystemPlugins.SystemPluginSet.SystemControlsPluginId => Contracts.Icons.Keyboard,
+        _ => _owner.FirstActionIcon(Entry.Id),
+    });
+
+    public string Name => Entry.Name;
+
+    public string Version => $"v{Entry.Version}";
+
+    /// <summary>A newer version in the store, found by the last update check.</summary>
+    public PluginUpdate? Update => _owner.Updates?.For(Entry.Id);
+
+    public bool HasUpdate => Update is not null;
+
+    public string UpdateLabel => Update is { } update ? $"Update to v{update.ToVersion}" : string.Empty;
+
+    /// <summary>Connects devices (a device plugin) rather than adding actions.</summary>
+    public bool IsDevicePlugin => Entry.Kind == PluginKind.Device;
+
+    public string KindLabel => IsDevicePlugin ? "Devices" : "Actions";
+
+    public string Details => string.Join(" · ", new[]
+    {
+        Entry.Kind == PluginKind.Device ? "Device plugin" : Entry.Source == PluginCatalog.StreamDeckSource ? "Stream Deck plugin" : "Action plugin",
+        Entry.Author is null ? null : $"by {Entry.Author}",
+        Entry.ActionCount is { } count ? $"{count} action{(count == 1 ? string.Empty : "s")}" : null,
+        Entry.Kind == PluginKind.Device ? null : PluginCategories.Resolve(Entry.Category, Entry.Name, Entry.Description, Entry.Id),
+        Entry.IsSystem ? null : SystemsText,
+    }.Where(static part => part is not null));
+
+    /// <summary>"for Windows · macOS" from its manifest; "systems not listed" for a Stream Deck plugin whose manifest names none.</summary>
+    public string? SystemsText => Entry.Platforms is { } platforms
+        ? "for " + PluginPlatforms.Describe(platforms)
+        : Entry.Source == PluginCatalog.StreamDeckSource ? "systems not listed" : null;
+
+    /// <summary>Where it came from: a store source, "File" or "Built into DeckHost".</summary>
+    public string Origin => Entry.Kind == PluginKind.Device && Entry.IsSystem ? "Built into DeckHost" : Entry.Origin ?? "File";
+
+    public string OriginColor => Origin switch
+    {
+        Core.Plugins.PluginStore.OpenActionSource => "#14532D",
+        Core.Plugins.PluginStore.ElgatoArchiveSource => "#1E3A8A",
+        "Built into DeckHost" => "#334155",
+        _ => "#4C1D95",
+    };
+
+    public string? InstallDirectory => Entry.InstallDirectory;
+
+    public bool HasInstallDirectory => Entry.InstallDirectory is not null;
+
+    private string _busyText = string.Empty;
+
+    /// <summary>Current step while this plugin is being enabled, disabled or uninstalled.</summary>
+    public string BusyText
+    {
+        get => _busyText;
+        set
+        {
+            if (SetProperty(ref _busyText, value))
+            {
+                OnPropertyChanged(nameof(IsBusy));
+                OnPropertyChanged(nameof(IsIdle));
+            }
+        }
+    }
+
+    public bool IsBusy => BusyText.Length > 0;
+
+    public bool IsIdle => !IsBusy;
+
+    [RelayCommand]
+    private void OpenFolder()
+    {
+        if (Entry.InstallDirectory is { } directory && System.IO.Directory.Exists(directory))
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(directory) { UseShellExecute = true })?.Dispose();
+        }
+    }
+
+    public string Description => Entry.Description ?? string.Empty;
+
+    public bool HasDescription => !string.IsNullOrWhiteSpace(Entry.Description);
+
+    public string? Error => Entry.Error;
+
+    public bool HasError => Entry.Error is not null;
+
+    public bool IsSystem => Entry.IsSystem;
+
+    public bool CanToggle => Entry.CanDisable;
+
+    public bool IsLocked => !Entry.CanDisable;
+
+    public string LockedReason => Entry.Kind == PluginKind.Device && Entry.IsSystem ? "Always on" : "Required";
+
+    public bool CanUninstall => Entry.CanUninstall;
+
+    public bool IsEnabled
+    {
+        get => _isEnabled;
+        set
+        {
+            if (SetProperty(ref _isEnabled, value))
+            {
+                _ = _owner.SetEnabledAsync(this, value);
+            }
+        }
+    }
+
+    [RelayCommand]
+    private Task Uninstall() => _owner.UninstallAsync(this);
+
+    /// <summary>"It can use the network." for DeckHost plugins that declare permissions.</summary>
+    public string PermissionsText => Entry.Source == PluginCatalog.DeckHostSource && !Entry.IsSystem && Entry.Kind != PluginKind.Device
+        ? PluginPermissions.Describe(Entry.Permissions)
+        : Entry.Source == PluginCatalog.StreamDeckSource ? "Runs as its own program with your user's rights." : string.Empty;
+
+    public bool HasPermissionsText => PermissionsText.Length > 0;
+
+    public string WarningsText => string.Join("\n", (Entry.Warnings ?? []).Select(static warning => "⚠ " + warning));
+
+    public bool HasWarnings => Entry.Warnings is { Count: > 0 };
+
+    public bool CanRollBack => Entry.PreviousVersion is not null;
+
+    // ---------------------------------------------------------------- own process
+
+    private bool _runsInOwnProcess;
+    private bool _confirmingInProcess;
+
+    /// <summary>A DeckHost plugin package: it can run in its own process or inside DeckHost.</summary>
+    public bool CanChooseProcess => Entry.RunsInOwnProcess is not null && IsEnabled;
+
+    /// <summary>
+    /// Run in its own process (the default). Turning it off asks first (<see cref="ConfirmingInProcess"/>):
+    /// inside DeckHost a plugin that crashes or hangs takes DeckHost and the devices with it.
+    /// </summary>
+    public bool RunsInOwnProcess
+    {
+        get => _runsInOwnProcess;
+        set
+        {
+            if (value == _runsInOwnProcess)
+            {
+                return;
+            }
+
+            if (value)
+            {
+                ConfirmingInProcess = false;
+                _runsInOwnProcess = true;
+                OnPropertyChanged();
+                _ = _owner.SetRunInOwnProcessAsync(this, ownProcess: true);
+                return;
+            }
+
+            // Not yet: show the warning, keep the box ticked until confirmed.
+            ConfirmingInProcess = true;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool ConfirmingInProcess
+    {
+        get => _confirmingInProcess;
+        private set => SetProperty(ref _confirmingInProcess, value);
+    }
+
+    public string InProcessWarning =>
+        $"Inside DeckHost, {Name} starts and draws a little faster, but if it crashes or hangs it takes DeckHost and your devices with it, " +
+        "and it can do everything DeckHost can. Only do this for a plugin you trust, or when its author asks you to.";
+
+    public string ProcessStatus => Entry.ProcessStatus ?? string.Empty;
+
+    public bool HasProcessStatus => ProcessStatus.Length > 0;
+
+    /// <summary>A Stream Deck / OpenAction plugin: always its own process, so only the status is shown.</summary>
+    public bool ShowsOnlyStatus => HasProcessStatus && !CanChooseProcess;
+
+    [RelayCommand]
+    private void ConfirmInProcess()
+    {
+        ConfirmingInProcess = false;
+        _runsInOwnProcess = false;
+        OnPropertyChanged(nameof(RunsInOwnProcess));
+        _ = _owner.SetRunInOwnProcessAsync(this, ownProcess: false);
+    }
+
+    [RelayCommand]
+    private void CancelInProcess()
+    {
+        ConfirmingInProcess = false;
+        OnPropertyChanged(nameof(RunsInOwnProcess));
+    }
+
+    public string RollBackLabel => $"Back to v{Entry.PreviousVersion}";
+
+    [RelayCommand]
+    private Task RollBack() => _owner.RollBackAsync(this);
+}
+
+public sealed class DeviceInfoViewModel(DeviceDefinition device, string? status, bool hasSettings = false, bool hasFirmware = false, DeviceFirmwareInfo? firmware = null)
+{
+    public DeviceDefinition Device => device;
+
+    /// <summary>The device plugin offers settings (vibration, brightness, idle screen, ...).</summary>
+    public bool HasSettings => hasSettings;
+
+    public string Id => device.Id;
+
+    public string Name => device.Name;
+
+    public string State => device.IsConnected ? "Connected" : "Not connected";
+
+    public bool IsConnected => device.IsConnected;
+
+    public string Detail => device.Detail ?? status ?? (hasFirmware
+        ? "Plug in the device to read its serial number and firmware version."
+        : device.IsConnected ? "Connected." : "Not connected.");
+
+    /// <summary>
+    /// What the device's own plugin says about its firmware (the version, and why it can't be
+    /// updated here, or that Settings… can); empty for devices without firmware, like the Web Deck.
+    /// </summary>
+    public string FirmwareText => firmware is null
+        ? string.Empty
+        : $"Firmware {firmware.Version}. " + (firmware.CanUpdate ? "Updates: Settings… → Firmware." : firmware.Detail ?? "DeckHost can't update it.");
+
+    public bool HasFirmwareText => FirmwareText.Length > 0;
+
+    /// <summary>Maker and model from the device's descriptor: "MiraBox StreamDock N4 Pro · USB".</summary>
+    public string IdentityText => device.Identity is { } identity
+        ? string.Join(" · ", new[] { string.Join(' ', new[] { identity.Manufacturer, identity.Model }.Where(static part => !string.IsNullOrWhiteSpace(part))), identity.Connection }
+            .Where(static part => !string.IsNullOrWhiteSpace(part)))
+        : string.Empty;
+
+    public bool HasIdentityText => IdentityText.Length > 0;
+
+    /// <summary>What the device can do, from its descriptor: "Screens · Touch · RGB lights".</summary>
+    public string CapabilitiesText => DescribeCapabilities(device.Capabilities);
+
+    public bool HasCapabilitiesText => CapabilitiesText.Length > 0;
+
+    internal static string DescribeCapabilities(DeviceCapabilities capabilities) => string.Join(" · ", new (DeviceCapabilities Flag, string Text)[]
+    {
+        (DeviceCapabilities.Images, "Screens"),
+        (DeviceCapabilities.AnimatedImages, "Animations on the device"),
+        (DeviceCapabilities.Touch, "Touch"),
+        (DeviceCapabilities.MultiTouch, "Multi-touch"),
+        (DeviceCapabilities.Brightness, "Brightness"),
+        (DeviceCapabilities.RgbLights, "RGB lights"),
+        (DeviceCapabilities.Haptics, "Vibration"),
+        (DeviceCapabilities.Backdrop, "Screen background"),
+        (DeviceCapabilities.Firmware, "Firmware info"),
+    }.Where(item => capabilities.HasFlag(item.Flag)).Select(static item => item.Text));
+}

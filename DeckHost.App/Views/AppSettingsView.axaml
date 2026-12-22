@@ -1,0 +1,147 @@
+<UserControl
+		xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DeckHost.App.ViewModels"
+		x:Class="DeckHost.App.Views.AppSettingsView"
+		x:DataType="vm:AppSettingsViewModel">
+
+	<UserControl.Styles>
+		<Style Selector="TextBlock.hint">
+			<Setter Property="FontSize" Value="12" />
+			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
+			<Setter Property="TextWrapping" Value="Wrap" />
+			<Setter Property="Margin" Value="28,0,0,0" />
+		</Style>
+		<Style Selector="Border.card">
+			<Setter Property="Background" Value="{DynamicResource C.0F172A}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource C.1E293B}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="CornerRadius" Value="12" />
+			<Setter Property="Padding" Value="14" />
+		</Style>
+	</UserControl.Styles>
+
+	<ScrollViewer HorizontalScrollBarVisibility="Disabled">
+	<StackPanel Margin="20" Spacing="14">
+
+		<Border Classes="card">
+			<StackPanel Spacing="10">
+				<CheckBox Content="Start DeckHost when I sign in" IsChecked="{Binding StartAtLogin}" IsEnabled="{Binding CanStartAtLogin}" />
+				<TextBlock Classes="hint" Text="Adds DeckHost to your user's start-up programs, so your device works right after sign-in." />
+				<CheckBox Content="Start in the tray when started at sign-in" IsChecked="{Binding StartMinimized}" />
+				<TextBlock Classes="hint" Text="The device works without the window. Open DeckHost from the tray icon." />
+				<CheckBox Content="Closing the window keeps DeckHost running in the tray" IsChecked="{Binding CloseToTray}" />
+				<TextBlock Classes="hint" Text="Use Exit in the tray menu to quit. When off, closing the window stops DeckHost and blanks the device." />
+			</StackPanel>
+		</Border>
+
+		<Border Classes="card" IsVisible="{Binding HasUpdates}">
+			<StackPanel Spacing="10" DataContext="{Binding Updates}" x:DataType="vm:UpdateViewModel">
+				<TextBlock Text="Updates" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
+				<TextBlock Text="{Binding CurrentVersionText}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" />
+				<CheckBox Content="Check for updates automatically" IsChecked="{Binding CheckAutomatically}" />
+				<TextBlock Classes="hint" Text="A little after start and every few hours, DeckHost asks GitHub for a new release and shows a notice when there is one." />
+				<CheckBox Content="Install updates automatically" IsChecked="{Binding InstallAutomatically}" IsVisible="{Binding CanInstallAutomatically}" />
+				<TextBlock Classes="hint" IsVisible="{Binding CanInstallAutomatically}" Text="A new version downloads in the background and installs when you close DeckHost. Plugin updates have their own setting on the Plugins page." />
+				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" IsVisible="{Binding IsReadyToInstallOnExit}">
+					<TextBlock Text="{Binding ReadyText}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" VerticalAlignment="Center" />
+					<Button Grid.Column="1" Content="Install now and restart" Command="{Binding InstallCommand}" />
+				</Grid>
+				<CheckBox Content="Include pre-releases" IsChecked="{Binding IncludePrereleases}" />
+				<TextBlock Classes="hint" Text="Alpha, beta and release-candidate builds: new features sooner, with more rough edges." />
+				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Button Content="Check now" Command="{Binding CheckNowCommand}" />
+						<Button Content="What's new…" Classes="accent" Command="{Binding ShowDetailsCommand}" IsVisible="{Binding IsUpdateAvailable}" />
+					</StackPanel>
+					<Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalAlignment="Center">
+						<ProgressBar IsIndeterminate="True" Width="60" MinWidth="60" IsVisible="{Binding IsChecking}" />
+						<TextBlock Grid.Column="1" Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" VerticalAlignment="Center" />
+					</Grid>
+				</Grid>
+			</StackPanel>
+		</Border>
+
+		<Border Classes="card">
+			<StackPanel Spacing="8">
+				<TextBlock Text="Look" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+				<StackPanel Orientation="Horizontal" Spacing="10">
+					<TextBlock Text="Theme" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" MinWidth="200" />
+				</StackPanel>
+			</StackPanel>
+		</Border>
+
+		<Border Classes="card">
+			<StackPanel Spacing="8">
+				<TextBlock Text="Editing" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+				<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+					<TextBlock Text="Hold to open while dragging" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<Slider Grid.Column="1" Minimum="{Binding HoverOpenMinimum}" Maximum="{Binding HoverOpenMaximum}"
+							SmallChange="0.5" LargeChange="1" TickFrequency="0.5" IsSnapToTickEnabled="True"
+							Value="{Binding HoverOpenSeconds, Mode=TwoWay}" MaxWidth="320" HorizontalAlignment="Stretch"
+							AutomationProperties.Name="Hold to open while dragging, in seconds" />
+					<TextBlock Grid.Column="2" Text="{Binding HoverOpenText}" MinWidth="44" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+				</Grid>
+				<TextBlock Classes="hint" Text="How long a dragged control rests on a page button, a Folder key, Back or + before that page or folder opens (or a page is added). Shorter is quicker; longer avoids opening pages while passing over them. Default 3 seconds." />
+			</StackPanel>
+		</Border>
+
+		<Border Classes="card">
+			<StackPanel Spacing="10">
+				<TextBlock Text="Developer" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+				<CheckBox Content="Show the debug panel" IsChecked="{Binding ShowDebugPanel}" />
+				<TextBlock Classes="hint" Text="Next to the editor: the selected control's inputs and outputs, the runtime connection and the runtime log." />
+				<CheckBox Content="Device simulator" IsChecked="{Binding DeviceSimulator}" />
+				<TextBlock Classes="hint" Text="Adds ☰ → Device simulator: a window that acts like any device DeckHost supports, for trying devices and plugins without the hardware. Off, no simulator can connect." />
+			</StackPanel>
+		</Border>
+
+		<Border Classes="card">
+			<StackPanel Spacing="8">
+				<TextBlock Text="Help" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
+				<TextBlock Classes="hint" Margin="0" Text="The documentation, reporting a problem, a support bundle for a bug report, and crash reports. Also in the ☰ menu." />
+				<Button Content="Help and support" Click="OpenSupport_OnClick" HorizontalAlignment="Left" />
+			</StackPanel>
+		</Border>
+
+		<!-- Support: a link and the QR code for phones. -->
+		<Border Classes="card">
+			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+				<StackPanel Spacing="8" VerticalAlignment="Center">
+					<TextBlock Text="Support DeckHost" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
+					<TextBlock Classes="hint" Margin="0" Text="DeckHost is free and open source. If it saves you time, you can buy its developer a coffee; it helps keep new devices and features coming." />
+					<StackPanel Orientation="Horizontal" Spacing="10">
+						<Button Content="☕  Buy me a coffee" Classes="accent" Command="{Binding OpenDonateCommand}" />
+						<SelectableTextBlock Text="buymeacoffee.com/Vman26" Foreground="{DynamicResource C.94A3B8}" VerticalAlignment="Center" />
+					</StackPanel>
+				</StackPanel>
+				<Border Grid.Column="1" Background="White" CornerRadius="10" Padding="6" ToolTip.Tip="Scan with your phone">
+					<Image Source="/Assets/support-qr.png" Width="104" Height="104" />
+				</Border>
+			</Grid>
+		</Border>
+
+		<Border Classes="card">
+			<StackPanel Spacing="8">
+				<StackPanel Orientation="Horizontal" Spacing="12">
+					<Image Source="/Assets/deckhost-64.png" Width="40" Height="40" />
+					<StackPanel VerticalAlignment="Center">
+						<TextBlock Text="DeckHost" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+						<TextBlock Text="One platform. Unlimited control." Foreground="{DynamicResource C.94A3B8}" FontSize="12" />
+					</StackPanel>
+				</StackPanel>
+				<SelectableTextBlock Text="{Binding VersionText}" Foreground="{DynamicResource C.94A3B8}" FontSize="12" TextWrapping="Wrap" />
+				<TextBlock Text="Data" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
+				<SelectableTextBlock Text="{Binding DataDirectory}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
+				<StackPanel Orientation="Horizontal" Spacing="8">
+					<Button Content="Open data folder" Command="{Binding OpenDataFolderCommand}" />
+					<Button Content="Open logs folder" Command="{Binding OpenLogFolderCommand}" />
+				</StackPanel>
+			</StackPanel>
+		</Border>
+
+		<TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
+	</StackPanel>
+	</ScrollViewer>
+</UserControl>
