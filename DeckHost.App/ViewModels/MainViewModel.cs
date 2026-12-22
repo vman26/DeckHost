@@ -16,7 +16,7 @@ using System.Text.Json;
 
 namespace DeckHost.App.ViewModels;
 
-public partial class MainViewModel : ViewModelBase, IDeviceLightSettings
+public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDisposable
 {
     private const int MaxVisibleLogEntries = 200;
     private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(400);
@@ -99,6 +99,14 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings
 
         _foregroundAppWatcher.ForegroundAppChanged += OnForegroundAppChanged;
         _foregroundAppWatcher.Start();
+    }
+
+    /// <summary>Stops watching the app in front (the container disposes this at exit; UI tests after each test).</summary>
+    public void Dispose()
+    {
+        _foregroundAppWatcher.ForegroundAppChanged -= OnForegroundAppChanged;
+        _foregroundAppWatcher.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     public PluginCatalog PluginCatalog => _pluginCatalog;

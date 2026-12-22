@@ -27,6 +27,7 @@ internal sealed partial class ForegroundAppWatcher : IDisposable
     private int _lastProcessId;
     private string? _lastTitle;
     private int _polling;
+    private volatile bool _disposed;
 
     public ForegroundAppWatcher()
     {
@@ -62,7 +63,15 @@ internal sealed partial class ForegroundAppWatcher : IDisposable
         }
     }
 
-    public void Dispose() => _timer.Dispose();
+    /// <summary>
+    /// Stops polling. A poll that is already running posts nothing afterwards: posting to a dispatcher
+    /// that has shut down (the end of a headless UI test run) crashed the process.
+    /// </summary>
+    public void Dispose()
+    {
+        _disposed = true;
+        _timer.Dispose();
+    }
 
     /// <summary>Names of running apps that have a window, for picking one in the Profile Manager.</summary>
     public static IReadOnlyList<string> GetRunningApps()
@@ -110,7 +119,7 @@ internal sealed partial class ForegroundAppWatcher : IDisposable
     private void Poll()
     {
         // A slow xprop must not pile up polls.
-        if (Interlocked.Exchange(ref _polling, 1) == 1)
+        if (_disposed || Interlocked.Exchange(ref _polling, 1) == 1)
         {
             return;
         }
@@ -131,6 +140,11 @@ internal sealed partial class ForegroundAppWatcher : IDisposable
 
             _lastProcessId = app.ProcessId;
             _lastTitle = app.Title;
+            if (_disposed)
+            {
+                return;
+            }
+
             Dispatcher.UIThread.Post(() =>
             {
                 CurrentApp = app.Name;
