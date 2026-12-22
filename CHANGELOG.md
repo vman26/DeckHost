@@ -10,6 +10,11 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
+### Fixed
+
+- A Stream Deck plugin now gets a key press only after the keys that were still loading have appeared.
+  In Audio Mixer, an app you picked while a folder was still loading no longer disappears again a moment later.
+
 ## [0.1.0] - 2026-12-22
 
 The first release.

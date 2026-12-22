@@ -384,8 +384,9 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     public TimeSpan AppearMaxWait { get; set; } = TimeSpan.FromSeconds(1);
 
     /// <summary>
-    /// willAppear and willDisappear go out in order, one plugin at a time: a willAppear lets the
-    /// plugin settle (<see cref="AppearQuietTime"/>) before the next of these is sent.
+    /// willAppear, willDisappear and the inputs (keyDown/keyUp, dial and touch events) go out in
+    /// order per plugin: a willAppear lets the plugin settle (<see cref="AppearQuietTime"/>) before
+    /// the next of these is sent, so a press waits until the keys before it have appeared.
     /// </summary>
     private void SendInTurn(string pluginUuid, JsonObject message, bool settle)
     {
@@ -430,24 +431,27 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     {
         var state = GetOrCreateInstance(manifest, action, context.DeviceId, context.ProfileId, context.ControlId, context.Host);
         var encoder = IsDial(state.Controller);
+        // Inputs wait behind the willAppears still being handed over (SendInTurn): plugins such as
+        // Audio Mixer reset what a press selected whenever another key appears, so a tap while a
+        // folder was still loading vanished again.
         _log("Debug", $"{manifest.Name}: {context.EventType} on {context.ControlId} → {action.Uuid} (state {state.State}).");
         switch (context.EventType)
         {
             case InputCapabilities.Press when encoder && context.ControlId.StartsWith("touch.", StringComparison.Ordinal):
                 // A dial action on a touch zone: a tap on its strip segment, like on a Stream Deck +.
-                Send(manifest.Uuid, Envelope("touchTap", state, new JsonObject { ["tapPos"] = new JsonArray(100, 50), ["hold"] = false }));
+                SendInTurn(manifest.Uuid, Envelope("touchTap", state, new JsonObject { ["tapPos"] = new JsonArray(100, 50), ["hold"] = false }), settle: false);
                 break;
             case InputCapabilities.Press:
-                Send(manifest.Uuid, Envelope(encoder ? "dialDown" : "keyDown", state));
+                SendInTurn(manifest.Uuid, Envelope(encoder ? "dialDown" : "keyDown", state), settle: false);
                 break;
             case InputCapabilities.Release when encoder && context.ControlId.StartsWith("touch.", StringComparison.Ordinal):
                 // The tap was the whole gesture: a dial action got touchTap and has nothing to release.
                 break;
             case InputCapabilities.Release:
-                Send(manifest.Uuid, Envelope(encoder ? "dialUp" : "keyUp", state));
+                SendInTurn(manifest.Uuid, Envelope(encoder ? "dialUp" : "keyUp", state), settle: false);
                 break;
             case InputCapabilities.Rotate when encoder:
-                Send(manifest.Uuid, Envelope("dialRotate", state, new JsonObject { ["ticks"] = context.Value, ["pressed"] = false }));
+                SendInTurn(manifest.Uuid, Envelope("dialRotate", state, new JsonObject { ["ticks"] = context.Value, ["pressed"] = false }), settle: false);
                 break;
             // A key action on a knob only gets the presses: a plugin made for keys doesn't know dialRotate.
         }
@@ -1288,7 +1292,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         /// <summary>When the plugin last sent a message (<see cref="Environment.TickCount64"/>).</summary>
         public long LastMessageAt;
 
-        /// <summary>The willAppear / willDisappear messages, sent one after another (<see cref="SendInTurn"/>).</summary>
+        /// <summary>The willAppear / willDisappear messages and inputs, sent one after another (<see cref="SendInTurn"/>).</summary>
         public Task Turns = Task.CompletedTask;
 
         public Lock TurnLock { get; } = new();
