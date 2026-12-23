@@ -538,6 +538,106 @@ public sealed class StreamDeckTests : IDisposable
         Assert.That(seen.Any(line => line.EndsWith("overlap", StringComparison.Ordinal)), Is.False, string.Join(" | ", seen));
     }
 
+    private const string LateTitleScript = """
+        const args = process.argv.slice(2);
+        const value = name => args[args.indexOf(name) + 1];
+        const socket = new WebSocket(`ws://127.0.0.1:${value('-port')}`);
+        socket.onopen = () => socket.send(JSON.stringify({ event: value('-registerEvent'), uuid: value('-pluginUUID') }));
+        socket.onmessage = message => {
+          const data = JSON.parse(message.data);
+          if (data.event === 'willAppear') setTimeout(() => socket.send(JSON.stringify({ event: 'setTitle', context: data.context, payload: { title: 'Ready' } })), 1500);
+        };
+        """;
+
+    private static bool ShowsLoading(IDeckAction action)
+    {
+        var context = new CapturingRenderContext();
+        action.Render(context);
+        return context.Fills.Contains(StreamDeckRuntime.LoadingDot);
+    }
+
+    [Test]
+    public async Task Render_BeforeThePluginAnswersForAKey_ShowsTheKeyLoading()
+    {
+        // Arrange
+        Assume.That(NodeJs.IsAvailable, "Node.js isn't installed on this machine; the protocol can't be exercised end to end");
+        using var runtime = NewRuntime();
+        runtime.LoadingGrace = TimeSpan.FromMinutes(1);
+        using var catalog = NewCatalog(runtime);
+
+        // Act
+        await using var running = await StartNodePluginAsync(LateTitleScript, runtime, catalog);
+        await running.Host.WhenIdleAsync();
+
+        // Assert
+        Assert.That(ShowsLoading(running.Action), Is.True);
+    }
+
+    [Test]
+    public async Task Render_AfterThePluginAnsweredForTheKey_NoLongerShowsItLoading()
+    {
+        // Arrange
+        Assume.That(NodeJs.IsAvailable, "Node.js isn't installed on this machine; the protocol can't be exercised end to end");
+        using var runtime = NewRuntime();
+        runtime.LoadingGrace = TimeSpan.FromMinutes(1);
+        using var catalog = NewCatalog(runtime);
+        await using var running = await StartNodePluginAsync(LateTitleScript, runtime, catalog);
+
+        // Act
+        var answered = await WaitForTitleAsync(running.Action, "Ready");
+
+        // Assert
+        Assert.That(answered, Is.True, "setTitle");
+        Assert.That(ShowsLoading(running.Action), Is.False);
+    }
+
+    [Test]
+    public async Task Render_APluginThatSendsNothingForTheKey_StopsShowingItLoadingAfterTheGrace()
+    {
+        // Arrange
+        Assume.That(NodeJs.IsAvailable, "Node.js isn't installed on this machine; the protocol can't be exercised end to end");
+        var logs = new List<string>();
+        using var runtime = NewRuntime((_, message) => { lock (logs) { logs.Add(message); } });
+        runtime.LoadingGrace = TimeSpan.FromMilliseconds(100);
+        using var catalog = NewCatalog(runtime);
+        await using var running = await StartNodePluginAsync(AppearLogScript, runtime, catalog);
+        await WaitForLogAsync(logs, line => line.EndsWith("got willAppear", StringComparison.Ordinal));
+
+        // Act
+        var stillLoading = true;
+        for (var attempt = 0; attempt < 100 && stillLoading; attempt++)
+        {
+            await Task.Delay(50);
+            stillLoading = ShowsLoading(running.Action);
+        }
+
+        // Assert
+        Assert.That(stillLoading, Is.False);
+    }
+
+    [Test]
+    public async Task Render_APressWaitingForKeysStillAppearing_ShowsThePressWaiting()
+    {
+        // Arrange
+        Assume.That(NodeJs.IsAvailable, "Node.js isn't installed on this machine; the protocol can't be exercised end to end");
+        var logs = new List<string>();
+        using var runtime = NewRuntime((_, message) => { lock (logs) { logs.Add(message); } });
+        runtime.AppearMaxWait = TimeSpan.FromSeconds(5);
+        runtime.AppearQuietTime = TimeSpan.FromSeconds(2);
+        using var catalog = NewCatalog(runtime);
+        await using var running = await StartNodePluginAsync(CountingAppearScript, runtime, catalog, "key.0", "key.1", "key.2");
+        await WaitForLogAsync(logs, line => line.EndsWith("settled 1", StringComparison.Ordinal));
+
+        // Act
+        PressKey(running.Host);
+        await running.Host.WhenIdleAsync();
+
+        // Assert
+        var context = new CapturingRenderContext();
+        running.Action.Render(context);
+        Assert.That(context.Fills, Does.Contain(StreamDeckRuntime.PressWaitingDot));
+    }
+
     private static Task WaitForLogAsync(List<string> logs, Func<string, bool> line) =>
         WaitForLogAsync(logs, lines => lines.Any(line));
 
@@ -1020,9 +1120,9 @@ public sealed class StreamDeckTests : IDisposable
 
         public void DrawLabel(string text, TextVerticalAlignment defaultVertical = TextVerticalAlignment.Middle, float? defaultSize = null, uint defaultColor = 0xFFFFFFFF) => Texts.Add(text);
 
-        public void FillRoundedRect(double x, double y, double width, double height, double radius, uint argbColor)
-        {
-        }
+        public List<uint> Fills { get; } = [];
+
+        public void FillRoundedRect(double x, double y, double width, double height, double radius, uint argbColor) => Fills.Add(argbColor);
 
         public void DrawImage(byte[] rgbaPixels, int width, int height)
         {

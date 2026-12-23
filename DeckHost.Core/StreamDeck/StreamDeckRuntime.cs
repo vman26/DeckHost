@@ -360,6 +360,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     {
         var state = GetOrCreateInstance(manifest, action, context.DeviceId, context.ProfileId, context.ControlId, context.Host);
         state.Visible = true;
+        state.Loading = true; // until the plugin answers for this key (DrawLoading)
         SendInTurn(manifest.Uuid, Envelope("willAppear", state), settle: true);
     }
 
@@ -368,6 +369,8 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         if (_instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, context.ControlId, action.Uuid), out var state))
         {
             state.Visible = false;
+            state.Loading = false;
+            state.PressWaiting = false;
             SendInTurn(manifest.Uuid, Envelope("willDisappear", state), settle: false);
         }
     }
@@ -409,7 +412,21 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                 // Nothing of this key went out in between: the plugin keeps what it has, as if neither happened.
                 running.Waiting.Remove(last);
                 last.Cancelled = true;
+                if (_instances.TryGetValue(context, out var kept) && kept.Loading)
+                {
+                    kept.Loading = false;
+                    kept.RequestRender();
+                }
+
                 return;
+            }
+
+            var isPress = eventName is "keyDown" or "dialDown" or "touchTap";
+            if (isPress && !running.Turns.IsCompleted && context is not null && _instances.TryGetValue(context, out var waiting))
+            {
+                // The press waits behind keys that are still appearing: show that it was seen.
+                waiting.PressWaiting = true;
+                waiting.RequestRender();
             }
 
             var queued = new QueuedTurn(context, eventName);
@@ -427,9 +444,28 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                 }
 
                 Send(pluginUuid, message);
+                var instance = context is null ? null : _instances.GetValueOrDefault(context);
+                if (isPress && instance is { PressWaiting: true })
+                {
+                    instance.PressWaiting = false;
+                    instance.RequestRender();
+                }
+
                 if (settle && running.Connection is not null)
                 {
                     await WaitUntilSettledAsync(running).ConfigureAwait(false);
+                    if (eventName == "willAppear" && instance is { Loading: true })
+                    {
+                        // A plugin that never sends anything for its keys doesn't stay "loading".
+                        _ = Task.Delay(LoadingGrace).ContinueWith(_ =>
+                        {
+                            if (instance.Loading)
+                            {
+                                instance.Loading = false;
+                                instance.RequestRender();
+                            }
+                        }, TaskScheduler.Default);
+                    }
                 }
             }, TaskScheduler.Default).Unwrap();
         }
@@ -463,6 +499,12 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     }
 
     private const long AnswerPollMilliseconds = 10;
+
+    /// <summary>
+    /// How long a key that went out to its plugin still shows as loading when the plugin sends
+    /// nothing for it (<see cref="DrawLoading"/>).
+    /// </summary>
+    internal TimeSpan LoadingGrace { get; set; } = TimeSpan.FromSeconds(1);
 
     internal void Execute(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext context)
     {
@@ -536,12 +578,39 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             }
         }
 
+        if (state is { Visible: true } && (state.Loading || state.PressWaiting))
+        {
+            DrawLoading(context, state.PressWaiting);
+        }
+
         if (state?.Flash is { } flash && flash.Until > DateTime.UtcNow)
         {
             context.FillRoundedRect(context.Width * 0.25, context.Height * 0.25, context.Width * 0.5, context.Height * 0.5, context.Height * 0.12, flash.Ok ? 0xE016A34Au : 0xE0DC2626u);
             context.DrawCenteredText(flash.Ok ? "OK" : "!", context.Width / 2d, context.Height / 2d, context.Height * 0.22f);
         }
     }
+
+    /// <summary>
+    /// A key the plugin hasn't set up yet, or one whose press waits for the keys before it, is
+    /// dimmed with three dots: Audio Mixer takes seconds for a folder of keys, and a key that looked
+    /// ready but did nothing felt broken. The dots of a waiting press are blue: it was seen.
+    /// </summary>
+    private static void DrawLoading(IRenderContext context, bool pressWaiting)
+    {
+        context.FillRoundedRect(0, 0, context.Width, context.Height, 0, LoadingDim);
+        var dot = Math.Max(3d, Math.Min(context.Width, context.Height) * 0.08);
+        var gap = dot * 0.9;
+        var left = (context.Width - (dot * 3) - (gap * 2)) / 2;
+        var top = (context.Height - dot) / 2;
+        for (var index = 0; index < 3; index++)
+        {
+            context.FillRoundedRect(left + (index * (dot + gap)), top, dot, dot, dot / 2, pressWaiting ? PressWaitingDot : LoadingDot);
+        }
+    }
+
+    internal const uint LoadingDim = 0x99000000u;
+    internal const uint LoadingDot = 0xE6FFFFFFu;
+    internal const uint PressWaitingDot = 0xFF3B82F6u;
 
     /// <summary>Local address of the action's property inspector page (shown in DeckHost's own browser view).</summary>
     internal Uri? GetPropertyInspectorUri(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext context)
@@ -753,6 +822,12 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         var context = message["context"]?.GetValue<string>() ?? string.Empty;
         var payload = message["payload"] as JsonObject;
         _instances.TryGetValue(context, out var state);
+        if (state is { Loading: true })
+        {
+            // The plugin answered for this key: it's set up.
+            state.Loading = false;
+            state.RequestRender();
+        }
 
         switch (eventName)
         {
@@ -1391,6 +1466,12 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         public int State { get; set; }
 
         public (DateTime Until, bool Ok)? Flash { get; set; }
+
+        /// <summary>Appeared, and the plugin sent nothing for this key yet (<see cref="DrawLoading"/>).</summary>
+        public volatile bool Loading;
+
+        /// <summary>A press waits behind keys that are still appearing (<see cref="SendInTurn"/>).</summary>
+        public volatile bool PressWaiting;
 
         public void RequestRender() => Host.RequestRender(DeviceId, ControlId);
     }
