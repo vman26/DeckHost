@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0+91b3a84",
-  "measured": "2026-12-22T12:06:12.5426306+00:00",
+  "version": "0.1.0+174eeac",
+  "measured": "2026-12-23T21:42:22.6482091+00:00",
   "machine": {
     "system": "windows",
     "description": "Microsoft Windows 10.0.26100",
@@ -9,21 +9,21 @@
     "memoryGb": 16
   },
   "metrics": {
-    "startup.firstFrameSeconds": 1.9343641,
-    "idleWindow.cpuPercent": 2.490035932033942,
-    "idleWindow.cpuPercentP95": 9.316884072222695,
-    "idleWindow.memoryMb": 271.1373697916667,
-    "busy.cpuPercent": 31.58021270686295,
-    "busy.cpuPercentP95": 70.27572471325755,
-    "busy.memoryMaxMb": 273.85546875,
-    "busy.memoryGrowthMb": -5.008593750000017,
-    "busy.framesPerSecond": 10.7,
-    "latency.p50Ms": 0.9002,
-    "latency.p95Ms": 1.2594,
-    "latency.maxMs": 53.4266,
-    "process.threads": 32,
+    "startup.firstFrameSeconds": 1.7524978,
+    "idleWindow.cpuPercent": 2.4660569368831466,
+    "idleWindow.cpuPercentP95": 7.801240469630183,
+    "idleWindow.memoryMb": 265.6380859375,
+    "busy.cpuPercent": 36.93273173537333,
+    "busy.cpuPercentP95": 59.31387112441917,
+    "busy.memoryMaxMb": 276.9296875,
+    "busy.memoryGrowthMb": 2.9789062499999943,
+    "busy.framesPerSecond": 10.5,
+    "latency.p50Ms": 1.0699,
+    "latency.p95Ms": 1.446,
+    "latency.maxMs": 35.6363,
+    "process.threads": 31,
     "process.count": 1,
-    "idleTray.cpuPercent": 0.5717203823878987,
-    "idleTray.memoryMb": 182.094921875
+    "idleTray.cpuPercent": 0.4408457492908119,
+    "idleTray.memoryMb": 181.99303385416667
   }
 }
