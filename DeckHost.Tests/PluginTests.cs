@@ -432,6 +432,52 @@ public sealed class PluginCatalogTests : IDisposable
         Assert.That(problems.Select(static problem => problem.IsError), Is.EqualTo(new[] { false }));
     }
 
+    private string CreatePackageWithWindowsPaths() => CreatePackage(
+        ($@"{StreamDeckFolder}\manifest.json", $$"""{"Name":"Sample","Author":"Someone","Version":"1.0","CodePath":"bin/plugin.js","Actions":[{{StreamDeckAction}}]}"""),
+        ($@"{StreamDeckFolder}\bin\plugin.js", "// program"));
+
+    [Test]
+    public void Check_StreamDeckPackageZippedWithWindowsPaths_HasNoErrors()
+    {
+        // Arrange
+        var package = CreatePackageWithWindowsPaths();
+
+        // Act
+        var problems = PluginDiagnostics.Check(package);
+
+        // Assert
+        Assert.That(problems.Where(static problem => problem.IsError), Is.Empty);
+    }
+
+    [Test]
+    public void Extract_PackageZippedWithWindowsPaths_CreatesTheFolders()
+    {
+        // Arrange
+        var package = CreatePackageWithWindowsPaths();
+        var target = Path.Combine(_root, "unpacked");
+
+        // Act
+        PackageArchive.Extract(package, target);
+
+        // Assert
+        Assert.That(File.Exists(Path.Combine(target, StreamDeckFolder, "bin", "plugin.js")), Is.True);
+    }
+
+    [Test]
+    public void Extract_WindowsPathOutsideTheFolder_IsRefused()
+    {
+        // Arrange
+        var package = CreatePackage((@"..\outside.txt", "x"));
+        var target = Path.Combine(_root, "unpacked");
+
+        // Act
+        void Extract() => PackageArchive.Extract(package, target);
+
+        // Assert
+        Assert.Throws<IOException>(Extract);
+        Assert.That(File.Exists(Path.Combine(_root, "outside.txt")), Is.False);
+    }
+
     [Test]
     public void Check_PackageWithNeitherManifest_IsAnError()
     {
