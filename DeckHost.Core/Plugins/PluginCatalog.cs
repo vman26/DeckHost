@@ -1,6 +1,5 @@
 using DeckHost.Contracts.Interfaces;
 using DeckHost.Core.StreamDeck;
-using System.IO.Compression;
 using System.Reflection;
 using System.Text.Json;
 
@@ -619,7 +618,7 @@ public sealed class PluginCatalog : IDisposable
     {
         try
         {
-            ZipFile.ExtractToDirectory(packagePath, target);
+            PackageArchive.Extract(packagePath, target);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
         {

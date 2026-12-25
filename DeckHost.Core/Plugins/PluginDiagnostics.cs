@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Text.Json;
 using DeckHost.Core.StreamDeck;
 using DeckHost.Core.Updates;
@@ -84,7 +83,7 @@ public static class PluginDiagnostics
         var folder = Path.Combine(Path.GetTempPath(), "deckhost-check-" + Guid.NewGuid().ToString("N"));
         try
         {
-            ZipFile.ExtractToDirectory(packageOrFolder, folder);
+            PackageArchive.Extract(packageOrFolder, folder);
             return CheckFolder(folder, out streamDeck);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)

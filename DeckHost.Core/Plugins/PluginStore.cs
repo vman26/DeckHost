@@ -695,9 +695,9 @@ public sealed class PluginStore(HttpClient http)
             }
 
             var sdManifest = archive.Entries.FirstOrDefault(static entry =>
-                entry.FullName.EndsWith("/manifest.json", StringComparison.OrdinalIgnoreCase) &&
-                entry.FullName.Split('/').Length == 2 &&
-                entry.FullName.Split('/')[0].EndsWith(".sdPlugin", StringComparison.OrdinalIgnoreCase));
+                PackageArchive.PathOf(entry).EndsWith("/manifest.json", StringComparison.OrdinalIgnoreCase) &&
+                PackageArchive.PathOf(entry).Split('/').Length == 2 &&
+                PackageArchive.PathOf(entry).Split('/')[0].EndsWith(".sdPlugin", StringComparison.OrdinalIgnoreCase));
             if (sdManifest is null)
             {
                 return null;
@@ -705,7 +705,7 @@ public sealed class PluginStore(HttpClient http)
 
             using var sdReader = new StreamReader(sdManifest.Open());
             var json = JsonNode.Parse(sdReader.ReadToEnd()) as JsonObject;
-            var id = sdManifest.FullName.Split('/')[0][..^".sdPlugin".Length];
+            var id = PackageArchive.PathOf(sdManifest).Split('/')[0][..^".sdPlugin".Length];
             var name = json is null ? id : Text(json, "Name") ?? id;
             var description = json is null ? null : Text(json, "Description");
             return new StoreEntry(
