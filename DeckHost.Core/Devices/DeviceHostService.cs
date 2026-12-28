@@ -299,6 +299,46 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         }
     });
 
+    /// <summary>What every device shows while the computer is locked; null while it isn't (or the devices stay on).</summary>
+    private DeviceLockScreen? _lockScreen;
+
+    private const string LockLayoutId = "(locked)";
+
+    public void SetLockScreen(DeviceLockScreen? screen) => Enqueue(() =>
+    {
+        if (Equals(_lockScreen, screen))
+        {
+            return;
+        }
+
+        if ((_lockScreen is null) != (screen is null))
+        {
+            Log("Information", screen is null ? "The devices are back on." : "The computer is locked: the devices show their lock screen and ignore input.");
+        }
+
+        _lockScreen = screen;
+        UpdateBackgroundKeys();
+        foreach (var deviceId in _devicesById.Keys)
+        {
+            _dirty.MarkDevice(deviceId);
+            ApplyIdleLights(deviceId);
+        }
+    });
+
+    /// <summary>
+    /// The layout a device shows: its active one, or while the computer is locked an empty one with the
+    /// lock background, so it is drawn (layers, GIFs, variables) like any other background.
+    /// </summary>
+    private DeviceProfile? ShownProfile(string deviceId) => _lockScreen is { } locked
+        ? new DeviceProfile(LockLayoutId, "Locked", deviceId, [], Background: locked.Background)
+        : GetActiveProfile(deviceId);
+
+    private void UpdateBackgroundKeys() =>
+        _backgroundKeys = _profilesById.Values.Select(static profile => profile.Background)
+            .Append(_lockScreen?.Background)
+            .SelectMany(BackgroundLayers.BoundVariables)
+            .ToHashSet(StringComparer.Ordinal);
+
     public void Redraw(string deviceId) => Enqueue(() =>
     {
         ForgetControlFrames(deviceId);
@@ -795,6 +835,13 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             return;
         }
 
+        // Nobody signed in may use the keys. Only what was held when the computer locked ends (the key that locked it, too).
+        if (_lockScreen is not null &&
+            !(inputEvent.EventType == InputCapabilities.Release && _pressedOn.ContainsKey((inputEvent.DeviceId, inputEvent.ControlId))))
+        {
+            return;
+        }
+
         // Reported for every press (also unbound controls) so the editor can show it live.
         SafeInvoke(() => InputReceived?.Invoke(inputEvent));
         Count(inputEvent.DeviceId, static statistics => statistics with { Inputs = statistics.Inputs + 1, LastInput = DateTimeOffset.Now });
@@ -1049,7 +1096,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             _profilesById[profile.Id] = profile;
         }
 
-        _backgroundKeys = profiles.SelectMany(static profile => BackgroundLayers.BoundVariables(profile.Background)).ToHashSet(StringComparer.Ordinal);
+        UpdateBackgroundKeys();
 
         // Keep the active profile per device when it still exists, else fall back to the first one.
         foreach (var deviceId in _activeProfilesByDeviceId.Keys.ToList())
@@ -1116,7 +1163,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         Volatile.Write(ref _backgroundPending, 0);
         foreach (var deviceId in _devicesById.Keys)
         {
-            var background = GetActiveProfile(deviceId)?.Background;
+            var background = ShownProfile(deviceId)?.Background;
             if (!BackgroundLayers.IsReactive(background))
             {
                 continue;
@@ -1907,7 +1954,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
 
         // Rendered even while the device is unplugged: the editor shows the same frames as a preview.
         var connected = entry.Device.IsConnected && !_pausedDevices.Contains(deviceId);
-        var profile = GetActiveProfile(deviceId);
+        var profile = ShownProfile(deviceId);
         var layoutBounds = ControlRenderer.LayoutBounds(entry.Device);
         var clock = _clock.Elapsed;
         var pushed = 0;
@@ -2193,7 +2240,12 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
 
     private LightStyle? IdleLightStyle(string deviceId, string controlId)
     {
-        if (GetActiveProfile(deviceId)?.Bindings.FirstOrDefault(candidate =>
+        if (_lockScreen is { LightsOff: true })
+        {
+            return null;
+        }
+
+        if (ShownProfile(deviceId)?.Bindings.FirstOrDefault(candidate =>
                 string.Equals(candidate.ControlId, controlId, StringComparison.OrdinalIgnoreCase))?.Appearance.RgbFeedback?.IdleStyle is { } own)
         {
             return own;
@@ -2436,7 +2488,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
 
         foreach (var (deviceId, entry) in _devicesById)
         {
-            if (GetActiveProfile(deviceId) is not { } profile)
+            if (ShownProfile(deviceId) is not { } profile)
             {
                 continue;
             }

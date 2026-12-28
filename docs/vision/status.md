@@ -97,7 +97,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 | 8.3 OpenAction runtime of its own | ⬜ | OpenAction plugins run on the Stream Deck runtime; OpenAction-only events aren't supported |
 | 8.4 MiraBox compatibility | 🟡 | Format, knobs, older argument order; no LED or device-specific extensions |
 | 8.5 Plugins outside the UI process | ✅ | Own process by default (ADR 0007); Stream Deck plugins always |
-| 8.6 Timeouts, crash detection, recovery, integrity | ✅ | Pings, restarts 1/3/10 s, sha256 |
+| 8.6 Timeouts, crash detection, recovery, integrity | ✅ | Pings, restarts 1/3/10 s, then a mark on the keys and **Restart plugin**, sha256 |
 | 8.6 Permissions enforced, user approval, OS sandboxing | ⬜ | Declared and shown only |
 | 8.7 Stable contracts, NuGet, template, docs, samples, validation | ✅ | `DeckHost.Contracts` package, `dotnet new deckhost-plugin`, `--check-plugin` |
 | 8.7 Debugging tools, compatibility test fixtures | 🟡 | Logs and the checker; no real-world fixture suite |

@@ -13,6 +13,9 @@ public enum PluginKind
     Application,
 }
 
+/// <summary>A plugin that crashed so often that DeckHost stopped restarting it, and what to tell the user about it.</summary>
+public sealed record StoppedPlugin(string Id, string Name, string Problem);
+
 /// <summary>What the Plugin Manager shows for one plugin.</summary>
 /// <param name="Source">Plugin format: "DeckHost" or "Stream Deck" (Elgato SDK plugins).</param>
 /// <param name="Origin">Where it was installed from: a store source, "File" or "Built into DeckHost".</param>
@@ -47,6 +50,12 @@ public sealed record PluginEntry(
     /// plugin.json's <c>platforms</c> (every system when it has none, like the plugins that ship with DeckHost).
     /// </summary>
     public IReadOnlyList<string>? Platforms { get; init; }
+
+    /// <summary>
+    /// Its process crashed so often that DeckHost stopped restarting it (<see cref="ProcessStatus"/> says so);
+    /// <see cref="PluginCatalog.RestartStopped"/> tries again.
+    /// </summary>
+    public bool HasStopped { get; init; }
 
     /// <summary>The plugin's README file in its folder (README.md, any case), or null.</summary>
     public string? ReadmePath => InstallDirectory is { } directory && Directory.Exists(directory)
@@ -166,6 +175,48 @@ public sealed class PluginCatalog : IDisposable
         SaveState();
         OnChanged();
     });
+
+    /// <summary>The waits between restarts of a crashed plugin process; null for the usual ones (tests shorten them).</summary>
+    internal IReadOnlyList<TimeSpan>? ProcessRestartDelays { get; init; }
+
+    /// <summary>
+    /// The plugins DeckHost gave up on (<see cref="PluginEntry.HasStopped"/>). Cheap, unlike <see cref="Entries"/>:
+    /// the editor asks for every control.
+    /// </summary>
+    public IReadOnlyList<StoppedPlugin> StoppedPlugins
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return [.. _slots.Where(slot => !_disabled.Contains(slot.Id))
+                    .Select(slot => ProblemOf(slot) is { } problem ? new StoppedPlugin(slot.Id, slot.DisplayName, problem) : null)
+                    .OfType<StoppedPlugin>()];
+            }
+        }
+    }
+
+    private string? ProblemOf(Slot slot) => slot.Process is { } process ? process.Problem
+        : slot.Kind == SlotKind.StreamDeck ? _streamDeck?.ProblemOf(slot.Id) : null;
+
+    /// <summary>
+    /// Starts a plugin again that crashed so often that DeckHost gave up on it (<see cref="PluginEntry.HasStopped"/>);
+    /// does nothing for any other plugin. Its keys come back by themselves.
+    /// </summary>
+    public void RestartStopped(string id)
+    {
+        PluginProcessHost? process;
+        lock (_sync)
+        {
+            process = FindSlot(id).Process;
+        }
+
+        // Without the lock: starting takes a moment, and reports through Changed.
+        if (process is not null ? process.RestartStopped() : _streamDeck?.RestartStopped(id) == true)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     private void OnProcessStatusChanged(object? sender, EventArgs e) => Changed?.Invoke(this, EventArgs.Empty);
 
@@ -832,7 +883,9 @@ public sealed class PluginCatalog : IDisposable
         if (ProcessLauncher is { } launcher && !_inProcess.Contains(slot.Id))
         {
             // Its own process: a crash or a hang there can't take DeckHost down.
-            var process = new PluginProcessHost(slot.Manifest, slot.Directory, launcher, PluginLog);
+            var process = ProcessRestartDelays is { } delays
+                ? new PluginProcessHost(slot.Manifest, slot.Directory, launcher, PluginLog) { RestartDelays = delays }
+                : new PluginProcessHost(slot.Manifest, slot.Directory, launcher, PluginLog);
             try
             {
                 Report($"Starting {slot.Manifest.Name}…");
@@ -1156,6 +1209,7 @@ public sealed class PluginCatalog : IDisposable
             slot.Manifest?.Url ?? slot.StreamDeckManifest?.Url,
             slot.Manifest?.Repository)
         {
+            HasStopped = !_disabled.Contains(slot.Id) && ProblemOf(slot) is not null,
             Platforms = sd is not null ? sd.Platforms : PluginPlatforms.OfDeckHostPlugin(slot.Manifest?.Platforms),
         };
     }

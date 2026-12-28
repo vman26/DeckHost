@@ -1,3 +1,4 @@
+using DeckHost.Contracts.Models;
 using Microsoft.Win32;
 using System;
 using System.IO;
@@ -29,6 +30,8 @@ namespace DeckHost.App.Platform;
 /// <param name="CoachMarksShown">The tips over the main window (action list, device, pickers) were shown after the welcome tour.</param>
 /// <param name="HoverOpenSeconds">How long a dragged control rests on a page button, Folder key, Back or + before it opens (<c>HoverToOpen</c>; 0.5–10 s).</param>
 /// <param name="LastSeenVersion">The DeckHost version (without build metadata) last started: a newer one opens What's new once (null: none yet, a fresh install).</param>
+/// <param name="WhenLocked">What the devices do while the computer is locked (<see cref="LockedDeckModes"/>).</param>
+/// <param name="LockBackground">What the keys show while the computer is locked, with <see cref="LockedDeckModes.Background"/>.</param>
 public sealed record AppSettingsData(
     bool StartMinimized = true,
     bool? CloseToTray = null,
@@ -51,7 +54,9 @@ public sealed record AppSettingsData(
     bool TrayNoticeShown = false,
     bool CoachMarksShown = false,
     string? LastSeenVersion = null,
-    double HoverOpenSeconds = 3)
+    double HoverOpenSeconds = 3,
+    string WhenLocked = LockedDeckModes.Off,
+    ProfileBackground? LockBackground = null)
 {
     public bool KeepsRunningInTray => CloseToTray ?? !OperatingSystem.IsLinux();
 }

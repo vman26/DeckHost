@@ -60,6 +60,16 @@ What people have checked on real hardware, from [device reports](https://github.
 
 ✅ works · 🟡 works with problems (see the notes) · ❌ doesn't work · blank: not reported yet
 
+## When you lock the PC
+
+By default your devices turn off while the PC is locked: black keys, dark lights, and the keys and knobs do nothing until you sign in again. **DeckHost settings → When the PC locks** has the choices:
+
+- **Turn off** (the default). The screens show black; their backlight stays on.
+- **Show a lock background**: a color, a picture or GIF, and layers, spread over all keys like a [profile background](backgrounds.md). The lights show the device's own effect. The keys do nothing here either.
+- **Keep on**: nothing changes and the keys keep working, so anyone near the device can use them while the PC is locked.
+
+It applies to every device, the Web Deck on your phone included. On Linux it follows lock screens that tell the system about it (GNOME and KDE do).
+
 ## Devices you no longer use
 
 **☰ → Devices** (also **N devices…** on the Plugins page) lists every device DeckHost knows, plugged in or not: what each one is and can do, the plugin that connects it, its firmware, and **Settings…** for its own settings. It's also where you take one out of the list.

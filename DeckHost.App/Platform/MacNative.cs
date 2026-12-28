@@ -170,6 +170,31 @@ internal static partial class MacNative
         }
     }
 
+    /// <summary>Whether the login session is locked; null without one (or when macOS doesn't say).</summary>
+    public static bool? IsScreenLocked()
+    {
+        var pool = objc_autoreleasePoolPush();
+        try
+        {
+            // A CFDictionary, which is an NSDictionary too. The key is only there while the screen is locked.
+            var session = CGSessionCopyCurrentDictionary();
+            if (session == IntPtr.Zero)
+            {
+                return null;
+            }
+
+            var key = SendString(Class("NSString"), Selector("stringWithUTF8String:"), "CGSSessionScreenIsLocked");
+            var locked = SendObject(session, Selector("objectForKey:"), key);
+            var isLocked = locked != IntPtr.Zero && SendInt(locked, Selector("intValue")) != 0;
+            Send(session, Selector("release"));
+            return isLocked;
+        }
+        finally
+        {
+            objc_autoreleasePoolPop(pool);
+        }
+    }
+
     /// <summary>Ticks spent idle and in total by all CPUs since start-up.</summary>
     public static (ulong Idle, ulong Total)? CpuTicks()
     {
@@ -271,6 +296,9 @@ internal static partial class MacNative
     private static partial IntPtr SendAt(IntPtr receiver, IntPtr selector, ulong index);
 
     [LibraryImport(ObjC, EntryPoint = "objc_msgSend")]
+    private static partial IntPtr SendObject(IntPtr receiver, IntPtr selector, IntPtr argument);
+
+    [LibraryImport(ObjC, EntryPoint = "objc_msgSend")]
     private static partial ulong SendUInt(IntPtr receiver, IntPtr selector);
 
     [LibraryImport(ObjC, EntryPoint = "objc_msgSend")]
@@ -290,6 +318,9 @@ internal static partial class MacNative
     [LibraryImport(ObjC, EntryPoint = "objc_msgSend")]
     private static partial IntPtr SendEvent(IntPtr receiver, IntPtr selector, ulong type, CGPoint location, ulong modifierFlags,
         double timestamp, long windowNumber, IntPtr context, short subtype, long data1, long data2);
+
+    [LibraryImport(CoreGraphics)]
+    private static partial IntPtr CGSessionCopyCurrentDictionary();
 
     [LibraryImport(CoreGraphics)]
     private static partial void CGEventPost(uint tap, IntPtr cgEvent);

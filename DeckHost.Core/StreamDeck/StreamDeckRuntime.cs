@@ -2,6 +2,7 @@ using DeckHost.Contracts;
 using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Interfaces;
 using DeckHost.Contracts.Models;
+using DeckHost.Core.Rendering;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net.WebSockets;
@@ -33,6 +34,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     private readonly Lock _settingsLock = new();
     private readonly JsonObject _instanceSettings;
     private readonly string _logDirectory;
+    private readonly KeyPictureCache _pictures;
     private readonly ConcurrentDictionary<string, byte[]?> _svgCache = new(StringComparer.OrdinalIgnoreCase);
 
     public StreamDeckRuntime(string dataDirectory, string logDirectory, Action<string, string> log)
@@ -42,6 +44,8 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         _log = log;
         Directory.CreateDirectory(Path.Combine(dataDirectory, "settings"));
         _instanceSettings = ReadJson(InstanceSettingsPath) as JsonObject ?? [];
+        _pictures = new KeyPictureCache(Path.Combine(dataDirectory, "pictures"));
+        _ = Task.Run(() => _pictures.Prune(DateTime.UtcNow));
         _server = new StreamDeckServer(HandleWebSocketAsync, HandleGet);
     }
 
@@ -227,11 +231,20 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         var name = running.Manifest.Name;
         if (running.Restarts >= RestartDelays.Count)
         {
-            running.Problem = $"{name} stopped {running.Restarts + 1} times in a row, so DeckHost stopped restarting it. Disable and enable it to try again; its log is in the plugin logs folder.";
+            running.Problem = $"{name} stopped {running.Restarts + 1} times in a row, so DeckHost stopped restarting it. Use Restart plugin to try again; its log is in the plugin logs folder.";
             running.Status = "Stopped";
+            running.Pending.Clear();
             _log("Error", running.Problem);
+            RedrawVisible(running);
             StatusChanged?.Invoke(running.Manifest.Uuid);
             return;
+        }
+
+        // Its keys do nothing until it's back: show them loading meanwhile.
+        foreach (var instance in VisibleOf(running))
+        {
+            instance.Loading = true;
+            instance.RequestRender();
         }
 
         var delay = RestartDelays[running.Restarts++];
@@ -239,6 +252,41 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         _log("Warning", $"Restarting Stream Deck plugin {name} in {delay.TotalSeconds:0.#} s.");
         StatusChanged?.Invoke(running.Manifest.Uuid);
         _ = Task.Delay(delay).ContinueWith(_ => Restart(running), TaskScheduler.Default);
+    }
+
+    private IEnumerable<InstanceState> VisibleOf(RunningPlugin running) =>
+        _instances.Values.Where(instance => instance.Visible && string.Equals(instance.PluginUuid, running.Manifest.Uuid, StringComparison.OrdinalIgnoreCase));
+
+    private void RedrawVisible(RunningPlugin running)
+    {
+        foreach (var instance in VisibleOf(running))
+        {
+            instance.RequestRender();
+        }
+    }
+
+    /// <summary>
+    /// Starts a plugin that DeckHost gave up on (<see cref="ProblemOf"/>) again, with a fresh count of
+    /// restarts; its visible keys appear again once it registers. False when the plugin hasn't given up.
+    /// </summary>
+    public bool RestartStopped(string pluginUuid)
+    {
+        if (!_plugins.TryGetValue(pluginUuid, out var running) || running.Problem is null)
+        {
+            return false;
+        }
+
+        running.Problem = null;
+        running.Restarts = 0;
+        running.Reappear = true;
+        foreach (var instance in VisibleOf(running))
+        {
+            instance.Loading = true;
+        }
+
+        Restart(running);
+        RedrawVisible(running);
+        return true;
     }
 
     private void Restart(RunningPlugin running)
@@ -333,6 +381,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         running.Connection?.Close();
         running.Connection = null;
         NotifyDevicePluginGone(running);
+        FlushPictures(pluginUuid);
         foreach (var key in _instances.Where(pair => string.Equals(pair.Value.PluginUuid, pluginUuid, StringComparison.OrdinalIgnoreCase)).Select(static pair => pair.Key).ToList())
         {
             _instances.TryRemove(key, out _);
@@ -374,15 +423,19 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             }
         }
 
-        // Dots until the plugin answers for this key (DrawLoading), but only the first time: after
+        // Dots until the plugin answers for this key (KeyStatus.DrawLoading), but only the first time: after
         // that the key has its last picture to show while the plugin catches up.
-        StartLoading(state);
+        StartLoading(state, restarting: running is { Reappear: true });
         SendInTurn(manifest.Uuid, Envelope("willAppear", state), settle: true);
     }
 
-    private void StartLoading(InstanceState state)
+    /// <summary>
+    /// The key shows as loading until its plugin set it up once, sent a new picture for the one from
+    /// before DeckHost restarted, or is back after a crash.
+    /// </summary>
+    private void StartLoading(InstanceState state, bool restarting = false)
     {
-        if (state.SetUp)
+        if (state.SetUp && state.Last is null && !restarting)
         {
             return;
         }
@@ -694,18 +747,12 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                 if (settle && running.Connection is not null)
                 {
                     await WaitUntilSettledAsync(running, instance).ConfigureAwait(false);
-                    if (eventName == "willAppear" && instance is { SetUp: false })
+                    if (eventName == "willAppear" && instance is not null && (instance.Loading || !instance.SetUp || instance.Last is not null))
                     {
                         // A plugin that never sends anything for its keys doesn't stay "loading".
-                        _ = Task.Delay(running.AnswersAppear ? LoadingGrace : TimeSpan.Zero).ContinueWith(_ =>
-                        {
-                            instance.SetUp = true;
-                            if (instance.Loading)
-                            {
-                                instance.Loading = false;
-                                instance.RequestRender();
-                            }
-                        }, TaskScheduler.Default);
+                        // One that showed a picture before DeckHost restarted likely sends one again: it gets longer.
+                        var grace = instance.Last is not null ? LastPictureGrace : running.AnswersAppear ? LoadingGrace : TimeSpan.Zero;
+                        _ = Task.Delay(grace).ContinueWith(_ => FinishLoading(instance), TaskScheduler.Default);
                     }
                 }
             }, TaskScheduler.Default).Unwrap();
@@ -776,9 +823,77 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     /// <summary>
     /// How long a key that went out to its plugin still shows as loading when the plugin sends
-    /// nothing for it (<see cref="DrawLoading"/>).
+    /// nothing for it (<see cref="KeyStatus.DrawLoading"/>).
     /// </summary>
     internal TimeSpan LoadingGrace { get; set; } = TimeSpan.FromSeconds(1);
+
+    /// <summary>
+    /// How long a key shows its picture from before DeckHost restarted (<see cref="InstanceState.Last"/>)
+    /// while its plugin sends no new one.
+    /// </summary>
+    internal TimeSpan LastPictureGrace { get; set; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>As <see cref="LastPictureGrace"/>, from when the plugin answered for the key with something else than a picture.</summary>
+    internal TimeSpan AnsweredPictureGrace { get; set; } = TimeSpan.FromSeconds(3);
+
+    /// <summary>The key shows what the plugin sent (or the action's own icon) from now on.</summary>
+    private static void FinishLoading(InstanceState instance)
+    {
+        // Also for a key that isn't shown yet: one loaded in the background must not wait again when it is.
+        instance.SetUp = true;
+        if (instance.Loading || instance.Last is not null)
+        {
+            instance.Loading = false;
+            instance.Last = null;
+            instance.RequestRender();
+        }
+    }
+
+    /// <summary>
+    /// How long a key's new picture waits before it's written to disk (<see cref="KeyPictureCache"/>);
+    /// long, so a key that changes every second doesn't write every second. A clean exit writes them all.
+    /// </summary>
+    internal TimeSpan PictureWriteDelay { get; set; } = TimeSpan.FromMinutes(5);
+
+    private int _pictureWritePending;
+
+    private void PictureChanged(InstanceState state)
+    {
+        state.PictureUnsaved = true;
+        if (Interlocked.Exchange(ref _pictureWritePending, 1) == 0)
+        {
+            _ = Task.Delay(PictureWriteDelay).ContinueWith(_ =>
+            {
+                Volatile.Write(ref _pictureWritePending, 0);
+                FlushPictures();
+            }, TaskScheduler.Default);
+        }
+    }
+
+    /// <summary>Writes the pictures that changed (of one plugin, or of all).</summary>
+    internal void FlushPictures(string? pluginUuid = null)
+    {
+        foreach (var state in _instances.Values.Where(state => pluginUuid is null || string.Equals(state.PluginUuid, pluginUuid, StringComparison.OrdinalIgnoreCase)))
+        {
+            if (state.PictureUnsaved)
+            {
+                state.PictureUnsaved = false;
+                _pictures.Save(state.Context, new KeyPicture(state.Title, state.Image, state.Feedback, state.State));
+            }
+        }
+    }
+
+    /// <summary>Tells every connected plugin that the computer woke up, so it reconnects and refreshes its keys (Stream Deck's systemDidWakeUp).</summary>
+    public void NotifySystemWake()
+    {
+        foreach (var running in _plugins.Values)
+        {
+            if (running.Connection is { } connection && !running.Manifest.IsDevicePlugin)
+            {
+                _ = connection.SendAsync(new JsonObject { ["event"] = "systemDidWakeUp" });
+            }
+        }
+    }
 
     internal void Execute(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext context)
     {
@@ -813,7 +928,9 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     internal void Render(StreamDeckManifest manifest, StreamDeckActionManifest action, IRenderContext context)
     {
         _instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, context.ControlId, action.Uuid), out var state);
-        var stateIndex = Math.Clamp(state?.State ?? 0, 0, Math.Max(0, action.States.Count - 1));
+        // Until the plugin sends something new: what the key showed before DeckHost restarted.
+        var last = state?.Last;
+        var stateIndex = Math.Clamp(last?.State ?? state?.State ?? 0, 0, Math.Max(0, action.States.Count - 1));
         var manifestState = action.States.Count > 0 ? action.States[stateIndex] : null;
 
         // Custom text from Customize wins over the plugin's title, like a title override in Stream Deck.
@@ -822,18 +939,18 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             ? ownText
             : null;
 
-        if (state is { Feedback: { } feedback } && IsDial(state.Controller))
+        if (state is not null && (state.Feedback ?? last?.Feedback) is { } feedback && IsDial(state.Controller))
         {
             // A dial action: what it shows on its touch-strip segment on a Stream Deck +, drawn where
             // DeckHost shows the knob (the touch zone above it).
-            context.DrawReading(ownTitle ?? feedback.Title ?? state.Title ?? manifestState?.Title ?? action.Name, feedback.Value ?? string.Empty, feedback.Indicator);
+            context.DrawReading(ownTitle ?? feedback.Title ?? state.Title ?? last?.Title ?? manifestState?.Title ?? action.Name, feedback.Value ?? string.Empty, feedback.Indicator);
         }
         else
         {
             // The user's own image (Customize) replaces the plugin's image. A strip is too low for one.
             var hasOwnImage = context.Variables.TryGetValue<string>(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.AppearanceImage), out var ownImage) &&
                               !string.IsNullOrWhiteSpace(ownImage);
-            var picture = hasOwnImage ? null : state?.Image ?? DefaultImage(manifest, manifestState?.Image ?? action.Icon);
+            var picture = hasOwnImage ? null : state?.Image ?? last?.Image ?? DefaultImage(manifest, manifestState?.Image ?? action.Icon);
 
             // A knob's strip on a shared touch zone is too low for a key picture, but a wide one (an
             // information-bar clock) fits it, and says more than the action's name.
@@ -845,16 +962,23 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                 context.DrawEncodedImage(picture, clearEdgeBlack: true);
             }
 
-            var title = wideInStrip ? null : ownTitle ?? state?.Title ?? manifestState?.Title ?? (context.IsCompact ? action.Name : null);
+            var title = wideInStrip ? null : ownTitle ?? state?.Title ?? last?.Title ?? manifestState?.Title ?? (context.IsCompact ? action.Name : null);
             if (!string.IsNullOrWhiteSpace(title))
             {
                 context.DrawLabel(title, TextVerticalAlignment.Bottom, Math.Max(10f, context.Height * 0.14f));
             }
         }
 
+        if (ProblemOf(manifest.Uuid) is not null)
+        {
+            // The plugin crashed too often and stays stopped: the key can't do anything.
+            KeyStatus.DrawStopped(context);
+            return;
+        }
+
         if (state is { Visible: true } && (state.PressWaiting || (state.Loading && Environment.TickCount64 - state.LoadingSince >= (long)LoadingDelay.TotalMilliseconds)))
         {
-            DrawLoading(context, state.PressWaiting);
+            KeyStatus.DrawLoading(context, state.PressWaiting);
         }
 
         if (state?.Flash is { } flash && flash.Until > DateTime.UtcNow)
@@ -863,28 +987,6 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             context.DrawCenteredText(flash.Ok ? "OK" : "!", context.Width / 2d, context.Height / 2d, context.Height * 0.22f);
         }
     }
-
-    /// <summary>
-    /// A key the plugin hasn't set up yet, or one whose press waits for the keys before it, is
-    /// dimmed with three dots: Audio Mixer takes seconds for a folder of keys, and a key that looked
-    /// ready but did nothing felt broken. The dots of a waiting press are blue: it was seen.
-    /// </summary>
-    private static void DrawLoading(IRenderContext context, bool pressWaiting)
-    {
-        context.FillRoundedRect(0, 0, context.Width, context.Height, 0, LoadingDim);
-        var dot = Math.Max(3d, Math.Min(context.Width, context.Height) * 0.08);
-        var gap = dot * 0.9;
-        var left = (context.Width - (dot * 3) - (gap * 2)) / 2;
-        var top = (context.Height - dot) / 2;
-        for (var index = 0; index < 3; index++)
-        {
-            context.FillRoundedRect(left + (index * (dot + gap)), top, dot, dot, dot / 2, pressWaiting ? PressWaitingDot : LoadingDot);
-        }
-    }
-
-    internal const uint LoadingDim = 0x99000000u;
-    internal const uint LoadingDot = 0xE6FFFFFFu;
-    internal const uint PressWaitingDot = 0xFF3B82F6u;
 
     /// <summary>Local address of the action's property inspector page (shown in DeckHost's own browser view).</summary>
     internal Uri? GetPropertyInspectorUri(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext context)
@@ -947,6 +1049,16 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             }
 
             WriteJson(InstanceSettingsPath, _instanceSettings);
+        }
+
+        foreach (var action in _plugins.Values.SelectMany(static running => running.Manifest.Actions))
+        {
+            // What was on the target is gone, and what moved away isn't on the source any more.
+            _pictures.Remove(ContextId(target.DeviceId, target.ProfileId, target.ControlId, action.Uuid));
+            if (!copy)
+            {
+                _pictures.Remove(ContextId(source.DeviceId, source.ProfileId, source.ControlId, action.Uuid));
+            }
         }
 
         DropHidden(source);
@@ -1034,7 +1146,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                     {
                         // A restarted plugin starts from nothing: what it had on the devices appears again.
                         running.Reappear = false;
-                        foreach (var instance in _instances.Values.Where(instance => instance.Visible && string.Equals(instance.PluginUuid, uuid, StringComparison.OrdinalIgnoreCase)).ToList())
+                        foreach (var instance in VisibleOf(running).ToList())
                         {
                             SendInTurn(uuid, Envelope("willAppear", instance), settle: true);
                             instance.RequestRender();
@@ -1109,29 +1221,46 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
         if (state is { Loading: true })
         {
-            // The plugin answered for this key: it's set up.
-            state.Loading = false;
-            state.RequestRender();
+            // The plugin answered for this key: it's set up. A key with its picture from before stays
+            // dimmed until the new picture comes (plugins often ask for their settings first).
+            if (state.Last is null || eventName is "setTitle" or "setImage" or "setFeedback" or "setState")
+            {
+                state.Loading = false;
+                state.RequestRender();
+            }
+        }
+
+        if (state is { Last: not null })
+        {
+            // Also when the key was loaded in the background, where nothing shows as loading.
+            _ = Task.Delay(AnsweredPictureGrace).ContinueWith(_ => FinishLoading(state), TaskScheduler.Default);
         }
 
         switch (eventName)
         {
             case "setTitle" when state is not null:
                 state.Title = payload?["title"]?.GetValue<string>();
+                state.Last = state.Last is { } before ? before with { Title = null } : null;
+                PictureChanged(state);
                 state.RequestRender();
                 break;
             case "setImage" when state is not null:
                 state.Image = DecodeImage(payload?["image"]?.GetValue<string>());
+                state.Last = state.Image is null ? null : state.Last is { } older ? older with { Image = null } : null;
+                PictureChanged(state);
                 state.RequestRender();
                 break;
             case "setFeedback" when state is not null:
-                state.Feedback = DialFeedback.Merge(state.Feedback, payload);
+                state.Feedback = DialFeedback.Merge(state.Feedback ?? state.Last?.Feedback, payload);
+                PictureChanged(state);
                 state.RequestRender();
                 break;
             case "setState" when state is not null:
                 state.State = payload?["state"]?.GetValue<int>() ?? 0;
                 state.Image = null;
                 state.Title = null;
+                state.Last = null;
+                PictureChanged(state);
                 state.RequestRender();
                 break;
             case "showOk" or "showAlert" when state is not null:
@@ -1229,7 +1358,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         {
             _ = connection.SendAsync(message);
         }
-        else if (running.Pending.Count < MaxQueuedMessages)
+        else if (running.Problem is null && running.Pending.Count < MaxQueuedMessages)
         {
             // The plugin hasn't connected yet: deliver once it registers.
             running.Pending.Enqueue(message);
@@ -1252,7 +1381,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         var state = _instances.GetOrAdd(context, _ =>
         {
             var (row, column, controller) = Coordinates(controlId, action);
-            return new InstanceState(context, manifest.Uuid, action.Uuid, deviceId, profileId, controlId, controller, row, column);
+            return new InstanceState(context, manifest.Uuid, action.Uuid, deviceId, profileId, controlId, controller, row, column) { Last = _pictures.Load(context) };
         });
         state.Host = host;
         return state;
@@ -1769,7 +1898,16 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
         public (DateTime Until, bool Ok)? Flash { get; set; }
 
-        /// <summary>Appeared, and the plugin sent nothing for this key yet (<see cref="DrawLoading"/>).</summary>
+        /// <summary>
+        /// What the key showed when DeckHost (or the plugin) last ran, shown dimmed until the plugin sends
+        /// its picture (<see cref="LastPictureGrace"/>); null after that.
+        /// </summary>
+        public KeyPicture? Last { get; set; }
+
+        /// <summary>Its picture changed since it was written to <see cref="KeyPictureCache"/>.</summary>
+        public volatile bool PictureUnsaved;
+
+        /// <summary>Appeared, and the plugin sent nothing for this key yet (<see cref="KeyStatus.DrawLoading"/>).</summary>
         public volatile bool Loading;
 
         /// <summary>A press waits behind keys that are still appearing (<see cref="SendInTurn"/>).</summary>

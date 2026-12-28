@@ -384,6 +384,18 @@
 															Background="{DynamicResource C.FBBF24}">
 														<TextBlock Text="!" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource C.0F172A}" HorizontalAlignment="Center" VerticalAlignment="Center" />
 													</Border>
+													<!-- The plugin crashed and stays stopped: a control without a display shows it here (a display draws the mark itself). -->
+													<Border IsVisible="{Binding HasStoppedPlugin}"
+															IsHitTestVisible="False"
+															HorizontalAlignment="Right"
+															VerticalAlignment="Top"
+															Margin="4"
+															Width="18"
+															Height="18"
+															CornerRadius="9"
+															Background="{DynamicResource C.FCA5A5}">
+														<TextBlock Text="!" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource C.0F172A}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+													</Border>
 													<TextBlock Text="{Binding InputIndicator}"
 															   IsVisible="{Binding HasInputIndicator}"
 															   IsHitTestVisible="False"
@@ -511,6 +523,20 @@
 													</ItemsControl.ItemTemplate>
 												</ItemsControl>
 											</StackPanel>
+										</StackPanel>
+									</Border>
+									<!-- The selected control's plugin crashed and DeckHost gave up on it: start it again. -->
+									<Border IsVisible="{Binding HasSelectedStopped}" Margin="16,12,16,0" Padding="14" CornerRadius="10"
+											Background="{DynamicResource C.0F172A}" BorderBrush="{DynamicResource C.FCA5A5}" BorderThickness="1">
+										<StackPanel Spacing="8" DataContext="{Binding SelectedStopped}" x:DataType="vm:StoppedPluginViewModel">
+											<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+												<StackPanel Spacing="4">
+													<TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource C.FCA5A5}" TextWrapping="Wrap" />
+													<TextBlock Text="{Binding Message}" FontSize="13" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap" />
+												</StackPanel>
+												<Button Grid.Column="1" Content="Restart plugin" Classes="accent" Command="{Binding RestartCommand}" VerticalAlignment="Top" />
+											</Grid>
+											<TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
 										</StackPanel>
 									</Border>
 									<!-- Filled in code: a new view per control (see ShowEditor). -->

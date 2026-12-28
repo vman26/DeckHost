@@ -229,6 +229,17 @@ public partial class PluginManagerViewModel : ViewModelBase
         }
     }
 
+    internal async Task RestartStoppedAsync(PluginEntryViewModel plugin) =>
+        await RunBusyAsync<object?>(
+            $"Restarting {plugin.Name}…",
+            _ =>
+            {
+                _catalog.RestartStopped(plugin.Id);
+                return null;
+            },
+            _ => $"Restarted {plugin.Name}. Its keys come back by themselves.",
+            plugin);
+
     internal async Task RollBackAsync(PluginEntryViewModel plugin)
     {
         await RunBusyAsync(
@@ -624,6 +635,12 @@ public partial class PluginEntryViewModel : ViewModelBase
     }
 
     public string RollBackLabel => $"Back to v{Entry.PreviousVersion}";
+
+    /// <summary>Its process crashed so often that DeckHost stopped restarting it.</summary>
+    public bool HasStopped => Entry is { HasStopped: true, IsEnabled: true };
+
+    [RelayCommand]
+    private Task RestartStopped() => _owner.RestartStoppedAsync(this);
 
     [RelayCommand]
     private Task RollBack() => _owner.RollBackAsync(this);
