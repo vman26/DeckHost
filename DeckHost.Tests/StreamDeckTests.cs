@@ -499,6 +499,108 @@ public sealed class StreamDeckTests : IDisposable
         Assert.That(seen.Count(line => line.EndsWith("got willDisappear", StringComparison.Ordinal)), Is.Zero, string.Join(" | ", seen));
     }
 
+    private const string AppearLogTitleScript = """
+        const args = process.argv.slice(2);
+        const value = name => args[args.indexOf(name) + 1];
+        const socket = new WebSocket(`ws://127.0.0.1:${value('-port')}`);
+        const send = message => socket.send(JSON.stringify(message));
+        socket.onopen = () => send({ event: value('-registerEvent'), uuid: value('-pluginUUID') });
+        socket.onmessage = message => {
+          const data = JSON.parse(message.data);
+          if (data.event === 'willAppear') send({ event: 'setTitle', context: data.context, payload: { title: 'Ready' } });
+          if (data.event.startsWith('will') || data.event === 'keyDown') send({ event: 'logMessage', payload: { message: `got ${data.event} ${data.context.split('|')[1]}` } });
+        };
+        """;
+
+    private static int CountLog(List<string> logs, string ending) =>
+        Snapshot(logs).Count(line => line.EndsWith(ending, StringComparison.Ordinal));
+
+    [Test]
+    public async Task SetActiveProfile_ComingBackToALoadedLayout_LoadsNothingAgain()
+    {
+        // Arrange
+        Assume.That(NodeJs.IsAvailable, "Node.js isn't installed on this machine; the protocol can't be exercised end to end");
+        var logs = new List<string>();
+        using var runtime = NewRuntime((_, message) => { lock (logs) { logs.Add(message); } });
+        using var catalog = NewCatalog(runtime);
+        await using var running = await StartNodePluginAsync(AppearLogTitleScript, runtime, catalog, [[]], KeyId);
+        await WaitForLogAsync(logs, line => line.EndsWith("got willAppear p1", StringComparison.Ordinal));
+
+        // Act
+        running.Host.SetActiveProfile("p2");
+        await running.Host.WhenIdleAsync();
+        running.Host.SetActiveProfile("p1");
+        await running.Host.WhenIdleAsync();
+        PressKey(running.Host);
+        await WaitForLogAsync(logs, line => line.EndsWith("got keyDown p1", StringComparison.Ordinal));
+
+        // Assert
+        Assert.That(CountLog(logs, "got keyDown p1"), Is.EqualTo(1), string.Join(" | ", Snapshot(logs)));
+        Assert.That(CountLog(logs, "got willAppear p1"), Is.EqualTo(1), string.Join(" | ", Snapshot(logs)));
+        Assert.That(CountLog(logs, "got willDisappear p1"), Is.Zero, string.Join(" | ", Snapshot(logs)));
+    }
+
+    [Test]
+    public async Task SetActiveProfile_AwayLongerThanTheKeepAlive_TellsThePluginTheKeyIsGone()
+    {
+        // Arrange
+        Assume.That(NodeJs.IsAvailable, "Node.js isn't installed on this machine; the protocol can't be exercised end to end");
+        var logs = new List<string>();
+        using var runtime = NewRuntime((_, message) => { lock (logs) { logs.Add(message); } });
+        runtime.HiddenKeepAlive = TimeSpan.FromMilliseconds(50);
+        using var catalog = NewCatalog(runtime);
+        await using var running = await StartNodePluginAsync(AppearLogTitleScript, runtime, catalog, [[]], KeyId);
+        await WaitForLogAsync(logs, line => line.EndsWith("got willAppear p1", StringComparison.Ordinal));
+
+        // Act
+        running.Host.SetActiveProfile("p2");
+        await WaitForLogAsync(logs, line => line.EndsWith("got willDisappear p1", StringComparison.Ordinal));
+
+        // Assert
+        Assert.That(CountLog(logs, "got willDisappear p1"), Is.EqualTo(1), string.Join(" | ", Snapshot(logs)));
+    }
+
+    [Test]
+    public async Task SetActiveProfile_AnotherLayoutWithKeysOfThePlugin_ReplacesTheHiddenKeys()
+    {
+        // Arrange
+        Assume.That(NodeJs.IsAvailable, "Node.js isn't installed on this machine; the protocol can't be exercised end to end");
+        var logs = new List<string>();
+        using var runtime = NewRuntime((_, message) => { lock (logs) { logs.Add(message); } });
+        using var catalog = NewCatalog(runtime);
+        await using var running = await StartNodePluginAsync(AppearLogTitleScript, runtime, catalog, [[KeyId]], KeyId);
+        await WaitForLogAsync(logs, line => line.EndsWith("got willAppear p1", StringComparison.Ordinal));
+
+        // Act
+        running.Host.SetActiveProfile("p2");
+        await WaitForLogAsync(logs, line => line.EndsWith("got willAppear p2", StringComparison.Ordinal));
+
+        // Assert
+        var events = Snapshot(logs).Where(line => line.Contains("got will", StringComparison.Ordinal)).Select(line => line[line.IndexOf("got", StringComparison.Ordinal)..]);
+        Assert.That(events, Is.EqualTo(new[] { "got willAppear p1", "got willDisappear p1", "got willAppear p2" }));
+    }
+
+    [Test]
+    public async Task Render_AKeyThatLoadedBeforeAndAppearsAgain_DoesNotShowItLoading()
+    {
+        // Arrange
+        Assume.That(NodeJs.IsAvailable, "Node.js isn't installed on this machine; the protocol can't be exercised end to end");
+        using var runtime = NewRuntime();
+        runtime.LoadingGrace = TimeSpan.FromMinutes(1);
+        using var catalog = NewCatalog(runtime);
+        await using var running = await StartNodePluginAsync(LateTitleScript, runtime, catalog, [[KeyId]], KeyId);
+        await WaitForTitleAsync(running.Action, "Ready");
+        running.Host.SetActiveProfile("p2"); // Also has a key of the plugin, so the first layout's key really goes.
+        await running.Host.WhenIdleAsync();
+
+        // Act
+        running.Host.SetActiveProfile("p1");
+        await running.Host.WhenIdleAsync();
+
+        // Assert
+        Assert.That(ShowsLoading(running.Action), Is.False);
+    }
+
     private const string BusyAppearScript = """
         const args = process.argv.slice(2);
         const value = name => args[args.indexOf(name) + 1];

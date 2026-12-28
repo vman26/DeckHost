@@ -1689,7 +1689,18 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         {
             if (!visible.ContainsKey(key))
             {
-                SafeInvoke(() => action.OnDisappear(context));
+                // Another layout is shown and this one still exists: the action may keep running for the way back.
+                if (action is Plugins.IStaysAliveWhenHidden hideable
+                    && _profilesById.ContainsKey(context.ProfileId)
+                    && GetActiveProfile(context.DeviceId) is { } shown
+                    && !string.Equals(shown.Id, context.ProfileId, StringComparison.OrdinalIgnoreCase))
+                {
+                    SafeInvoke(() => hideable.OnLayoutHidden(context));
+                }
+                else
+                {
+                    SafeInvoke(() => action.OnDisappear(context));
+                }
             }
         }
 
