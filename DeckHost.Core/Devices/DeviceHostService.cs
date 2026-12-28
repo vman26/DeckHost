@@ -112,6 +112,10 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
     private IDisposable? _variableChanges;
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
     private Dictionary<string, (IDeckAction Action, ActionContext Context)> _appeared = new(StringComparer.Ordinal);
+
+    // Layouts, plugins or what is shown changed since the actions last heard of their hidden places.
+    private bool _hiddenPlacesChanged = true;
+    private HashSet<Plugins.IStaysAliveWhenHidden> _withHiddenPlaces = [];
     private readonly Dictionary<(string DeviceId, string ControlId), DateTimeOffset> _nextLiveRender = [];
 
     // Thread-safe published state.
@@ -472,6 +476,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         Enqueue(() =>
         {
             _actionRouter.SetApplicationPlugins(snapshot);
+            _hiddenPlacesChanged = true;
             foreach (var duplicate in _actionRouter.DuplicateActionKeys)
             {
                 Log("Warning", $"Action '{duplicate}' is registered more than once; only the first registration is used.");
@@ -1037,6 +1042,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
 
     private void ApplyProfiles(IReadOnlyList<DeviceProfile> profiles)
     {
+        _hiddenPlacesChanged = true;
         _profilesById.Clear();
         foreach (var profile in profiles)
         {
@@ -1689,6 +1695,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         {
             if (!visible.ContainsKey(key))
             {
+                _hiddenPlacesChanged = true;
                 // Another layout is shown and this one still exists: the action may keep running for the way back.
                 if (action is Plugins.IStaysAliveWhenHidden hideable
                     && _profilesById.ContainsKey(context.ProfileId)
@@ -1708,11 +1715,59 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         {
             if (!_appeared.ContainsKey(key))
             {
+                _hiddenPlacesChanged = true;
                 SafeInvoke(() => action.OnAppear(context));
             }
         }
 
         _appeared = visible;
+        if (_hiddenPlacesChanged)
+        {
+            _hiddenPlacesChanged = false;
+            ReportHiddenPlaces();
+        }
+    }
+
+    /// <summary>Tells the actions that can get ready in the background where they are in layouts that aren't shown.</summary>
+    private void ReportHiddenPlaces()
+    {
+        var places = new Dictionary<Plugins.IStaysAliveWhenHidden, List<ActionContext>>();
+        foreach (var profile in _profilesSnapshot)
+        {
+            if (!_devicesById.ContainsKey(profile.DeviceId)
+                || string.Equals(GetActiveProfile(profile.DeviceId)?.Id, profile.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            foreach (var binding in profile.Bindings)
+            {
+                foreach (var reference in binding.ActionKind != ProfileActionKind.Single ? binding.StepActions : [binding.Action])
+                {
+                    if (_actionRouter.FindAction(reference) is Plugins.IStaysAliveWhenHidden action)
+                    {
+                        if (!places.TryGetValue(action, out var list))
+                        {
+                            places[action] = list = [];
+                        }
+
+                        list.Add(new ActionContext(profile.DeviceId, binding.ControlId, _variableStore)
+                        {
+                            Settings = reference.EffectiveSettings,
+                            Host = _actionHost,
+                            ProfileId = profile.Id,
+                        });
+                    }
+                }
+            }
+        }
+
+        foreach (var action in _withHiddenPlaces.Union(places.Keys).ToList())
+        {
+            SafeInvoke(() => action.OnHiddenPlacesChanged(places.GetValueOrDefault(action) ?? []));
+        }
+
+        _withHiddenPlaces = [.. places.Keys];
     }
 
     private void RenderDirtyDevices()

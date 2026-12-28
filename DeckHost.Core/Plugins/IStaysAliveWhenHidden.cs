@@ -13,4 +13,10 @@ internal interface IStaysAliveWhenHidden
     /// OnAppear follows when it is shown again.
     /// </summary>
     void OnLayoutHidden(ActionContext context);
+
+    /// <summary>
+    /// Every place the action has in layouts that aren't shown now, after a layout, profile or plugin
+    /// changed: it can get those ready in the background, and forget the hidden ones no longer listed.
+    /// </summary>
+    void OnHiddenPlacesChanged(IReadOnlyList<ActionContext> places);
 }

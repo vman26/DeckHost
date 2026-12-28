@@ -61,6 +61,8 @@ internal sealed class StreamDeckAction(StreamDeckRuntime runtime, StreamDeckMani
 
     public void OnLayoutHidden(ActionContext context) => runtime.Hide(manifest, action, context);
 
+    public void OnHiddenPlacesChanged(IReadOnlyList<ActionContext> places) => runtime.SetHiddenPlaces(manifest, action, places);
+
     public void Execute(ActionContext context) => runtime.Execute(manifest, action, context);
 
     public void Render(IRenderContext context) => runtime.Render(manifest, action, context);
