@@ -24,6 +24,11 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     private readonly MainViewModel? _main;
     private readonly Core.State.VariableStore? _variables;
     private string _whenLocked;
+    private int _sleepAfterMinutes;
+    private int _dimAfterMinutes;
+    private int _dimPercent;
+    private int _lockBacklight;
+    private readonly int[] _idleChoices;
     private string _lockBackgroundColor;
     private string _lockBackgroundImage;
     private IReadOnlyList<BackgroundLayer> _lockBackgroundLayers;
@@ -44,6 +49,12 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
         _variables = variables;
         var settings = AppSettings.Load();
         _whenLocked = settings.WhenLocked;
+        _sleepAfterMinutes = Math.Max(0, settings.SleepAfterMinutes);
+        _dimAfterMinutes = Math.Max(0, settings.DimAfterMinutes);
+        _dimPercent = Math.Clamp(settings.DimPercent, AppSettingsData.MinimumBacklight, 100);
+        _lockBacklight = Math.Clamp(settings.LockBacklight, AppSettingsData.MinimumBacklight, 100);
+        _idleChoices = [.. IdleMinutes.Append(_sleepAfterMinutes).Append(_dimAfterMinutes).Distinct().Order()];
+        IdleOptions = [.. _idleChoices.Select(SleepText)];
         _lockBackgroundColor = settings.LockBackground?.Color ?? string.Empty;
         _lockBackgroundImage = settings.LockBackground?.ImagePath ?? string.Empty;
         _lockBackgroundLayers = settings.LockBackground?.Layers ?? [];
@@ -141,6 +152,97 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
             OnPropertyChanged();
         }
     }
+
+    // ---------------------------------------------------------------- when a device isn't used
+
+    private static readonly int[] IdleMinutes = [0, 1, 2, 5, 10, 15, 30, 60];
+
+    /// <summary>When an unused device dims, and when it turns off; the texts are <see cref="SleepText"/> of <see cref="_idleChoices"/>.</summary>
+    public IReadOnlyList<string> IdleOptions { get; }
+
+    public string DimAfter
+    {
+        get => SleepText(_dimAfterMinutes);
+        set => SetIdleMinutes(ref _dimAfterMinutes, value, nameof(DimAfter));
+    }
+
+    public string SleepAfter
+    {
+        get => SleepText(_sleepAfterMinutes);
+        set => SetIdleMinutes(ref _sleepAfterMinutes, value, nameof(SleepAfter));
+    }
+
+    private void SetIdleMinutes(ref int minutes, string value, string property)
+    {
+        var index = IdleOptions.ToList().IndexOf(value);
+        if (index < 0 || _idleChoices[index] == minutes)
+        {
+            return;
+        }
+
+        minutes = _idleChoices[index];
+        OnPropertyChanged(property);
+        OnPropertyChanged(nameof(Dims));
+        OnPropertyChanged(nameof(IdleHint));
+        Save();
+    }
+
+    public bool Dims => _dimAfterMinutes > 0;
+
+    public int MinimumBacklight => AppSettingsData.MinimumBacklight;
+
+    /// <summary>How bright a dimmed device stays, in percent of its own brightness.</summary>
+    public int DimPercent
+    {
+        get => _dimPercent;
+        set
+        {
+            if (SetProperty(ref _dimPercent, Math.Clamp(value, AppSettingsData.MinimumBacklight, 100)))
+            {
+                OnPropertyChanged(nameof(DimPercentText));
+                Save();
+            }
+        }
+    }
+
+    public string DimPercentText => $"{_dimPercent} %";
+
+    /// <summary>How bright the lock background is, in percent of the device's own brightness.</summary>
+    public int LockBacklight
+    {
+        get => _lockBacklight;
+        set
+        {
+            if (SetProperty(ref _lockBacklight, Math.Clamp(value, AppSettingsData.MinimumBacklight, 100)))
+            {
+                OnPropertyChanged(nameof(LockBacklightText));
+                Save();
+            }
+        }
+    }
+
+    public string LockBacklightText => $"{_lockBacklight} %";
+
+    public string IdleHint => IdleHintFor(_dimAfterMinutes, _sleepAfterMinutes);
+
+    internal static string IdleHintFor(int dimAfter, int sleepAfter) => (dimAfter, sleepAfter) switch
+    {
+        (<= 0, <= 0) => "The device stays on. Choose a time to dim it or turn it off when nobody touches it.",
+        (> 0, <= 0) => "The screen and lights dim. The keys keep working, and the first touch makes it bright again.",
+        (> 0, _) when sleepAfter <= dimAfter => "It turns off before it would dim: choose a shorter time to dim it first. " + OffHint,
+        (> 0, _) => "The screen and lights dim first; the keys keep working then. After that the device turns off. " + OffHint,
+        _ => "The screen and lights turn off. " + OffHint,
+    };
+
+    private const string OffHint = "Touch any key or knob to wake it: that first press does nothing else.";
+
+    internal static string SleepText(int minutes) => minutes switch
+    {
+        <= 0 => "Never",
+        1 => "After 1 minute",
+        60 => "After 1 hour",
+        _ => $"After {minutes} minutes",
+    };
 
     // ---------------------------------------------------------------- when the computer locks
 
@@ -406,7 +508,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     private void Save()
     {
         // The update fields are the update view model's; keep what's stored.
-        var settings = AppSettings.Load() with { StartMinimized = StartMinimized, CloseToTray = CloseToTray, ShowDebugPanel = ShowDebugPanel, DeviceSimulator = DeviceSimulator, WhenLocked = _whenLocked, LockBackground = LockBackground };
+        var settings = AppSettings.Load() with { StartMinimized = StartMinimized, CloseToTray = CloseToTray, ShowDebugPanel = ShowDebugPanel, DeviceSimulator = DeviceSimulator, WhenLocked = _whenLocked, LockBackground = LockBackground, SleepAfterMinutes = _sleepAfterMinutes, DimAfterMinutes = _dimAfterMinutes, DimPercent = DimPercent, LockBacklight = LockBacklight };
         try
         {
             AppSettings.Save(settings);

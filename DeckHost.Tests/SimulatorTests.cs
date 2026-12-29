@@ -460,6 +460,21 @@ public sealed class SimulatorTests : IAsyncDisposable
         Assert.That((sent.Brightness, sent.Vibrate), Is.EqualTo(((int?)NewBrightness, (bool?)false)));
     }
 
+    [Test]
+    public async Task TrySetBacklight_Dimmed_GoesToTheWindowAsItsBrightness()
+    {
+        // Arrange
+        var (_, messages) = await AttachAsync(N4ProModel);
+        await messages.NextAsync(SimulatorMessage.Settings);
+
+        // Act
+        _plugin.TrySetBacklight(N4ProDevice, NewBrightness, out _);
+        var sent = await messages.NextAsync(SimulatorMessage.Settings);
+
+        // Assert
+        Assert.That(sent.Brightness, Is.EqualTo(NewBrightness));
+    }
+
     private async Task<(SimulatorClient Client, Inbox Messages)> ConnectAsync()
     {
         await _plugin.InitializeAsync(_context, CancellationToken.None);
