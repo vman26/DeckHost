@@ -90,7 +90,7 @@ public class ActionItemViewModel : ViewModelBase
     private bool _isCompatible = true;
     private string? _incompatibleReason;
 
-    /// <summary>False while a control is selected that this action doesn't fit (it is shown dimmed, or hidden by the filter).</summary>
+    /// <summary>False while a control is selected that this action doesn't fit (it is shown dimmed, or hidden by the filter; see also <see cref="IsMadeForSelection"/>).</summary>
     public bool IsCompatible
     {
         get => _isCompatible;
@@ -149,12 +149,20 @@ public class ActionItemViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Whether the action list keeps the action when it shows only what fits the selected control: it
+    /// fits, and its plugin made it for this kind of control (a dial action is hidden for a key).
+    /// </summary>
+    public bool IsMadeForSelection { get; private set; } = true;
+
     /// <summary>Works out whether the action fits <paramref name="control"/> (null: nothing selected, everything fits).</summary>
     public void UpdateFit(PhysicalControl? control)
     {
         _incompatibleReason = control is null || FitsControl(control) ? null : WhyNotOn(control);
         IsCompatible = _incompatibleReason is null;
         PlacementAdvice = IsCompatible ? AdviceFor(control) : null;
+        IsMadeForSelection = IsCompatible &&
+            (control is null || Action is not DeckHost.Core.Plugins.IPlacementAdvice advice || advice.IsMadeFor(control));
         OnPropertyChanged(nameof(ListToolTip));
     }
 

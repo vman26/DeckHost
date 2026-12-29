@@ -213,6 +213,29 @@ public sealed record StreamDeckActionManifest(
 
     private string FirstController => Controllers.Count > 0 ? Controllers[0] : "Keypad";
 
+    /// <summary>An action for a display that isn't a key or a dial (StreamDock's <c>Information</c>, the Neo's info bar).</summary>
+    private bool SupportsInformationDisplay => Controllers.Any(static controller =>
+        !controller.Equals("Keypad", StringComparison.OrdinalIgnoreCase) &&
+        !controller.Equals("Encoder", StringComparison.OrdinalIgnoreCase) &&
+        !controller.Equals("Knob", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Whether the manifest lists a controller for this kind of control: a dial for a knob, a key for
+    /// anything that can be pressed, an information display for a touch zone or an extra screen.
+    /// </summary>
+    public bool IsMadeFor(PhysicalControl control)
+    {
+        ArgumentNullException.ThrowIfNull(control);
+        if (control.Id.StartsWith("encoder.", StringComparison.Ordinal))
+        {
+            return SupportsEncoder;
+        }
+
+        var isInformationDisplay = control.Id.StartsWith("touch.", StringComparison.Ordinal) || control.Id.StartsWith("screen.", StringComparison.Ordinal);
+        return (SupportsKeypad && control.Inputs.HasFlag(Contracts.Enums.InputCapabilities.Press)) ||
+               (SupportsInformationDisplay && isInformationDisplay);
+    }
+
     /// <summary>
     /// What doesn't work when this action is on <paramref name="control"/> because its plugin was made
     /// for another kind of control (see <see cref="ControllerFor"/>); null when it fits.

@@ -1158,6 +1158,45 @@ public sealed class StreamDeckTests : IDisposable
         Assert.That(advice, Is.Null);
     }
 
+    [TestCase("Keypad", "key.0", true)]
+    [TestCase("Keypad", "button.0", true)]
+    [TestCase("Keypad", "touch.0", true)]
+    [TestCase("Keypad", "encoder.0", false)]
+    [TestCase("Encoder", "encoder.0", true)]
+    [TestCase("Knob", "encoder.0", true)]
+    [TestCase("Encoder", "key.0", false)]
+    [TestCase("Encoder", "touch.0", false)]
+    [TestCase("Information", "touch.0", true)]
+    [TestCase("Information", "screen.0", true)]
+    [TestCase("Information", "key.0", false)]
+    [TestCase("Information", "encoder.0", false)]
+    public void IsMadeFor_AController_IsTrueOnlyOnItsOwnKindOfControl(string controller, string controlId, bool expected)
+    {
+        // Arrange
+        var action = ActionFor(controller);
+        var control = KeyControl with { Id = controlId };
+
+        // Act
+        var madeFor = action.IsMadeFor(control);
+
+        // Assert
+        Assert.That(madeFor, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void IsMadeFor_AKeyActionOnAControlThatCantBePressed_IsFalse()
+    {
+        // Arrange
+        var key = ActionFor("Keypad");
+        var swipe = KeyControl with { Id = "touch.swipe", Inputs = InputCapabilities.Swipe };
+
+        // Act
+        var madeFor = key.IsMadeFor(swipe);
+
+        // Assert
+        Assert.That(madeFor, Is.False);
+    }
+
     [Test]
     public void AdviceFor_AControlWithoutAnyDisplay_SaysThePictureIsntShown()
     {

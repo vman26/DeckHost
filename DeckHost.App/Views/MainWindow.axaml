@@ -612,9 +612,9 @@
 								<Viewbox Width="18" Height="18"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7Z" /></Canvas></Viewbox>
 							</Button>
 						</Grid>
-						<CheckBox Grid.Row="1" Margin="12,0,12,6" Content="Only actions that fit the selected control" FontSize="12"
+						<CheckBox Grid.Row="1" Margin="12,0,12,6" Content="Only actions made for the selected control" FontSize="12"
 								  IsChecked="{Binding OnlyCompatibleActions, Mode=TwoWay}"
-								  ToolTip.Tip="Hide the actions the selected control can't use. Without this they are only dimmed." />
+								  ToolTip.Tip="Hide the actions the selected control can't use, and plugin actions made for another kind of control (a dial action on a key). Without this you can still place those; ⚠ says what won't work." />
 						<ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
 							<ItemsControl ItemsSource="{Binding ActionGroups}" Margin="6,0,6,12">
 								<ItemsControl.ItemTemplate>

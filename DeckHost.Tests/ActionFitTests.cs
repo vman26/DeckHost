@@ -90,6 +90,33 @@ public sealed class ActionFitTests
         Assert.That(action.ListToolTip, Does.Contain(Advice));
     }
 
+    [Test]
+    public void UpdateFit_APluginActionMadeForAnotherControl_IsNotMadeForTheSelection()
+    {
+        // Arrange
+        var action = ActionItemViewModel.Create("p", "P", new AdvisingAction());
+
+        // Act
+        action.UpdateFit(KeyWithDisplay);
+
+        // Assert
+        Assert.That(action.IsMadeForSelection, Is.False);
+    }
+
+    [Test]
+    public void UpdateFit_NothingSelected_EveryActionIsMadeForTheSelection()
+    {
+        // Arrange
+        var action = ActionItemViewModel.Create("p", "P", new AdvisingAction());
+        action.UpdateFit(KeyWithDisplay);
+
+        // Act
+        action.UpdateFit(null);
+
+        // Assert
+        Assert.That(action.IsMadeForSelection, Is.True);
+    }
+
     private sealed class AdvisingAction : IDeckAction, DeckHost.Core.Plugins.IPlacementAdvice
     {
         public string Id => "dial";
@@ -101,6 +128,8 @@ public sealed class ActionFitTests
         public OutputCapabilities RequiredOutputs => OutputCapabilities.None;
 
         public string? AdviceFor(PhysicalControl control) => Advice;
+
+        public bool IsMadeFor(PhysicalControl control) => control.Type == ControlType.Encoder;
 
         public void Execute(ActionContext context)
         {
