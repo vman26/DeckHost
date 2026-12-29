@@ -3,19 +3,29 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 
 namespace DeckHost.App.Platform;
+
+/// <summary>The parts of a Sound App key, each on or off by itself.</summary>
+/// <param name="Border">The volume as a border that fills clockwise around the key.</param>
+internal sealed record SoundAppParts(bool Icon = true, bool Name = false, bool Bar = true, bool Border = false, bool Percentage = true);
 
 /// <summary>How every Sound App key behaves (DeckHost settings → Sound apps).</summary>
 /// <param name="ControlsOnNearbyKeys">Picking an app turns the Sound App keys next to it into volume down, mute and up.</param>
 /// <param name="LetGoSeconds">A picked app is let go after this long without input; 0 keeps it until it's tapped again.</param>
 /// <param name="Step">Volume percent per press or per click of a knob.</param>
 /// <param name="Hidden">Process names of the apps that never take a key by themselves.</param>
-internal sealed record SoundAppOptions(bool ControlsOnNearbyKeys = true, int LetGoSeconds = 10, int Step = 5, IReadOnlyList<string>? Hidden = null)
+/// <param name="Parts">What a key shows of its app.</param>
+internal sealed record SoundAppOptions(bool ControlsOnNearbyKeys = true, int LetGoSeconds = 10, int Step = 5, IReadOnlyList<string>? Hidden = null, SoundAppParts? Parts = null)
 {
     public const int MaximumLetGoSeconds = 60;
     public const int MaximumStep = 25;
+
+    /// <summary>What a key shows, also when the file is from before it could be chosen.</summary>
+    [JsonIgnore]
+    public SoundAppParts Shown => Parts ?? new SoundAppParts();
 
     public bool IsHidden(string app) => Hidden?.Contains(app, StringComparer.OrdinalIgnoreCase) == true;
 }

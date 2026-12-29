@@ -716,6 +716,7 @@ msgstr ""
 msgid "Any system"
 msgstr ""
 
+#: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 #: built-in actions
 msgid "App"
 msgstr ""
@@ -724,8 +725,16 @@ msgstr ""
 msgid "App Volume"
 msgstr ""
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "App icon"
+msgstr ""
+
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
 msgid "App in front"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "App name"
 msgstr ""
 
 #: workflow nodes
@@ -916,6 +925,10 @@ msgstr ""
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Bold"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Border that fills with the volume"
 msgstr ""
 
 #: lists
@@ -1317,6 +1330,10 @@ msgstr ""
 
 #: devices
 msgid "Columns"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Combine them as you like. Without its icon, a key shows the app's name."
 msgstr ""
 
 #: DeckHost.App/Views/WelcomeView.axaml
@@ -3906,6 +3923,7 @@ msgstr ""
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
 #: DeckHost.App/SystemPlugins/MediaActions.cs
 #: DeckHost.App/SystemPlugins/SoundActions.cs
+#: DeckHost.App/SystemPlugins/SoundAppLook.cs
 msgid "Muted"
 msgstr ""
 
@@ -4899,6 +4917,10 @@ msgstr ""
 
 #: DeckHost.App/Views/LightStyleEditor.axaml
 msgid "Preview"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Preview of a Sound App key"
 msgstr ""
 
 #: built-in actions
@@ -5946,6 +5968,7 @@ msgid "Shows which control and SDK id this is, to check the key layout."
 msgstr ""
 
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
+#: DeckHost.App/SystemPlugins/SoundAppLook.cs
 msgid "Silent"
 msgstr ""
 
@@ -7588,7 +7611,15 @@ msgid "Volume Up"
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Volume bar"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Volume down, mute and up, on the other Sound App keys. With or without this, an App Volume knob or key can follow the picked app."
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Volume in percent"
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
@@ -7683,6 +7714,10 @@ msgstr ""
 
 #: DeckHost.App/Views/SupportView.axaml
 msgid "What DeckHost has seen of each device since it started. Press a key and refresh: if the inputs don't go up, the device isn't reaching DeckHost (another program has it, a missing Linux rule, the cable)."
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "What a key shows"
 msgstr ""
 
 #: devices

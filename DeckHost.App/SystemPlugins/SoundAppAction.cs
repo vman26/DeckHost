@@ -198,12 +198,7 @@ internal sealed class SoundAppAction(SoundAppDeck deck, SoundAppOptionsStore opt
         switch (place.Role)
         {
             case SoundAppRole.App:
-                AppVolumeAction.DrawApp(context, place.App!, AppVolume.Find(apps, place.App), string.Empty);
-                if (place.IsPicked)
-                {
-                    DrawFrame(context);
-                }
-
+                DrawApp(context, place, AppVolume.Find(apps, place.App));
                 break;
             case SoundAppRole.More:
                 context.DrawTile(Icons.Apps, 0, 0, T("More"), context.TextColorOr(0xFFFFFFFF));
@@ -223,12 +218,24 @@ internal sealed class SoundAppAction(SoundAppDeck deck, SoundAppOptionsStore opt
         }
     }
 
-    private static void DrawFrame(IRenderContext context)
+    private void DrawApp(IRenderContext context, SoundAppPlace place, AudioApp? app)
     {
-        var line = Math.Max(3d, Math.Min(context.Width, context.Height) * 0.045d);
-        context.FillRoundedRect(0, 0, context.Width, line, 0, PickedColor);
-        context.FillRoundedRect(0, context.Height - line, context.Width, line, 0, PickedColor);
-        context.FillRoundedRect(0, 0, line, context.Height, 0, PickedColor);
-        context.FillRoundedRect(context.Width - line, 0, line, context.Height, 0, PickedColor);
+        if (context.IsCompact || context.Width > context.Height * AppVolumeAction.WideAspect)
+        {
+            // A touch zone has room for the icon next to the name, bar and volume.
+            AppVolumeAction.DrawApp(context, place.App!, app, string.Empty);
+            return;
+        }
+
+        // The user's own text (Customize) takes the name's place, and is shown even with names turned off.
+        var ownText = ResolveDisplayText(context, string.Empty);
+        var parts = options.Current.Shown;
+        SoundAppLook.Draw(context, ownText.Length > 0 ? parts with { Name = true } : parts, new SoundAppPicture(
+            ownText.Length > 0 ? ownText : app?.Name ?? place.App!,
+            ResolveIcon(context, app?.IconPath),
+            app?.Level,
+            app is { Muted: true },
+            place.IsPicked,
+            ownText.Length > 0));
     }
 }

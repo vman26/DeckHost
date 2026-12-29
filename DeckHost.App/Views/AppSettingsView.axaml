@@ -221,6 +221,20 @@
 			<StackPanel Spacing="8">
 				<TextBlock Text="Sound apps" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
 				<TextBlock Classes="hint" Margin="0" Text="For the Sound App action (Media Controls), whose keys fill themselves with the apps that have sound. Tap an app to pick it, hold it to hide it." />
+				<TextBlock Text="What a key shows" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
+				<StackPanel Orientation="Horizontal" Spacing="24">
+					<StackPanel Spacing="2">
+						<CheckBox Content="App icon" IsChecked="{Binding SoundShowsIcon}" />
+						<CheckBox Content="App name" IsChecked="{Binding SoundShowsName}" />
+						<CheckBox Content="Volume bar" IsChecked="{Binding SoundShowsBar}" />
+						<CheckBox Content="Border that fills with the volume" IsChecked="{Binding SoundShowsBorder}" />
+						<CheckBox Content="Volume in percent" IsChecked="{Binding SoundShowsPercentage}" />
+					</StackPanel>
+					<Border Width="112" Height="112" CornerRadius="10" ClipToBounds="True" VerticalAlignment="Center">
+						<Image Source="{Binding SoundPreview}" AutomationProperties.Name="Preview of a Sound App key" />
+					</Border>
+				</StackPanel>
+				<TextBlock Classes="hint" Text="Combine them as you like. Without its icon, a key shows the app's name." />
 				<CheckBox Content="Turn the keys next to a picked app into volume keys" IsChecked="{Binding SoundControlsOnNearbyKeys}" />
 				<TextBlock Classes="hint" Text="Volume down, mute and up, on the other Sound App keys. With or without this, an App Volume knob or key can follow the picked app." />
 				<Grid ColumnDefinitions="180,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">

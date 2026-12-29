@@ -41,7 +41,7 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
     private const uint MutedColor = 0xFF64748B;
 
     /// <summary>Wider than this (times the height) is a touch zone, where a reading shows its label next to the icon.</summary>
-    private const double WideAspect = 1.3;
+    internal const double WideAspect = 1.3;
 
     protected override IReadOnlyList<ActionSettingDefinition> OwnSettings { get; } =
     [

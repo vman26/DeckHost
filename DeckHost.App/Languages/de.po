@@ -716,6 +716,7 @@ msgstr "Jede Eingabe"
 msgid "Any system"
 msgstr "Jedes System"
 
+#: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 #: built-in actions
 msgid "App"
 msgstr "App"
@@ -724,9 +725,17 @@ msgstr "App"
 msgid "App Volume"
 msgstr "App-Lautstärke"
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "App icon"
+msgstr "App-Symbol"
+
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
 msgid "App in front"
 msgstr "App im Vordergrund"
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "App name"
+msgstr "App-Name"
 
 #: workflow nodes
 msgid "App name contains"
@@ -917,6 +926,10 @@ msgstr "Inhalt"
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Bold"
 msgstr "Fett"
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Border that fills with the volume"
+msgstr "Rahmen, der sich mit der Lautstärke füllt"
 
 #: lists
 msgid "Bottom"
@@ -1318,6 +1331,10 @@ msgstr "Farben müssen wie #RRGGBB aussehen, zum Beispiel #00FF00."
 #: devices
 msgid "Columns"
 msgstr "Spalten"
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Combine them as you like. Without its icon, a key shows the app's name."
+msgstr "Kombiniere sie, wie du möchtest. Ohne Symbol zeigt eine Taste den Namen der App."
 
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Coming from the Stream Deck app?"
@@ -3906,6 +3923,7 @@ msgstr "Stummschalten"
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
 #: DeckHost.App/SystemPlugins/MediaActions.cs
 #: DeckHost.App/SystemPlugins/SoundActions.cs
+#: DeckHost.App/SystemPlugins/SoundAppLook.cs
 msgid "Muted"
 msgstr "Stumm"
 
@@ -4900,6 +4918,10 @@ msgstr "Voriges Profil"
 #: DeckHost.App/Views/LightStyleEditor.axaml
 msgid "Preview"
 msgstr "Vorschau"
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Preview of a Sound App key"
+msgstr "Vorschau einer Sound-App-Taste"
 
 #: built-in actions
 msgid "Previous Track"
@@ -5946,6 +5968,7 @@ msgid "Shows which control and SDK id this is, to check the key layout."
 msgstr "Zeigt, welches Bedienelement und welche SDK-ID das ist, um die Tastenanordnung zu prüfen."
 
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
+#: DeckHost.App/SystemPlugins/SoundAppLook.cs
 msgid "Silent"
 msgstr "Still"
 
@@ -7588,8 +7611,16 @@ msgid "Volume Up"
 msgstr "Lauter"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Volume bar"
+msgstr "Lautstärkebalken"
+
+#: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Volume down, mute and up, on the other Sound App keys. With or without this, an App Volume knob or key can follow the picked app."
 msgstr "Leiser, stumm und lauter, auf den anderen Sound-App-Tasten. Mit oder ohne diese Option kann ein Drehregler oder eine Taste mit App-Lautstärke der gewählten App folgen."
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Volume in percent"
+msgstr "Lautstärke in Prozent"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Volume step"
@@ -7684,6 +7715,10 @@ msgstr "Willkommenstour"
 #: DeckHost.App/Views/SupportView.axaml
 msgid "What DeckHost has seen of each device since it started. Press a key and refresh: if the inputs don't go up, the device isn't reaching DeckHost (another program has it, a missing Linux rule, the cable)."
 msgstr "Was DeckHost seit dem Start von jedem Gerät gesehen hat. Drücke eine Taste und aktualisiere: Steigen die Eingaben nicht, erreicht das Gerät DeckHost nicht (ein anderes Programm hält es, eine fehlende Linux-Regel, das Kabel)."
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "What a key shows"
+msgstr "Was eine Taste zeigt"
 
 #: devices
 msgid "What a phone enters to connect (dashes and upper or lower case don't matter). New pairing code below makes another one and disconnects every phone."

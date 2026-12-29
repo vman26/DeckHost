@@ -4,9 +4,14 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.Input;
 using DeckHost.App.Platform;
+using DeckHost.App.SystemPlugins;
 using DeckHost.Contracts.Models;
+using DeckHost.Core.Rendering;
+using SkiaSharp;
 
 namespace DeckHost.App.ViewModels;
 
@@ -22,6 +27,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     private string _status = string.Empty;
 
     private readonly SoundAppOptionsStore _soundApps;
+    private Bitmap? _soundPreview;
     private readonly MainViewModel? _main;
     private readonly Core.State.VariableStore? _variables;
     private string _whenLocked;
@@ -505,6 +511,67 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     }
 
     public string SoundStepText => $"{_soundApps.Current.Step} %";
+
+    /// <summary>The app's icon, large.</summary>
+    public bool SoundShowsIcon
+    {
+        get => _soundApps.Current.Shown.Icon;
+        set => ShowSoundPart(parts => parts with { Icon = value });
+    }
+
+    /// <summary>The app's name.</summary>
+    public bool SoundShowsName
+    {
+        get => _soundApps.Current.Shown.Name;
+        set => ShowSoundPart(parts => parts with { Name = value });
+    }
+
+    /// <summary>The volume as a bar at the bottom.</summary>
+    public bool SoundShowsBar
+    {
+        get => _soundApps.Current.Shown.Bar;
+        set => ShowSoundPart(parts => parts with { Bar = value });
+    }
+
+    /// <summary>The volume as a border that fills around the key.</summary>
+    public bool SoundShowsBorder
+    {
+        get => _soundApps.Current.Shown.Border;
+        set => ShowSoundPart(parts => parts with { Border = value });
+    }
+
+    /// <summary>The volume as a number.</summary>
+    public bool SoundShowsPercentage
+    {
+        get => _soundApps.Current.Shown.Percentage;
+        set => ShowSoundPart(parts => parts with { Percentage = value });
+    }
+
+    /// <summary>A Sound App key with the chosen parts.</summary>
+    public Bitmap SoundPreview => _soundPreview ??= DrawSoundPreview(_soundApps.Current.Shown);
+
+    private void ShowSoundPart(Func<SoundAppParts, SoundAppParts> change, [CallerMemberName] string? property = null)
+    {
+        _soundApps.Update(options => options with { Parts = change(options.Shown) });
+        _soundPreview = null;
+        OnPropertyChanged(property);
+        OnPropertyChanged(nameof(SoundPreview));
+    }
+
+    private static Bitmap DrawSoundPreview(SoundAppParts parts)
+    {
+        const int Size = 224;
+        const double Level = 0.6;
+        using var bitmap = new SKBitmap(Size, Size);
+        using var canvas = new SKCanvas(bitmap);
+        using var resources = new SkiaDrawingResources();
+        var context = new SkiaRenderContext(canvas, Size, Size, string.Empty, string.Empty, new Core.State.VariableStore(), resources);
+        context.Clear(0xFF000000);
+        SoundAppLook.Draw(context, parts, new SoundAppPicture(T("App"), Contracts.Icons.Music, Level));
+        using var png = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+        using var stream = png.AsStream();
+        return new Bitmap(stream);
+    }
 
     /// <summary>The apps hidden by holding their key.</summary>
     public IReadOnlyList<string> HiddenSoundApps => _soundApps.Current.Hidden ?? [];
