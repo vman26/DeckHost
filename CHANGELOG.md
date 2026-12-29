@@ -19,6 +19,12 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   with your next press waiting behind it. A plugin that is still busy with one key gets the next only after it answers.
 - Keys of a Stream Deck plugin that is still setting them up are dimmed with three dots, and a press that waits for them turns
   the dots blue, so a folder of Audio Mixer keys no longer looks ready before it is.
+- Switching profiles, pages or folders and coming back no longer loads the keys of Stream Deck plugins again: they stay ready,
+  so Discord, Home Assistant and Audio Mixer keys work at once.
+- Stream Deck plugins load the keys of your other profiles, pages and folders in the background, so they're ready when you
+  open them. The loading dots only show when a key's first load takes longer than half a second.
+- The first time a folder of Audio Mixer keys opens, its keys no longer stay empty, and picking an app no longer makes the volume
+  keys disappear: DeckHost sent all keys at once while the plugin was still starting.
 
 ## [0.1.0] - 2026-12-22
 
