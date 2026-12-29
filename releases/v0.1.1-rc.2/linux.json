@@ -1,0 +1,29 @@
+{
+  "version": "0.1.1-rc.2+4d4d557",
+  "measured": "2026-12-29T06:41:18.293331+00:00",
+  "machine": {
+    "system": "linux",
+    "description": "Ubuntu 22.04.5 LTS",
+    "architecture": "x64",
+    "processors": 4,
+    "memoryGb": 15.6
+  },
+  "metrics": {
+    "startup.firstFrameSeconds": 0.6720296,
+    "idleWindow.cpuPercent": 1.3142195267551708,
+    "idleWindow.cpuPercentP95": 2.9943702844282467,
+    "idleWindow.memoryMb": 260.18248697916664,
+    "busy.cpuPercent": 18.851476967645908,
+    "busy.cpuPercentP95": 22.961981846656492,
+    "busy.memoryMaxMb": 278.53125,
+    "busy.memoryGrowthMb": 9.400781249999966,
+    "busy.framesPerSecond": 10.866666666666667,
+    "latency.p50Ms": 0.766042,
+    "latency.p95Ms": 2.317129,
+    "latency.maxMs": 9.520732,
+    "process.threads": 33,
+    "process.count": 1,
+    "idleTray.cpuPercent": 0.2495131253270058,
+    "idleTray.memoryMb": 254.11015625
+  }
+}
