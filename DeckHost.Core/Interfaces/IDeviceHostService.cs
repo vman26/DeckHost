@@ -41,6 +41,14 @@ public interface IDeviceHostService : IAsyncDisposable
     {
     }
 
+    /// <summary>
+    /// The computer was locked: every device shows <paramref name="screen"/> and its input is ignored
+    /// until this is called with null.
+    /// </summary>
+    void SetLockScreen(DeviceLockScreen? screen)
+    {
+    }
+
     /// <summary>Per device: inputs, images and lights sent, failures and the last error since start.</summary>
     IReadOnlyList<DeviceStatistics> DeviceStatistics => [];
 

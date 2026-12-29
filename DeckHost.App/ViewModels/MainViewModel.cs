@@ -897,6 +897,32 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     public bool HasSelectedUnavailable => _selectedUnavailable is not null;
 
+    /// <summary>The selected control's plugin crashed and stays stopped: the card above the editor that restarts it.</summary>
+    public StoppedPluginViewModel? SelectedStopped
+    {
+        get => _selectedStopped;
+        private set
+        {
+            if (SetProperty(ref _selectedStopped, value))
+            {
+                OnPropertyChanged(nameof(HasSelectedStopped));
+            }
+        }
+    }
+
+    public bool HasSelectedStopped => _selectedStopped is not null;
+
+    private StoppedPluginViewModel? _selectedStopped;
+
+    private void UpdateSelectedStopped()
+    {
+        var stopped = StoppedPluginViewModel.Find(SelectedControl?.AssignedBinding?.Model, _pluginCatalog.StoppedPlugins);
+        if (stopped != SelectedStopped?.Plugin)
+        {
+            SelectedStopped = stopped is null ? null : new StoppedPluginViewModel(stopped, _pluginCatalog);
+        }
+    }
+
     private void UpdateSelectedUnavailable()
     {
         var model = SelectedControl is { } control && SelectedProfile is { } profile && profile.GetBinding(control.Id) is null
@@ -929,6 +955,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     private void RebuildEditor()
     {
         UpdateSelectedUnavailable();
+        UpdateSelectedStopped();
         if (_editor is { } old)
         {
             old.Changed -= OnEditorChanged;
@@ -2062,7 +2089,20 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// <summary>Starts publishing the system values (CPU, memory) the backgrounds follow: the profiles' and the default's (the Studio previews it).</summary>
     private void WantBackgroundVariables(IEnumerable<DeviceProfile> hostModels) =>
         _systemData.Want(hostModels.SelectMany(static profile => Core.Rendering.BackgroundLayers.BoundVariables(profile.Background))
-            .Concat(Core.Rendering.BackgroundLayers.BoundVariables(DefaultBackground)));
+            .Concat(Core.Rendering.BackgroundLayers.BoundVariables(DefaultBackground))
+            .Concat(Core.Rendering.BackgroundLayers.BoundVariables(_lockBackground)));
+
+    private ProfileBackground? _lockBackground;
+
+    /// <summary>The background for while the computer is locked (DeckHost settings): the values its layers follow are published too.</summary>
+    internal ProfileBackground? LockBackground
+    {
+        set
+        {
+            _lockBackground = value;
+            WantBackgroundVariables(EveryLayout.Select(ToHostModel).ToList());
+        }
+    }
 
     /// <summary>The Variables page is shown (or closed): CPU and memory are published for it.</summary>
     public void WantSystemValues(bool shown) => _systemData.WantWhileShown(shown);
@@ -2388,6 +2428,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     {
         controlItem.AssignedBinding = binding;
         controlItem.UnavailableBinding = binding is null ? SelectedProfile?.GetModel(controlItem.Id) : null;
+        controlItem.StoppedPlugin = StoppedPluginViewModel.Find(binding?.Model, _pluginCatalog.StoppedPlugins)?.Name;
         controlItem.IsCut = IsCutSource(SelectedProfile, controlItem.Id);
         OnPropertyChanged(nameof(ShowEmptyDeckHint));
 

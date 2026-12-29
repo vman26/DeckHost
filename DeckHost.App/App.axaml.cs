@@ -243,8 +243,23 @@ public partial class App : Application
             logger.LogInformation("DeckHost {Version} started on {OS}.", AppInfo.Version, System.Runtime.InteropServices.RuntimeInformation.OSDescription);
             _ = deviceHostService.StartAsync(CancellationToken.None);
 
+            // Locked: the devices go dark (or show the lock background, or stay on). Awake again: Stream Deck plugins reconnect.
+            var lockedDeck = new Platform.LockedDeck(deviceHostService.SetLockScreen, settings);
+            var session = new Platform.SessionWatcher { WatchesLock = settings.WhenLocked != Platform.LockedDeckModes.KeepOn };
+            session.LockedChanged += lockedDeck.SetLocked;
+            session.Woke += services.GetRequiredService<StreamDeckRuntime>().NotifySystemWake;
+            mainViewModel.LockBackground = settings.LockBackground;
+            AppSettingsViewModel.Changed += changed =>
+            {
+                session.WatchesLock = changed.WhenLocked != Platform.LockedDeckModes.KeepOn;
+                lockedDeck.SetSettings(changed);
+                mainViewModel.LockBackground = changed.LockBackground;
+            };
+            session.Start();
+
             desktop.Exit += (_, _) =>
             {
+                session.Dispose();
                 Platform.CrashReporter.Guard?.MarkCleanExit();
                 mainViewModel.FlushPendingSave();
 

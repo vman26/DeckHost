@@ -10,6 +10,21 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
+### Added
+
+- When you lock the PC, your device turns off: the keys and lights go dark and pressing them does nothing until you sign in again.
+  DeckHost settings → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
+- **Restart plugin**: when a plugin keeps crashing and DeckHost stops restarting it, its keys are dimmed with a red mark.
+  Select one and click **Restart plugin** to try again; the Plugins page has the button too.
+
+### Changed
+
+- After DeckHost starts, the keys of Stream Deck plugins show their last picture, dimmed with the loading dots, until the plugin
+  sends a new one, instead of the action's standard icon.
+- Keys of DeckHost plugins such as OBS show the loading dots too when their first picture takes a moment, or while the plugin restarts.
+- Web Request shows "Running…" on its key while it waits for the answer.
+- Stream Deck plugins are told when the PC wakes up from sleep, so those that support it reconnect by themselves.
+
 ### Fixed
 
 - A Stream Deck plugin now gets a key press only after the keys that were still loading have appeared.
