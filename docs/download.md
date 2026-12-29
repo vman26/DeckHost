@@ -22,6 +22,9 @@ All releases, release notes and pre-releases are on the
 [Getting started](getting-started.md). DeckHost tells you when an update is available
 ([Updates](updates.md)).
 
+Versions with `alpha`, `beta` or `rc` in their name (pre-releases) are for testing and can contain
+bugs. For everyday use, take the latest version without such a suffix.
+
 ## Install in another folder
 
 Neither installer asks for a folder. The installer puts DeckHost in `%LocalAppData%\DeckHost`. The MSI's

@@ -27,9 +27,20 @@ public sealed class SettingTemplatesTests
         .. ViewsWithFieldTemplates().SelectMany(view =>
         {
             var text = File.ReadAllText(view);
-            return FieldKinds().Where(kind => !text.Contains($"DataType=\"vm:{kind}\"", StringComparison.Ordinal)).Select(kind => $"{Path.GetFileName(view)} has no template for {kind}");
+            return FieldKinds().Where(kind => !TemplateTypes(kind).Any(type => text.Contains($"DataType=\"vm:{type}\"", StringComparison.Ordinal))).Select(kind => $"{Path.GetFileName(view)} has no template for {kind}");
         }),
     ];
+
+    /// <summary>The types whose template a field uses: its own, or one it shares through a base type (a variable and an app).</summary>
+    private static IEnumerable<string> TemplateTypes(string kind)
+    {
+        for (var type = typeof(SettingFieldViewModel).Assembly.GetTypes().Single(type => type.Name == kind);
+             type is not null && type != typeof(SettingFieldViewModel);
+             type = type.BaseType)
+        {
+            yield return type.Name;
+        }
+    }
 
     [Test]
     public void ViewsWithFieldTemplates_Repository_ListsSomePages()
