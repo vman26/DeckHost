@@ -200,25 +200,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     public ControlItemViewModel? SelectedControl
     {
         get => _selectedControl;
-        set
-        {
-            if (SetProperty(ref _selectedControl, value))
-            {
-                RefreshActionGroups();
-                foreach (var item in ControlItems)
-                {
-                    item.IsSelected = item == value;
-                }
-
-                SyncSelectedAppearanceEditors();
-                RebuildEditor();
-                OnPropertyChanged(nameof(SelectedControlName));
-                OnPropertyChanged(nameof(SelectedControlType));
-                OnPropertyChanged(nameof(SelectedControlInputs));
-                OnPropertyChanged(nameof(SelectedControlOutputs));
-                RaiseSelectedAssignmentChanged();
-            }
-        }
+        set => SetSelection(value is null ? [] : [value], value);
     }
 
     public ProfileItemViewModel? SelectedProfile
@@ -464,7 +446,8 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     private static string NewLayoutId(ProfileItemViewModel root, string kind) => $"{root.Id}.{kind}.{Guid.NewGuid():N}"[..Math.Min(80, root.Id.Length + kind.Length + 34)];
 
     /// <summary>Removes a page or folder and every folder inside it.</summary>
-    private static void RemoveLayoutTree(ProfileItemViewModel layout)
+    /// <returns>What was removed, for undo.</returns>
+    private static IReadOnlyList<ProfileItemViewModel> RemoveLayoutTree(ProfileItemViewModel layout)
     {
         var root = layout.RootProfile;
         var doomed = new HashSet<string>(StringComparer.Ordinal) { layout.Id };
@@ -479,10 +462,13 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
         while (added);
 
-        foreach (var removed in root.Layouts.Where(candidate => doomed.Contains(candidate.Id)).ToList())
+        var gone = root.Layouts.Where(candidate => doomed.Contains(candidate.Id)).ToList();
+        foreach (var removed in gone)
         {
             root.Layouts.Remove(removed);
         }
+
+        return gone;
     }
 
     /// <summary>The profile a loaded page or folder belongs to (through its parents).</summary>
@@ -826,7 +812,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
 
         SyncProfilesToHost();
-        if (!_applyingFromEditor && string.Equals(SelectedControl?.Id, controlId, StringComparison.OrdinalIgnoreCase))
+        if (!_applyingFromEditor && (controlItem.IsSelected || string.Equals(SelectedControl?.Id, controlId, StringComparison.OrdinalIgnoreCase)))
         {
             // Changed by a drop, a move or a revert: show the new binding in the editor.
             RebuildEditor();
@@ -857,7 +843,8 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
     }
 
-    public bool HasEditor => _editor is not null;
+    /// <summary>Something is selected: the editor of one control, or the one for several (<see cref="MultiEditor"/>).</summary>
+    public bool HasEditor => _editor is not null || _multiEditor is not null;
 
     /// <summary>
     /// The edited layout has nothing on any control yet: the canvas says "Drag an action here" and
@@ -916,7 +903,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     private void UpdateSelectedStopped()
     {
-        var stopped = StoppedPluginViewModel.Find(SelectedControl?.AssignedBinding?.Model, _pluginCatalog.StoppedPlugins);
+        var stopped = HasMultiSelection ? null : StoppedPluginViewModel.Find(SelectedControl?.AssignedBinding?.Model, _pluginCatalog.StoppedPlugins);
         if (stopped != SelectedStopped?.Plugin)
         {
             SelectedStopped = stopped is null ? null : new StoppedPluginViewModel(stopped, _pluginCatalog);
@@ -925,7 +912,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     private void UpdateSelectedUnavailable()
     {
-        var model = SelectedControl is { } control && SelectedProfile is { } profile && profile.GetBinding(control.Id) is null
+        var model = !HasMultiSelection && SelectedControl is { } control && SelectedProfile is { } profile && profile.GetBinding(control.Id) is null
             ? profile.GetModel(control.Id)
             : null;
         if (model is null)
@@ -954,6 +941,12 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     private void RebuildEditor()
     {
+        if (_batchDepth > 0)
+        {
+            _editorPending = true;
+            return;
+        }
+
         UpdateSelectedUnavailable();
         UpdateSelectedStopped();
         if (_editor is { } old)
@@ -966,12 +959,14 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             old.ConvertToWorkflowRequested -= OnEditorConvertToWorkflow;
         }
 
-        if (SelectedControl is null || SelectedProfile is null)
+        if (SelectedControl is null || SelectedProfile is null || HasMultiSelection)
         {
             Editor = null;
+            MultiEditor = SelectedProfile is not null && HasMultiSelection ? CreateMultiEditor(SelectedProfile) : null;
             return;
         }
 
+        MultiEditor = null;
         var editor = CreateCustomizationViewModel(SelectedControl.Id);
         editor.Changed += OnEditorChanged;
         editor.RevertRequested += OnEditorRevert;
@@ -2109,6 +2104,12 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     private void SyncProfilesToHost()
     {
+        if (_batchDepth > 0)
+        {
+            _syncPending = true;
+            return;
+        }
+
         var hostModels = EveryLayout.Select(ToHostModel).ToList();
         _deviceHostService.SetProfiles(hostModels);
         WantBackgroundVariables(hostModels);

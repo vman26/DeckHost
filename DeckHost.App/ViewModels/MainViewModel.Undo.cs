@@ -24,6 +24,7 @@ public partial class MainViewModel
     private readonly List<UndoStep> _redo = [];
     private List<BindingChange>? _group;
     private List<ParentChange>? _parentGroup;
+    private List<ProfileItemViewModel>? _removedGroup;
     private bool _restoring;
 
     /// <summary>The clock for merging quick edits (tests replace it).</summary>
@@ -84,7 +85,7 @@ public partial class MainViewModel
         }
 
         var now = UndoClock();
-        if (_undo.Count > 0 && _undo[^1] is { Changes: [var last], Parents.Count: 0 } previous &&
+        if (_undo.Count > 0 && _undo[^1] is { Changes: [var last], Parents.Count: 0, Removed.Count: 0 } previous &&
             last.LayoutId == change.LayoutId && string.Equals(last.ControlId, change.ControlId, StringComparison.OrdinalIgnoreCase) &&
             now - previous.Time < UndoMergeWindow && _redo.Count == 0)
         {
@@ -96,8 +97,11 @@ public partial class MainViewModel
         Push(new UndoStep([change], Describe(change), now));
     }
 
-    /// <summary>Several binding changes as one step (a move, a swap, a starter layout).</summary>
-    private void Grouped(string description, Action changes)
+    /// <summary>
+    /// Several binding changes as one step (a move, a swap, a starter layout). Quick steps with the same
+    /// <paramref name="mergeKey"/> become one (dragging a slider that styles several controls).
+    /// </summary>
+    private void Grouped(string description, Action changes, string? mergeKey = null)
     {
         if (_group is not null || _restoring)
         {
@@ -107,6 +111,7 @@ public partial class MainViewModel
 
         _group = [];
         _parentGroup = [];
+        _removedGroup = [];
         try
         {
             changes();
@@ -115,11 +120,78 @@ public partial class MainViewModel
         {
             var group = _group;
             var parents = _parentGroup;
+            var removed = _removedGroup;
             _group = null;
             _parentGroup = null;
+            _removedGroup = null;
             if (group.Count > 0 || parents.Count > 0)
             {
-                Push(new UndoStep(group, description, UndoClock()) { Parents = parents });
+                var step = new UndoStep(group, description, UndoClock()) { Parents = parents, Removed = removed, MergeKey = mergeKey };
+                if (mergeKey is not null && _redo.Count == 0 && _undo.Count > 0 && _undo[^1] is { Removed.Count: 0 } previous &&
+                    previous.MergeKey == mergeKey && step.Time - previous.Time < UndoMergeWindow)
+                {
+                    _undo[^1] = previous with { Changes = Merge(previous.Changes, group), Time = step.Time };
+                }
+                else
+                {
+                    Push(step);
+                }
+            }
+        }
+    }
+
+    /// <summary>Two steps' changes as one: a control in both goes from its first value to its last.</summary>
+    private static List<BindingChange> Merge(IReadOnlyList<BindingChange> earlier, IReadOnlyList<BindingChange> later)
+    {
+        var merged = earlier.ToList();
+        foreach (var change in later)
+        {
+            var index = merged.FindIndex(known => known.LayoutId == change.LayoutId && string.Equals(known.ControlId, change.ControlId, StringComparison.OrdinalIgnoreCase));
+            if (index < 0)
+            {
+                merged.Add(change);
+            }
+            else
+            {
+                merged[index] = merged[index] with { After = change.After };
+            }
+        }
+
+        return merged;
+    }
+
+    /// <summary>The last step also took folders away (their Folder keys are gone): undo brings them back with the keys.</summary>
+    private void RecordRemovedLayouts(IReadOnlyList<ProfileItemViewModel> removed)
+    {
+        if (_removedGroup is not null)
+        {
+            _removedGroup.AddRange(removed);
+        }
+        else if (!_restoring && _undo.Count > 0 && removed.Count > 0)
+        {
+            _undo[^1] = _undo[^1] with { Removed = [.. _undo[^1].Removed, .. removed] };
+        }
+    }
+
+    /// <summary>Puts removed folders back (undo), or takes them away again (redo).</summary>
+    private void RestoreRemovedLayouts(UndoStep step, bool undo)
+    {
+        foreach (var folder in step.Removed)
+        {
+            var layouts = folder.RootProfile.Layouts;
+            if (!undo)
+            {
+                layouts.Remove(folder);
+            }
+            else if (!layouts.Contains(folder))
+            {
+                layouts.Add(folder);
+
+                // Plugins may have come or gone since.
+                foreach (var binding in folder.TakeAllBindings().ToList())
+                {
+                    PutOn(folder, binding.ControlId, binding);
+                }
             }
         }
     }
@@ -154,25 +226,35 @@ public partial class MainViewModel
         _restoring = true;
         try
         {
-            var changes = undo ? step.Changes.AsEnumerable().Reverse() : step.Changes;
-            foreach (var change in changes)
+            Batched(() =>
             {
-                ApplyTo(change.LayoutId, change.ControlId, undo ? change.Before : change.After);
-            }
-
-            foreach (var parent in step.Parents)
-            {
-                if (AllLayouts.FirstOrDefault(layout => layout.Id == parent.LayoutId) is { } folder)
+                RestoreRemovedLayouts(step, undo);
+                var changes = undo ? step.Changes.AsEnumerable().Reverse() : step.Changes;
+                foreach (var change in changes)
                 {
-                    folder.ParentId = undo ? parent.Before : parent.After;
+                    ApplyTo(change.LayoutId, change.ControlId, undo ? change.Before : change.After);
                 }
-            }
 
-            if (step.Parents.Count > 0)
-            {
-                RefreshPageTabs();
-                SyncProfilesToHost();
-            }
+                foreach (var parent in step.Parents)
+                {
+                    if (AllLayouts.FirstOrDefault(layout => layout.Id == parent.LayoutId) is { } folder)
+                    {
+                        folder.ParentId = undo ? parent.Before : parent.After;
+                    }
+                }
+
+                if (SelectedProfile is { } shown && step.Removed.Contains(shown) && !undo)
+                {
+                    // The folder that is open goes away again: show the page it was on.
+                    SelectedProfile = shown.RootProfile;
+                }
+
+                if (step.Parents.Count > 0 || step.Removed.Count > 0)
+                {
+                    RefreshPageTabs();
+                    SyncProfilesToHost();
+                }
+            });
         }
         finally
         {
@@ -243,6 +325,7 @@ public partial class MainViewModel
         _redo.Clear();
         _group = null;
         _parentGroup = null;
+        _removedGroup = null;
         RaiseUndoChanged();
     }
 
@@ -273,5 +356,11 @@ public partial class MainViewModel
     {
         /// <summary>Folders hung from another layout in this step (a Folder key moved to another page).</summary>
         public IReadOnlyList<ParentChange> Parents { get; init; } = [];
+
+        /// <summary>Folders that went with their Folder keys in this step.</summary>
+        public IReadOnlyList<ProfileItemViewModel> Removed { get; init; } = [];
+
+        /// <summary>Quick steps with the same key are one (see <see cref="Grouped"/>).</summary>
+        public string? MergeKey { get; init; }
     }
 }

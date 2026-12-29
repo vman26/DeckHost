@@ -12,6 +12,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Added
 
+- Work on several controls at once: select them with Ctrl+click, Shift+click, a rectangle or Ctrl+A, then drag, cut, copy, paste or delete them together,
+  or give them the same text style, background and picture fit in one go. Copy one control and select several to paste it on all of them. Each is one undo step.
 - When you lock the PC, your device turns off: the keys and lights go dark and pressing them does nothing until you sign in again.
   DeckHost settings → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
 - **Restart plugin**: when a plugin keeps crashing and DeckHost stops restarting it, its keys are dimmed with a red mark.
@@ -27,6 +29,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Fixed
 
+- Undo after removing a Folder key brings its folder back with everything in it; before, the key came back without its folder.
 - The action list's checkbox to show only fitting actions works for plugin actions again: it hides those made for another kind
   of control, such as dial actions while a key is selected. It is now called **Only actions made for the selected control**;
   turn it off to put any action anywhere.

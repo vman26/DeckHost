@@ -1,0 +1,108 @@
+<UserControl
+		xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DeckHost.App.ViewModels"
+		xmlns:local="using:DeckHost.App.Views"
+		x:Class="DeckHost.App.Views.MultiSelectionView"
+		x:DataType="vm:MultiSelectionViewModel">
+
+	<UserControl.Styles>
+		<Style Selector="TextBlock.section">
+			<Setter Property="FontSize" Value="13" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
+		</Style>
+		<Style Selector="TextBlock.label">
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Foreground" Value="{DynamicResource C.E2E8F0}" />
+		</Style>
+		<Style Selector="TextBlock.hint">
+			<Setter Property="FontSize" Value="12" />
+			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
+			<Setter Property="TextWrapping" Value="Wrap" />
+		</Style>
+		<Style Selector="Border.card">
+			<Setter Property="Background" Value="{DynamicResource C.0F172A}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource C.1E293B}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="CornerRadius" Value="12" />
+			<Setter Property="Padding" Value="14" />
+		</Style>
+	</UserControl.Styles>
+
+	<StackPanel Margin="20,14,20,20" Spacing="12">
+		<!-- Which controls, and what can be done with all of them. -->
+		<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+			<StackPanel Spacing="2">
+				<TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+				<TextBlock Classes="hint" Text="{Binding Names}" />
+			</StackPanel>
+			<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsEnabled="{Binding HasActions}">
+				<Button Content="Copy" Command="{Binding CopyCommand}" ToolTip.Tip="Copy them, to paste them on another place, page or folder (Ctrl+C)" />
+				<Button Content="Cut" Command="{Binding CutCommand}" ToolTip.Tip="Move them: paste them on another place, page or folder (Ctrl+X)" />
+				<Button Content="Remove" Command="{Binding DeleteCommand}" ToolTip.Tip="Remove the actions from these controls (Delete)" />
+			</StackPanel>
+		</Grid>
+		<TextBlock Classes="hint" Text="{Binding StyleHint}" />
+
+		<!-- Side by side while there is room. -->
+		<Grid Name="Columns" ColumnDefinitions="*,*" ColumnSpacing="14" IsVisible="{Binding CanStyle}">
+			<Border Name="TextCard" Classes="card">
+				<StackPanel Spacing="10">
+					<TextBlock Classes="section" Text="TEXT STYLE" />
+					<Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+						<TextBlock Classes="label" Text="{Binding TextColorLabel}" />
+						<TextBlock Classes="label" Grid.Column="1" Text="{Binding FontSizeLabel}" />
+						<local:ColorField Grid.Row="1" Hex="{Binding TextColor, Mode=TwoWay}" DefaultHex="#FFFFFF" Placeholder="action default" />
+						<TextBox Grid.Row="1" Grid.Column="1" Text="{Binding FontSize, Mode=TwoWay}" PlaceholderText="Automatic" />
+						<TextBlock Classes="label" Grid.Row="2" Text="Horizontal" />
+						<TextBlock Classes="label" Grid.Row="2" Grid.Column="1" Text="Vertical" />
+						<ComboBox Grid.Row="3" ItemsSource="{Binding HorizontalOptions}" SelectedItem="{Binding Horizontal, Mode=TwoWay}" PlaceholderText="{Binding DiffersText}" HorizontalAlignment="Stretch" />
+						<ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding VerticalOptions}" SelectedItem="{Binding Vertical, Mode=TwoWay}" PlaceholderText="{Binding DiffersText}" HorizontalAlignment="Stretch" />
+					</Grid>
+					<TextBlock Classes="label" Text="{Binding FontLabel}" />
+					<AutoCompleteBox ItemsSource="{Binding FontFamilies}"
+									 Text="{Binding FontFamily, Mode=TwoWay}"
+									 FilterMode="ContainsOrdinal"
+									 MinimumPrefixLength="0"
+									 MaxDropDownHeight="320"
+									 PlaceholderText="Default font (type to search)" />
+					<!-- Half checked while the controls differ; a click then turns it on for all of them. -->
+					<WrapPanel ItemSpacing="16">
+						<CheckBox Name="BoldBox" Content="Bold" IsChecked="{Binding Bold, Mode=OneWay}" Command="{Binding ToggleBoldCommand}" />
+						<CheckBox Content="Italic" IsChecked="{Binding Italic, Mode=OneWay}" Command="{Binding ToggleItalicCommand}" />
+						<CheckBox Content="Wrap long lines" IsChecked="{Binding Wrap, Mode=OneWay}" Command="{Binding ToggleWrapCommand}" />
+					</WrapPanel>
+				</StackPanel>
+			</Border>
+			<Border Name="BackgroundCard" Grid.Column="1" Classes="card">
+				<StackPanel Spacing="10">
+					<TextBlock Classes="section" Text="BACKGROUND AND PICTURES" />
+					<TextBlock Classes="label" Text="Background" />
+					<ComboBox ItemsSource="{Binding BackgroundModes}" SelectedItem="{Binding SelectedBackgroundMode, Mode=TwoWay}"
+							  DisplayMemberBinding="{Binding Label}" PlaceholderText="{Binding DiffersText}" HorizontalAlignment="Stretch" />
+					<StackPanel Spacing="6" IsVisible="{Binding ShowBackgroundColor}">
+						<TextBlock Classes="label" Text="{Binding BackgroundColorLabel}" />
+						<local:ColorField Hex="{Binding BackgroundColor, Mode=TwoWay}" DefaultHex="#1E293B" Placeholder="a color of your own" AllowOpacity="True" />
+					</StackPanel>
+					<StackPanel Spacing="6" IsVisible="{Binding ShowTileSettings}">
+						<TextBlock Classes="label" Text="{Binding TileFromLabel}" />
+						<local:ColorField Hex="{Binding TileFrom, Mode=TwoWay}" DefaultHex="#64748B" Placeholder="the action's colors" AllowOpacity="True" />
+						<TextBlock Classes="label" Text="{Binding TileToLabel}" />
+						<local:ColorField Hex="{Binding TileTo, Mode=TwoWay}" DefaultHex="#1E293B" Placeholder="one color (or the action's gradient)" AllowOpacity="True" />
+						<TextBlock Classes="label" Text="Corners" />
+						<Grid ColumnDefinitions="*,64" ColumnSpacing="8">
+							<Slider Minimum="0" Maximum="50" SmallChange="2" LargeChange="10" Value="{Binding TileCorner, Mode=TwoWay}" VerticalAlignment="Center" AutomationProperties.Name="Corners" />
+							<TextBlock Grid.Column="1" Text="{Binding TileCornerText}" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="{DynamicResource C.E2E8F0}" />
+						</Grid>
+					</StackPanel>
+					<TextBlock Classes="label" Text="Picture fit" />
+					<ComboBox ItemsSource="{Binding ImageFitOptions}" SelectedItem="{Binding SelectedImageFit, Mode=TwoWay}"
+							  DisplayMemberBinding="{Binding Label}" PlaceholderText="{Binding DiffersText}" HorizontalAlignment="Stretch" />
+					<Button Content="Reset the look" Command="{Binding ResetStyleCommand}" HorizontalAlignment="Left"
+							ToolTip.Tip="Text style, background and picture fit back to the actions' own, on all of them" />
+				</StackPanel>
+			</Border>
+		</Grid>
+	</StackPanel>
+</UserControl>

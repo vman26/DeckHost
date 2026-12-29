@@ -318,7 +318,7 @@ public class ControlItemViewModel : ViewModelBase
     /// <summary>The keys that work on a control that has the keyboard focus.</summary>
     public string AccessibleHelp =>
         "Enter to customize, Space to press" + (IsKnob ? ", plus and minus to turn" : string.Empty)
-        + ", Delete to remove its action, arrow keys to go to the next control, the menu key for more.";
+        + ", Delete to remove its action, arrow keys to go to the next control, with Shift to select more, Control+Space to add it to the selection, the menu key for more.";
 
     public string ToolTipText => AssignedBinding is null
         ? IsUnavailable ? $"{DisplayName}: {UnavailableText}. Select it to install the plugin, or drop another action here." : $"{DisplayName}: drop an action here."
