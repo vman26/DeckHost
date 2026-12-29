@@ -1,3 +1,4 @@
+using DeckHost.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,7 +13,7 @@ namespace DeckHost.App.Platform;
 /// <param name="Id">The process name without .exe, as <see cref="ForegroundAppWatcher"/> reports it.</param>
 /// <param name="Name">The name people know it by ("Google Chrome").</param>
 /// <param name="Level">0..1, relative to the system volume.</param>
-/// <param name="IconPath">A picture of the app's icon, when one was found.</param>
+/// <param name="IconPath">A picture of the app's icon, when one was found; path data for an entry of the system.</param>
 internal sealed record AudioApp(string Id, string Name, double Level, bool Muted, string? IconPath = null);
 
 /// <summary>One sound stream of an app (a browser has several). <paramref name="Handle"/> is the system's own id.</summary>
@@ -22,6 +23,7 @@ internal sealed record AudioStream(string Handle, string Id, string Name, double
 /// The volume of each app, as in the Windows volume mixer: Core Audio sessions on every active
 /// playback device on Windows, pactl's sink inputs on Linux (PulseAudio, and PipeWire through its
 /// PulseAudio service). macOS has no volume per app.
+/// The list starts with the master volume, so that it can be told from the system's own sounds.
 /// <para>
 /// Changing and <see cref="Refresh"/> block, so they stay off the host worker. <see cref="Read"/>
 /// is for rendering: it answers with the last reading and refreshes an old one in the background.
@@ -31,6 +33,14 @@ internal static partial class AppVolume
 {
     /// <summary>Linux cuts a process name (what the focused app is known by) to this length.</summary>
     private const int LinuxProcessNameLength = 15;
+
+    /// <summary>The volume of everything together, listed as if it were an app.</summary>
+    internal const string MasterId = "Master volume";
+
+    /// <summary>The sounds Windows makes itself. The id is saved with keys and hidden apps, so it keeps its older name.</summary>
+    internal const string AlertsId = "System sounds";
+
+    private const string AlertsName = "Alert sounds";
 
     private static readonly TimeSpan MaxAge = TimeSpan.FromMilliseconds(900);
 
@@ -73,7 +83,8 @@ internal static partial class AppVolume
         {
             if (!IsFresh)
             {
-                Remember(OperatingSystem.IsWindows() ? ReadWindows() : OperatingSystem.IsLinux() ? ReadLinux() : null);
+                var streams = OperatingSystem.IsWindows() ? ReadWindows() : OperatingSystem.IsLinux() ? ReadLinux() : null;
+                Remember(streams, SystemVolume.Refresh());
             }
 
             return s_apps;
@@ -90,13 +101,51 @@ internal static partial class AppVolume
         ArgumentNullException.ThrowIfNull(change);
         lock (Gate)
         {
+            if (string.Equals(app, MasterId, StringComparison.OrdinalIgnoreCase))
+            {
+                return ChangeMaster(change);
+            }
+
             var streams = OperatingSystem.IsWindows() ? ChangeWindows(app, change)
                 : OperatingSystem.IsLinux() ? ChangeLinux(app, change)
                 : throw new PlatformNotSupportedException(T("macOS has no volume per app."));
-            Remember(streams);
+            Remember(streams, SystemVolume.Refresh());
             return Find(s_apps, app) is not null;
         }
     }
+
+    private static bool ChangeMaster(Func<AudioApp, (double Level, bool Muted)> change)
+    {
+        if (SystemVolume.Refresh() is not { } now)
+        {
+            return false;
+        }
+
+        var (level, muted) = change(Master(now));
+        SystemVolume.Set(level, muted);
+        Volatile.Write(ref s_apps, WithMaster((s_apps ?? []).Where(static app => app.Id != MasterId), (level, muted)));
+        return true;
+    }
+
+    private static AudioApp Master((double Level, bool Muted) volume) => new(MasterId, MasterId, volume.Level, volume.Muted, Icons.Speaker);
+
+    /// <summary>The master volume first (when it can be read), the apps, and the system's own sounds last (pure).</summary>
+    internal static IReadOnlyList<AudioApp> WithMaster(IEnumerable<AudioApp> apps, (double Level, bool Muted)? master) =>
+    [
+        .. master is { } volume ? [Master(volume)] : Array.Empty<AudioApp>(),
+        .. apps.OrderBy(static app => app.Id == AlertsId),
+    ];
+
+    /// <summary>The master volume or the system's own sounds: their icon alone doesn't say which it is.</summary>
+    internal static bool IsSystemEntry(string id) => id is MasterId or AlertsId;
+
+    /// <summary>What to call an app on screen; <paramref name="id"/> is used for one that has no sound now.</summary>
+    internal static string ShownName(string id, AudioApp? app = null) => (app?.Id ?? id) switch
+    {
+        MasterId => T("Master volume"),
+        AlertsId => T("Alert sounds"),
+        _ => app?.Name ?? id,
+    };
 
     /// <summary>The state after moving the volume by <paramref name="percent"/>; turning up unmutes, like a volume key (pure).</summary>
     internal static (double Level, bool Muted) Step(AudioApp app, int percent) =>
@@ -149,9 +198,9 @@ internal static partial class AppVolume
         .. running.Where(name => Find(audible, name) is null),
     ];
 
-    private static void Remember(IEnumerable<AudioStream>? streams)
+    private static void Remember(IEnumerable<AudioStream>? streams, (double Level, bool Muted)? master)
     {
-        Volatile.Write(ref s_apps, streams is null ? null : Merge(streams));
+        Volatile.Write(ref s_apps, streams is null ? null : WithMaster(Merge(streams), master));
         Volatile.Write(ref s_readAt, Environment.TickCount64);
     }
 

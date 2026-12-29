@@ -1,8 +1,10 @@
+using DeckHost.Contracts.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 
 namespace DeckHost.App.Platform;
@@ -12,10 +14,15 @@ namespace DeckHost.App.Platform;
 /// <param name="LetGoSeconds">A picked app is let go after this long without input; 0 keeps it until it's tapped again.</param>
 /// <param name="Step">Volume percent per press or per click of a knob.</param>
 /// <param name="Hidden">Process names of the apps that never take a key by themselves.</param>
-internal sealed record SoundAppOptions(bool ControlsOnNearbyKeys = true, int LetGoSeconds = 10, int Step = 5, IReadOnlyList<string>? Hidden = null)
+/// <param name="Parts">What a key shows of its app.</param>
+internal sealed record SoundAppOptions(bool ControlsOnNearbyKeys = true, int LetGoSeconds = 10, int Step = 5, IReadOnlyList<string>? Hidden = null, SoundAppParts? Parts = null)
 {
     public const int MaximumLetGoSeconds = 60;
     public const int MaximumStep = 25;
+
+    /// <summary>What a key shows, also when the file is from before it could be chosen.</summary>
+    [JsonIgnore]
+    public SoundAppParts Shown => Parts ?? new SoundAppParts();
 
     public bool IsHidden(string app) => Hidden?.Contains(app, StringComparer.OrdinalIgnoreCase) == true;
 }

@@ -85,4 +85,7 @@ public static class Icons
 
     /// <summary>A globe, for web requests.</summary>
     public const string Globe = "M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0-20Z M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16Z M11 4h2v16h-2Z M4 11h16v2H4Z";
+
+    /// <summary>A bell, for alert sounds.</summary>
+    public const string Bell = "M12 2a1.5 1.5 0 0 1 1.5 1.5v.7A6 6 0 0 1 18 10v5l2 2.5V19H4v-1.5L6 15v-5a6 6 0 0 1 4.5-5.8V3.5A1.5 1.5 0 0 1 12 2Z M9.5 20h5a2.5 2.5 0 0 1-5 0Z";
 }

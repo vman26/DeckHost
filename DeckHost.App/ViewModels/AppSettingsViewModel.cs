@@ -506,8 +506,14 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
 
     public string SoundStepText => $"{_soundApps.Current.Step} %";
 
+    /// <summary>What every key shows, unless its profile has a look of its own.</summary>
+    public SoundAppPartsViewModel SoundParts => field ??= new(
+        () => _soundApps.Current.Shown,
+        parts => _soundApps.Update(options => options with { Parts = parts }));
+
     /// <summary>The apps hidden by holding their key.</summary>
-    public IReadOnlyList<string> HiddenSoundApps => _soundApps.Current.Hidden ?? [];
+    public IReadOnlyList<HiddenSoundApp> HiddenSoundApps =>
+        [.. (_soundApps.Current.Hidden ?? []).Select(static app => new HiddenSoundApp(app, AppVolume.ShownName(app)))];
 
     public bool HasHiddenSoundApps => HiddenSoundApps.Count > 0;
 
@@ -584,3 +590,6 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
         Changed?.Invoke(settings);
     }
 }
+
+/// <summary>An app hidden from the Sound App keys: the process name it is kept by and what to show.</summary>
+public sealed record HiddenSoundApp(string Id, string Name);

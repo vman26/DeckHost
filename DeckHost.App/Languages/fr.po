@@ -631,6 +631,10 @@ msgstr "Après {0} minutes"
 msgid "Alert"
 msgstr "Alerte"
 
+#: DeckHost.App/Platform/AppVolume.cs
+msgid "Alert sounds"
+msgstr "Sons d'alerte"
+
 #: lists
 msgid "All"
 msgstr "Tout"
@@ -716,6 +720,7 @@ msgstr "N'importe quelle entrée"
 msgid "Any system"
 msgstr "Tous les systèmes"
 
+#: DeckHost.App/ViewModels/SoundAppPartsViewModel.cs
 #: built-in actions
 msgid "App"
 msgstr "App"
@@ -724,9 +729,17 @@ msgstr "App"
 msgid "App Volume"
 msgstr "Volume d'une app"
 
+#: DeckHost.App/Views/SoundAppPartsView.axaml
+msgid "App icon"
+msgstr "Icône de l'app"
+
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
 msgid "App in front"
 msgstr "App au premier plan"
+
+#: DeckHost.App/Views/SoundAppPartsView.axaml
+msgid "App name"
+msgstr "Nom de l'app"
 
 #: workflow nodes
 msgid "App name contains"
@@ -917,6 +930,10 @@ msgstr "Corps"
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Bold"
 msgstr "Gras"
+
+#: DeckHost.App/Views/SoundAppPartsView.axaml
+msgid "Border that fills with the volume"
+msgstr "Bordure qui se remplit selon le volume"
 
 #: lists
 msgid "Bottom"
@@ -1318,6 +1335,10 @@ msgstr "Les couleurs s'écrivent #RRGGBB, par exemple #00FF00."
 #: devices
 msgid "Columns"
 msgstr "Colonnes"
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Combine them as you like. Without its icon, a key shows the app's name. A profile can have a look of its own (Profiles)."
+msgstr "Combinez-les comme vous voulez. Sans icône, une touche affiche le nom de l'app. Un profil peut avoir sa propre apparence (Profils)."
 
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Coming from the Stream Deck app?"
@@ -2622,8 +2643,8 @@ msgid "Fill the empty keys of this profile with everyday actions, or start empty
 msgstr "Remplissez les touches vides de ce profil avec des actions courantes, ou partez de zéro et glissez vous-même des actions de la liste de droite."
 
 #: built-in actions
-msgid "Fills itself with an open app that has sound; put it on several keys. Tap an app to pick it and the keys next to it become volume down, mute and up; tap it again to let go. Hold it to hide the app. On a knob, turn for the volume and press to mute. More in DeckHost settings → Sound apps. Windows and Linux."
-msgstr "Se remplit avec une app ouverte qui a du son ; mettez-la sur plusieurs touches. Touchez une app pour la choisir, et les touches voisines deviennent baisser, couper et monter le son ; touchez-la encore pour la lâcher. Maintenez pour masquer l'app. Sur une molette, tournez pour le volume et appuyez pour couper le son. Plus dans Réglages de DeckHost → Apps sonores. Windows et Linux."
+msgid "Fills itself with an open app that has sound; put it on several keys. The master volume and, on Windows, its alert sounds get a key too. Tap an app to pick it and the keys next to it become volume down, mute and up; tap it again to let go. Hold it to hide the app. On a knob, turn for the volume and press to mute. More in DeckHost settings → Sound apps. Windows and Linux."
+msgstr "Se remplit avec une app ouverte qui a du son ; mettez-la sur plusieurs touches. Le volume général et, sous Windows, les sons d'alerte ont aussi une touche. Touchez une app pour la choisir, et les touches voisines deviennent baisser, couper et monter le son ; touchez-la encore pour la lâcher. Maintenez pour masquer l'app. Sur une molette, tournez pour le volume et appuyez pour couper le son. Plus dans Réglages de DeckHost → Apps sonores. Windows et Linux."
 
 #: DeckHost.App/Views/IconPickerWindow.axaml
 msgid "Fills the key, like an image file"
@@ -3116,6 +3137,7 @@ msgid "Install"
 msgstr "Installer"
 
 #: DeckHost.App/Platform/SystemControl.cs
+#: DeckHost.App/Platform/SystemVolume.cs
 msgid "Install PipeWire (wpctl), PulseAudio (pactl) or ALSA utilities (amixer) to change the volume."
 msgstr "Installez PipeWire (wpctl), PulseAudio (pactl) ou les utilitaires ALSA (amixer) pour changer le volume."
 
@@ -3761,6 +3783,10 @@ msgstr "Créer un workflow qui fait la même chose, pour y ajouter conditions (S
 msgid "Manage…"
 msgstr "Gérer…"
 
+#: DeckHost.App/Platform/AppVolume.cs
+msgid "Master volume"
+msgstr "Volume général"
+
 #: DeckHost.App/ViewModels/MainViewModel.cs
 #: DeckHost.App/ViewModels/StarterLayouts.cs
 msgid "Media"
@@ -3906,6 +3932,7 @@ msgstr "Couper le son"
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
 #: DeckHost.App/SystemPlugins/MediaActions.cs
 #: DeckHost.App/SystemPlugins/SoundActions.cs
+#: DeckHost.App/SystemPlugins/SoundAppLook.cs
 msgid "Muted"
 msgstr "Son coupé"
 
@@ -4566,6 +4593,10 @@ msgstr "Périphérique de sortie (Linux, facultatif)"
 msgid "Outputs"
 msgstr "Sorties"
 
+#: DeckHost.App/Views/SoundAppPartsView.axaml
+msgid "Over the icon"
+msgstr "Sur l'icône"
+
 #: built-in actions
 msgid "PATCH"
 msgstr "PATCH"
@@ -4900,6 +4931,10 @@ msgstr "Profil précédent"
 #: DeckHost.App/Views/LightStyleEditor.axaml
 msgid "Preview"
 msgstr "Aperçu"
+
+#: DeckHost.App/Views/SoundAppPartsView.axaml
+msgid "Preview of a Sound App key"
+msgstr "Aperçu d'une touche App sonore"
 
 #: built-in actions
 msgid "Previous Track"
@@ -5508,6 +5543,10 @@ msgstr "Journal du moteur"
 msgid "SHARED WORKFLOWS"
 msgstr "WORKFLOWS PARTAGÉS"
 
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "SOUND APP KEYS ON THIS PROFILE"
+msgstr "TOUCHES APP SONORE DE CE PROFIL"
+
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
 msgid "STEPS (EACH PRESS RUNS THE NEXT SET)"
 msgstr "ÉTAPES (CHAQUE APPUI LANCE LE GROUPE SUIVANT)"
@@ -5946,6 +5985,7 @@ msgid "Shows which control and SDK id this is, to check the key layout."
 msgstr "Affiche de quelle commande et de quel ID du SDK il s'agit, pour vérifier la disposition des touches."
 
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
+#: DeckHost.App/SystemPlugins/SoundAppLook.cs
 msgid "Silent"
 msgstr "Silencieux"
 
@@ -5997,6 +6037,10 @@ msgstr "Couleur unie"
 #: built-in actions
 msgid "Sound App"
 msgstr "App sonore"
+
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "Sound App keys show what DeckHost settings, Sound apps say. Tick the box to choose something else for this profile, its pages and its folders."
+msgstr "Les touches App sonore affichent ce qui est choisi dans les paramètres de DeckHost, Apps sonores. Cochez la case pour choisir autre chose pour ce profil, ses pages et ses dossiers."
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Sound apps"
@@ -6909,6 +6953,10 @@ msgstr "La mise à jour a échoué : {0}"
 msgid "The update wasn't installed: it was cancelled or administrator rights were declined."
 msgstr "La mise à jour n'a pas été installée : elle a été annulée ou les droits d'administrateur ont été refusés."
 
+#: DeckHost.App/Platform/SystemVolume.cs
+msgid "The volume can't be changed."
+msgstr "Le volume ne peut pas être modifié."
+
 #. {0} = Describe(exception)
 #: DeckHost.App/Platform/WebViewSupport.cs
 msgid "The web view stopped working ({0})."
@@ -6955,6 +7003,10 @@ msgstr "Il n'y a pas d'expression."
 #: DeckHost.App/Platform/SystemVolume.Microphone.cs
 msgid "There is no microphone."
 msgstr "Il n'y a pas de micro."
+
+#: DeckHost.App/Platform/SystemVolume.cs
+msgid "There is no playback device."
+msgstr "Il n'y a pas de périphérique de lecture."
 
 #: DeckHost.Core/Profiles/ProfileBundle.cs
 msgid "There is no profile to export."
@@ -7470,6 +7522,10 @@ msgstr "Utilisez Installer un plugin… pour ajouter un paquet de plugin (.zip).
 msgid "Use a background of its own (override the default)"
 msgstr "Utiliser son propre arrière-plan (au lieu de celui par défaut)"
 
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "Use a look of its own (override the default)"
+msgstr "Utiliser une apparence propre (au lieu de celle par défaut)"
+
 #. {0} = range.Format(range.Minimum)
 #. {1} = range.Format(range.Maximum)
 #: DeckHost.App/ViewModels/SettingsEditorViewModels.cs
@@ -7587,9 +7643,17 @@ msgstr "Molette de volume"
 msgid "Volume Up"
 msgstr "Volume haut"
 
+#: DeckHost.App/Views/SoundAppPartsView.axaml
+msgid "Volume bar"
+msgstr "Barre de volume"
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Volume down, mute and up, on the other Sound App keys. With or without this, an App Volume knob or key can follow the picked app."
 msgstr "Baisser, couper et monter le son, sur les autres touches App sonore. Avec ou sans cette option, une molette ou une touche Volume d'une app peut suivre l'app choisie."
+
+#: DeckHost.App/Views/SoundAppPartsView.axaml
+msgid "Volume in percent"
+msgstr "Volume en pourcentage"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Volume step"
@@ -7684,6 +7748,10 @@ msgstr "Visite de bienvenue"
 #: DeckHost.App/Views/SupportView.axaml
 msgid "What DeckHost has seen of each device since it started. Press a key and refresh: if the inputs don't go up, the device isn't reaching DeckHost (another program has it, a missing Linux rule, the cable)."
 msgstr "Ce que DeckHost a vu de chaque appareil depuis son démarrage. Appuyez sur une touche et actualisez : si les entrées n'augmentent pas, l'appareil n'atteint pas DeckHost (un autre programme l'occupe, une règle Linux manque, le câble)."
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "What a key shows"
+msgstr "Ce qu'une touche affiche"
 
 #: devices
 msgid "What a phone enters to connect (dashes and upper or lower case don't matter). New pairing code below makes another one and disconnects every phone."

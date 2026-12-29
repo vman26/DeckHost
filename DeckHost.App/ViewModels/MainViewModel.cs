@@ -1512,7 +1512,10 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     {
         // A duplicate is a full working copy: bindings, appearance, background, app rules and plugin settings.
         var source = copyFrom?.ToModel();
-        var profile = new ProfileItemViewModel($"profile.{Guid.NewGuid():N}"[..20], UniqueProfileName(name), SelectedDevice!.Id, source?.AutoSwitchApps, source?.Background, source?.OverridesBackground);
+        var profile = new ProfileItemViewModel($"profile.{Guid.NewGuid():N}"[..20], UniqueProfileName(name), SelectedDevice!.Id, source?.AutoSwitchApps, source?.Background, source?.OverridesBackground)
+        {
+            SoundAppLook = source?.SoundAppLook,
+        };
         if (copyFrom is not null && source is not null)
         {
             // Pages and folders come along with new ids; Folder keys are pointed at the copies.
@@ -1730,6 +1733,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         {
             var item = new ProfileItemViewModel(layout.Id, layout.IsRoot ? name : layout.Name, layout.DeviceId, layout.AutoSwitchApps, layout.Background, layout.OverridesBackground)
             {
+                SoundAppLook = layout.SoundAppLook,
                 ParentId = layout.IsRoot ? null : layout.ParentId,
                 Kind = layout.IsRoot ? null : layout.Kind,
                 Owner = layout.IsRoot ? null : copy,
@@ -1791,6 +1795,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         {
             var item = new ProfileItemViewModel(layout.Id, layout.IsRoot ? UniqueProfileName(layout.Name) : layout.Name, layout.DeviceId, layout.AutoSwitchApps, layout.Background, layout.OverridesBackground)
             {
+                SoundAppLook = layout.SoundAppLook,
                 ParentId = layout.IsRoot ? null : layout.ParentId,
                 Kind = layout.IsRoot ? null : layout.Kind,
                 Owner = layout.IsRoot ? null : root,
@@ -1961,6 +1966,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             {
                 var item = new ProfileItemViewModel(profile.Id, profile.Name, profile.DeviceId, profile.AutoSwitchApps, profile.Background, profile.OverridesBackground)
                 {
+                    SoundAppLook = profile.SoundAppLook,
                     ParentId = profile.ParentId,
                     Kind = profile.Kind,
                 };
@@ -2052,6 +2058,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         _deviceHostService.SetApplicationPlugins(_pluginCatalog.EnabledApplicationPlugins);
         _deviceHostService.SetSharedWorkflows([.. _sharedWorkflows]);
         var hostModels = EveryLayout.Select(ToHostModel).ToList();
+        ShareSoundAppLooks();
         _deviceHostService.SetProfiles(hostModels);
         WantBackgroundVariables(hostModels);
         if (SelectedProfile is not null)
@@ -2172,6 +2179,21 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// <summary>The Variables page is shown (or closed): CPU and memory are published for it.</summary>
     public void WantSystemValues(bool shown) => _systemData.WantWhileShown(shown);
 
+    /// <summary>Tells the Sound App action which layouts have a look of their own: a profile's, on its pages and folders too.</summary>
+    private void ShareSoundAppLooks()
+    {
+        var looks = new Dictionary<string, SoundAppParts>(StringComparer.Ordinal);
+        foreach (var layout in EveryLayout)
+        {
+            if (layout.RootProfile.SoundAppLook is { } look)
+            {
+                looks[layout.Id] = look;
+            }
+        }
+
+        SystemPlugins.SystemPluginSet.SoundApps.Looks = looks;
+    }
+
     private void SyncProfilesToHost()
     {
         if (_batchDepth > 0)
@@ -2181,6 +2203,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
 
         var hostModels = EveryLayout.Select(ToHostModel).ToList();
+        ShareSoundAppLooks();
         _deviceHostService.SetProfiles(hostModels);
         WantBackgroundVariables(hostModels);
 
@@ -2411,6 +2434,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
 
         // The host keeps each device's active profile; only a new profile list goes out.
+        ShareSoundAppLooks();
         _deviceHostService.SetProfiles(EveryLayout.Select(ToHostModel).ToList());
         _deviceHostService.SetActiveProfile(SelectedProfile!.Id);
         SelectControl(ControlItems[0].Control);

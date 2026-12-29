@@ -14,6 +14,7 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 |---|---|
 | `const string Apps` |  |
 | `const string Back` | An arrow back (out of a folder). |
+| `const string Bell` | A bell, for alert sounds. |
 | `const string Bolt` | A lightning bolt (a workflow trigger). |
 | `const string Branch` | A decision diamond. |
 | `const string Chip` |  |
@@ -691,6 +692,7 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `string Name { get; init; }` |  |
 | `bool? OverridesBackground { get; init; }` | Whether this layout uses `Background` instead of the default background for all profiles. Null (files from before the checkbox) means yes when it has a background. Off keeps the background stored but unused, so turning it on again brings it back. |
 | `string ParentId { get; init; }` | For a page or folder: the layout it belongs to. A page belongs to its profile; a folder to the page (or folder) whose key opens it. Null for a profile (its own first page). |
+| `SoundAppParts SoundAppLook { get; init; }` | What Sound App keys show on this profile and its pages and folders; null for what DeckHost's settings say. Only read on a profile itself, not on a page or folder. |
 
 ### DeviceSide
 
@@ -977,6 +979,20 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `string Key { get; init; }` |  |
 | `string[] Values { get; init; }` |  |
 | `bool IsMetBy(string value)` |  |
+
+### SoundAppParts
+
+*record* — What a Sound App key shows of its app, each part on or off by itself.
+
+| Member | |
+|---|---|
+| `SoundAppParts(bool Icon = true, bool Name = false, bool Bar = true, bool Border = false, bool Percentage = true, bool PercentageOnIcon = false)` | What a Sound App key shows of its app, each part on or off by itself. |
+| `bool Bar { get; init; }` | The volume as a bar at the bottom. |
+| `bool Border { get; init; }` | The volume as a border that fills clockwise around the key. |
+| `bool Icon { get; init; }` | The app's icon, as large as the other parts allow. |
+| `bool Name { get; init; }` | The app's name; always shown when there is no icon. |
+| `bool Percentage { get; init; }` | The volume as a number. |
+| `bool PercentageOnIcon { get; init; }` | The number is drawn over the icon instead of below it. |
 
 ### StepGroups
 

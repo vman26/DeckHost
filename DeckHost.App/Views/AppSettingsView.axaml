@@ -221,6 +221,9 @@
 			<StackPanel Spacing="8">
 				<TextBlock Text="Sound apps" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
 				<TextBlock Classes="hint" Margin="0" Text="For the Sound App action (Media Controls), whose keys fill themselves with the apps that have sound. Tap an app to pick it, hold it to hide it." />
+				<TextBlock Text="What a key shows" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
+				<local:SoundAppPartsView DataContext="{Binding SoundParts}" />
+				<TextBlock Classes="hint" Text="Combine them as you like. Without its icon, a key shows the app's name. A profile can have a look of its own (Profiles)." />
 				<CheckBox Content="Turn the keys next to a picked app into volume keys" IsChecked="{Binding SoundControlsOnNearbyKeys}" />
 				<TextBlock Classes="hint" Text="Volume down, mute and up, on the other Sound App keys. With or without this, an App Volume knob or key can follow the picked app." />
 				<Grid ColumnDefinitions="180,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
@@ -239,10 +242,10 @@
 					<TextBlock Text="Hidden apps" Foreground="{DynamicResource C.E2E8F0}" />
 					<ItemsControl ItemsSource="{Binding HiddenSoundApps}">
 						<ItemsControl.ItemTemplate>
-							<DataTemplate x:DataType="x:String">
+							<DataTemplate x:DataType="vm:HiddenSoundApp">
 								<StackPanel Orientation="Horizontal" Spacing="10" Margin="0,2">
-									<TextBlock Text="{Binding}" MinWidth="170" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
-									<Button Content="Show again" Command="{Binding $parent[ItemsControl].((vm:AppSettingsViewModel)DataContext).ShowSoundAppCommand}" CommandParameter="{Binding}" />
+									<TextBlock Text="{Binding Name}" MinWidth="170" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+									<Button Content="Show again" Command="{Binding $parent[ItemsControl].((vm:AppSettingsViewModel)DataContext).ShowSoundAppCommand}" CommandParameter="{Binding Id}" />
 								</StackPanel>
 							</DataTemplate>
 						</ItemsControl.ItemTemplate>

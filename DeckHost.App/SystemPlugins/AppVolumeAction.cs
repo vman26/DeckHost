@@ -41,7 +41,7 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
     private const uint MutedColor = 0xFF64748B;
 
     /// <summary>Wider than this (times the height) is a touch zone, where a reading shows its label next to the icon.</summary>
-    private const double WideAspect = 1.3;
+    internal const double WideAspect = 1.3;
 
     protected override IReadOnlyList<ActionSettingDefinition> OwnSettings { get; } =
     [
@@ -175,7 +175,7 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
         // A key has no room for a name next to an icon, so the app's own icon or else its name.
         var icon = ResolveIcon(context, app?.IconPath ?? (wide ? Icons.Speaker : null));
         context.DrawReading(
-            ResolveDisplayText(context, app?.Name ?? name),
+            ResolveDisplayText(context, AppVolume.ShownName(name, app)),
             app is null ? T("Silent") : app.Muted ? T("Muted") : app.Level.ToString("P0", CultureInfo.CurrentCulture) + suffix,
             app?.Level,
             app is { Muted: true } ? MutedColor : LevelColor,

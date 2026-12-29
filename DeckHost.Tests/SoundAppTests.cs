@@ -4,7 +4,11 @@ using DeckHost.App.ViewModels;
 using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Interfaces;
 using DeckHost.Contracts.Models;
+using DeckHost.Core.Profiles;
+using DeckHost.Core.Rendering;
 using DeckHost.Core.State;
+using DeckHost.Contracts;
+using SkiaSharp;
 
 namespace DeckHost.Tests;
 
@@ -391,6 +395,193 @@ public sealed class SoundAppTests : IDisposable
         settings.ShowSoundAppCommand.Execute("a");
 
         // Assert
-        Assert.That(settings.HiddenSoundApps, Is.EqualTo(new[] { "b" }));
+        Assert.That(settings.HiddenSoundApps.Select(static app => app.Id), Is.EqualTo(new[] { "b" }));
+    }
+
+    [Test]
+    public void HiddenSoundApps_TheSystemsSounds_AreListedByTheNameOnTheKey()
+    {
+        // Arrange
+        _options.Hide(AppVolume.AlertsId);
+
+        // Act
+        var settings = new AppSettingsViewModel(null, null, null, _options);
+
+        // Assert
+        Assert.That(settings.HiddenSoundApps.Select(static app => app.Name), Is.EqualTo(new[] { "Alert sounds" }));
+    }
+
+    // ---------------------------------------------------------------- the look
+
+    [TestCase(AppVolume.MasterId, true)]
+    [TestCase(AppVolume.AlertsId, true)]
+    [TestCase(AppName, false)]
+    public void Render_NamesTurnedOff_StillNamesTheSystemsVolumes(string id, bool named)
+    {
+        // Arrange
+        _options.Update(static options => options with { Parts = new SoundAppParts(Name: false) });
+        _deck.Appear(Device, Page, FirstKey, string.Empty);
+        AudioApp[] apps = [new(id, id, StartLevel, false, Icons.Speaker)];
+        var action = new SoundAppAction(_deck, _options) { Apps = () => apps };
+        var picture = new SoundAppPicture(AppVolume.ShownName(id), Icons.Speaker, StartLevel);
+
+        // Act
+        var drawn = Draw(context => action.Render(context));
+
+        // Assert
+        Assert.That(drawn, Is.EqualTo(Draw(new SoundAppParts(Name: named), picture)));
+    }
+
+    private const int KeySize = 112;
+    private const string AppName = "Spotify";
+
+    private static byte[] Draw(SoundAppParts parts, SoundAppPicture app) => Draw(context => SoundAppLook.Draw(context, parts, app));
+
+    private static byte[] Draw(Action<IRenderContext> draw)
+    {
+        using var bitmap = new SKBitmap(KeySize, KeySize);
+        using var canvas = new SKCanvas(bitmap);
+        using var resources = new SkiaDrawingResources();
+        var context = new SkiaRenderContext(canvas, KeySize, KeySize, Device, FirstKey, new VariableStore(), resources, profileId: Page);
+        context.Clear(0xFF000000);
+        draw(context);
+        return bitmap.Bytes;
+    }
+
+    private static SoundAppPicture Picture(double? level = StartLevel, bool muted = false, string? icon = Icons.Music) => new(AppName, icon, level, muted);
+
+    private static readonly SoundAppParts NoParts = new(Icon: false, Name: false, Bar: false, Border: false, Percentage: false);
+
+    [TestCase(nameof(SoundAppParts.Bar))]
+    [TestCase(nameof(SoundAppParts.Border))]
+    [TestCase(nameof(SoundAppParts.Percentage))]
+    public void Draw_APartThatShowsTheVolume_ChangesWithIt(string part)
+    {
+        // Arrange
+        const double Louder = 0.8;
+        var parts = part switch
+        {
+            nameof(SoundAppParts.Bar) => NoParts with { Bar = true },
+            nameof(SoundAppParts.Border) => NoParts with { Border = true },
+            _ => NoParts with { Percentage = true },
+        };
+
+        // Act
+        var before = Draw(parts, Picture());
+        var after = Draw(parts, Picture(Louder));
+
+        // Assert
+        Assert.That(after, Is.Not.EqualTo(before));
+    }
+
+    [Test]
+    public void Draw_NoPartWithTheVolume_StillTellsMutedApart()
+    {
+        // Act
+        var on = Draw(NoParts, Picture());
+        var muted = Draw(NoParts, Picture(muted: true));
+
+        // Assert
+        Assert.That(muted, Is.Not.EqualTo(on));
+    }
+
+    [Test]
+    public void Draw_AnAppWithoutAnIcon_ShowsItsName()
+    {
+        // Act
+        var iconOnly = Draw(NoParts with { Icon = true }, Picture(icon: null));
+        var nothing = Draw(NoParts, Picture());
+
+        // Assert
+        Assert.That(iconOnly, Is.EqualTo(nothing).And.Some.GreaterThan((byte)0));
+    }
+
+    [TestCase(25, true, false)]
+    [TestCase(75, true, true)]
+    public void RingPath_APercentage_FillsClockwiseFromTheTop(int percent, bool rightSide, bool leftSide)
+    {
+        // Arrange: a border without round corners, so a quarter ends in the middle of the right side.
+        const float Middle = 12;
+        const float JustInside = 0.5f;
+        const float NextTo = 2;
+        const int Thickness = 12;
+
+        // Act
+        using var path = SKPath.ParseSvgPathData(SoundAppLook.RingPath(KeySize, KeySize, 0, Thickness, 0, percent));
+
+        // Assert
+        Assert.That(path.Contains((2 * Middle) - JustInside, Middle - NextTo), Is.EqualTo(rightSide), "right side");
+        Assert.That(path.Contains(JustInside, Middle + NextTo), Is.EqualTo(leftSide), "left side");
+        Assert.That(path.Contains(Middle - NextTo, JustInside), Is.False, "left of the start");
+    }
+
+    [TestCase("Spotify", "Spotify")]
+    [TestCase("Google Chrome", "Google|Chrome")]
+    [TestCase("Visual Studio Code", "Visual|Studio Code")]
+    public void SplitName_WordsAndNoWords_GivesAtMostTwoLines(string name, string expected)
+    {
+        // Act
+        var lines = SoundAppLook.SplitName(name);
+
+        // Assert
+        Assert.That(string.Join('|', lines), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void Shown_AFileFromBeforeTheParts_ShowsTheStandardOnes()
+    {
+        // Arrange
+        File.WriteAllText(OptionsPath, """{"ControlsOnNearbyKeys":true,"LetGoSeconds":10,"Step":5,"Hidden":null}""");
+
+        // Act
+        var shown = new SoundAppOptionsStore(OptionsPath).Current.Shown;
+
+        // Assert
+        Assert.That(shown, Is.EqualTo(new SoundAppParts()));
+    }
+
+    [Test]
+    public void SoundParts_BorderTurnedOnInTheSettings_KeepsTheOtherParts()
+    {
+        // Arrange
+        var settings = new AppSettingsViewModel(null, null, null, _options);
+
+        // Act
+        settings.SoundParts.Border = true;
+
+        // Assert
+        Assert.That(new SoundAppOptionsStore(OptionsPath).Current.Shown, Is.EqualTo(new SoundAppParts(Border: true)));
+    }
+
+    [Test]
+    public void Draw_ThePercentageOnTheIcon_LeavesTheIconMoreRoom()
+    {
+        // Arrange
+        var below = NoParts with { Icon = true, Percentage = true };
+
+        // Act
+        var plain = Draw(below, Picture());
+        var over = Draw(below with { PercentageOnIcon = true }, Picture());
+
+        // Assert
+        Assert.That(LitRows(over), Is.GreaterThan(LitRows(plain)));
+
+        static int LitRows(byte[] pixels) => pixels.Chunk(KeySize * 4).Count(static row => row.Where(static (_, i) => i % 4 != 3).Any(static value => value > 0));
+    }
+
+    [Test]
+    public void Export_AProfileWithALookOfItsOwn_KeepsIt()
+    {
+        // Arrange
+        var look = new SoundAppParts(Border: true, PercentageOnIcon: true);
+        var profile = new DeviceProfile(Page, "Profile", Device, []) { SoundAppLook = look };
+        var file = Path.Combine(_folder, "look.deckhostprofile");
+
+        // Act
+        ProfileBundle.Export([profile], file);
+        var imported = ProfileBundle.Import(file, Device, _folder);
+
+        // Assert
+        Assert.That(imported[0].SoundAppLook, Is.EqualTo(look));
     }
 }

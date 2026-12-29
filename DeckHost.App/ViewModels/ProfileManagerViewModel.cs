@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using DeckHost.App.Platform;
+using DeckHost.Contracts.Models;
 using DeckHost.Core.Profiles;
 using System;
 using System.Collections.Generic;
@@ -72,6 +73,8 @@ public partial class ProfileManagerViewModel : ViewModelBase
                 OnPropertyChanged(nameof(EditingBackgroundColor));
                 OnPropertyChanged(nameof(EditingBackgroundImage));
                 OnPropertyChanged(nameof(EditingOverridesBackground));
+                OnPropertyChanged(nameof(EditingOwnSoundLook));
+                SoundParts.Refresh();
                 ProfileLayers.Load(value?.BackgroundLayers);
                 ProfilePreview?.Invalidate();
                 OnPropertyChanged(nameof(BackgroundColorError));
@@ -146,6 +149,40 @@ public partial class ProfileManagerViewModel : ViewModelBase
             OnPropertyChanged();
             _main.NotifyProfilesEdited();
             ProfilePreview.Invalidate();
+        }
+    }
+
+    /// <summary>Whether Sound App keys have a look of their own on the edited profile. On starts with the look from DeckHost's settings.</summary>
+    public bool EditingOwnSoundLook
+    {
+        get => EditingProfile?.SoundAppLook is not null;
+        set
+        {
+            if (EditingProfile is null || value == EditingOwnSoundLook)
+            {
+                return;
+            }
+
+            SetSoundLook(value ? SoundAppOptionsStore.Shared.Current.Shown : null);
+            OnPropertyChanged();
+            SoundParts.Refresh();
+        }
+    }
+
+    /// <summary>What Sound App keys show on the edited profile.</summary>
+    public SoundAppPartsViewModel SoundParts => field ??= new(
+        () => EditingProfile?.SoundAppLook ?? SoundAppOptionsStore.Shared.Current.Shown,
+        SetSoundLook);
+
+    /// <summary>macOS has no volume per app, so no Sound App keys.</summary>
+    public bool HasSoundApps => AppVolume.IsSupported;
+
+    private void SetSoundLook(SoundAppParts? look)
+    {
+        if (EditingProfile is not null)
+        {
+            EditingProfile.SoundAppLook = look;
+            _main.NotifyProfilesEdited();
         }
     }
 
