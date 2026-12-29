@@ -215,6 +215,13 @@ public class ActionItemViewModel : ViewModelBase
         .Where(static definition => !string.IsNullOrEmpty(definition.DefaultValue))
         .Select(static definition => new KeyValuePair<string, string>(definition.Key, definition.DefaultValue)));
 
+    /// <summary>
+    /// The settings of a new step with this action: an action with its own settings page gets a step name, so the same
+    /// action twice in a Multi Action has settings of its own each time (<see cref="Core.Plugins.StepInstance"/>).
+    /// </summary>
+    public ActionSettings NewStepSettings() =>
+        Action.HasSettingsPage ? DefaultSettings.With(Core.Plugins.StepInstance.Key, Core.Plugins.StepInstance.NewName()) : DefaultSettings;
+
     public ActionReference ToActionReference(ActionSettings? settings = null) => new(
         PluginId,
         _savedPluginName,

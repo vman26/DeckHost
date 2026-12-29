@@ -36,12 +36,12 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 | 4.4 Multi Action: sequence, delays, toggles | ✅ | |
 | 4.4 Multi Action: parallel, conditions, repeats, nested groups, error handling | ⬜ | Available in workflows, not in Multi Action |
 | 4.4 Workflows: variables, conditions, branching, loops | ✅ | `WorkflowEngine` |
-| 4.4 Workflows: events, external triggers, state machines, error handling, debugging | 🟡 | Control triggers only; run trace and log; no breakpoints |
+| 4.4 Workflows: events, external triggers, state machines, error handling, debugging | 🟡 | Control, event, hotkey, webhook and device triggers; error output; breakpoints; no state machines |
 | 4.4 One engine for both | 🟡 | `WorkflowConverter` turns Multi Actions into workflows, but Multi Actions still run on `ActionRouter.RunSteps` |
 | 4.5 Vector, raster, text, gradients, transparency, fonts, icon packs, scaling, LED visualization | ✅ | `SkiaRenderContext` |
 | 4.5 Layers, animations, data-bound properties, transitions | 🟡 | Background layers with data-bound color, opacity and visibility, GIF animation; no transitions, no layers on keys |
 | 4.6 Virtual surfaces, browser interface | ✅ | Web Deck (QR code pairing); desktop deck window; device simulator (any model, `DeckHost --simulator`) |
-| 4.6 Mobile clients, remote profile management, remote events | ⬜ | The Web Deck works on phones; no app, no remote editing |
+| 4.6 Mobile clients, remote profile management, remote events | ⬜ | The Web Deck works on phones; webhooks can come from the network; the local API changes profiles from this computer only; no app |
 | 4.8 App detection, profile switching, system monitoring, dynamic states | ✅ | `ForegroundAppWatcher`, System Info |
 | 4.8 Window/process rules, game contexts, contextual backgrounds | 🟡 | App names, `*`/`?` patterns and window titles (Windows, X11; `AutoSwitchRule`); no contextual backgrounds |
 
@@ -93,7 +93,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 |---|---|---|
 | 8.1 Native actions, integrations, settings | ✅ | |
 | 8.1 Triggers, data providers, custom UI components, device drivers, background sources | ⬜ | Settings pages via URL only; device plugins are built in |
-| 8.2 Elgato: manifests, lifecycle, WebSocket, contexts, property inspectors, images, dials | ✅ | `StreamDeckRuntime`; HTML plugins on Windows only |
+| 8.2 Elgato: manifests, lifecycle, WebSocket, contexts, property inspectors, images, dials | ✅ | `StreamDeckRuntime`; dial and Neo info bar layouts, built-in and from the plugin (`DialLayout`, `DialRenderer`); HTML plugins on Windows only |
 | 8.3 OpenAction runtime of its own | ⬜ | OpenAction plugins run on the Stream Deck runtime; OpenAction-only events aren't supported |
 | 8.4 MiraBox compatibility | 🟡 | Format, knobs, older argument order; no LED or device-specific extensions |
 | 8.5 Plugins outside the UI process | ✅ | Own process by default (ADR 0007); Stream Deck plugins always |
@@ -107,13 +107,14 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 | Requirement | | Where / what's missing |
 |---|---|---|
 | 9.3 Triggers: control input | ✅ | down, up, tap, double, hold, rotate, swipe |
-| 9.3 Triggers: events, timers, app changes | 🟡 | Profile shown, app in front, variable changed, timer (`WorkflowEvents`, host worker); no device-connected, hotkey or external (webhook) triggers |
+| 9.3 Triggers: events, timers, app changes | ✅ | Profile shown, app in front, variable changed, timer, hotkey (`GlobalHotkeys`; not on Wayland), webhook (`LocalApi`), device connected or disconnected (`WorkflowEvents`, host worker) |
 | 9.3 Logic, flow (if, sequence, parallel, repeat, wait) | ✅ | |
 | 9.3 Switch, expressions, transforms, events, error handling nodes | ✅ | Switch with dynamic cases, expressions and Calculate (transforms), event triggers, error output and retries |
 | 9.3 History, cancellation | ✅ | Run log, Stop |
 | 9.3 Step execution, breakpoints, variable inspection, sub-workflows, templates | ✅ | Breakpoints, Continue and Step; live variable view and setter; shared workflows with a Call node (depth 8, no recursion); `.deckhostworkflow` files and profile bundles as templates |
 | 9.4 Global and plugin variables, device and app context | ✅ | `VariableStore`, `VariableKeys` |
 | 9.4 Local and profile scopes, typed variables, computed values | ✅ | Profile and control scopes (`Shared by`); Calculate and expression checks (`WorkflowExpression` over NCalc); values are stored as text and typed on read (`WorkflowValue`), with a checked **Store as** |
+| Changing the deck by asking (Appendix A) | ✅ | **Ask DeckHost** panel (`Assistant/`): the user's own key for Claude, DeepSeek, Gemini, Grok, Mistral, OpenAI, OpenRouter or another service, a local model, or the app of a plan they have; undo per answer |
 | 9.6 Isolation, tracing, loop protection, ordering, never blocking | ✅ | `MaxNodesPerRun`, `WouldCycle`, scheduler |
 | 9.6 Timeouts, retries | 🟡 | Retries with a wait per action node; no timeouts (actions run on the worker and must be fast) |
 
@@ -138,7 +139,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 | Versioned format, migrations, backups | ✅ | `ProfileDocument.CurrentVersion`, `ProfileMigrations`, daily backups |
 | Export/import with assets | ✅ | `.deckhostprofile` |
 | Unavailable plugins don't destroy content | ✅ | Unresolved bindings are kept |
-| Declared dependencies, import preview | ⬜ | |
+| Declared dependencies, import preview | 🟡 | Stream Deck profiles: preview with missing plugins and what to check; not for `.deckhostprofile` |
 | Runtime state apart from configuration | ✅ | Variables aren't saved in profiles |
 
 ## 12. Marketplace and remote

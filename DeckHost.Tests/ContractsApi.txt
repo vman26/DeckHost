@@ -99,6 +99,7 @@
   DeckHost.Contracts.Interfaces.IDeckAction.ShowInPalette : System.Boolean
   DeckHost.Contracts.Interfaces.IDeckAction.ShowsAppearanceOnly : System.Boolean
   DeckHost.Contracts.Interfaces.IDeviceBackdropOutput.TrySetBackdrop(System.String deviceId, System.Byte red, System.Byte green, System.Byte blue, System.String& error) : System.Boolean abstract
+  DeckHost.Contracts.Interfaces.IDeviceBacklightOutput.TrySetBacklight(System.String deviceId, System.Int32 percent, System.String& error) : System.Boolean abstract
   DeckHost.Contracts.Interfaces.IDeviceFirmware.CheckForFirmwareAsync(System.String deviceId, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<DeckHost.Contracts.Models.FirmwareRelease>
   DeckHost.Contracts.Interfaces.IDeviceFirmware.GetFirmwareInfo(System.String deviceId) : DeckHost.Contracts.Models.DeviceFirmwareInfo abstract
   DeckHost.Contracts.Interfaces.IDeviceFirmware.InstallFirmwareAsync(System.String deviceId, DeckHost.Contracts.Models.FirmwareImage image, System.IProgress<DeckHost.Contracts.Models.FirmwareProgress> progress, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<DeckHost.Contracts.Models.FirmwareUpdateResult>
@@ -743,6 +744,9 @@
   DeckHost.Contracts.Models.WorkflowConcurrency.Parallel : System.String const
   DeckHost.Contracts.Models.WorkflowConcurrency.Restart : System.String const
   DeckHost.Contracts.Models.WorkflowConcurrency.Stop : System.String const
+  DeckHost.Contracts.Models.WorkflowKeys.Active : System.String const
+  DeckHost.Contracts.Models.WorkflowKeys.ActiveAlways : System.String const
+  DeckHost.Contracts.Models.WorkflowKeys.ActiveShown : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Add : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.App : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.As : System.String const
@@ -760,10 +764,13 @@
   DeckHost.Contracts.Models.WorkflowKeys.Clear : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Contains : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Count : System.String const
+  DeckHost.Contracts.Models.WorkflowKeys.Device : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Every : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Expression : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Flip : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.From : System.String const
+  DeckHost.Contracts.Models.WorkflowKeys.Hook : System.String const
+  DeckHost.Contracts.Models.WorkflowKeys.Hotkey : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Interval : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.IsEmpty : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.IsEqual : System.String const
@@ -798,6 +805,7 @@
   DeckHost.Contracts.Models.WorkflowKeys.ScopeProfile : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Set : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.ShowOnControl : System.String const
+  DeckHost.Contracts.Models.WorkflowKeys.StoreIn : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Subtract : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.Times : System.String const
   DeckHost.Contracts.Models.WorkflowKeys.To : System.String const
@@ -855,11 +863,16 @@
   DeckHost.Contracts.Models.WorkflowPorts.Yes : System.String const
   DeckHost.Contracts.Models.WorkflowTriggers.AppInFront : System.String const
   DeckHost.Contracts.Models.WorkflowTriggers.Describe(System.String trigger) : System.String
+  DeckHost.Contracts.Models.WorkflowTriggers.DeviceConnected : System.String const
+  DeckHost.Contracts.Models.WorkflowTriggers.DeviceDisconnected : System.String const
   DeckHost.Contracts.Models.WorkflowTriggers.DoublePress : System.String const
   DeckHost.Contracts.Models.WorkflowTriggers.Down : System.String const
+  DeckHost.Contracts.Models.WorkflowTriggers.HasActiveSetting(System.String trigger) : System.Boolean
   DeckHost.Contracts.Models.WorkflowTriggers.Hold : System.String const
+  DeckHost.Contracts.Models.WorkflowTriggers.Hotkey : System.String const
   DeckHost.Contracts.Models.WorkflowTriggers.Immediate(DeckHost.Contracts.Enums.InputCapabilities eventType, System.Int32 value) : System.String
   DeckHost.Contracts.Models.WorkflowTriggers.IsEvent(System.String trigger) : System.Boolean
+  DeckHost.Contracts.Models.WorkflowTriggers.IsRequest(System.String trigger) : System.Boolean
   DeckHost.Contracts.Models.WorkflowTriggers.ProfileShown : System.String const
   DeckHost.Contracts.Models.WorkflowTriggers.RotateLeft : System.String const
   DeckHost.Contracts.Models.WorkflowTriggers.RotateRight : System.String const
@@ -869,6 +882,7 @@
   DeckHost.Contracts.Models.WorkflowTriggers.Timer : System.String const
   DeckHost.Contracts.Models.WorkflowTriggers.Up : System.String const
   DeckHost.Contracts.Models.WorkflowTriggers.VariableChanged : System.String const
+  DeckHost.Contracts.Models.WorkflowTriggers.Webhook : System.String const
   DeckHost.Contracts.RenderContextExtensions.DrawReading(DeckHost.Contracts.Interfaces.IRenderContext context, System.String label, System.String value, System.Nullable<System.Double> fraction, System.UInt32 barColor) : System.Void
   DeckHost.Contracts.RenderContextExtensions.DrawReading(DeckHost.Contracts.Interfaces.IRenderContext context, System.String label, System.String value, System.Nullable<System.Double> fraction, System.UInt32 barColor, System.String icon) : System.Void
   DeckHost.Contracts.RenderContextExtensions.DrawTile(DeckHost.Contracts.Interfaces.IRenderContext context, System.String icon, System.UInt32 fromArgb, System.UInt32 toArgb, System.String caption) : System.Void
@@ -953,6 +967,7 @@ interface DeckHost.Contracts.Interfaces.IApplicationPlugin
 interface DeckHost.Contracts.Interfaces.IConfigurableDevicePlugin
 interface DeckHost.Contracts.Interfaces.IDeckAction
 interface DeckHost.Contracts.Interfaces.IDeviceBackdropOutput
+interface DeckHost.Contracts.Interfaces.IDeviceBacklightOutput
 interface DeckHost.Contracts.Interfaces.IDeviceFirmware
 interface DeckHost.Contracts.Interfaces.IDeviceLightBatchOutput
 interface DeckHost.Contracts.Interfaces.IDeviceModelCatalog

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using DeckHost.Contracts;
 using DeckHost.Core.Interfaces;
@@ -20,7 +22,10 @@ public sealed partial class VariablesViewModel : ViewModelBase
     private string _newType = VariableTypes.Text;
     private string _status = string.Empty;
 
+    private static readonly TimeSpan CoalesceDelay = TimeSpan.FromMilliseconds(100);
+
     private readonly Action<bool>? _wantSystemValues;
+    private int _refreshQueued;
 
     /// <param name="wantSystemValues">Asked to publish CPU and memory while the page is shown (they are only measured when something needs them).</param>
     public VariablesViewModel(IDeviceHostService host, Action<bool>? wantSystemValues = null)
@@ -30,11 +35,35 @@ public sealed partial class VariablesViewModel : ViewModelBase
         Refresh();
     }
 
-    /// <summary>The page is shown: the live system values are published.</summary>
-    public void Start() => _wantSystemValues?.Invoke(true);
+    /// <summary>The page is shown: the live system values are published, and the list follows the variables.</summary>
+    public void Start()
+    {
+        _host.VariablesChanged += OnVariablesChanged;
+        _wantSystemValues?.Invoke(true);
+        Refresh();
+    }
 
     /// <summary>The page is closed: nothing needs measuring for it any more.</summary>
-    public void Stop() => _wantSystemValues?.Invoke(false);
+    public void Stop()
+    {
+        _host.VariablesChanged -= OnVariablesChanged;
+        _wantSystemValues?.Invoke(false);
+    }
+
+    /// <summary>Changes that come together (a workflow that sets several variables) refresh the list once.</summary>
+    private void OnVariablesChanged()
+    {
+        if (Interlocked.Exchange(ref _refreshQueued, 1) == 0)
+        {
+            Dispatcher.UIThread.Post(() => DispatcherTimer.RunOnce(
+                () =>
+                {
+                    Volatile.Write(ref _refreshQueued, 0);
+                    Refresh();
+                },
+                CoalesceDelay));
+        }
+    }
 
     /// <summary>The variables, DeckHost's own first.</summary>
     public ObservableCollection<VariableItemViewModel> Rows { get; } = [];
@@ -143,7 +172,7 @@ public sealed partial class VariablesViewModel : ViewModelBase
         Status = T($"{row.Name} removed.");
     }
 
-    // The host applies a change on its own worker, so the list is read again a moment later (and by the page's timer).
+    // The host applies a change on its own worker, so the list is read again a moment later (when the host says it changed).
     private void RefreshSoon() => Refresh();
 }
 

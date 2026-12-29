@@ -5,34 +5,27 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace DeckHost.App.Platform;
 
 /// <summary>
-/// Reports the app that has focus, checked twice a second: on Windows the focused window's
-/// process, on macOS NSWorkspace's frontmost app, on Linux the active X11 window's process
-/// (through xprop; Wayland has no common way to ask, so there only X apps are seen). Polling runs
-/// off the UI thread; the event is raised on it. DeckHost's own windows are ignored, so editing a
-/// profile never switches away from it.
+/// Reports the app that has focus, when the system says it changed: window events on Windows,
+/// NSWorkspace's notification on macOS, the active X11 window's properties on Linux (through xprop,
+/// which waits for changes; Wayland has no common way to ask, so there only X apps are seen).
+/// Nothing is polled. The event is raised on the UI thread. DeckHost's own windows are ignored, so
+/// editing a profile never switches away from it.
 /// </summary>
 internal sealed partial class ForegroundAppWatcher : IDisposable
 {
-    private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(500);
-
     private readonly int _ownProcessId = Environment.ProcessId;
-    private readonly Timer _timer;
+    private readonly Lock _lock = new();
     private int _lastProcessId;
     private string? _lastTitle;
-    private int _polling;
+    private IDisposable? _events;
     private volatile bool _disposed;
-
-    public ForegroundAppWatcher()
-    {
-        _timer = new Timer(_ => Poll());
-    }
 
     /// <summary>
     /// Raised on the UI thread with the process name (without .exe) and the window title (null where
@@ -57,20 +50,40 @@ internal sealed partial class ForegroundAppWatcher : IDisposable
 
     public void Start()
     {
-        if (IsSupported)
+        if (!IsSupported)
         {
-            _timer.Change(TimeSpan.Zero, Interval);
+            return;
         }
+
+        _events = OperatingSystem.IsWindows() ? new WindowsForegroundEvents(Report)
+            : OperatingSystem.IsMacOS() ? FollowMac()
+            : new X11ForegroundEvents(Report);
     }
 
     /// <summary>
-    /// Stops polling. A poll that is already running posts nothing afterwards: posting to a dispatcher
+    /// Stops listening. An event that is already on its way posts nothing afterwards: posting to a dispatcher
     /// that has shut down (the end of a headless UI test run) crashed the process.
     /// </summary>
     public void Dispose()
     {
         _disposed = true;
-        _timer.Dispose();
+        _events?.Dispose();
+    }
+
+    [SupportedOSPlatform("macos")]
+    private IDisposable FollowMac()
+    {
+        void ReportApp((int ProcessId, string Name)? app)
+        {
+            if (app is { } found)
+            {
+                Report(found.ProcessId, found.Name, null);
+            }
+        }
+
+        var observer = MacNative.ObserveWorkspace("NSWorkspaceDidActivateApplicationNotification", notification => ReportApp(MacNative.AppOf(notification)));
+        ReportApp(MacNative.FrontmostApp());
+        return observer;
     }
 
     /// <summary>Names of running apps that have a window, for picking one in the Profile Manager.</summary>
@@ -116,80 +129,42 @@ internal sealed partial class ForegroundAppWatcher : IDisposable
         return names.ToList();
     }
 
-    private void Poll()
+    private void Report(int processId, string name, string? title)
     {
-        // A slow xprop must not pile up polls.
-        if (_disposed || Interlocked.Exchange(ref _polling, 1) == 1)
+        lock (_lock)
         {
-            return;
-        }
-
-        try
-        {
-            if (FindForegroundApp() is not { } app || (app.ProcessId == _lastProcessId && app.Title == _lastTitle))
-            {
-                return;
-            }
-
-            if (app.ProcessId == _ownProcessId)
-            {
-                // Don't switch while DeckHost has focus, but report the next app again even if it's the previous one.
-                _lastProcessId = 0;
-                return;
-            }
-
-            _lastProcessId = app.ProcessId;
-            _lastTitle = app.Title;
-            if (_disposed)
+            if (_disposed || !IsNews(processId, title))
             {
                 return;
             }
 
             Dispatcher.UIThread.Post(() =>
             {
-                CurrentApp = app.Name;
-                CurrentTitle = app.Title;
-                ForegroundAppChanged?.Invoke(app.Name, app.Title);
+                CurrentApp = name;
+                CurrentTitle = title;
+                ForegroundAppChanged?.Invoke(name, title);
             });
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or IOException or ArgumentException or ExternalException)
-        {
-            // Nothing focused, or the app just exited: try again on the next tick.
-        }
-        finally
-        {
-            Volatile.Write(ref _polling, 0);
         }
     }
 
-    private static (int ProcessId, string Name, string? Title)? FindForegroundApp()
+    /// <summary>Whether this app or title is another one than was reported last.</summary>
+    internal bool IsNews(int processId, string? title)
     {
-        if (OperatingSystem.IsWindows())
+        if (processId == _ownProcessId)
         {
-            var window = GetForegroundWindow();
-            if (window == IntPtr.Zero || GetWindowThreadProcessId(window, out var processId) == 0)
-            {
-                return null;
-            }
-
-            using var process = Process.GetProcessById((int)processId);
-            return ((int)processId, process.ProcessName, WindowsTitle(window));
+            // Don't switch while DeckHost has focus, but report the next app again even if it's the previous one.
+            _lastProcessId = 0;
+            return false;
         }
 
-        if (OperatingSystem.IsMacOS())
+        if (processId == _lastProcessId && title == _lastTitle)
         {
-            return MacNative.FrontmostApp() is { } mac ? (mac.ProcessId, mac.Name, null) : null;
+            return false;
         }
 
-        if (OperatingSystem.IsLinux())
-        {
-            var active = ExternalTool.TryRun("xprop", ["-root", "_NET_ACTIVE_WINDOW"]);
-            return WindowIds(active).FirstOrDefault() is { } window && LinuxWindowProcess(window) is { } linux
-                ? (linux.Id, linux.Name, ParseWindowName(ExternalTool.TryRun("xprop", ["-id", window, "_NET_WM_NAME"])))
-                : null;
-        }
-
-        return null;
+        _lastProcessId = processId;
+        _lastTitle = title;
+        return true;
     }
 
     private static IEnumerable<string> LinuxWindows() => WindowIds(ExternalTool.TryRun("xprop", ["-root", "_NET_CLIENT_LIST"]));
@@ -200,10 +175,12 @@ internal sealed partial class ForegroundAppWatcher : IDisposable
             ? []
             : WindowIdRegex().Matches(xpropOutput).Select(static match => match.Value).Where(static id => Convert.ToInt64(id, 16) != 0);
 
-    private static (int Id, string Name)? LinuxWindowProcess(string window)
+    private static (int Id, string Name)? LinuxWindowProcess(string window) => ParseProcess(ExternalTool.TryRun("xprop", ["-id", window, "_NET_WM_PID"]));
+
+    /// <summary>"_NET_WM_PID(CARDINAL) = 4242" → 4242 and the name of that process.</summary>
+    internal static (int Id, string Name)? ParseProcess(string? xpropOutput)
     {
-        var output = ExternalTool.TryRun("xprop", ["-id", window, "_NET_WM_PID"]);
-        var match = output is null ? null : PidRegex().Match(output);
+        var match = xpropOutput is null ? null : PidRegex().Match(xpropOutput);
         if (match is not { Success: true } || !int.TryParse(match.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var processId))
         {
             return null;
@@ -227,37 +204,12 @@ internal sealed partial class ForegroundAppWatcher : IDisposable
         return match is { Success: true } ? match.Groups[1].Value.Replace("\\\"", "\"", StringComparison.Ordinal) : null;
     }
 
-    private static string? WindowsTitle(IntPtr window)
-    {
-        var length = GetWindowTextLengthW(window);
-        if (length <= 0)
-        {
-            return null;
-        }
-
-        var buffer = new char[length + 1];
-        var copied = GetWindowTextW(window, buffer, buffer.Length);
-        return copied > 0 ? new string(buffer, 0, copied) : null;
-    }
-
     [GeneratedRegex("=\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")]
     private static partial Regex WindowNameRegex();
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern int GetWindowTextW(IntPtr window, [Out] char[] text, int maxCount);
-
-    [DllImport("user32.dll")]
-    private static extern int GetWindowTextLengthW(IntPtr window);
 
     [GeneratedRegex("0x[0-9a-fA-F]+")]
     private static partial Regex WindowIdRegex();
 
     [GeneratedRegex(@"=\s*(\d+)")]
     private static partial Regex PidRegex();
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
-
-    [DllImport("user32.dll")]
-    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
 }

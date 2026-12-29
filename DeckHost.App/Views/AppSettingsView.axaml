@@ -84,6 +84,25 @@
 
 		<Border Classes="card">
 			<StackPanel Spacing="10">
+				<TextBlock Text="When you don't use the device" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+				<Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+					<TextBlock Text="Dim it" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<ComboBox Grid.Column="1" ItemsSource="{Binding IdleOptions}" SelectedItem="{Binding DimAfter}" MinWidth="240" AutomationProperties.Name="When an unused device dims" />
+					<TextBlock Grid.Row="1" Text="Turn it off" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding IdleOptions}" SelectedItem="{Binding SleepAfter}" MinWidth="240" AutomationProperties.Name="When an unused device turns off" />
+				</Grid>
+				<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" IsVisible="{Binding Dims}">
+					<TextBlock Text="Dimmed brightness" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<Slider Grid.Column="1" Minimum="{Binding MinimumBacklight}" Maximum="100" SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True"
+							Value="{Binding DimPercent, Mode=TwoWay}" MaxWidth="320" AutomationProperties.Name="Dimmed brightness, in percent" />
+					<TextBlock Grid.Column="2" Text="{Binding DimPercentText}" MinWidth="44" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+				</Grid>
+				<TextBlock Classes="hint" Margin="0" Text="{Binding IdleHint}" />
+			</StackPanel>
+		</Border>
+
+		<Border Classes="card">
+			<StackPanel Spacing="10">
 				<TextBlock Text="When the PC locks" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
 				<StackPanel Orientation="Horizontal" Spacing="10">
 					<TextBlock Text="The device" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
@@ -101,6 +120,12 @@
 						<Button Grid.Column="2" Content="Clear" Command="{Binding ClearLockBackgroundCommand}" />
 					</Grid>
 					<local:BackgroundLayersEditor DataContext="{Binding LockLayers}" />
+					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+						<TextBlock Text="Brightness" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+						<Slider Grid.Column="1" Minimum="{Binding MinimumBacklight}" Maximum="100" SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True"
+								Value="{Binding LockBacklight, Mode=TwoWay}" MaxWidth="320" AutomationProperties.Name="Lock background brightness, in percent" />
+						<TextBlock Grid.Column="2" Text="{Binding LockBacklightText}" MinWidth="44" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					</Grid>
 				</StackPanel>
 			</StackPanel>
 		</Border>
@@ -117,6 +142,78 @@
 					<TextBlock Grid.Column="2" Text="{Binding HoverOpenText}" MinWidth="44" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
 				</Grid>
 				<TextBlock Classes="hint" Text="How long a dragged control rests on a page button, a Folder key, Back or + before that page or folder opens (or a page is added). Shorter is quicker; longer avoids opening pages while passing over them. Default 3 seconds." />
+			</StackPanel>
+		</Border>
+
+		<Border Classes="card" IsVisible="{Binding HasLocalApi}">
+			<StackPanel Spacing="10" DataContext="{Binding LocalApi}" x:DataType="vm:LocalApiSettingsViewModel">
+				<TextBlock Text="Local API and AI" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+				<CheckBox Content="Let other apps on this computer control DeckHost" IsChecked="{Binding Enabled}" />
+				<TextBlock Classes="hint" Text="For scripts, webhooks that start a workflow, and AI assistants such as ChatGPT, Claude or Gemini. Only the apps you add below get in, each with its own key. Off by default." />
+				<StackPanel Spacing="12" IsVisible="{Binding Enabled}">
+					<TextBlock Text="Apps with access" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
+					<TextBlock Classes="hint" Margin="0" Text="No app has access yet. Add one to get its key." IsVisible="{Binding !HasApps}" />
+					<ItemsControl ItemsSource="{Binding Apps}">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate x:DataType="vm:ApiAppViewModel">
+								<Border Background="{DynamicResource C.1E293B}" CornerRadius="8" Padding="12,10" Margin="0,0,0,8">
+									<StackPanel Spacing="8">
+										<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+											<StackPanel VerticalAlignment="Center" Spacing="2">
+												<TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource C.F8FAFC}" />
+												<TextBlock Text="{Binding Activity}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" />
+											</StackPanel>
+											<ComboBox Grid.Column="1" ItemsSource="{Binding AccessOptions}" SelectedItem="{Binding Access}" MinWidth="230" VerticalAlignment="Center"
+													  AutomationProperties.Name="{Binding AccessName}" />
+										</Grid>
+										<SelectableTextBlock Text="{Binding ShownKey}" FontFamily="monospace" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource C.CBD5E1}" />
+										<WrapPanel IsVisible="{Binding !IsConfirmingRemove}">
+											<Button Content="{Binding ShowKeyText}" Command="{Binding ToggleKeyCommand}" Margin="0,0,8,0" />
+											<Button Content="Copy key" Command="{Binding CopyKeyCommand}" Margin="0,0,8,0" />
+											<Button Content="Connect ▾" Margin="0,0,8,0">
+												<Button.Flyout>
+													<MenuFlyout>
+														<MenuItem Header="Copy the command for Codex (ChatGPT)" Command="{Binding CopyCommandCommand}" CommandParameter="codex" IsVisible="{Binding CanUseMcp}" />
+														<MenuItem Header="Copy the command for Claude Code" Command="{Binding CopyCommandCommand}" CommandParameter="claude" IsVisible="{Binding CanUseMcp}" />
+														<MenuItem Header="Copy the command for GitHub Copilot CLI" Command="{Binding CopyCommandCommand}" CommandParameter="copilot" IsVisible="{Binding CanUseMcp}" />
+														<MenuItem Header="Copy the command for Google Antigravity" Command="{Binding CopyCommandCommand}" CommandParameter="agy" IsVisible="{Binding CanUseMcp}" />
+														<MenuItem Header="Copy the MCP configuration (Claude Desktop, Cursor, LM Studio, …)" Command="{Binding CopyConfigCommand}" IsVisible="{Binding CanUseMcp}" />
+														<MenuItem Header="Copy a webhook address with this key" Command="{Binding CopyWebhookCommand}" />
+													</MenuFlyout>
+												</Button.Flyout>
+											</Button>
+											<Button Content="New key" Command="{Binding NewKeyCommand}" ToolTip.Tip="The old key stops working at once" Margin="0,0,8,0" />
+											<Button Content="Remove…" Command="{Binding AskRemoveCommand}" />
+										</WrapPanel>
+										<StackPanel IsVisible="{Binding IsConfirmingRemove}" Orientation="Horizontal" Spacing="8">
+											<TextBlock Text="It loses access at once. Remove it?" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+											<Button Content="Remove" Classes="accent" Command="{Binding RemoveCommand}" />
+											<Button Content="Keep" Command="{Binding KeepCommand}" />
+										</StackPanel>
+									</StackPanel>
+								</Border>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+					<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+						<TextBox Text="{Binding NewName}" PlaceholderText="Name of the app, e.g. Cursor or Home Assistant" MaxLength="60" AutomationProperties.Name="Name of the app to add" />
+						<ComboBox Grid.Column="1" ItemsSource="{Binding AccessOptions}" SelectedItem="{Binding NewAccess}" MinWidth="230" AutomationProperties.Name="What the app may do" />
+						<Button Grid.Column="2" Content="Add and make a key" Classes="accent" Command="{Binding AddCommand}" />
+					</Grid>
+					<TextBlock Classes="hint" Margin="0" Text="An app that may change keys can put any action on a key, also one that starts a program. An assistant that sets up your deck needs that." />
+					<Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="10">
+						<TextBlock Text="Address" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+						<SelectableTextBlock Grid.Column="1" Text="{Binding Address}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
+						<Button Grid.Column="2" Content="Copy address" Command="{Binding CopyAddressCommand}" />
+					</Grid>
+					<Grid ColumnDefinitions="110,*" ColumnSpacing="10">
+						<TextBlock Text="Port" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+						<TextBox Grid.Column="1" Text="{Binding Port, UpdateSourceTrigger=LostFocus}" Width="90" HorizontalAlignment="Left" AutomationProperties.Name="Port of the local API" />
+					</Grid>
+					<CheckBox Content="Take webhooks from other devices on my network" IsChecked="{Binding WebhooksOnNetwork}" />
+					<TextBlock Classes="hint" Text="For a phone or a smart home hub, with the key of an app that may only call webhooks. Everything else stays on this computer." />
+				</StackPanel>
+				<TextBlock Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
 			</StackPanel>
 		</Border>
 

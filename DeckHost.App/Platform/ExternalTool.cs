@@ -66,6 +66,66 @@ internal static class ExternalTool
         return output.Result;
     }
 
+    /// <summary>
+    /// Starts a tool that keeps running and prints a line whenever something changes, and hands each line
+    /// to <paramref name="onLine"/> (in order, on a background thread). Disposing ends the tool; null when it didn't start.
+    /// </summary>
+    public static IDisposable? Follow(string fileName, IEnumerable<string> arguments, Action<string> onLine)
+    {
+        var startInfo = new ProcessStartInfo(fileName)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        foreach (var argument in arguments)
+        {
+            startInfo.ArgumentList.Add(argument);
+        }
+
+        try
+        {
+            var process = Process.Start(startInfo);
+            if (process is null)
+            {
+                return null;
+            }
+
+            process.OutputDataReceived += (_, e) =>
+            {
+                if (e.Data is { Length: > 0 } line)
+                {
+                    onLine(line);
+                }
+            };
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+            return new FollowedTool(process);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
+    }
+
+    private sealed class FollowedTool(Process process) : IDisposable
+    {
+        public void Dispose()
+        {
+            try
+            {
+                process.Kill();
+            }
+            catch (InvalidOperationException)
+            {
+                // It ended by itself.
+            }
+
+            process.Dispose();
+        }
+    }
+
     /// <summary>Like <see cref="Run"/>, but returns null instead of throwing (for readings).</summary>
     public static string? TryRun(string fileName, IEnumerable<string> arguments, TimeSpan? timeout = null)
     {

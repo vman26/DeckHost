@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using DeckHost.App.Mcp;
+using DeckHost.App.SystemPlugins;
+using DeckHost.Contracts.Models;
+using DeckHost.Core.Api;
+using ModelContextProtocol.Protocol;
+
+namespace DeckHost.App.Assistant;
+
+/// <summary>What the user is asked before the assistant goes on.</summary>
+/// <param name="Text">The question.</param>
+/// <param name="Details">What exactly would run; empty when the question says it all.</param>
+internal sealed record AssistantQuestion(string Text, string Details = "");
+
+/// <summary>
+/// Decides which tool calls need the user's yes. Changes to controls don't: they show at once and can be taken back.
+/// Asked first are the things that can't (pressing a control, setting a variable) and putting on something that runs a
+/// program, opens a file or address, types, or starts by itself, since text the model read could have asked for it.
+/// </summary>
+internal sealed class AssistantGate(IDeckApi api, Func<string, string, string> controlName)
+{
+    private static readonly HashSet<string> ActsOutside = new(
+        new[] { "system.command", "system.launch", "system.open", "system.http", "system.hotkey", "system.type-text" }.Select(static id => $"{SystemPluginSet.SystemControlsPluginId}:{id}"),
+        StringComparer.OrdinalIgnoreCase);
+
+    public async Task<AssistantQuestion?> QuestionForAsync(string tool, IReadOnlyDictionary<string, JsonElement> input)
+    {
+        switch (tool)
+        {
+            case "press_control":
+                return new AssistantQuestion($"Use {Text(input, "control")} on the device for real? ({Text(input, "input") ?? ApiInputs.Press}{(Text(input, "times") is { } times and not "1" ? $", {times} times" : string.Empty)})");
+            case "set_variable":
+                return new AssistantQuestion($"Set the variable {Text(input, "name")}? Workflows that wait for it start.", Text(input, "value") ?? string.Empty);
+            case "set_control":
+                return await QuestionForControlAsync(input);
+            default:
+                return null;
+        }
+    }
+
+    private async Task<AssistantQuestion?> QuestionForControlAsync(IReadOnlyDictionary<string, JsonElement> input)
+    {
+        var layout = Text(input, "layout") ?? string.Empty;
+        var control = Text(input, "control") ?? string.Empty;
+        var details = new List<string>();
+        var action = Text(input, "action");
+        if (action is null && HasValue(input, "settings"))
+        {
+            // Only settings: they go to the action the control has.
+            action = await ActionOnAsync(layout, control);
+        }
+
+        if (action is not null && ActsOutside.Contains(action.Trim()))
+        {
+            details.Add(Describe(action, input.GetValueOrDefault("settings")));
+        }
+
+        if (HasValue(input, "workflow") && input["workflow"] is { ValueKind: JsonValueKind.Object } workflow &&
+            Property(workflow, "nodes") is { ValueKind: JsonValueKind.Array } nodes)
+        {
+            foreach (var node in nodes.EnumerateArray().Where(static node => node.ValueKind == JsonValueKind.Object))
+            {
+                if (Property(node, "action") is { ValueKind: JsonValueKind.String } reference && ActsOutside.Contains(reference.GetString()!.Trim()))
+                {
+                    details.Add(Describe(reference.GetString()!, Property(node, "actionSettings")));
+                }
+
+                if (Property(node, "kind") is { ValueKind: JsonValueKind.String } kind && kind.GetString() == WorkflowNodeKinds.Trigger &&
+                    Property(node, "settings") is { ValueKind: JsonValueKind.Object } settings &&
+                    Property(settings, WorkflowKeys.On) is { ValueKind: JsonValueKind.String } on && WorkflowTriggers.IsEvent(on.GetString()!))
+                {
+                    details.Add($"Starts by itself: {WorkflowTriggers.Describe(on.GetString()!)}");
+                }
+            }
+        }
+
+        return details.Count == 0 ? null : new AssistantQuestion($"Put this on {controlName(layout, control)}?", string.Join(Environment.NewLine, details));
+    }
+
+    private async Task<string?> ActionOnAsync(string layout, string control)
+    {
+        var answer = await api.CallAsync(System.Net.Http.HttpMethod.Get, $"layouts/{Uri.EscapeDataString(layout)}");
+        if (answer.IsError == true || answer.Content.FirstOrDefault() is not TextContentBlock { Text: var text })
+        {
+            return null;
+        }
+
+        return JsonSerializer.Deserialize<ApiLayout>(text, JsonSerializerOptions.Web)?.Controls?
+            .FirstOrDefault(assignment => string.Equals(assignment.Control, control, StringComparison.OrdinalIgnoreCase))?.Action;
+    }
+
+    private static string Describe(string action, JsonElement? settings)
+    {
+        var name = action[(action.LastIndexOf('.') + 1)..];
+        var values = settings is { ValueKind: JsonValueKind.Object } given
+            ? given.EnumerateObject().Select(static setting => $"{setting.Name}: {ApiTextConverter.TextOf(setting.Value)}")
+            : [];
+        return $"{name switch
+        {
+            "command" => "Runs a program",
+            "launch" => "Starts an app",
+            "open" => "Opens a file or address",
+            "http" => "Sends a web request",
+            "hotkey" => "Presses a key combination",
+            _ => "Types text",
+        }} ({string.Join(", ", values)})";
+    }
+
+    private static bool HasValue(IReadOnlyDictionary<string, JsonElement> input, string name) =>
+        input.TryGetValue(name, out var value) && value.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined);
+
+    private static string? Text(IReadOnlyDictionary<string, JsonElement> input, string name) => HasValue(input, name) ? ApiTextConverter.TextOf(input[name]) : null;
+
+    /// <summary>A property by name, in any casing: that is how the tools read it.</summary>
+    private static JsonElement? Property(JsonElement element, string name)
+    {
+        foreach (var property in element.EnumerateObject())
+        {
+            if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return property.Value;
+            }
+        }
+
+        return null;
+    }
+}

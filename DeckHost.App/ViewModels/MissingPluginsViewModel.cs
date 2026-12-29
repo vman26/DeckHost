@@ -13,6 +13,36 @@ using System.Threading.Tasks;
 
 namespace DeckHost.App.ViewModels;
 
+/// <summary>Whether DeckHost can install a missing plugin, and if not, why.</summary>
+public enum MissingPluginState
+{
+    /// <summary>The store is being read.</summary>
+    Checking,
+
+    /// <summary>The store has a download that may run here.</summary>
+    Installable,
+
+    Installed,
+
+    /// <summary>Paid: the user buys it and installs the file.</summary>
+    Paid,
+
+    /// <summary>Made for other systems only.</summary>
+    OtherSystem,
+
+    /// <summary>The store lists it, but without a file to download.</summary>
+    NoDownload,
+
+    /// <summary>The whole store was read and doesn't list it.</summary>
+    NotInStore,
+
+    /// <summary>The store, or a part of it, couldn't be read.</summary>
+    Unchecked,
+
+    /// <summary>The store has it, but this run installs no plugins (safe mode).</summary>
+    InstallsOff,
+}
+
 /// <summary>
 /// After a Stream Deck profile import: the plugins it uses that aren't installed, each with its store entry (by plugin
 /// UUID, which is the Elgato archive's and OpenAction's id) and an Install button, or "Not in the store" with a search
@@ -29,6 +59,8 @@ public partial class MissingPluginsViewModel : ViewModelBase
     private string _storeStatus = string.Empty;
     private bool _isLoadingStore;
     private int _generation;
+    private bool _isInstallingAll;
+    private string _installSummary = string.Empty;
 
     /// <param name="catalog">Where plugins are installed; null lists the plugins without installing (tests, previews).</param>
     /// <param name="loadStore">Reads the store catalogs; DeckHost's store sources when null.</param>
@@ -50,6 +82,153 @@ public partial class MissingPluginsViewModel : ViewModelBase
     public string Title => Items.Count == 1
         ? T("This profile uses 1 plugin you don't have")
         : T($"This profile uses {Items.Count} plugins you don't have");
+
+    /// <summary>"DeckHost can install 2 of these 4. 1 is paid, 1 isn't in the store."; empty while the store is read.</summary>
+    public string Summary
+    {
+        get
+        {
+            if (Items.Count == 0 || Items.Any(static item => item.State == MissingPluginState.Checking))
+            {
+                return string.Empty;
+            }
+
+            var installed = Count(MissingPluginState.Installed);
+            var installable = Count(MissingPluginState.Installable);
+            var open = Items.Count - installed;
+            if (open == 0)
+            {
+                return Items.Count == 1 ? "It's installed." : $"All {Items.Count} are installed.";
+            }
+
+            string[] others =
+            [
+                .. Part(MissingPluginState.Paid, "is paid", "are paid"),
+                .. Part(MissingPluginState.OtherSystem, $"doesn't run on {ThisSystem}", $"don't run on {ThisSystem}"),
+                .. Part(MissingPluginState.NoDownload, "has no download", "have no download"),
+                .. Part(MissingPluginState.NotInStore, "isn't in the store", "aren't in the store"),
+                .. Part(MissingPluginState.Unchecked, "couldn't be checked", "couldn't be checked"),
+                .. Part(MissingPluginState.InstallsOff, "can't be installed in safe mode", "can't be installed in safe mode"),
+            ];
+            return (installed > 0 ? $"{installed} installed. " : string.Empty)
+                + (installable == 0 ? "DeckHost can't install " + (open == 1 ? installed > 0 ? "the other one" : "this one" : installed > 0 ? "any of the others" : "any of these")
+                    : installable == open ? open == 1 ? "DeckHost can install the plugin" : $"DeckHost can install all {open}"
+                    : $"DeckHost can install {installable} of {(installed > 0 ? "the other" : "these")} {open}")
+                + (others.Length > 0 ? $": {string.Join(", ", others)}." : ".");
+
+            int Count(MissingPluginState state) => Items.Count(item => item.State == state);
+
+            IEnumerable<string> Part(MissingPluginState state, string one, string many) =>
+                Count(state) is var count and > 0 ? [$"{count} {(count == 1 ? one : many)}"] : [];
+        }
+    }
+
+    public bool HasSummary => Summary.Length > 0;
+
+    internal static string ThisSystem => PluginPlatforms.DisplayName(PluginPlatforms.Current);
+
+    /// <summary>What <b>Install all</b> did, or is doing.</summary>
+    public string InstallSummary
+    {
+        get => _installSummary;
+        private set
+        {
+            if (SetProperty(ref _installSummary, value))
+            {
+                OnPropertyChanged(nameof(HasInstallSummary));
+            }
+        }
+    }
+
+    public bool HasInstallSummary => InstallSummary.Length > 0;
+
+    private int InstallableCount => Items.Count(static item => item.State == MissingPluginState.Installable);
+
+    /// <summary>With one plugin its own Install button is enough.</summary>
+    public bool ShowInstallAll => _isInstallingAll || InstallableCount > 1;
+
+    /// <summary>Says how many it installs when that isn't the whole list.</summary>
+    public string InstallAllLabel => InstallableCount == Items.Count ? "Install all" : $"Install all {InstallableCount} available";
+
+    private bool CanInstallAll() => !_isInstallingAll && InstallableCount > 0 && !Items.Any(static item => item.IsInstalling);
+
+    /// <summary>Installs every plugin DeckHost can install, one after the other; one that fails doesn't stop the rest.</summary>
+    [RelayCommand(CanExecute = nameof(CanInstallAll))]
+    private async Task InstallAllAsync()
+    {
+        var generation = _generation;
+        var items = Items.Where(static item => item.State == MissingPluginState.Installable).ToList();
+        var failed = new List<string>();
+        _isInstallingAll = true;
+        OnItemsChanged();
+        try
+        {
+            for (var index = 0; index < items.Count && generation == _generation; index++)
+            {
+                // An earlier download may have brought this one along (the same plugin under another id).
+                if (items[index].State != MissingPluginState.Installable)
+                {
+                    continue;
+                }
+
+                InstallSummary = $"Installing {index + 1} of {items.Count}: {items[index].Name}…";
+                if (!await InstallAsync(items[index]))
+                {
+                    failed.Add(items[index].Name);
+                }
+            }
+        }
+        finally
+        {
+            _isInstallingAll = false;
+            if (generation == _generation)
+            {
+                InstallSummary = failed.Count == 0 ? string.Empty : $"These need another look, the reason is below: {string.Join(", ", failed)}.";
+            }
+
+            OnItemsChanged();
+        }
+    }
+
+    /// <summary>A plugin's state changed: what the list says as a whole follows.</summary>
+    internal void OnItemsChanged()
+    {
+        OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(HasSummary));
+        OnPropertyChanged(nameof(ShowInstallAll));
+        OnPropertyChanged(nameof(InstallAllLabel));
+        InstallAllCommand.NotifyCanExecuteChanged();
+        foreach (var item in Items)
+        {
+            item.InstallCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    /// <summary>While Install all runs, the single Install buttons wait.</summary>
+    internal bool IsInstallingAll => _isInstallingAll;
+
+    /// <summary>The ones DeckHost can install first, each group under its heading.</summary>
+    private void GroupItems()
+    {
+        MissingPluginItemViewModel[] ordered = [.. Items.OrderBy(static item => item.State is MissingPluginState.Installable or MissingPluginState.Installed ? 0 : 1)];
+        for (var index = 0; index < ordered.Length; index++)
+        {
+            Items.Move(Items.IndexOf(ordered[index]), index);
+        }
+
+        string? previous = null;
+        foreach (var item in Items)
+        {
+            var heading = item.State switch
+            {
+                MissingPluginState.Installable or MissingPluginState.Installed => "DeckHost can install",
+                MissingPluginState.Unchecked => "Not checked yet",
+                _ => "DeckHost can't install",
+            };
+            item.Heading = heading == previous || Items.Count == 1 ? string.Empty : heading;
+            previous = heading;
+        }
+    }
 
     /// <summary>Loading the store, or why it couldn't be read.</summary>
     public string StoreStatus
@@ -94,6 +273,8 @@ public partial class MissingPluginsViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasItems));
         OnPropertyChanged(nameof(Title));
         StoreStatus = string.Empty;
+        InstallSummary = string.Empty;
+        OnItemsChanged();
         return Items.Count > 0 ? LookUpAsync() : Task.CompletedTask;
     }
 
@@ -103,8 +284,10 @@ public partial class MissingPluginsViewModel : ViewModelBase
         _generation++;
         Items.Clear();
         StoreStatus = string.Empty;
+        InstallSummary = string.Empty;
         OnPropertyChanged(nameof(HasItems));
         OnPropertyChanged(nameof(Title));
+        OnItemsChanged();
     }
 
     private bool CanRetry() => !IsLoadingStore;
@@ -127,17 +310,27 @@ public partial class MissingPluginsViewModel : ViewModelBase
 
             foreach (var item in Items)
             {
-                item.SetStoreEntry(FindInStore(item.Plugin, entries));
+                item.SetStoreEntry(FindInStore(item.Plugin, entries), wholeStoreRead: errors.Count == 0);
             }
 
-            StoreStatus = entries.Count == 0 && errors.Count > 0
-                ? T($"The plugin store couldn't be reached ({errors[0]}). Try again when you're online.")
+            GroupItems();
+            OnItemsChanged();
+            StoreStatus = errors.Count == 0 ? string.Empty
+                : entries.Count == 0 ? T($"The plugin store couldn't be reached ({errors[0]}). Try again when you're online.")
+                : Items.Any(static item => item.State == MissingPluginState.Unchecked) ? T($"A part of the plugin store couldn't be reached ({errors[0]}).")
                 : string.Empty;
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException)
         {
             if (generation == _generation)
             {
+                foreach (var item in Items)
+                {
+                    item.SetStoreEntry(item.Entry, wholeStoreRead: false);
+                }
+
+                GroupItems();
+                OnItemsChanged();
                 StoreStatus = T($"The plugin store couldn't be reached ({ex.Message}). Try again when you're online.");
             }
         }
@@ -161,14 +354,16 @@ public partial class MissingPluginsViewModel : ViewModelBase
             .ThenByDescending(static entry => entry.DownloadUrl is not null)
             .FirstOrDefault();
 
-    internal async Task InstallAsync(MissingPluginItemViewModel item)
+    /// <summary>Downloads and installs one plugin; false when it failed or can't run (the item says why).</summary>
+    internal async Task<bool> InstallAsync(MissingPluginItemViewModel item)
     {
         if (item.Entry is not { } entry || _catalog is null)
         {
-            return;
+            return false;
         }
 
         item.IsInstalling = true;
+        OnItemsChanged();
         item.Progress = T("Downloading…");
         string? package = null;
         try
@@ -177,17 +372,25 @@ public partial class MissingPluginsViewModel : ViewModelBase
             package = await Task.Run(() => _download(entry, progress));
             item.Progress = T("Installing…");
             var installed = await Task.Run(() => _catalog.Install(package, entry.Id, null, entry.Source));
-            item.MarkInstalled(installed.Error is null
-                ? T("Installed. Its actions are in the action list now; set the keys up again.")
-                : T($"Installed, but it can't run: {installed.Error}"));
+            var message = installed.Error is null
+                ? T("Installed. Its keys work again by themselves; you may have to sign in to its account.")
+                : T($"Installed, but it can't run: {installed.Error}");
+            foreach (var same in Items.Where(other => other.Entry?.Id.Equals(entry.Id, StringComparison.OrdinalIgnoreCase) == true).Append(item).Distinct().ToList())
+            {
+                same.MarkInstalled(message);
+            }
+
+            return installed.Error is null;
         }
         catch (Exception ex) when (ex is PluginException or HttpRequestException or IOException or TaskCanceledException or InvalidDataException or InvalidOperationException)
         {
             item.Progress = T($"Could not install: {ex.Message}");
+            return false;
         }
         finally
         {
             item.IsInstalling = false;
+            OnItemsChanged();
             if (package is not null)
             {
                 try
@@ -201,7 +404,8 @@ public partial class MissingPluginsViewModel : ViewModelBase
         }
     }
 
-    internal bool CanInstallPlugins => _catalog is not null;
+    /// <summary>Off without a catalog (tests, previews) and in safe mode.</summary>
+    internal bool CanInstallPlugins => _catalog is { LoadsExtraPlugins: true };
 
     internal static void OpenUrl(string? url)
     {
@@ -228,6 +432,8 @@ public partial class MissingPluginItemViewModel : ViewModelBase
     private readonly MissingPluginsViewModel _owner;
     private StoreEntry? _entry;
     private bool _looked;
+    private bool _wholeStoreRead;
+    private string _heading = string.Empty;
     private bool _isInstalling;
     private bool _isInstalled;
     private string _progress = string.Empty;
@@ -253,10 +459,51 @@ public partial class MissingPluginItemViewModel : ViewModelBase
 
     public bool IsInStore => _entry is not null;
 
-    /// <summary>The store was read and doesn't list it.</summary>
-    public bool IsNotInStore => _looked && _entry is null;
+    public MissingPluginState State =>
+        IsInstalled ? MissingPluginState.Installed
+        : !_looked ? MissingPluginState.Checking
+        : _entry is not { } entry ? _wholeStoreRead ? MissingPluginState.NotInStore : MissingPluginState.Unchecked
+        : RunsElsewhere ? MissingPluginState.OtherSystem
+        : IsPaid ? MissingPluginState.Paid
+        : entry.DownloadUrl is null && entry.RepositoryUrl is null ? MissingPluginState.NoDownload
+        : !_owner.CanInstallPlugins ? MissingPluginState.InstallsOff
+        : MissingPluginState.Installable;
 
-    public string SearchHint => T($"Not in the store. Search the Elgato Marketplace for “{Plugin.Name ?? Plugin.Id}”, then install the file with Plugins → Install plugin…. If that file is locked to Elgato's app, use the author's own download.");
+    /// <summary>Whether DeckHost can install it, and what to do when it can't; empty while the store is read.</summary>
+    public string StatusText => State switch
+    {
+        MissingPluginState.Installable when _entry?.Platforms is null => T($"In the store, which doesn't say whether it runs on {MissingPluginsViewModel.ThisSystem}."),
+        MissingPluginState.Installable => T($"In the store, runs on {MissingPluginsViewModel.ThisSystem}."),
+        MissingPluginState.Paid => _entry?.Price is { Length: > 0 } price ? T($"Paid ({price}): buy it from its maker, then {InstallTheFile}") : T($"Paid: buy it from its maker, then {InstallTheFile}"),
+        MissingPluginState.OtherSystem => T($"Made for {PluginPlatforms.List(_entry!.Platforms!)} only: it doesn't run on this computer."),
+        MissingPluginState.NoDownload => T($"The store lists it without a download. If you get the file from its maker, {InstallTheFile}"),
+        MissingPluginState.NotInStore => T($"Not in the store. Look for “{Plugin.Name ?? Plugin.Id}” on the Elgato Marketplace. If you get a file there, {InstallTheFile}. If that file is locked to Elgato's app, use the author's own download."),
+        MissingPluginState.Unchecked => T("Not checked: the store couldn't be read completely."),
+        MissingPluginState.InstallsOff => T("In the store, but DeckHost is in safe mode and installs no plugins. Restart it normally first."),
+        _ => string.Empty,
+    };
+
+    private static string InstallTheFile => T("install it with Plugins → Install plugin…");
+
+    public bool HasStatusText => StatusText.Length > 0;
+
+    /// <summary>Above the first plugin of a group: what DeckHost can install, or can't.</summary>
+    public string Heading
+    {
+        get => _heading;
+        internal set
+        {
+            if (SetProperty(ref _heading, value))
+            {
+                OnPropertyChanged(nameof(HasHeading));
+            }
+        }
+    }
+
+    public bool HasHeading => Heading.Length > 0;
+
+    /// <summary>Search… looks for it on the Marketplace.</summary>
+    public bool ShowSearch => State is MissingPluginState.NotInStore or MissingPluginState.NoDownload;
 
     /// <summary>A paid plugin: Buy opens its page.</summary>
     public bool IsPaid => _entry is { PurchaseUrl: not null, DownloadUrl: null };
@@ -264,11 +511,9 @@ public partial class MissingPluginItemViewModel : ViewModelBase
     /// <summary>Made for other systems only (when the store knows).</summary>
     public bool RunsElsewhere => PluginPlatforms.RunsOn(_entry?.Platforms, PluginPlatforms.Current) == false;
 
-    public string ElsewhereText => _entry?.Platforms is { } platforms ? T($"Made for {PluginPlatforms.List(platforms)} only") : string.Empty;
+    public bool ShowInstall => State == MissingPluginState.Installable;
 
-    public bool ShowInstall => IsInStore && !IsPaid && !IsInstalled && !RunsElsewhere && _owner.CanInstallPlugins;
-
-    public bool ShowBuy => IsPaid && !IsInstalled;
+    public bool ShowBuy => State == MissingPluginState.Paid;
 
     public bool IsInstalling
     {
@@ -289,8 +534,7 @@ public partial class MissingPluginItemViewModel : ViewModelBase
         {
             if (SetProperty(ref _isInstalled, value))
             {
-                OnPropertyChanged(nameof(ShowInstall));
-                OnPropertyChanged(nameof(ShowBuy));
+                OnPropertyChanged(string.Empty);
             }
         }
     }
@@ -309,8 +553,9 @@ public partial class MissingPluginItemViewModel : ViewModelBase
 
     public bool HasProgress => Progress.Length > 0;
 
-    internal void SetStoreEntry(StoreEntry? entry)
+    internal void SetStoreEntry(StoreEntry? entry, bool wholeStoreRead)
     {
+        _wholeStoreRead = wholeStoreRead;
         _entry = entry;
         _looked = true;
         OnPropertyChanged(string.Empty);
@@ -323,7 +568,7 @@ public partial class MissingPluginItemViewModel : ViewModelBase
         Progress = message;
     }
 
-    private bool CanInstall() => ShowInstall && !IsInstalling;
+    private bool CanInstall() => ShowInstall && !IsInstalling && !_owner.IsInstallingAll;
 
     [RelayCommand(CanExecute = nameof(CanInstall))]
     private Task InstallAsync() => _owner.InstallAsync(this);

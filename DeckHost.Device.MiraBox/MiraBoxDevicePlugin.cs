@@ -18,7 +18,7 @@ namespace DeckHost.Device.MiraBox;
 /// remembered (<c>devices/mirabox-known.json</c>), connected or not, so profiles can be edited offline.
 /// </para>
 /// </summary>
-public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceBackdropOutput, IDeviceLightBatchOutput, IConfigurableDevicePlugin, IDeviceFirmware, IDeviceModelCatalog, IDeviceSettingActions
+public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceBackdropOutput, IDeviceBacklightOutput, IDeviceLightBatchOutput, IConfigurableDevicePlugin, IDeviceFirmware, IDeviceModelCatalog, IDeviceSettingActions
 {
     public const string ForgetActionId = "forget";
 
@@ -80,14 +80,7 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
 
     public string? ApplyDeviceSettings(string deviceId, ActionSettings settings)
     {
-        // Keep the markers of what was already sent to the device.
-        var stored = MiraBoxDeviceSettings.Load(deviceId);
-        foreach (var marker in MiraBoxDeviceSettings.Markers)
-        {
-            settings = settings.With(marker, stored.TryGetValue(marker, out var applied) ? applied : null);
-        }
-
-        MiraBoxDeviceSettings.Save(deviceId, settings);
+        MiraBoxDeviceSettings.SaveKeepingMarkers(deviceId, settings);
 
         if (!TryGetConnectedKey(deviceId, out var deviceKey, out _))
         {
@@ -104,8 +97,8 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
     private List<string> ApplyStoredSettings(string deviceId, string deviceKey)
     {
         var settings = MiraBoxDeviceSettings.Load(deviceId);
-        var (problems, idleScreenWritten) = MiraBoxDeviceSettings.Apply(deviceKey, ModelOf(deviceId), settings, (marker, value) =>
-            MiraBoxDeviceSettings.Save(deviceId, MiraBoxDeviceSettings.Load(deviceId).With(marker, value)));
+        var (problems, idleScreenWritten) = MiraBoxDeviceSettings.Apply(deviceKey, ModelOf(deviceId), settings, BacklightOf(deviceId), (marker, value) =>
+            MiraBoxDeviceSettings.Remember(deviceId, marker, value));
         // Writing the idle screen blanks the keys, and the device configuration resets the LEDs to
         // the device's own lighting: send images and lights again.
         _context?.RequestRedraw(deviceId);
@@ -188,6 +181,9 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
     private readonly List<DeviceSession> _sessions = [new DeviceSession(PrimaryDeviceId, MiraBoxModels.N4Pro)];
     private readonly string _directory;
     private readonly HashSet<string> _reportedUnsupported = new(StringComparer.Ordinal);
+
+    /// <summary>The keys of the devices that were plugged in since the last refresh (under <see cref="_sync"/>).</summary>
+    private readonly HashSet<string> _arrived = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<(string DeviceId, string ControlId), Timer> _longPressTimers = new();
     private IReadOnlyCollection<DeviceDefinition> _devices;
     private IDevicePluginContext? _context;
@@ -371,6 +367,35 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
         return CheckResult(deviceId, MiraBoxNative.SetTemporaryBackground(deviceKey, pixels, BackdropSize, BackdropSize), out error);
     }
 
+    /// <summary>The key brightness scaled down (<see cref="MiraBoxDeviceSettings.ApplyBacklight"/>).</summary>
+    public bool TrySetBacklight(string deviceId, int percent, out string? error)
+    {
+        lock (_sync)
+        {
+            if (FindSession(deviceId) is { } session)
+            {
+                session.Backlight = percent;
+            }
+        }
+
+        if (!TryGetConnectedKey(deviceId, out var deviceKey, out error))
+        {
+            return false;
+        }
+
+        var result = MiraBoxDeviceSettings.ApplyBacklight(deviceKey, MiraBoxDeviceSettings.Load(deviceId), percent, (marker, value) =>
+            MiraBoxDeviceSettings.Remember(deviceId, marker, value));
+        return CheckResult(deviceId, result, out error);
+    }
+
+    private int BacklightOf(string deviceId)
+    {
+        lock (_sync)
+        {
+            return FindSession(deviceId)?.Backlight ?? 100;
+        }
+    }
+
     public void Clear(string deviceId)
     {
         if (!TryGetConnectedKey(deviceId, out var deviceKey, out _))
@@ -446,6 +471,12 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
 
         if (eventType == MiraBoxEventType.DevicesChanged)
         {
+            lock (_sync)
+            {
+                // Sent for a device that was just plugged in, possibly one whose unplugging nobody noticed.
+                _arrived.Add(deviceKey);
+            }
+
             QueueRefresh();
             return;
         }
@@ -589,7 +620,8 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
         lock (_sync)
         {
             var before = _sessions.Count;
-            changed = AssignSessions(connected, statusChanges);
+            changed = AssignSessions(connected, _arrived, statusChanges);
+            _arrived.Clear();
             added = _sessions.Count != before;
             if (changed)
             {
@@ -618,8 +650,12 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
         }
     }
 
-    /// <summary>Matches connected devices to sessions (by device key, then serial, then a free slot).</summary>
-    private bool AssignSessions(IReadOnlyList<MiraBoxDeviceInfo> connected, List<(string, string, string)> statusChanges)
+    /// <summary>
+    /// Matches connected devices to sessions (by device key, then serial, then a free slot). A device that
+    /// <paramref name="arrived"/> counts as newly connected even when it looks the same as before: after the
+    /// computer slept it comes back under the same key, without its images, lights and settings.
+    /// </summary>
+    internal bool AssignSessions(IReadOnlyList<MiraBoxDeviceInfo> connected, IReadOnlySet<string> arrived, List<(string DeviceId, string State, string Message)> statusChanges)
     {
         var changed = false;
         var matched = new HashSet<DeviceSession>();
@@ -639,7 +675,7 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
             }
 
             matched.Add(session);
-            if (session.DeviceKey == info.DeviceKey && session.Info == info)
+            if (session.DeviceKey == info.DeviceKey && session.Info == info && !arrived.Contains(info.DeviceKey))
             {
                 continue;
             }
@@ -805,6 +841,9 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
 
         /// <summary>The LEDs are off through brightness 0 (see <see cref="TrySetLights"/>).</summary>
         public bool LedsDimmed { get; set; }
+
+        /// <summary>The share of the key brightness the host asked for (<see cref="TrySetBacklight"/>).</summary>
+        public int Backlight { get; set; } = 100;
 
         public bool StatusReported { get; set; }
     }

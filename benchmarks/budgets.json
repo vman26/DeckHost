@@ -1,7 +1,8 @@
 {
   // The most DeckHost may take, per run of benchmarks/DeckHost.Benchmark (docs/performance.md).
   // "default" applies everywhere; "windows", "linux" and "macos" override single limits.
-  // CPU is % of one core, memory the working set in MB of every DeckHost process together.
+  // CPU is % of one core, memory in MB of every DeckHost process together
+  // (the working set; on macOS the physical footprint, see docs/performance.md).
   // A pull request fails when a number goes over its limit; raising one is a reviewed change here.
   //
   // Set from the CI runs of the pull request that made DeckHost idle-light (vman26/DeckHost#10),

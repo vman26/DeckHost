@@ -12,6 +12,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Added
 
+- Work on several controls at once: select them with Ctrl+click, Shift+click, a rectangle or Ctrl+A, then drag, cut, copy, paste or delete them together,
+  or give them the same text style, background and picture fit in one go. Copy one control and select several to paste it on all of them. Each is one undo step.
 - DeckHost now speaks Dutch, German and French besides English. It follows your system's language; choose another under
   DeckHost settings → Look → **Language**.
 - Anyone can add a language or improve one without building DeckHost: a language is one file you edit and try in your own
@@ -22,11 +24,52 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   Tap an app to pick it, and the keys next to it become volume down, mute and up; an **App Volume** knob can follow the picked app too.
   Hold a key to hide its app, or set one app to always keep its key. With more apps than keys, the last key shows the next ones.
   On a knob, turn and press change the app directly. DeckHost settings → **Sound apps** has the options and the hidden apps.
+- Importing a Stream Deck profile shows a preview first: each page and folder on your device, and a list of the keys that
+  aren't ready yet with the reason. Nothing is added until you click **Import**.
+- Steps of a Multi Action that run a Stream Deck plugin have a **Plugin settings…** button, so you can set up each step's plugin
+  in DeckHost. The same action twice in a Multi Action has its own settings each time.
+- **Install all** on the list of plugins an imported profile is missing. The list now says which ones DeckHost can install and which
+  it can't, with the reason: paid, made for another system, not in the store, or the store couldn't be read.
+- Hotkeys can use the punctuation keys: semicolon, slash, backquote, quote, backslash and the square brackets.
+- Your device can dim and then turn off when you don't use it: DeckHost settings → **When you don't use the device**, each from
+  1 minute to 1 hour (both off by default). A dimmed device works as usual; on one that is off, the first press only wakes it.
+- **When the PC locks**: the lock background has its own brightness.
+- Stream Deck dial actions show their full Stream Deck + layout on the touch zone above the knob: icons, pictures, one or two bars,
+  gradients and layouts the plugin made itself, instead of only a title, a value and a bar. When the zone has its own action, the
+  knob's line below it now has the icon and the bar too.
+- **AI Sessions**, a new plugin: see on your keys what Claude Code, Codex, GitHub Copilot CLI, Cursor and Google Antigravity are doing,
+  and allow or deny what Claude Code and Codex ask for. See [AI sessions](https://vman26.github.io/DeckHost/ai-sessions/).
+- **Workflows start on more things:** a hotkey on your keyboard, a webhook from another program, or a device being plugged in or
+  unplugged. They work whichever profile is shown, or only while their own is. Hotkeys work on Windows, macOS and Linux with X11.
+- **Local API:** scripts and other apps on your computer can press keys, switch profiles, set variables and, if you allow it, change
+  what keys do. It is off until you turn it on in DeckHost settings → **Local API and AI**. There you add each app, choose what it may do,
+  see when it last used DeckHost, and remove it again; every app has its own key.
+- **AI control:** connect ChatGPT's Codex, Claude, GitHub Copilot, Cursor or another assistant that supports MCP and ask it to set up a page, build a workflow or explain what
+  a key does. The settings page has the text to paste. It can only change keys if you allow that app to, and Ctrl+Z takes changes back.
+- **Ask DeckHost:** click the chat button at the top right and say what you want on your keys, pages and workflows. You see each change
+  as it is made and can take all of them back with one click. It asks you first before it presses a key or adds something that runs a program.
+  You choose which AI answers: Claude, DeepSeek, Gemini, Grok, Mistral, OpenAI, OpenRouter or another service with your own
+  API key, or a model on your computer (Ollama, LM Studio). With a ChatGPT, Claude, GitHub Copilot or Google AI plan, one
+  click connects that company's own app to DeckHost and opens it, so you can ask there.
 
 ### Changed
 
 - Installing a Stream Deck plugin that the Elgato Marketplace locked with copy protection (DRM) now says so, and points you to the
   author's own download, instead of only saying that its manifest can't be read.
+- A Stream Deck profile import keeps more of what you set up: the key combinations of hotkeys, the settings of plugins' keys
+  (also of plugins you install later), the steps and waits of Multi Actions (each step with its own plugin settings), the page of Go to Page keys,
+  and the arguments of programs. A step whose plugin isn't installed is kept and skipped until you install the plugin or remove the step.
+- While the PC is locked and the device is turned off, the screen's backlight goes off too, not only the picture.
+- DeckHost notices that you lock the PC, wake it up or switch to another app from the system's own events instead of checking
+  every second or half second: it reacts sooner and does less while you don't use it.
+- Workflows on a timer start on time instead of up to a second late.
+
+### Fixed
+
+- After the PC wakes from sleep, every device gets its keys, background and lights again, also when its USB connection only comes
+  back a moment later. Keys could stay blank or show an old picture.
+- An Elgato Stream Deck or USB device that briefly lost its connection works again by itself instead of only after plugging it in again.
+- Undo after removing a Folder key brings its folder back with everything in it; before, the key came back without its folder.
 
 ## [0.1.1] - 2026-12-29
 

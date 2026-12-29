@@ -37,6 +37,13 @@ internal static class HotkeyRecorder
         [Key.OemMinus] = "Minus",
         [Key.OemComma] = "Comma",
         [Key.OemPeriod] = "Period",
+        [Key.OemSemicolon] = "Semicolon",
+        [Key.OemQuestion] = "Slash",
+        [Key.OemTilde] = "Backquote",
+        [Key.OemOpenBrackets] = "LeftBracket",
+        [Key.OemPipe] = "Backslash",
+        [Key.OemCloseBrackets] = "RightBracket",
+        [Key.OemQuotes] = "Quote",
     };
 
     public static bool IsModifier(Key key) => key is

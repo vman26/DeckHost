@@ -118,7 +118,7 @@ public sealed class SkiaDrawingResources : IDisposable
         return font;
     }
 
-    private readonly Dictionary<(string Family, bool Bold, bool Italic, float Size), SKFont> _styledFonts = [];
+    private readonly Dictionary<(string Family, int Weight, bool Italic, float Size), SKFont> _styledFonts = [];
 
     /// <summary>Horizontal skew that stands in for italic when a font has no italic face (Skia's own fake-italic slant).</summary>
     private const float SyntheticItalicSkew = -0.25f;
@@ -127,28 +127,32 @@ public sealed class SkiaDrawingResources : IDisposable
     /// A font for a family/weight/slant; falls back to the default typeface when the family isn't
     /// installed. Bold and italic always show: a font without such a face is emboldened or slanted.
     /// </summary>
-    public SKFont GetFont(float size, string? family, bool bold, bool italic)
+    public SKFont GetFont(float size, string? family, bool bold, bool italic) =>
+        GetFont(size, family, bold ? (int)SKFontStyleWeight.Bold : (int)SKFontStyleWeight.Normal, italic);
+
+    /// <summary><see cref="GetFont(float, string?, bool, bool)"/> with a weight from 100 (thin) to 1000; 400 is regular, 700 bold.</summary>
+    public SKFont GetFont(float size, string? family, int weight, bool italic)
     {
-        if (string.IsNullOrWhiteSpace(family) && !bold && !italic)
+        if (string.IsNullOrWhiteSpace(family) && weight == (int)SKFontStyleWeight.Normal && !italic)
         {
             return GetFont(size);
         }
 
         size = MathF.Round(size * 2f) / 2f;
-        var key = (family ?? string.Empty, bold, italic, size);
+        var key = (family ?? string.Empty, weight, italic, size);
         if (!_styledFonts.TryGetValue(key, out var font))
         {
             // Look the default font up by its name: without a family name, Windows' font manager
             // finds no styled face at all and the request silently ends up upright and regular.
             var typeface = SKTypeface.FromFamilyName(
                 string.IsNullOrWhiteSpace(family) ? SKTypeface.Default.FamilyName : family.Trim(),
-                bold ? SKFontStyleWeight.Bold : SKFontStyleWeight.Normal,
-                SKFontStyleWidth.Normal,
+                weight,
+                (int)SKFontStyleWidth.Normal,
                 italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright) ?? SKTypeface.Default;
             font = new SKFont(typeface, size)
             {
                 Subpixel = true,
-                Embolden = bold && !typeface.IsBold,
+                Embolden = weight >= (int)SKFontStyleWeight.SemiBold && !typeface.IsBold,
                 SkewX = italic && !typeface.IsItalic ? SyntheticItalicSkew : 0f,
             };
             _styledFonts[key] = font;

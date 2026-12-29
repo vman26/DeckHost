@@ -2448,6 +2448,9 @@ product and are kept as it grows.
 - **Lock screen:** while the computer is locked, every device turns dark (the default), shows a lock
   background (color, image, layers) or stays on; input is ignored unless it stays on
   (`IDeviceHostService.SetLockScreen`, `Platform/SessionWatcher`).
+- **Dim and sleep when unused:** a device nobody touched for a chosen time (off by default) dims, and
+  later goes dark with its backlight off, each on its own clock; the press that wakes a dark one runs
+  nothing (`IDeviceHostService.SetIdleBehavior`, `IDeviceBacklightOutput`).
 - **Screen backdrop:** devices with one screen behind all keys get the profile's background color
   there.
 - **Firmware API:** device plugins can report firmware and, with the maker's protocol, install it;
@@ -2482,6 +2485,8 @@ product and are kept as it grows.
   right, and swipe.
 - **Key Logic:** press, double press and hold on one key; **Multi Action Switch** for toggles.
 - **Undo and redo** with merged quick edits; **drag a control onto another** to move, swap or copy.
+- **Several controls at once:** select with Ctrl+click, Shift+click, a rectangle or Ctrl+A; move, copy, paste, delete
+  and style them together, each as one undo step.
 - **Welcome tour** and a **debug panel**. The tour follows devices live, explains a missing Linux
   device rule or an app holding the device (`Platform/DeviceSetupHelp`), offers the desktop deck, the
   phone and the simulator without a device, and has three starter layouts with a preview
@@ -2497,7 +2502,8 @@ product and are kept as it grows.
 
 **Profiles**
 
-- **Automatic daily backups** and restore; **Stream Deck profile import** (`.streamDeckProfile`);
+- **Automatic daily backups** and restore; **Stream Deck profile import** (`.streamDeckProfile`) with a
+  preview, hotkeys and the plugins' own settings;
   **copy a profile to another device** with the layout mapped by rows, columns and dial numbers.
 
 **Plugins**
@@ -2512,6 +2518,9 @@ product and are kept as it grows.
 - **Install from GitHub:** a repository's newest release, checked against GitHub's checksum.
 - **Plugin catalog repository:** pull-request based, with checks, an Add a plugin issue form and
   weekly discovery of plugins on GitHub.
+- **AI sessions** (`plugins/DeckHost.Plugin.AiSessions`): the state of Claude Code, Codex, Copilot CLI, Cursor
+  and Antigravity sessions on keys, through the hooks each app documents, and Allow/Deny keys for Claude Code
+  and Codex that only work once the whole request was shown.
 - **Plugin template** (`dotnet new deckhost-plugin`) and the plugin checker
   (`DeckHost --check-plugin`).
 - **Stream Deck plugin images:** their black backgrounds become transparent, so DeckHost's
@@ -2521,6 +2530,12 @@ product and are kept as it grows.
 
 - **Web Deck:** a QR code page for phones, a connect page with a short pairing code and an optional PIN, rate limiting of
   wrong tries, and a new code that disconnects every phone.
+- **Local API** (`/api/v1` on this computer, off by default, with a list of apps that have access, each with its own key and rights): look at devices and layouts, press controls,
+  switch profiles, set variables and, when allowed, change what controls do. Webhooks start workflows.
+- **AI control:** `DeckHost --mcp`, a Model Context Protocol server on top of the local API, so an assistant such as
+  Codex, Claude or Copilot can read and set up the deck.
+- **Ask DeckHost:** a chat panel in the window that uses the same tools, with the AI service
+  the user picks and their own key, or a local model; for a plan without a key it connects that company's own app. Changes can be taken back per answer; what runs programs or can't be undone is asked first.
 
 **Application**
 

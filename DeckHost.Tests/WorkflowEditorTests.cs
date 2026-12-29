@@ -1479,6 +1479,10 @@ public class WorkflowEditorTests
             WorkflowTriggers.AppInFront,
             WorkflowTriggers.VariableChanged,
             WorkflowTriggers.Timer,
+            WorkflowTriggers.Hotkey,
+            WorkflowTriggers.Webhook,
+            WorkflowTriggers.DeviceConnected,
+            WorkflowTriggers.DeviceDisconnected,
         }), "the control's own input, and the events that need no input");
     }
 

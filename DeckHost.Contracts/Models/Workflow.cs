@@ -247,8 +247,30 @@ public static class WorkflowTriggers
     /// <summary>Event: every so many seconds (<see cref="WorkflowKeys.Every"/>) while the profile is shown.</summary>
     public const string Timer = "timer";
 
+    /// <summary>Event: a key combination is pressed on the keyboard, whichever app is in front (<see cref="WorkflowKeys.Hotkey"/>).</summary>
+    public const string Hotkey = "hotkey";
+
+    /// <summary>Event: another program calls the webhook with this name (<see cref="WorkflowKeys.Hook"/>) on DeckHost's local API.</summary>
+    public const string Webhook = "webhook";
+
+    /// <summary>Event: a device is connected (<see cref="WorkflowKeys.Device"/>: part of its name, empty for any).</summary>
+    public const string DeviceConnected = "device-connected";
+
+    /// <summary>Event: a device is disconnected (<see cref="WorkflowKeys.Device"/>).</summary>
+    public const string DeviceDisconnected = "device-disconnected";
+
     /// <summary>Whether a trigger starts without the control being used: something happens instead (a timer, a variable, an app, the profile).</summary>
-    public static bool IsEvent(string trigger) => trigger is ProfileShown or VariableChanged or AppInFront or Timer;
+    public static bool IsEvent(string trigger) =>
+        trigger is ProfileShown or VariableChanged or AppInFront or Timer or DeviceConnected or DeviceDisconnected || IsRequest(trigger);
+
+    /// <summary>
+    /// Whether an event is someone asking for the workflow (a hotkey, a webhook). Like a press, asking again while
+    /// it runs does what the workflow says (<see cref="Models.Workflow.WhileRunning"/>); other events wait for the run to end.
+    /// </summary>
+    public static bool IsRequest(string trigger) => trigger is Hotkey or Webhook;
+
+    /// <summary>Whether a trigger can also start a workflow whose profile isn't shown (<see cref="WorkflowKeys.Active"/>).</summary>
+    public static bool HasActiveSetting(string trigger) => IsRequest(trigger) || trigger is DeviceConnected or DeviceDisconnected;
 
     /// <summary>The triggers a raw input fires at once (tap, double press and hold need timing: the host decides those).</summary>
     public static string? Immediate(Enums.InputCapabilities eventType, int value) => eventType switch
@@ -274,6 +296,10 @@ public static class WorkflowTriggers
         VariableChanged => "A variable changes",
         AppInFront => "An app comes to the front",
         Timer => "A timer is due",
+        Hotkey => "A hotkey is pressed",
+        Webhook => "A webhook is called",
+        DeviceConnected => "A device connects",
+        DeviceDisconnected => "A device disconnects",
         _ => trigger,
     };
 }
@@ -352,6 +378,27 @@ public static class WorkflowKeys
 
     /// <summary>Trigger (timer): the seconds between runs.</summary>
     public const string Every = "every";
+
+    /// <summary>Trigger (hotkey): the key combination, e.g. <c>Ctrl+Alt+M</c>.</summary>
+    public const string Hotkey = "hotkey";
+
+    /// <summary>Trigger (webhook): the name in the webhook's address.</summary>
+    public const string Hook = "hook";
+
+    /// <summary>Trigger (webhook): the variable that gets what was sent along; empty for none.</summary>
+    public const string StoreIn = "store";
+
+    /// <summary>Trigger (device connects or disconnects): part of the device's name; empty for any device.</summary>
+    public const string Device = "device";
+
+    /// <summary>Trigger (hotkey, webhook, device): when it works, <see cref="ActiveAlways"/> (the default) or <see cref="ActiveShown"/>.</summary>
+    public const string Active = "active";
+
+    /// <summary>The trigger works whichever profile, page or folder is shown.</summary>
+    public const string ActiveAlways = "always";
+
+    /// <summary>The trigger works only while the workflow's own profile, page or folder is shown.</summary>
+    public const string ActiveShown = "shown";
 
     /// <summary>The shortest time between a timer trigger's runs, in seconds.</summary>
     public const int MinEverySeconds = 1;

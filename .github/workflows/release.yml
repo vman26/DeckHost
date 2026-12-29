@@ -319,11 +319,11 @@ jobs:
           exclude-azure-developer-cli-credential: true
           exclude-interactive-browser-credential: true
 
-      # The OBS plugin (built by the tests) goes out with each release, for the plugin catalog
-      # (packaging/plugins-repo): its download_url and sha256 point at this file.
+      # DeckHost's installable plugins (built by the tests) go out with each release, for the plugin
+      # catalog (packaging/plugins-repo): their download_url and sha256 point at these files.
       - name: Plugin packages
         if: runner.os == 'Linux'
-        run: cp artifacts/plugins/deckhost.plugin.obs.zip artifacts/release/
+        run: cp artifacts/plugins/deckhost.plugin.obs.zip artifacts/plugins/deckhost.plugin.ai-sessions.zip artifacts/release/
 
       # The plugin API as a NuGet package (DeckHost.Contracts), for plugins built outside this
       # repository and the dotnet new template; attached to the release, pushed to NuGet below.

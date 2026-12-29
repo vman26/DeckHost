@@ -100,7 +100,8 @@ public static class WorkflowFile
         return null;
     }
 
-    private static Workflow? Check(Workflow workflow, out string? error)
+    /// <summary>The workflow, cleaned (links that can't be are left out); null with <paramref name="error"/> when it can't be used.</summary>
+    public static Workflow? Check(Workflow workflow, out string? error)
     {
         error = null;
         if (workflow.Nodes.Count > MaxNodes || workflow.Links.Count > MaxLinks)

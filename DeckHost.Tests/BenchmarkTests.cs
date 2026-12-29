@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using DeckHost.Benchmark;
 
 namespace DeckHost.Tests;
@@ -195,6 +196,42 @@ public sealed class BenchmarkTests
 
         // Assert
         Assert.That(stat, Is.EqualTo((".NET TP (Worker)", ExpectedTicks)));
+    }
+
+    [Test]
+    public void BytesOf_ThisProcess_IsAPlausibleAmount()
+    {
+        // Arrange
+        const long OneMegabyte = 1024 * 1024;
+        const long OneTerabyte = OneMegabyte * 1024 * 1024;
+        using var process = Process.GetCurrentProcess();
+
+        // Act
+        var bytes = ProcessMemory.BytesOf(process);
+
+        // Assert
+        Assert.That(bytes, Is.InRange(OneMegabyte, OneTerabyte));
+    }
+
+    /// <summary>A block this process fills counts, so the footprint is read from the right place in macOS's answer.</summary>
+    [Test]
+    [NonParallelizable]
+    [Platform("MacOsX")]
+    public void BytesOf_AfterFillingABlock_GrowsByAboutItsSize()
+    {
+        // Arrange
+        const int BlockSize = 256 * 1024 * 1024;
+        using var process = Process.GetCurrentProcess();
+        var before = ProcessMemory.BytesOf(process);
+
+        // Act
+        var block = GC.AllocateUninitializedArray<byte>(BlockSize, pinned: true);
+        Random.Shared.NextBytes(block);
+        var after = ProcessMemory.BytesOf(process);
+        GC.KeepAlive(block);
+
+        // Assert
+        Assert.That(after - before, Is.GreaterThan(BlockSize / 2));
     }
 
     private static string RepositoryRoot([System.Runtime.CompilerServices.CallerFilePath] string path = "") =>

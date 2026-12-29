@@ -49,6 +49,19 @@ public interface IDeviceHostService : IAsyncDisposable
     {
     }
 
+    /// <summary>
+    /// When a device nobody uses dims, and when it goes dark (black screen, lights and backlight off), until
+    /// it is used again. The press that wakes a dark device does nothing else; on a dimmed one it works as usual.
+    /// </summary>
+    void SetIdleBehavior(IdleBehavior behavior)
+    {
+    }
+
+    /// <summary>Wakes every device that is dimmed or sleeps (the computer woke up).</summary>
+    void WakeDevices()
+    {
+    }
+
     /// <summary>Per device: inputs, images and lights sent, failures and the last error since start.</summary>
     IReadOnlyList<DeviceStatistics> DeviceStatistics => [];
 
@@ -74,6 +87,14 @@ public interface IDeviceHostService : IAsyncDisposable
     /// <summary>Renders every control of the device again and raises their frames (e.g. when the editor switches to it).</summary>
     void Redraw(string deviceId);
 
+    /// <summary>
+    /// Sends every image, background and light to all devices again, also those that didn't change: a device
+    /// that lost power while the computer slept shows something else than the host thinks.
+    /// </summary>
+    void RedrawDevices()
+    {
+    }
+
     /// <summary>Sets a variable in the host's variable store (e.g. the app in the foreground).</summary>
     void SetVariable(string key, string value)
     {
@@ -84,6 +105,13 @@ public interface IDeviceHostService : IAsyncDisposable
 
     /// <summary>Every variable the app knows: DeckHost's own (<c>system.*</c>) and the ones workflows set, with scope, type and value.</summary>
     IReadOnlyList<State.VariableInfo> Variables() => [];
+
+    /// <summary>One of the <see cref="Variables"/> changed, came or went (on any thread, once per change).</summary>
+    event Action? VariablesChanged
+    {
+        add { }
+        remove { }
+    }
 
     /// <summary>Removes a user variable (<c>vars.*</c>) from the store.</summary>
     void RemoveVariable(string key)
@@ -163,11 +191,47 @@ public interface IDeviceHostService : IAsyncDisposable
     {
     }
 
+    /// <summary>The key combinations that workflows wait for now (<see cref="WorkflowTriggers.Hotkey"/>), as they are written in the trigger nodes.</summary>
+    IReadOnlyList<string> WorkflowHotkeys => [];
+
+    /// <summary>Raised when <see cref="WorkflowHotkeys"/> changed.</summary>
+    event Action? WorkflowHotkeysChanged
+    {
+        add
+        {
+        }
+
+        remove
+        {
+        }
+    }
+
+    /// <summary>A key combination of <see cref="WorkflowHotkeys"/> was pressed: starts the workflows that wait for it.</summary>
+    void FireHotkey(string keys)
+    {
+    }
+
+    /// <summary>
+    /// A webhook was called: starts the workflows that wait for it, with <paramref name="text"/> in the variable their
+    /// trigger names. The result is how many trigger nodes have this name and how many workflows started.
+    /// </summary>
+    Task<(int Listening, int Started)> FireWebhookAsync(string name, string text) => Task.FromResult((0, 0));
+
+    /// <summary>The layout (profile, page or folder) each device shows: layout ids by device id.</summary>
+    Task<IReadOnlyDictionary<string, string>> GetShownLayoutsAsync() =>
+        Task.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string>());
+
+    /// <summary>What a control shows right now; null when it has no picture (or nothing was drawn yet).</summary>
+    Task<ControlFrame?> GetFrameAsync(string deviceId, string controlId) => Task.FromResult<ControlFrame?>(null);
+
     /// <summary>Adds a line to the runtime log (for parts of the app outside the host).</summary>
     void AppendLog(string level, string message);
 
-    /// <summary>Opens the own settings page of the action bound to a control in the active profile.</summary>
-    Task<Uri?> GetActionSettingsPageAsync(string deviceId, string controlId);
+    /// <summary>
+    /// Opens the own settings page of the action bound to a control in the active profile, or of one of its steps
+    /// (<paramref name="step"/>, with the step's settings).
+    /// </summary>
+    Task<Uri?> GetActionSettingsPageAsync(string deviceId, string controlId, ActionReference? step = null);
 
     /// <summary>Replaces the enabled application plugins (after enabling, disabling, installing or uninstalling one).</summary>
     void SetApplicationPlugins(IEnumerable<DeckHost.Contracts.Interfaces.IApplicationPlugin> applicationPlugins);
