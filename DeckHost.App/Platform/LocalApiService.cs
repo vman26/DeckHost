@@ -53,6 +53,9 @@ public sealed class LocalApiService : IAsyncDisposable
     /// <summary>An app used the API (on any thread).</summary>
     public event Action? Used;
 
+    /// <summary>The settings changed, or it started or stopped (on any thread).</summary>
+    public event Action? Changed;
+
     /// <summary>When an app last used the API; null for never.</summary>
     public DateTimeOffset? LastUsed(string appId) => _lastUsed.TryGetValue(appId, out var at) ? at : null;
 
@@ -156,6 +159,8 @@ public sealed class LocalApiService : IAsyncDisposable
         {
             _changing.Release();
         }
+
+        Changed?.Invoke();
     }
 
     public async ValueTask DisposeAsync()

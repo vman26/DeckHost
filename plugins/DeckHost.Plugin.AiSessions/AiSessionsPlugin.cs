@@ -274,6 +274,9 @@ internal sealed class AgentHub : IDisposable
                 "cursor" => "Status only: working and finished.",
                 _ => "Status only: working and finished.",
             },
+            next = app == AgentApp.Codex
+                ? "Next: start Codex again and choose to trust the new hooks. Then ask it something, and look at an AI Session key on your deck."
+                : $"Next: start a new {app.Name} session and ask it something. Then look at an AI Session key on your deck.",
         }),
     }));
 

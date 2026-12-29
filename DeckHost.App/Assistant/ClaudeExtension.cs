@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -12,6 +13,7 @@ namespace DeckHost.App.Assistant;
 /// The desktop extension that connects Claude Desktop to this DeckHost: a zip with a manifest and a server
 /// (github.com/modelcontextprotocol/mcpb). Claude shows it and the user clicks Install. Its server only starts DeckHost's
 /// own (<see cref="Mcp.McpHost"/>), with the Node.js that comes with Claude. The file holds no key, only the app's id.
+/// Nothing in it is compressed: some versions of Claude wait forever on a compressed file (anthropics/claude-code#67865).
 /// </summary>
 internal static class ClaudeExtension
 {
@@ -37,7 +39,7 @@ internal static class ClaudeExtension
         {
             Add(zip, ManifestEntry, Manifest(now));
             Add(zip, ServerEntry, server);
-            using var icon = zip.CreateEntry(IconEntry).Open();
+            using var icon = zip.CreateEntry(IconEntry, CompressionLevel.NoCompression).Open();
             using var picture = AssetLoader.Open(new Uri("avares://DeckHost.App/Assets/deckhost-256.png"));
             picture.CopyTo(icon);
         }
@@ -89,7 +91,7 @@ internal static class ClaudeExtension
 
     private static void Add(ZipArchive zip, string name, string text)
     {
-        using var writer = new StreamWriter(zip.CreateEntry(name).Open());
+        using var writer = new StreamWriter(zip.CreateEntry(name, CompressionLevel.NoCompression).Open());
         writer.Write(text);
     }
 
@@ -103,6 +105,11 @@ internal static class ClaudeExtension
         try
         {
             using var zip = ZipFile.OpenRead(path);
+            if (zip.Entries.Any(static entry => entry.CompressedLength != entry.Length))
+            {
+                return null;
+            }
+
             using var reader = zip.GetEntry(ServerEntry) is { } entry ? new StreamReader(entry.Open()) : null;
             return reader?.ReadToEnd();
         }

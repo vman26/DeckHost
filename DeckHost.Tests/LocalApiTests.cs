@@ -459,6 +459,20 @@ public sealed class LocalApiTests : IAsyncDisposable
         Assert.That(row.ShownKey, Does.Not.Contain(service.Settings.Apps.Single().Key));
     }
 
+    [TestCase(ApiAccess.Use, "/api/v1/devices")]
+    [TestCase(ApiAccess.Webhooks, "/api/v1/webhooks/my-hook?key=")]
+    public async Task SettingsCard_AppAdded_GivesAnExampleForWhatItMayDo(string access, string expected)
+    {
+        // Arrange
+        await using var service = Service();
+
+        // Act
+        var row = await Add(new LocalApiSettingsViewModel(service), "Doorbell", access);
+
+        // Assert
+        Assert.That(row.Example, Does.Contain(expected).And.Contain(service.Settings.Apps.Single().Key));
+    }
+
     [Test]
     public async Task SettingsCard_NameAlreadyInTheList_AddsNothing()
     {
@@ -525,7 +539,7 @@ public sealed class LocalApiTests : IAsyncDisposable
         const string Program = @"C:\Users\me\AppData\Local\DeckHost\current\DeckHost.App.exe";
 
         // Act
-        var server = JsonDocument.Parse(LocalApiSettingsViewModel.McpConfig(Program, _changer.Id)).RootElement.GetProperty("mcpServers").GetProperty("deckhost");
+        var server = JsonDocument.Parse(DeckHost.App.Assistant.McpServersFile.Example(Program, _changer.Id)).RootElement.GetProperty("mcpServers").GetProperty("deckhost");
 
         // Assert
         Assert.That(server.GetProperty("command").GetString(), Is.EqualTo(Program));

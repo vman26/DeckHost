@@ -28,7 +28,6 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
     private readonly LocalApi _api;
     private readonly string _path;
     private readonly HttpMessageHandler? _handler;
-    private readonly AiAppConnection? _apps;
     private AssistantSettings _settings;
     private DeckAssistant? _assistant;
     private DeckChangeLog? _changes;
@@ -72,17 +71,8 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
     private string? _setupProblem;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(FindModelsCommand), nameof(OpenAppCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(FindModelsCommand))]
     private bool _isConnecting;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(OpenAppText), nameof(GetAppText), nameof(HasApp))]
-    [NotifyCanExecuteChangedFor(nameof(OpenAppCommand))]
-    private string? _appTitle;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasAppStatus))]
-    private string? _appStatus;
 
     public AssistantViewModel(IDeviceHostService host, MainViewModel main, LocalApiService api)
         : this(host, main, AssistantSettings.DefaultPath, apps: new AiAppConnection(api, new AiApps()))
@@ -92,7 +82,7 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
     /// <param name="handler">Tests answer the requests here; null for the network.</param>
     internal AssistantViewModel(IDeviceHostService host, MainViewModel main, string path, HttpMessageHandler? handler = null, AiAppConnection? apps = null)
     {
-        _apps = apps;
+        AppSetup = apps is null ? null : new AiAppSetupViewModel(apps);
         _main = main;
         _path = path;
         _handler = handler;
@@ -163,19 +153,8 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
         { } service => $"{_settings.Model}, {service.Company}",
     };
 
-    // The apps that work with a plan.
-    private AiApp? PickedApp => AiApp.All.FirstOrDefault(app => app.Title == AppTitle);
-
-    public IReadOnlyList<string> AppTitles { get; } = [.. AiApp.All.Where(static app => app.WorksHere).Select(static app => app.Title)];
-
-    public bool HasApp => PickedApp is not null;
-
-    public string OpenAppText => PickedApp is { } app ? $"Open {app.Name}" : "Open";
-
-    public string GetAppText => $"Get {PickedApp?.Name}";
-
-    /// <summary>Where the user gets the picked app.</summary>
-    public string? AppPage => PickedApp?.InstallPage;
+    /// <summary>For users with a plan: connecting that plan's own app. Null in tests without it.</summary>
+    public AiAppSetupViewModel? AppSetup { get; }
 
     /// <summary>Questions to start with.</summary>
     public IReadOnlyList<string> Examples { get; } =
@@ -374,37 +353,6 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
     }
 
     private bool CanConnect => !IsConnecting && HasService;
-
-    public bool HasAppStatus => AppStatus is not null;
-
-    private bool CanOpenApp => !IsConnecting && HasApp;
-
-    partial void OnAppTitleChanged(string? value) => AppStatus = null;
-
-    /// <summary>For users with a plan: opens the plan's own app, connected to DeckHost.</summary>
-    [RelayCommand(CanExecute = nameof(CanOpenApp))]
-    private async Task OpenAppAsync()
-    {
-        if (_apps is null || PickedApp is not { } app)
-        {
-            return;
-        }
-
-        IsConnecting = true;
-        AppStatus = $"Connecting {app.Name} to DeckHost…";
-        try
-        {
-            AppStatus = await _apps.OpenAsync(app);
-        }
-        catch (AssistantException ex)
-        {
-            AppStatus = ex.Message;
-        }
-        finally
-        {
-            IsConnecting = false;
-        }
-    }
 
     /// <summary>What the form says, with the readable name of a Claude model as its id.</summary>
     private AssistantSettings Wanted() => _settings.With(

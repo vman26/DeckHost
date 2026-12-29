@@ -52,8 +52,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - **Ask DeckHost:** click the chat button at the top right and say what you want on your keys, pages and workflows. You see each change
   as it is made and can take all of them back with one click. It asks you first before it presses a key or adds something that runs a program.
   You choose which AI answers: Claude, DeepSeek, Gemini, Grok, Mistral, OpenAI, OpenRouter or another service with your own
-  API key, or a model on your computer (Ollama, LM Studio). With a ChatGPT, Claude, GitHub Copilot or Google AI plan, one
-  click connects that company's own app to DeckHost and opens it, so you can ask there. Claude Desktop works too, on Windows and macOS.
+  API key, or a model on your computer (Ollama, LM Studio). With a ChatGPT, Claude, GitHub Copilot or Google AI plan,
+  DeckHost connects that company's own app, shows the steps that are left and says when it works, so you can ask there.
 
 ### Changed
 

@@ -5,11 +5,11 @@ using System.Globalization;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
-using System.Text.Json;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DeckHost.App.Assistant;
 using DeckHost.App.Platform;
 using DeckHost.Core.Api;
 
@@ -33,12 +33,17 @@ public sealed partial class LocalApiSettingsViewModel : ViewModelBase
     {
         ArgumentNullException.ThrowIfNull(service);
         _service = service;
+        AppSetup = new AiAppSetupViewModel(new AiAppConnection(service, new AiApps()));
         _service.Used += OnUsed;
+        _service.Changed += OnChanged;
         ShowApps();
     }
 
     /// <summary>The view puts this on the clipboard.</summary>
     public event Action<string>? CopyRequested;
+
+    /// <summary>Connecting an AI app, which also turns the API on.</summary>
+    public AiAppSetupViewModel AppSetup { get; }
 
     private LocalApiSettings Settings => _service.Settings;
 
@@ -72,7 +77,7 @@ public sealed partial class LocalApiSettingsViewModel : ViewModelBase
             }
             else
             {
-                Say("A port is a number from 1024 to 65535.");
+                Say(T("A port is a number from 1024 to 65535."));
                 OnPropertyChanged();
             }
         }
@@ -80,10 +85,16 @@ public sealed partial class LocalApiSettingsViewModel : ViewModelBase
 
     public string Address => $"http://127.0.0.1:{Settings.Port}/api/v1";
 
-    public string Status => _notice ?? _service.Problem ?? (_service.IsRunning ? $"On, at {Address}" : "Off. Turn it on to add apps and get their keys.");
+    /// <summary>Whether it runs, at the top of the card.</summary>
+    public string Status => _service.Problem ?? (_service.IsRunning ? T("On. DeckHost has to be open for the apps to reach it.") : T("Off. Connecting an AI app below turns it on; for a script or a webhook, turn it on yourself."));
+
+    /// <summary>What the last click did, next to where it was.</summary>
+    public string? Notice => _notice;
+
+    public bool HasNotice => _notice is not null;
 
     [RelayCommand]
-    private void CopyAddress() => Copy(Address, "Copied the address.");
+    private void CopyAddress() => Copy(Address, T("Copied the address."));
 
     /// <summary>Gives a new app access; its key is shown at once.</summary>
     [RelayCommand]
@@ -92,19 +103,19 @@ public sealed partial class LocalApiSettingsViewModel : ViewModelBase
         var name = NewName.Trim();
         if (name.Length == 0)
         {
-            Say("Type a name first, so you know later which app has this key.");
+            Say(T("Type a name first, so you know later which app has this key."));
             return;
         }
 
         if (Settings.Apps.Any(existing => string.Equals(existing.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
-            Say($"{name} is already in the list.");
+            Say(T($"{name} is already in the list."));
             return;
         }
 
         var app = ApiApp.Create(name, AccessOf(NewAccess));
         NewName = string.Empty;
-        await ApplyAsync(Settings with { Apps = [.. Settings.Apps, app] }, $"{name} has access. Copy its key, or click Connect for an AI app or a webhook.");
+        await ApplyAsync(Settings with { Apps = [.. Settings.Apps, app] }, T($"{name} has access. Above you see its key and an example to try."));
         if (Apps.FirstOrDefault(row => row.Id == app.Id) is { } added)
         {
             added.IsKeyShown = true;
@@ -121,6 +132,9 @@ public sealed partial class LocalApiSettingsViewModel : ViewModelBase
     internal Task ChangeAppAsync(string appId, Func<ApiApp, ApiApp?> change, string notice) =>
         ApplyAsync(Settings with { Apps = [.. Settings.Apps.Select(app => app.Id == appId ? change(app) : app).OfType<ApiApp>()] }, notice);
 
+    /// <summary>A first command for a script: it answers with the devices. In PowerShell plain <c>curl</c> can be another program.</summary>
+    internal string TryCommand(ApiApp app) => $"{(OperatingSystem.IsWindows() ? "curl.exe" : "curl")} -H \"Authorization: Bearer {app.Key}\" {Address}/devices";
+
     /// <summary>A webhook's address with an app's key, for a workflow whose When node listens for <c>my-hook</c>.</summary>
     internal string WebhookAddress(ApiApp app)
     {
@@ -131,10 +145,6 @@ public sealed partial class LocalApiSettingsViewModel : ViewModelBase
     /// <summary>What an AI app starts: the AppImage when DeckHost runs from one, since its unpacked files are gone after it closes.</summary>
     internal static string ProgramPath => AppImage.Path ?? Environment.ProcessPath ?? "DeckHost";
 
-    /// <summary>The entry most AI apps take (Claude Desktop, Cursor, LM Studio, …).</summary>
-    internal static string McpConfig(string program, string appId) => JsonSerializer.Serialize(
-        new { mcpServers = new { deckhost = new { command = program, args = new[] { Mcp.McpHost.Argument, appId } } } },
-        new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
 
     internal void Copy(string text, string notice)
     {
@@ -145,7 +155,8 @@ public sealed partial class LocalApiSettingsViewModel : ViewModelBase
     private void Say(string notice)
     {
         _notice = notice;
-        OnPropertyChanged(nameof(Status));
+        OnPropertyChanged(nameof(Notice));
+        OnPropertyChanged(nameof(HasNotice));
     }
 
     private void Change(LocalApiSettings settings)
@@ -196,8 +207,20 @@ public sealed partial class LocalApiSettingsViewModel : ViewModelBase
         }
     });
 
+    /// <summary>Also when the Ask DeckHost panel or the setup above added an app.</summary>
+    private void OnChanged() => Dispatcher.UIThread.Post(() =>
+    {
+        ShowApps();
+        OnPropertyChanged(string.Empty);
+    });
+
     /// <summary>The page closed.</summary>
-    public void Detach() => _service.Used -= OnUsed;
+    public void Detach()
+    {
+        _service.Used -= OnUsed;
+        _service.Changed -= OnChanged;
+        AppSetup.Detach();
+    }
 
     /// <summary>This computer's address on the network, for a webhook called from another device.</summary>
     private static string? NetworkAddress()
@@ -255,12 +278,21 @@ public sealed partial class ApiAppViewModel(LocalApiSettingsViewModel owner, Api
         }
     }
 
-    /// <summary>An MCP server that may only call webhooks has nothing to offer.</summary>
-    public bool CanUseMcp => _app.Access != ApiAccess.Webhooks;
+    /// <summary>An AI app connected with <see cref="AiAppSetupViewModel"/> is known by its id, so its key only confuses.</summary>
+    public bool TakesKey => AiApp.All.All(app => !string.Equals(app.Name, Name, StringComparison.OrdinalIgnoreCase));
+
+    private bool IsWebhook => _app.Access == ApiAccess.Webhooks;
+
+    public string ExampleHint => IsWebhook
+        ? T("To try it: put the Workflow action on a key, click Open workflow editor, and set the When node to “A webhook is called” with the name my-hook. Then open this address in a browser: the workflow starts.")
+        : T("To try it: paste this in a terminal. It answers with your devices and their keys.");
+
+    /// <summary>What to do with the key, ready to use.</summary>
+    public string Example => IsWebhook ? owner.WebhookAddress(_app) : owner.TryCommand(_app);
 
     public string ShownKey => IsKeyShown ? _app.Key : $"Key ••••••••{_app.Key[^HiddenKeyEnd..]}";
 
-    public string ShowKeyText => IsKeyShown ? "Hide key" : "Show key";
+    public string ShowKeyText => IsKeyShown ? T("Hide key") : T("Show key and example");
 
     public string Activity => $"Added {_app.Added.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)}, {LastUsedText(owner.LastUsed(Id), DateTimeOffset.UtcNow)}";
 
@@ -281,16 +313,10 @@ public sealed partial class ApiAppViewModel(LocalApiSettingsViewModel owner, Api
     private void ToggleKey() => IsKeyShown = !IsKeyShown;
 
     [RelayCommand]
-    private void CopyKey() => owner.Copy(_app.Key, $"Copied the key of {Name}. Treat it like a password.");
+    private void CopyKey() => owner.Copy(_app.Key, T($"Copied the key of {Name}. Treat it like a password."));
 
     [RelayCommand]
-    private void CopyWebhook() => owner.Copy(owner.WebhookAddress(_app), "Copied. Change my-hook to the name in your workflow.");
-
-    [RelayCommand]
-    private void CopyCommand(string command) => owner.Copy(AiApp.All.First(app => app.Command == command).AddCommand(LocalApiSettingsViewModel.ProgramPath, Id), "Copied. Run it in a terminal.");
-
-    [RelayCommand]
-    private void CopyConfig() => owner.Copy(LocalApiSettingsViewModel.McpConfig(LocalApiSettingsViewModel.ProgramPath, Id), "Copied. Paste it into the AI app's MCP configuration, then restart that app.");
+    private void CopyExample() => owner.Copy(Example, IsWebhook ? T("Copied the address.") : T("Copied the command."));
 
     [RelayCommand]
     private Task NewKeyAsync() => owner.ChangeAppAsync(Id, static app => app with { Key = ApiApp.NewKey() }, $"{Name} has a new key; the old one no longer works.");

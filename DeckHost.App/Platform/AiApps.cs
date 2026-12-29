@@ -9,10 +9,10 @@ using Microsoft.Win32;
 
 namespace DeckHost.App.Platform;
 
-/// <summary>An AI app of the user's own that works with their plan and takes MCP servers: from a command, or as a desktop extension.</summary>
+/// <summary>An AI app of the user's own that takes MCP servers: from a command, as a desktop extension or in a file.</summary>
 /// <param name="Name">Its name, also in the list of DeckHost settings → Local API and AI.</param>
-/// <param name="Plan">The plan it works with, for the list the user picks from.</param>
-/// <param name="Command">The program's name; empty for a desktop app.</param>
+/// <param name="Plan">The plan it works with, for the list the user picks from; empty when it has none.</param>
+/// <param name="Command">The program's name; empty for an app without a terminal.</param>
 /// <param name="ServerOptions">Options for its <c>mcp add</c> and <c>mcp remove</c>, so that they count for all of the user's folders.</param>
 internal sealed record AiApp(string Name, string Plan, string Command, string InstallPage, IReadOnlyList<string> ServerOptions)
 {
@@ -31,9 +31,20 @@ internal sealed record AiApp(string Name, string Plan, string Command, string In
     /// <summary>Claude installs extensions on Windows and macOS (github.com/modelcontextprotocol/mcpb).</summary>
     public bool WorksHere => DesktopScheme is null || !OperatingSystem.IsLinux();
 
-    public string Title => $"{Plan} ({Name})";
+    /// <summary>Its MCP servers file in the user's folder, for an app that is connected through that.</summary>
+    public string? ConfigFile { get; init; }
+
+    /// <summary>The user adds DeckHost there, with steps to follow.</summary>
+    public bool IsByHand => DesktopScheme is null && ConfigFile is null && Command.Length == 0;
+
+    /// <summary>Whether DeckHost can open it.</summary>
+    public bool CanOpen => DesktopScheme is not null || Command.Length > 0;
+
+    public string Title => Plan.Length > 0 ? $"{Plan} ({Name})" : InstallPage.Length == 0 ? T("Another AI app") : Name;
 
     public static AiApp ClaudeDesktop { get; } = new("Claude Desktop", "Claude", string.Empty, "https://claude.com/download", []) { DesktopScheme = "claude" };
+
+    public static AiApp Other { get; } = new("Another AI app", string.Empty, string.Empty, string.Empty, []);
 
     public static IReadOnlyList<AiApp> All { get; } =
     [
@@ -42,30 +53,27 @@ internal sealed record AiApp(string Name, string Plan, string Command, string In
         new("Claude Code", "Claude Pro or Max", "claude", "https://code.claude.com/docs/en/setup", ["--scope", "user"]) { Link = ("claude-cli", "Claude Code URL Handler.app", "claude-code-url-handler.desktop"), DesktopName = ClaudeDesktop.Name },
         new("Copilot CLI", "GitHub Copilot", "copilot", "https://docs.github.com/en/copilot/how-tos/copilot-cli/install-copilot-cli", []) { DesktopName = "GitHub Copilot" },
         new("Antigravity CLI", "Google AI", "agy", "https://antigravity.google/docs/cli/install", []) { DesktopName = "Antigravity" },
+        new("Cursor", string.Empty, string.Empty, "https://cursor.com/downloads", []) { ConfigFile = Path.Combine(".cursor", "mcp.json") },
+        new("LM Studio", string.Empty, string.Empty, "https://lmstudio.ai/download", []),
+        Other,
     ];
 
     public IReadOnlyList<string> RemoveArguments => ["mcp", "remove", .. ServerOptions, ServerName];
 
     public IReadOnlyList<string> AddArguments(string deckHost, string appId) => ["mcp", "add", .. ServerOptions, ServerName, "--", deckHost, Mcp.McpHost.Argument, appId];
-
-    /// <summary>The same, to run by hand in a terminal.</summary>
-    public string AddCommand(string deckHost, string appId) => string.Join(' ', AddArguments(deckHost, appId).Select(argument => argument == deckHost ? $"\"{argument}\"" : argument).Prepend(Command));
 }
 
 /// <summary>Finds, sets up and opens the user's AI apps, unchanged and signed in by the user. Tests put another one in its place.</summary>
 internal interface IAiApps
 {
-    /// <summary>The app's path (a desktop app: its scheme); null when it isn't installed.</summary>
+    /// <summary>The app's path (a desktop app: its scheme, one with a file: that file); null when it isn't installed. DeckHost doesn't look for one the user connects by hand.</summary>
     string? Find(AiApp app);
 
     /// <summary>Runs one of its commands and waits. Throws with its own message when it fails.</summary>
     void Run(string program, IReadOnlyList<string> arguments);
 
-    /// <summary>Opens it (in a terminal, unless it is a desktop app), with a question filled in (not sent) when it can take one.</summary>
+    /// <summary>Opens it (in a terminal, unless it is a desktop app), with a question, when there is one and it can take it, filled in and not sent.</summary>
     void Open(AiApp app, string program, string question);
-
-    /// <summary>Opens a file with the app the system has for it. Throws when there is none.</summary>
-    void OpenFile(string path);
 }
 
 internal sealed partial class AiApps : IAiApps
@@ -76,6 +84,8 @@ internal sealed partial class AiApps : IAiApps
 
     public string? Find(AiApp app) => app.DesktopScheme is { } scheme
         ? OpensLinks(scheme) ? scheme : null
+        : app.IsByHand ? string.Empty
+        : app.ConfigFile is { } file ? Directory.Exists(Path.GetDirectoryName(Path.Combine(Home, file))) ? Path.Combine(Home, file) : null
         : Candidates(app.Command, OperatingSystem.IsWindows(), Environment.GetEnvironmentVariable("PATH"), Home, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData))
             .FirstOrDefault(File.Exists);
 
@@ -98,19 +108,7 @@ internal sealed partial class AiApps : IAiApps
     internal static string LinkTo(string scheme, string question) => $"{scheme}://open?q={Uri.EscapeDataString(question)}";
 
     /// <summary>A new chat in Claude Desktop with the question filled in (support.claude.com/en/articles/14729294).</summary>
-    internal static string DesktopLinkTo(string scheme, string question) => $"{scheme}://claude.ai/new?q={Uri.EscapeDataString(question)}";
-
-    public void OpenFile(string path)
-    {
-        if (OperatingSystem.IsWindows())
-        {
-            Start(new ProcessStartInfo(path) { UseShellExecute = true });
-        }
-        else
-        {
-            ExternalTool.Run(OperatingSystem.IsMacOS() ? "open" : "xdg-open", [path], CommandTimeout);
-        }
-    }
+    internal static string DesktopLinkTo(string scheme, string question) => question.Length == 0 ? $"{scheme}://claude.ai/new" : $"{scheme}://claude.ai/new?q={Uri.EscapeDataString(question)}";
 
     public void Open(AiApp app, string program, string question)
     {

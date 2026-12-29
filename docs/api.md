@@ -18,12 +18,12 @@ This page was made through the AI tools: seven keys and a workflow that starts f
 
 ## Give an app access
 
-It is **off** until you turn it on: ☰ → DeckHost settings → **Local API and AI** → **Let other apps on this computer control DeckHost**. After that, still no app has access until you add it:
+It is **off** until you turn it on in ☰ → DeckHost settings → **Local API and AI**. After that, still no app has access until you add it.
 
-1. Type the app's name, choose what it may do, and click **Add and make a key**. The key shows in the app's row; **Copy key** copies it.
-2. Give the key to the app. For an AI app or a webhook, **Connect ▾** copies the text you need.
+- **An AI app:** choose it under **Connect an AI app** and click **Connect**. That also turns the API on. DeckHost does its part and shows what is left to do, see [AI control](#ai-control).
+- **A script or a webhook:** turn on **Let other apps on this computer control DeckHost**. Under **Add a script or a webhook**, type a name, choose what it may do and click **Add and make a key**. You see its key, and an example you can copy and try right away.
 
-![The list of apps with access, each with its key, what it may do and when it was last used](images/api-apps.png)
+![Local API and AI: a connected AI app, and a script with its key and an example to try](images/api-apps.png)
 
 | It may | What that allows |
 |---|---|
@@ -39,12 +39,24 @@ To ask without leaving DeckHost, use the [Ask DeckHost](ask-deckhost.md) panel. 
 
 DeckHost has an MCP server (Model Context Protocol), which Codex, Claude, GitHub Copilot, Google Antigravity, Cursor, LM Studio and other assistants can use.
 
-For Claude Desktop, Codex, Claude Code, Copilot CLI and Antigravity CLI, the Ask DeckHost panel [does these steps for you](ask-deckhost.md#with-a-plan-instead-of-a-key).
+Choose your app under **Connect an AI app** in DeckHost settings → **Local API and AI**, or in the Ask DeckHost panel, and click **Connect**. DeckHost says **It works** once the app has connected. [What happens per app](ask-deckhost.md#with-a-plan-instead-of-a-key).
 
-1. Add the assistant to the list, with **Use it and change keys** if it should set up your deck.
-2. For **Codex, Claude Code, Copilot CLI and Antigravity CLI**: **Connect ▾** → **Copy the command for …**, and run it in a terminal. The desktop apps of ChatGPT, GitHub Copilot and Google Antigravity use the same configuration as these; restart them afterwards. Without the terminal app, use the command and arguments from the MCP configuration below: in ChatGPT under Settings → MCP servers → Add server, in GitHub Copilot under Customize → MCP, and for Antigravity in `~/.gemini/config/mcp_config.json`.
-   For **Claude Desktop on Linux, Cursor, LM Studio** and others: **Connect ▾** → **Copy the MCP configuration**, and paste it into the app's MCP configuration (in Claude Desktop: Settings → Developer → Edit Config), then restart the app. If the file already has `mcpServers`, add only the `deckhost` part to it.
-3. Ask for something.
+### Other AI apps
+
+Choose **Another AI app** and click **Show me how**. DeckHost shows the text for the app's MCP configuration, and the command with its arguments for an app that asks for those. This text belongs in the app's settings; pasting it in a chat does nothing. If the file already has `mcpServers`, add only the `deckhost` part to it. Then close the app completely, start it again and ask for something.
+
+| App | Where it goes |
+|---|---|
+| ChatGPT desktop app | Settings → MCP servers → Add server, with the command and arguments |
+| GitHub Copilot desktop app | Customize → MCP, with the command and arguments |
+| Google Antigravity desktop app | The file `~/.gemini/config/mcp_config.json` |
+| Claude Desktop on Linux | Settings → Developer → Edit Config |
+
+If you also have the terminal app of ChatGPT, GitHub Copilot or Antigravity, connect that one instead: the desktop app uses the same settings.
+
+The command has the id of the app in DeckHost's list (`--mcp 2005f3a2`), not its key. It stays the same until you remove the app from the list.
+
+### Good to know
 
 DeckHost has to be running. The assistant must say it wants to replace a key that already does something, and changes to the device you are editing can be undone with Ctrl+Z. Some limits: it can't fill in passwords for you unless you type them to it, set up Stream Deck plugin actions that have a settings page of their own (it can place them; you finish them in the editor), or change folders.
 
@@ -52,12 +64,14 @@ What the assistant reads (names, settings, pictures of keys, variables) goes to 
 
 If the tools stop working after a DeckHost update, restart the AI app: the update closed DeckHost's side of the connection.
 
+When you build DeckHost yourself: an AI app that uses it keeps `DeckHost.App.exe` running, also after you close DeckHost, and then a build can't replace the file. Close the AI app completely first, on Windows also in the system tray.
+
 ## Webhooks
 
 A workflow can start when another program opens an address.
 
 1. In the [workflow editor](workflows.md#workflows-that-start-by-themselves), set the When node to **A webhook is called** and give it a name, such as `doorbell`.
-2. In DeckHost settings → Local API and AI, add the app that will call it with **Only call webhooks**, click **Connect ▾** → **Copy a webhook address with this key**, and change `my-hook` in the address to that name.
+2. In DeckHost settings → Local API and AI, add the app that will call it with **Only call webhooks**, click **Copy example**, and change `my-hook` in the address to that name.
 3. Open the address from the other program, with POST or GET.
 
 ```sh

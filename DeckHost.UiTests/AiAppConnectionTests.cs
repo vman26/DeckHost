@@ -2,7 +2,9 @@ using System.IO.Compression;
 using System.IO.Pipelines;
 using System.Net;
 using System.Net.Sockets;
+using System.Text.Json.Nodes;
 using Avalonia.Headless.NUnit;
+using Avalonia.Threading;
 using DeckHost.App.Assistant;
 using DeckHost.App.Mcp;
 using DeckHost.App.Platform;
@@ -42,11 +44,13 @@ public sealed class AiAppConnectionTests
             }
         }
 
-        public List<string> Files { get; } = [];
+        public List<string> Questions { get; } = [];
 
-        public void Open(AiApp app, string program, string question) => Opened = true;
-
-        public void OpenFile(string path) => Files.Add(path);
+        public void Open(AiApp app, string program, string question)
+        {
+            Opened = true;
+            Questions.Add(question);
+        }
     }
 
     private static LocalApiService Service(TestEditor editor, LocalApiSettings? settings = null)
@@ -58,11 +62,11 @@ public sealed class AiAppConnectionTests
         return new LocalApiService(editor.Host, editor.Main, path, "1.0.0");
     }
 
-    private static async Task<AssistantViewModel> OpenApp(TestEditor editor, LocalApiService service, IAiApps app, AiApp? picked = null)
+    private static async Task<AiAppSetupViewModel> OpenApp(LocalApiService service, IAiApps app, AiApp? picked = null)
     {
-        var panel = new AssistantViewModel(editor.Host, editor.Main, Path.Combine(editor.Root, AssistantSettings.FileName), apps: new AiAppConnection(service, app)) { AppTitle = (picked ?? Codex).Title };
-        await panel.OpenAppCommand.ExecuteAsync(null);
-        return panel;
+        var setup = new AiAppSetupViewModel(new AiAppConnection(service, app)) { AppTitle = (picked ?? Codex).Title };
+        await setup.ConnectCommand.ExecuteAsync(null);
+        return setup;
     }
 
     [AvaloniaTest]
@@ -74,7 +78,7 @@ public sealed class AiAppConnectionTests
         var fake = new FakeApp();
 
         // Act
-        await OpenApp(editor, service, fake);
+        await OpenApp(service, fake);
 
         // Assert
         var app = service.Settings.Apps.Single();
@@ -93,7 +97,7 @@ public sealed class AiAppConnectionTests
         await using var service = Service(editor, new LocalApiSettings { Apps = [limited] });
 
         // Act
-        await OpenApp(editor, service, new FakeApp());
+        await OpenApp(service, new FakeApp());
 
         // Assert
         Assert.That(service.Settings.Apps, Is.EqualTo(new[] { limited }));
@@ -107,10 +111,10 @@ public sealed class AiAppConnectionTests
         await using var service = Service(editor);
 
         // Act
-        var panel = await OpenApp(editor, service, new FakeApp(program: null));
+        var panel = await OpenApp(service, new FakeApp(program: null));
 
         // Assert
-        Assert.That(panel.AppStatus, Does.Contain("isn't installed").And.Contain("a different program from the ChatGPT desktop app"));
+        Assert.That(panel.Status, Does.Contain("isn't installed").And.Contain("a different program from the ChatGPT desktop app"));
         Assert.That(service.Settings.Enabled, Is.False);
         Assert.That(service.Settings.Apps, Is.Empty);
     }
@@ -125,45 +129,155 @@ public sealed class AiAppConnectionTests
         var fake = new FakeApp { AddProblem = Reason };
 
         // Act
-        var panel = await OpenApp(editor, service, fake);
+        var panel = await OpenApp(service, fake);
 
         // Assert
-        Assert.That(panel.AppStatus, Does.Contain(Reason));
+        Assert.That(panel.Status, Does.Contain(Reason));
         Assert.That(fake.Opened, Is.False);
     }
 
     [AvaloniaTest]
-    public async Task OpenApp_ClaudeDesktopFirstTime_OpensTheExtensionToInstall()
+    public async Task OpenApp_ClaudeDesktopFirstTime_ShowsHowToChooseTheExtensionInItsSettings()
     {
         // Arrange
         await using var editor = await TestEditor.OpenAsync();
         await using var service = Service(editor);
         var fake = new FakeApp();
+        var copied = string.Empty;
+        var setup = new AiAppSetupViewModel(new AiAppConnection(service, fake)) { AppTitle = AiApp.ClaudeDesktop.Title };
+        setup.CopyRequested += text => copied = text;
 
         // Act
-        var panel = await OpenApp(editor, service, fake, AiApp.ClaudeDesktop);
+        await setup.ConnectCommand.ExecuteAsync(null);
 
         // Assert
-        Assert.That(fake.Files, Is.EqualTo(new[] { Path.Combine(editor.Root, ClaudeExtension.FileName) }));
-        Assert.That((fake.Opened, fake.Commands.Count), Is.EqualTo((false, 0)));
-        Assert.That(panel.AppStatus, Does.Contain("Click Install"));
+        var extension = Path.Combine(editor.Root, ClaudeExtension.FileName);
+        Assert.That(File.Exists(extension), Is.True);
+        Assert.That(copied, Is.EqualTo(extension));
+        Assert.That(setup.Steps.Select(static step => step.Copy), Does.Contain(extension));
+        Assert.That(fake.Questions, Is.EqualTo(new[] { string.Empty }), "a question makes no sense before DeckHost is installed there");
+        Assert.That(setup.IsWaiting, Is.True);
     }
 
     [AvaloniaTest]
-    public async Task OpenApp_ClaudeDesktopHasStartedDeckHost_OpensAChatInsteadOfInstallingAgain()
+    public async Task OpenApp_ClaudeDesktopStartsDeckHost_SaysThatItWorks()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        await using var service = Service(editor);
+        var setup = await OpenApp(service, new FakeApp(), AiApp.ClaudeDesktop);
+
+        // Act
+        await ConnectAsTheExtensionDoes(editor, service);
+        Dispatcher.UIThread.RunJobs();
+
+        // Assert
+        Assert.That((setup.IsDone, setup.IsConnected, setup.IsWaiting), Is.EqualTo((true, true, false)));
+    }
+
+    [AvaloniaTest]
+    public async Task OpenApp_ClaudeDesktopHasConnectedBefore_OpensAChat()
     {
         // Arrange
         await using var editor = await TestEditor.OpenAsync();
         await using var service = Service(editor);
         var fake = new FakeApp();
-        await OpenApp(editor, service, fake, AiApp.ClaudeDesktop);
+        await OpenApp(service, fake, AiApp.ClaudeDesktop);
         await ConnectAsTheExtensionDoes(editor, service);
 
         // Act
-        await OpenApp(editor, service, fake, AiApp.ClaudeDesktop);
+        var setup = await OpenApp(service, fake, AiApp.ClaudeDesktop);
 
         // Assert
-        Assert.That((fake.Files.Count, fake.Opened), Is.EqualTo((1, true)));
+        Assert.That(fake.Questions[^1], Is.EqualTo(AiAppConnection.FirstQuestion));
+        Assert.That((setup.Steps.Count, setup.CanSetUpAgain), Is.EqualTo((0, true)));
+    }
+
+    [AvaloniaTest]
+    public async Task SetUpAgain_ClaudeDesktopHasConnectedBefore_ShowsTheSteps()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        await using var service = Service(editor);
+        var fake = new FakeApp();
+        await OpenApp(service, fake, AiApp.ClaudeDesktop);
+        await ConnectAsTheExtensionDoes(editor, service);
+        var setup = await OpenApp(service, fake, AiApp.ClaudeDesktop);
+
+        // Act
+        await setup.SetUpAgainCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.That(setup.HasSteps, Is.True);
+    }
+
+    [AvaloniaTest]
+    public async Task OpenApp_AnotherAiApp_ShowsWhatToAddWithItsId()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        await using var service = Service(editor);
+
+        // Act
+        var setup = await OpenApp(service, new FakeApp(program: string.Empty), AiApp.Other);
+
+        // Assert
+        var id = service.Settings.Apps.Single().Id;
+        Assert.That(setup.Steps.Count(step => step.Copy?.Contains(id, StringComparison.Ordinal) == true), Is.EqualTo(2), "the file's text, and the command with its arguments");
+    }
+
+    [AvaloniaTest]
+    public async Task OpenApp_Cursor_AddsDeckHostToItsFile()
+    {
+        // Arrange
+        var cursor = AiApp.All.Single(static app => app.ConfigFile is not null);
+        await using var editor = await TestEditor.OpenAsync();
+        await using var service = Service(editor);
+        var file = Path.Combine(editor.Root, "mcp.json");
+
+        // Act
+        await OpenApp(service, new FakeApp(file), cursor);
+
+        // Assert
+        Assert.That(await File.ReadAllTextAsync(file), Does.Contain(service.Settings.Apps.Single().Id));
+    }
+
+    [AvaloniaTest]
+    public async Task OpenApp_CursorFileHasComments_LeavesItAloneAndShowsWhatToAdd()
+    {
+        // Arrange
+        const string Commented = "{ // mine\n \"mcpServers\": {} }";
+        var cursor = AiApp.All.Single(static app => app.ConfigFile is not null);
+        await using var editor = await TestEditor.OpenAsync();
+        await using var service = Service(editor);
+        var file = Path.Combine(editor.Root, "mcp.json");
+        await File.WriteAllTextAsync(file, Commented);
+
+        // Act
+        var setup = await OpenApp(service, new FakeApp(file), cursor);
+
+        // Assert
+        Assert.That(await File.ReadAllTextAsync(file), Is.EqualTo(Commented));
+        Assert.That(setup.Steps[0].Copy, Does.Contain("mcpServers"));
+    }
+
+    [Test]
+    public void AddToFile_OtherServersAndSettings_KeepsThemAndABackup()
+    {
+        // Arrange
+        const string Before = """{"mcpServers":{"github":{"url":"https://example.com"},"deckhost":{"command":"old"}},"theme":"dark"}""";
+        var path = Path.Combine(Directory.CreateTempSubdirectory("deckhost-mcp-").FullName, "mcp.json");
+        File.WriteAllText(path, Before);
+
+        // Act
+        McpServersFile.Add(path, Program, "a1");
+
+        // Assert
+        var after = JsonNode.Parse(File.ReadAllText(path))!;
+        Assert.That((string?)after["mcpServers"]!["github"]!["url"], Is.EqualTo("https://example.com"));
+        Assert.That((string?)after["mcpServers"]!["deckhost"]!["command"], Is.EqualTo(Program));
+        Assert.That((string?)after["theme"], Is.EqualTo("dark"));
+        Assert.That(File.ReadAllText(path + McpServersFile.BackupEnd), Is.EqualTo(Before));
     }
 
     /// <summary>Starts DeckHost's MCP server, as Claude does right after Install, and waits until DeckHost has noticed.</summary>
@@ -188,10 +302,10 @@ public sealed class AiAppConnectionTests
         await using var service = Service(editor);
 
         // Act
-        var panel = await OpenApp(editor, service, new FakeApp(program: null), claudeCode);
+        var panel = await OpenApp(service, new FakeApp(program: null), claudeCode);
 
         // Assert
-        Assert.That(panel.AppStatus, Does.Contain("a different program from").And.Contain(AiApp.ClaudeDesktop.Name));
+        Assert.That(panel.Status, Does.Contain("a different program from").And.Contain(AiApp.ClaudeDesktop.Name));
     }
 
     [AvaloniaTest]
@@ -223,6 +337,7 @@ public sealed class AiAppConnectionTests
         using var server = new StreamReader(zip.GetEntry(ClaudeExtension.ServerEntry)!.Open());
         Assert.That(server.ReadToEnd(), Does.Contain(@"spawn(""C:\\Users\\Zo\u00EB\\DeckHost.App.exe"", [""--mcp"", ""a1""]"));
         Assert.That(zip.GetEntry(ClaudeExtension.ManifestEntry), Is.Not.Null);
+        Assert.That(zip.Entries, Has.All.Matches<ZipArchiveEntry>(static entry => entry.CompressedLength == entry.Length), "Claude can hang on compressed files");
     }
 
     [Test]
@@ -276,16 +391,16 @@ public sealed class AiAppConnectionTests
         Assert.That(link, Is.EqualTo("claude-cli://open?q=What%27s%20on%20key%201%20%26%202%3F"));
     }
 
-    [TestCase("codex", "codex mcp add deckhost -- \"/opt/Deck Host\" --mcp a1")]
-    [TestCase("claude", "claude mcp add --scope user deckhost -- \"/opt/Deck Host\" --mcp a1")]
-    [TestCase("copilot", "copilot mcp add deckhost -- \"/opt/Deck Host\" --mcp a1")]
-    [TestCase("agy", "agy mcp add deckhost -- \"/opt/Deck Host\" --mcp a1")]
-    public void AddCommand_EachApp_IsTheOneItsManualGives(string command, string expected)
+    [TestCase("codex", "mcp add deckhost -- /opt/DeckHost --mcp a1")]
+    [TestCase("claude", "mcp add --scope user deckhost -- /opt/DeckHost --mcp a1")]
+    [TestCase("copilot", "mcp add deckhost -- /opt/DeckHost --mcp a1")]
+    [TestCase("agy", "mcp add deckhost -- /opt/DeckHost --mcp a1")]
+    public void AddArguments_EachApp_AreTheOnesItsManualGives(string command, string expected)
     {
         // Act
-        var line = AiApp.All.Single(app => app.Command == command).AddCommand("/opt/Deck Host", "a1");
+        var arguments = AiApp.All.Single(app => app.Command == command).AddArguments("/opt/DeckHost", "a1");
 
         // Assert
-        Assert.That(line, Is.EqualTo(expected));
+        Assert.That(string.Join(' ', arguments), Is.EqualTo(expected));
     }
 }
