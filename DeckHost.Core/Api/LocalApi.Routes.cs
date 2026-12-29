@@ -8,9 +8,9 @@ public sealed partial class LocalApi
     private const string Layouts = "Profiles, pages and folders";
     private const string Assignments = "What controls do";
     private const string Workflows = "Workflows";
-    private const string Variables = "Variables";
-    private const string Safety = "Undo and backups";
-    private const string Webhooks = "Webhooks";
+    internal const string Variables = "Variables";
+    internal const string Safety = "Undo and backups";
+    internal const string Webhooks = "Webhooks";
 
     private static readonly ApiParameter[] ScopeParameters =
     [
@@ -39,7 +39,7 @@ public sealed partial class LocalApi
 
         // ---------------------------------------------------------------- devices and controls
         new("GET", "devices", DevicesGroup, "List devices with their controls", ApiEffect.None, _ => Of(DevicesAsync())) { Result = typeof(IReadOnlyList<ApiDevice>) },
-        new("POST", "devices/{device}/show", DevicesGroup, "Show a layout", ApiEffect.Uses, call => Of(ShowAsync(call["device"], call.Body<ApiShow>().Layout)))
+        new("POST", "devices/{device}/show", DevicesGroup, "Show a profile, page or folder", ApiEffect.Uses, call => Of(ShowAsync(call["device"], call.Body<ApiShow>().Layout)))
         {
             Details = "By id, or a profile by name.",
             Body = typeof(ApiShow),
@@ -134,7 +134,7 @@ public sealed partial class LocalApi
         },
         new("POST", "layouts/{layout}/controls/{control}/test", Assignments, "Test a control without running it", ApiEffect.None, call => Of(TestAsync(call["layout"], call["control"], call.Body<ApiTest>().Input)))
         {
-            Details = "The actions that would run, the steps of a workflow and the variables it would change. Nothing happens for real.",
+            Details = $"The actions that would run, the steps of a workflow and the variables it would change. Nothing happens for real. input is one of: {string.Join(", ", ApiInputs.All)}.",
             Body = typeof(ApiTest),
             Example = """{"input":"press"}""",
             Result = typeof(ApiTestResult),

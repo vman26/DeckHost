@@ -164,6 +164,17 @@ public sealed class ApiPageTests : IAsyncDisposable
         }
     }
 
+    [Test]
+    public async Task Page_RequestsItFillsInOrOpens_Exist()
+    {
+        // Act
+        var script = Encoding.UTF8.GetString((await Get("docs/page.js")).Body);
+
+        // Assert
+        var paths = Regex.Matches(script, "'/((?:layouts|devices)/{[^']+)'").Select(static match => match.Groups[1].Value).Distinct();
+        Assert.That(paths, Is.Not.Empty.And.SubsetOf(_api.Routes.Select(static route => route.Path)));
+    }
+
     [TestCase("docs", "deckhost.example", true, HttpStatusCode.Forbidden)]
     [TestCase("docs", "127.0.0.1:9124", false, HttpStatusCode.Forbidden)]
     [TestCase("docs/page.html/x", "127.0.0.1:9124", true, HttpStatusCode.NotFound)]

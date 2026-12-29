@@ -65,7 +65,7 @@ internal static class ApiDescription
             ["description"] = string.Join("\n\n", new[] { effect, route.Details }.Where(static text => text is not null)),
         };
 
-        var parameters = route.Placeholders.Select(static name => Parameter(new ApiParameter(name, string.Empty, Required: true), "path"))
+        var parameters = route.Placeholders.Select(name => Parameter(new ApiParameter(name, MeaningOf(name, route), Required: true), "path"))
             .Concat(route.Query.Select(static parameter => Parameter(parameter, "query"))).ToArray();
         if (parameters.Length > 0)
         {
@@ -104,15 +104,28 @@ internal static class ApiDescription
         return operation;
     }
 
+    /// <summary>What to fill in at a placeholder of the address, and which request gives it.</summary>
+    private static string MeaningOf(string placeholder, ApiRoute route) => placeholder switch
+    {
+        "device" => "The device's id, from GET /devices.",
+        "layout" => "The id of a profile, page or folder, from GET /layouts.",
+        "control" => "The control's id, from GET /devices, such as key.0 or encoder.1.",
+        "name" when route.Group == LocalApi.Variables => "The variable's name, from GET /variables.",
+        "name" when route.Group == LocalApi.Webhooks => "The webhook's name, as in the workflow's When node.",
+        "name" when route.Group == LocalApi.Safety => "The backup's name, from GET /backups.",
+        _ => throw new NotSupportedException($"The API's description doesn't know {{{placeholder}}}."),
+    };
+
     private static JsonNode Parameter(ApiParameter parameter, string place)
     {
-        var described = new JsonObject { ["name"] = parameter.Name, ["in"] = place, ["required"] = parameter.Required, ["schema"] = new JsonObject { ["type"] = "string" } };
-        if (parameter.Description.Length > 0)
+        return new JsonObject
         {
-            described["description"] = parameter.Description;
-        }
-
-        return described;
+            ["name"] = parameter.Name,
+            ["in"] = place,
+            ["description"] = parameter.Description,
+            ["required"] = parameter.Required,
+            ["schema"] = new JsonObject { ["type"] = "string" },
+        };
     }
 
     /// <summary>A type as the API writes and reads it. Records go into <paramref name="schemas"/>, each once.</summary>

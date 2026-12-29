@@ -92,9 +92,11 @@ curl -H "Authorization: Bearer $KEY" -d '{"layout":"Streaming"}' http://127.0.0.
 
 ### The page with every request
 
-**See what the API can do** in DeckHost settings → Local API and AI opens `http://127.0.0.1:9124/docs` in your browser: every request with its fields, made with [Swagger UI](https://github.com/swagger-api/swagger-ui). Paste the key of a script from the list to open it. **Try it out** then sends the request with that key, and shows the `curl` command for it.
+**See what the API can do** in DeckHost settings → Local API and AI opens `http://127.0.0.1:9124/docs` in your browser: every request with its fields, made with [Swagger UI](https://github.com/swagger-api/swagger-ui). Paste the key of a script from the list to open it.
 
-![The page: a warning that it works on your real deck, and the requests in groups](images/api-page.png)
+Pick a device, a profile, page or folder, a key or knob and a variable at the top, by name: every request below gets their ids. **Execute** then sends the request with that key, and shows the `curl` command for it. To see what a key would do without running it, click **Test a control without running it** in the yellow box.
+
+![The page: a warning that it works on your real deck, lists to pick a device, a page, a key and a variable, and the requests in groups](images/api-page.png)
 
 It works on your real deck: trying a request that presses, sets or changes something really does it. Give the script **Use the deck** if you don't want to change keys by accident.
 
