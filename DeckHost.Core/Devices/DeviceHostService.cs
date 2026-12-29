@@ -500,7 +500,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         SafeInvoke(() => WorkflowTraced?.Invoke(trace));
     }
 
-    public Task<Uri?> GetActionSettingsPageAsync(string deviceId, string controlId)
+    public Task<Uri?> GetActionSettingsPageAsync(string deviceId, string controlId, ActionReference? step = null)
     {
         var completion = new TaskCompletionSource<Uri?>(TaskCreationOptions.RunContinuationsAsynchronously);
         if (!_work.Writer.TryWrite(() =>
@@ -508,11 +508,12 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 Uri? uri = null;
                 if (GetActiveProfile(deviceId) is { } profile &&
                     profile.Bindings.FirstOrDefault(candidate => string.Equals(candidate.ControlId, controlId, StringComparison.OrdinalIgnoreCase)) is { } binding &&
-                    _actionRouter.FindAction(binding.Action) is { HasSettingsPage: true } action)
+                    (step ?? binding.Action) is var reference &&
+                    _actionRouter.FindAction(reference) is { HasSettingsPage: true } action)
                 {
                     SafeInvoke(() => uri = action.GetSettingsPageUri(new ActionContext(deviceId, controlId, _variableStore)
                     {
-                        Settings = binding.Action.EffectiveSettings,
+                        Settings = reference.EffectiveSettings,
                         Host = _actionHost,
                         ProfileId = profile.Id,
                     }));

@@ -179,8 +179,11 @@ public interface IDeviceHostService : IAsyncDisposable
     /// <summary>Adds a line to the runtime log (for parts of the app outside the host).</summary>
     void AppendLog(string level, string message);
 
-    /// <summary>Opens the own settings page of the action bound to a control in the active profile.</summary>
-    Task<Uri?> GetActionSettingsPageAsync(string deviceId, string controlId);
+    /// <summary>
+    /// Opens the own settings page of the action bound to a control in the active profile, or of one of its steps
+    /// (<paramref name="step"/>, with the step's settings).
+    /// </summary>
+    Task<Uri?> GetActionSettingsPageAsync(string deviceId, string controlId, ActionReference? step = null);
 
     /// <summary>Replaces the enabled application plugins (after enabling, disabling, installing or uninstalling one).</summary>
     void SetApplicationPlugins(IEnumerable<DeckHost.Contracts.Interfaces.IApplicationPlugin> applicationPlugins);

@@ -18,6 +18,13 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   Tap an app to pick it, and the keys next to it become volume down, mute and up; an **App Volume** knob can follow the picked app too.
   Hold a key to hide its app, or set one app to always keep its key. With more apps than keys, the last key shows the next ones.
   On a knob, turn and press change the app directly. DeckHost settings → **Sound apps** has the options and the hidden apps.
+- Importing a Stream Deck profile shows a preview first: each page and folder on your device, and a list of the keys that
+  aren't ready yet with the reason. Nothing is added until you click **Import**.
+- Steps of a Multi Action that run a Stream Deck plugin have a **Plugin settings…** button, so you can set up each step's plugin
+  in DeckHost. The same action twice in a Multi Action has its own settings each time.
+- **Install all** on the list of plugins an imported profile is missing. The list now says which ones DeckHost can install and which
+  it can't, with the reason: paid, made for another system, not in the store, or the store couldn't be read.
+- Hotkeys can use the punctuation keys: semicolon, slash, backquote, quote, backslash and the square brackets.
 - Your device can dim and then turn off when you don't use it: DeckHost settings → **When you don't use the device**, each from
   1 minute to 1 hour (both off by default). A dimmed device works as usual; on one that is off, the first press only wakes it.
 - **When the PC locks**: the lock background has its own brightness.
@@ -26,6 +33,9 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 - Installing a Stream Deck plugin that the Elgato Marketplace locked with copy protection (DRM) now says so, and points you to the
   author's own download, instead of only saying that its manifest can't be read.
+- A Stream Deck profile import keeps more of what you set up: the key combinations of hotkeys, the settings of plugins' keys
+  (also of plugins you install later), the steps and waits of Multi Actions (each step with its own plugin settings), the page of Go to Page keys,
+  and the arguments of programs. A step whose plugin isn't installed is kept and skipped until you install the plugin or remove the step.
 - While the PC is locked and the device is turned off, the screen's backlight goes off too, not only the picture.
 
 ## [0.1.1] - 2026-12-29

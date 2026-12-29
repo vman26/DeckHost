@@ -2500,7 +2500,8 @@ product and are kept as it grows.
 
 **Profiles**
 
-- **Automatic daily backups** and restore; **Stream Deck profile import** (`.streamDeckProfile`);
+- **Automatic daily backups** and restore; **Stream Deck profile import** (`.streamDeckProfile`) with a
+  preview, hotkeys and the plugins' own settings;
   **copy a profile to another device** with the layout mapped by rows, columns and dial numbers.
 
 **Plugins**

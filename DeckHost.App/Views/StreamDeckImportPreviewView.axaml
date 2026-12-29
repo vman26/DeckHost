@@ -1,0 +1,106 @@
+<UserControl
+		xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DeckHost.App.ViewModels"
+		xmlns:local="using:DeckHost.App.Views"
+		x:Class="DeckHost.App.Views.StreamDeckImportPreviewView"
+		x:DataType="vm:StreamDeckImportPreviewViewModel">
+
+	<UserControl.Styles>
+		<Style Selector="TextBlock.hint">
+			<Setter Property="FontSize" Value="12" />
+			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
+			<Setter Property="TextWrapping" Value="Wrap" />
+		</Style>
+		<Style Selector="Border.tile">
+			<Setter Property="Background" Value="{DynamicResource C.1E293B}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource C.334155}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="CornerRadius" Value="8" />
+			<Setter Property="ClipToBounds" Value="True" />
+		</Style>
+		<Style Selector="Border.tile.empty">
+			<Setter Property="Opacity" Value="0.35" />
+		</Style>
+		<Style Selector="Border.tile.marked">
+			<Setter Property="BorderBrush" Value="{DynamicResource C.FDE68A}" />
+			<Setter Property="BorderThickness" Value="3" />
+		</Style>
+	</UserControl.Styles>
+
+	<StackPanel Spacing="12">
+		<StackPanel Spacing="4">
+			<TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" TextWrapping="Wrap" />
+			<TextBlock Classes="hint" Text="{Binding Summary}" />
+		</StackPanel>
+
+		<ListBox ItemsSource="{Binding Layouts}" SelectedItem="{Binding SelectedLayout, Mode=TwoWay}" IsVisible="{Binding HasSeveralLayouts}"
+				 Background="Transparent" AutomationProperties.Name="Pages and folders of the profile">
+			<ListBox.ItemsPanel>
+				<ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+			</ListBox.ItemsPanel>
+			<ListBox.ItemTemplate>
+				<DataTemplate x:DataType="vm:StreamDeckPreviewLayout"><TextBlock Text="{Binding Name}" FontSize="12" /></DataTemplate>
+			</ListBox.ItemTemplate>
+		</ListBox>
+
+		<Viewbox Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="300" HorizontalAlignment="Left">
+			<Panel Width="{Binding Geometry.Width}" Height="{Binding Geometry.Height}">
+				<local:DeviceBodyView Geometry="{Binding Geometry}" Screen="#000000" Body="{DynamicResource C.1B1E25}" Edge="{DynamicResource C.2C313C}" />
+				<ItemsControl ItemsSource="{Binding SelectedLayout.Tiles}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+					<ItemsControl.Styles>
+						<Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:StreamDeckPreviewTile">
+							<Setter Property="Canvas.Left" Value="{Binding Bounds.X}" />
+							<Setter Property="Canvas.Top" Value="{Binding Bounds.Y}" />
+						</Style>
+					</ItemsControl.Styles>
+					<ItemsControl.ItemTemplate>
+						<DataTemplate x:DataType="vm:StreamDeckPreviewTile">
+							<Border Classes="tile" Classes.empty="{Binding IsEmpty}" Classes.marked="{Binding IsMarked}"
+									Width="{Binding Bounds.Width}" Height="{Binding Bounds.Height}"
+									ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
+								<Panel>
+									<Image Source="{Binding Picture}" IsVisible="{Binding HasPicture}" Stretch="UniformToFill" />
+									<TextBlock Text="{Binding Text}" IsVisible="{Binding HasText}" FontSize="12" FontWeight="SemiBold" Margin="4"
+											   Foreground="{DynamicResource C.F8FAFC}" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+											   VerticalAlignment="Center" />
+								</Panel>
+							</Border>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+			</Panel>
+		</Viewbox>
+
+		<StackPanel Spacing="6" IsVisible="{Binding HasIssues}">
+			<TextBlock Text="Not ready yet" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
+			<ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Disabled">
+				<ItemsControl ItemsSource="{Binding Issues}">
+					<ItemsControl.ItemTemplate>
+						<DataTemplate x:DataType="vm:StreamDeckPreviewIssue">
+							<StackPanel Margin="0,3,12,3" Spacing="1">
+								<TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource C.E2E8F0}">
+									<Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
+									<Run Text="{Binding Where, Mode=OneWay}" Foreground="{DynamicResource C.94A3B8}" />
+								</TextBlock>
+								<TextBlock Classes="hint" Text="{Binding Note}" />
+							</StackPanel>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+			</ScrollViewer>
+		</StackPanel>
+
+		<TextBlock Classes="hint" IsVisible="{Binding HasPluginSettings}"
+				   Text="Plugin keys keep their settings. Accounts and passwords aren't in the file, so sign in to those plugins again." />
+		<TextBlock Classes="hint" Text="It becomes a new profile. Your other profiles stay as they are." />
+
+		<StackPanel Orientation="Horizontal" Spacing="8">
+			<Button Content="Import" Classes="accent" Command="{Binding ImportCommand}" />
+			<Button Content="Cancel" Command="{Binding CancelCommand}" />
+		</StackPanel>
+	</StackPanel>
+</UserControl>
