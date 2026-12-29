@@ -12,6 +12,9 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Added
 
+- Stream Deck dial actions show their full Stream Deck + layout on the touch zone above the knob: icons, pictures, one or two bars,
+  gradients and layouts the plugin made itself, instead of only a title, a value and a bar. When the zone has its own action, the
+  knob's line below it now has the icon and the bar too.
 - When you lock the PC, your device turns off: the keys and lights go dark and pressing them does nothing until you sign in again.
   DeckHost settings → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
 - **Restart plugin**: when a plugin keeps crashing and DeckHost stops restarting it, its keys are dimmed with a red mark.

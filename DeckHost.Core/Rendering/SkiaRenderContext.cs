@@ -44,6 +44,15 @@ namespace DeckHost.Core.Rendering
 
         private const float MinTextSize = 9f;
         private readonly SKCanvas _canvas;
+
+        /// <summary>The control's canvas and shared drawing resources, for drawing the plugin contract has no methods for (<see cref="StreamDeck.DialRenderer"/>).</summary>
+        internal SKCanvas Canvas => _canvas;
+
+        internal SkiaDrawingResources Resources => _resources;
+
+        /// <summary>Tells the host that this text was drawn on <see cref="Canvas"/> (see <see cref="ExpectedText"/>).</summary>
+        internal void NoteText(string? text) => Note(text ?? string.Empty);
+
         private readonly SkiaDrawingResources _resources;
 
         public SkiaRenderContext(SKCanvas canvas, int width, int height, string deviceId, string controlId, IVariableStore variables, SkiaDrawingResources resources, ActionSettings? settings = null, TimeSpan clock = default, string profileId = "")

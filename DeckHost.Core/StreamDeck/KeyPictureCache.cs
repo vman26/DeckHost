@@ -46,7 +46,7 @@ internal sealed class KeyPictureCache(string directory)
 
     public void Save(string context, KeyPicture picture)
     {
-        var entry = new Entry(context, picture.Title, picture.Image is { Length: <= MaxImageBytes } image ? image : null, picture.Feedback, picture.State);
+        var entry = new Entry(context, picture.Title, picture.Image is { Length: <= MaxImageBytes } image ? image : null, picture.Feedback?.WithoutLongValues(MaxImageBytes), picture.State);
         lock (_lock)
         {
             var path = PathOf(context);
