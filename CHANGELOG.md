@@ -10,8 +10,6 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
-## [0.1.1] - 2026-12-29
-
 ### Added
 
 - **App Volume** (Media Controls): the volume of one app, or of the app in front, on a knob or a key.
@@ -20,6 +18,16 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   Tap an app to pick it, and the keys next to it become volume down, mute and up; an **App Volume** knob can follow the picked app too.
   Hold a key to hide its app, or set one app to always keep its key. With more apps than keys, the last key shows the next ones.
   On a knob, turn and press change the app directly. DeckHost settings → **Sound apps** has the options and the hidden apps.
+
+### Changed
+
+- Installing a Stream Deck plugin that the Elgato Marketplace locked with copy protection (DRM) now says so, and points you to the
+  author's own download, instead of only saying that its manifest can't be read.
+
+## [0.1.1] - 2026-12-29
+
+### Added
+
 - When you lock the PC, your device turns off: the keys and lights go dark and pressing them does nothing until you sign in again.
   DeckHost settings → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
 - **Restart plugin**: when a plugin keeps crashing and DeckHost stops restarting it, its keys are dimmed with a red mark.
@@ -30,8 +38,6 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - After DeckHost starts, the keys of Stream Deck plugins show their last picture, dimmed with the loading dots, until the plugin
   sends a new one, instead of the action's standard icon.
 - Keys of DeckHost plugins such as OBS show the loading dots too when their first picture takes a moment, or while the plugin restarts.
-- Installing a Stream Deck plugin that the Elgato Marketplace locked with copy protection (DRM) now says so, and points you to the
-  author's own download, instead of only saying that its manifest can't be read.
 - Web Request shows "Running…" on its key while it waits for the answer.
 - Stream Deck plugins are told when the PC wakes up from sleep, so those that support it reconnect by themselves.
 
