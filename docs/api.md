@@ -39,11 +39,11 @@ To ask without leaving DeckHost, use the [Ask DeckHost](ask-deckhost.md) panel. 
 
 DeckHost has an MCP server (Model Context Protocol), which Codex, Claude, GitHub Copilot, Google Antigravity, Cursor, LM Studio and other assistants can use.
 
-For Codex, Claude Code, Copilot CLI and Antigravity CLI, the Ask DeckHost panel [does these steps for you](ask-deckhost.md#with-a-plan-instead-of-a-key).
+For Claude Desktop, Codex, Claude Code, Copilot CLI and Antigravity CLI, the Ask DeckHost panel [does these steps for you](ask-deckhost.md#with-a-plan-instead-of-a-key).
 
 1. Add the assistant to the list, with **Use it and change keys** if it should set up your deck.
-2. For **those four**: **Connect ▾** → **Copy the command for …**, and run it in a terminal. The ChatGPT desktop app uses the same configuration as Codex.
-   For **Claude Desktop, Cursor, LM Studio** and others: **Connect ▾** → **Copy the MCP configuration**, and paste it into the app's MCP configuration (in Claude Desktop: Settings → Developer → Edit Config), then restart the app. If the file already has `mcpServers`, add only the `deckhost` part to it.
+2. For **Codex, Claude Code, Copilot CLI and Antigravity CLI**: **Connect ▾** → **Copy the command for …**, and run it in a terminal. The desktop apps of ChatGPT, GitHub Copilot and Google Antigravity use the same configuration as these; restart them afterwards. Without the terminal app, use the command and arguments from the MCP configuration below: in ChatGPT under Settings → MCP servers → Add server, in GitHub Copilot under Customize → MCP, and for Antigravity in `~/.gemini/config/mcp_config.json`.
+   For **Claude Desktop on Linux, Cursor, LM Studio** and others: **Connect ▾** → **Copy the MCP configuration**, and paste it into the app's MCP configuration (in Claude Desktop: Settings → Developer → Edit Config), then restart the app. If the file already has `mcpServers`, add only the `deckhost` part to it.
 3. Ask for something.
 
 DeckHost has to be running. The assistant must say it wants to replace a key that already does something, and changes to the device you are editing can be undone with Ctrl+Z. Some limits: it can't fill in passwords for you unless you type them to it, set up Stream Deck plugin actions that have a settings page of their own (it can place them; you finish them in the editor), or change folders.

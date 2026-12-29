@@ -53,7 +53,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   as it is made and can take all of them back with one click. It asks you first before it presses a key or adds something that runs a program.
   You choose which AI answers: Claude, DeepSeek, Gemini, Grok, Mistral, OpenAI, OpenRouter or another service with your own
   API key, or a model on your computer (Ollama, LM Studio). With a ChatGPT, Claude, GitHub Copilot or Google AI plan, one
-  click connects that company's own app to DeckHost and opens it, so you can ask there.
+  click connects that company's own app to DeckHost and opens it, so you can ask there. Claude Desktop works too, on Windows and macOS.
 
 ### Changed
 

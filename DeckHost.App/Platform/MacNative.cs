@@ -96,6 +96,28 @@ internal static unsafe partial class MacNative
         }
     }
 
+    /// <summary>Whether an app is installed that opens this address.</summary>
+    public static bool HasAppFor(string address)
+    {
+        if (!AppKitLoaded.Value)
+        {
+            return false;
+        }
+
+        var pool = objc_autoreleasePoolPush();
+        try
+        {
+            var text = SendString(Class("NSString"), Selector("stringWithUTF8String:"), address);
+            var url = SendObject(Class("NSURL"), Selector("URLWithString:"), text);
+            var workspace = Send(Class("NSWorkspace"), Selector("sharedWorkspace"));
+            return url != IntPtr.Zero && SendObject(workspace, Selector("URLForApplicationToOpenURL:"), url) != IntPtr.Zero;
+        }
+        finally
+        {
+            objc_autoreleasePoolPop(pool);
+        }
+    }
+
     /// <summary>Names of the running apps that appear in the Dock.</summary>
     public static IReadOnlyList<string> RunningApps()
     {

@@ -5727,6 +5727,10 @@ msgstr "Zweiter Druck"
 msgid "Seconds"
 msgstr "Sekunden"
 
+#: DeckHost.App/Assistant/ClaudeExtension.cs
+msgid "See and change the keys, knobs and workflows of your deck."
+msgstr "Die Tasten, Regler und Workflows deines Decks ansehen und ändern."
+
 #: lists
 msgid "SegmentLed"
 msgstr "Segment-LED"
@@ -8611,6 +8615,12 @@ msgid_plural "{0} actions"
 msgstr[0] "{0} Aktion"
 msgstr[1] "{0} Aktionen"
 
+#. {0} = app.Name
+#. {1} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "{0} asks whether to install DeckHost. Click Install there, then come back and click Open {1} again."
+msgstr "{0} fragt, ob DeckHost installiert werden soll. Klicke dort auf Installieren, komm zurück und klicke noch einmal auf Open {1}."
+
 #. {0} = knob.Name
 #. {1} = input.Describe()
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
@@ -8718,6 +8728,13 @@ msgstr "{0} ist nicht gestartet."
 #: DeckHost.Core/Plugins/Isolation/PluginProcessHost.cs
 msgid "{0} didn't load within {1:0} seconds."
 msgstr "{0} war nach {1:0} Sekunden nicht geladen."
+
+#. {0} = app.Name
+#. {1} = app.Name
+#. {2} = extension
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "{0} didn't open DeckHost's extension. In {1}, open Settings → Extensions and drag this file onto the page: {2}"
+msgstr "{0} hat die Erweiterung von DeckHost nicht geöffnet. Öffne in {1} Einstellungen → Erweiterungen und ziehe diese Datei auf die Seite: {2}"
 
 #. {0} = _manifest.Name
 #. {1} = StartTimeout.TotalSeconds
@@ -8877,6 +8894,25 @@ msgstr "{0} ist kein DeckHost-Profil (keine {1})."
 msgid "{0} isn't a DeckHost profile."
 msgstr "{0} ist kein DeckHost-Profil."
 
+#. {0} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "{0} isn't installed on this computer. Get it first, then try again."
+msgstr "{0} ist auf diesem Computer nicht installiert. Hole es dir zuerst und versuche es dann noch einmal."
+
+#. {0} = app.Name
+#. {1} = app.DesktopName
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "{0} isn't installed on this computer. It is a different program from the {1} desktop app. Get it first, or add DeckHost to the desktop app yourself: DeckHost settings → Local API and AI."
+msgstr "{0} ist auf diesem Computer nicht installiert. Es ist ein anderes Programm als die Desktop-App von {1}. Hole es dir zuerst, oder füge DeckHost selbst zur Desktop-App hinzu: DeckHost-Einstellungen → Lokale API und KI."
+
+#. {0} = app.Name
+#. {1} = app.DesktopName
+#. {2} = AiApp.ClaudeDesktop.Title
+#. {3} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "{0} isn't installed on this computer. It is a different program from {1}. If you have that one, choose “{2}” in the list above. Otherwise get {3} first."
+msgstr "{0} ist auf diesem Computer nicht installiert. Es ist ein anderes Programm als {1}. Wenn du das hast, wähle „{2}“ in der Liste oben. Hole dir sonst zuerst {3}."
+
 #. {0} = result.Imported
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "{0} key or dial imported"
@@ -8924,6 +8960,11 @@ msgstr[1] "{0} Knoten."
 #: DeckHost.App/ViewModels/CoachMarksViewModel.cs
 msgid "{0} of {1}"
 msgstr "{0} von {1}"
+
+#. {0} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "{0} opens with a question filled in. Send it, and ask there from now on; your deck changes here."
+msgstr "{0} öffnet sich mit einer ausgefüllten Frage. Sende sie ab und frage ab jetzt dort; dein Deck ändert sich hier."
 
 #. {0} = _all.Count
 #. {1} = deckHostCount

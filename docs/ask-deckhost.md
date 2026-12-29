@@ -32,15 +32,30 @@ AI companies keep an API key and a plan such as ChatGPT Plus or Claude Pro apart
 | Plan | App |
 |---|---|
 | ChatGPT | [Codex](https://developers.openai.com/codex/cli/) |
+| Claude | [Claude Desktop](https://claude.com/download), on Windows and macOS |
 | Claude Pro or Max | [Claude Code](https://code.claude.com/docs/en/setup) |
 | GitHub Copilot | [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/install-copilot-cli) |
 | Google AI | [Antigravity CLI](https://antigravity.google/docs/cli/install) |
 
-DeckHost then:
+Except for Claude Desktop, these run in a terminal, and they are different programs from the desktop apps with nearly the same names. If you only have the desktop app, see [below](#desktop-apps).
+
+For an app in a terminal, DeckHost then:
 
 1. turns on its [local API](api.md) and adds the app to the list of apps, allowed to use your deck and change keys;
 2. adds DeckHost to the app, for all your folders;
 3. opens the app in a terminal. The first time, you sign in there with your account. Then ask for something, such as "Use DeckHost to tell me what is on my deck".
+
+#### Desktop apps
+
+**Claude Desktop** takes DeckHost as an extension. You need to be signed in to claude.ai there.
+
+1. Choose **Claude (Claude Desktop)** and click **Open Claude Desktop**. DeckHost turns on its local API, adds Claude Desktop to the list of apps, and Claude shows the DeckHost extension.
+2. Click **Install** there. Claude may warn that the extension isn't verified: DeckHost made it on your computer, and it only starts DeckHost.
+3. Click **Open Claude Desktop** again. A new chat opens with a question filled in. From then on you can also open Claude yourself and ask.
+
+If Claude doesn't show the extension, open Settings → Extensions in Claude (or Settings → Desktop app → **Manage** next to Extensions) and drag in the file `deckhost.mcpb` from DeckHost's data folder (`%AppData%\DeckHost` or `~/Library/Application Support/DeckHost`). Without **Extensions** in the settings, your organization has turned them off. If you removed the extension from Claude and want it back, first remove Claude Desktop in DeckHost settings → **Local API and AI**, then start again at step 1.
+
+For the **ChatGPT**, **GitHub Copilot** and **Antigravity** desktop apps, and for Claude Desktop on Linux, add DeckHost [by hand](api.md#ai-control). If you have the terminal app too, let the panel connect that one: the desktop app uses the same settings.
 
 The list of changes and the **Undo** button below are only in the panel; Ctrl+Z in DeckHost works for both. To take the access back, remove the app in DeckHost settings → **Local API and AI**. Other AI apps work too, see [AI control](api.md#ai-control).
 

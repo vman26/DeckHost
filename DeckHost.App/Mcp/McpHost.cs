@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using DeckHost.Core.Api;
@@ -35,6 +36,9 @@ internal static class McpHost
             ToolCollection = [.. new DeckTools(client).All().Select(ToMcp)],
         };
         await using var server = McpServer.Create(transport, options, NullLoggerFactory.Instance);
+
+        // Tells DeckHost that the AI app has started it: Local API and AI shows when each app was last there.
+        _ = client.CallAsync(HttpMethod.Get, "devices", cancellation: cancellation);
         await server.RunAsync(cancellation).ConfigureAwait(false);
         return 0;
     }

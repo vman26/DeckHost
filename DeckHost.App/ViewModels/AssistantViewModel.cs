@@ -166,7 +166,7 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
     // The apps that work with a plan.
     private AiApp? PickedApp => AiApp.All.FirstOrDefault(app => app.Title == AppTitle);
 
-    public IReadOnlyList<string> AppTitles { get; } = [.. AiApp.All.Select(static app => app.Title)];
+    public IReadOnlyList<string> AppTitles { get; } = [.. AiApp.All.Where(static app => app.WorksHere).Select(static app => app.Title)];
 
     public bool HasApp => PickedApp is not null;
 
@@ -394,8 +394,7 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
         AppStatus = $"Connecting {app.Name} to DeckHost…";
         try
         {
-            await _apps.OpenAsync(app);
-            AppStatus = $"{app.Name} opens in a terminal. Ask there; your deck changes here.";
+            AppStatus = await _apps.OpenAsync(app);
         }
         catch (AssistantException ex)
         {

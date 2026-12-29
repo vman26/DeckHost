@@ -47,6 +47,9 @@ public sealed class LocalApiService : IAsyncDisposable
 
     public LocalApiSettings Settings => _settings;
 
+    /// <summary>Where the settings are.</summary>
+    public string Folder => Path.GetDirectoryName(_path)!;
+
     /// <summary>An app used the API (on any thread).</summary>
     public event Action? Used;
 
