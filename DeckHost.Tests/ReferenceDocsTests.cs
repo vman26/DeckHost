@@ -129,6 +129,7 @@ public class ReferenceDocsTests
         ActionSettingKind.Number when setting.Range is { } range => $"number {Number(range.Minimum)}–{Number(range.Maximum)}{(range.Unit is { } unit ? " " + unit : string.Empty)}",
         ActionSettingKind.Choice => "choice",
         ActionSettingKind.FilePath => "file",
+        ActionSettingKind.AudioApp => "app",
         _ => setting.Kind.ToString().ToLowerInvariant(),
     };
 

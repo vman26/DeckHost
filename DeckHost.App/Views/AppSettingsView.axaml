@@ -49,7 +49,7 @@
 					<Button Grid.Column="1" Content="Install now and restart" Command="{Binding InstallCommand}" />
 				</Grid>
 				<CheckBox Content="Include pre-releases" IsChecked="{Binding IncludePrereleases}" />
-				<TextBlock Classes="hint" Text="Alpha, beta and release-candidate builds: new features sooner, with more rough edges." />
+				<TextBlock Classes="hint" Text="Alpha, beta and release-candidate (rc) builds: changes sooner, but these are test versions and can contain bugs." />
 				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
 					<StackPanel Orientation="Horizontal" Spacing="8">
 						<Button Content="Check now" Command="{Binding CheckNowCommand}" />
@@ -180,6 +180,40 @@
 					<TextBlock Classes="hint" Text="For a phone or a smart home hub, with the key of an app that may only call webhooks. Everything else stays on this computer." />
 				</StackPanel>
 				<TextBlock Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
+			</StackPanel>
+		</Border>
+
+		<Border Classes="card" IsVisible="{Binding HasSoundApps}">
+			<StackPanel Spacing="8">
+				<TextBlock Text="Sound apps" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+				<TextBlock Classes="hint" Margin="0" Text="For the Sound App action (Media Controls), whose keys fill themselves with the apps that have sound. Tap an app to pick it, hold it to hide it." />
+				<CheckBox Content="Turn the keys next to a picked app into volume keys" IsChecked="{Binding SoundControlsOnNearbyKeys}" />
+				<TextBlock Classes="hint" Text="Volume down, mute and up, on the other Sound App keys. With or without this, an App Volume knob or key can follow the picked app." />
+				<Grid ColumnDefinitions="180,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+					<TextBlock Text="Let go of it after" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<Slider Grid.Column="1" Minimum="0" Maximum="{Binding SoundLetGoMaximum}" SmallChange="1" LargeChange="5" TickFrequency="1" IsSnapToTickEnabled="True"
+							Value="{Binding SoundLetGoSeconds, Mode=TwoWay}" MaxWidth="320" HorizontalAlignment="Stretch"
+							AutomationProperties.Name="Let go of a picked app after this many seconds" />
+					<TextBlock Grid.Column="2" Text="{Binding SoundLetGoText}" MinWidth="44" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<TextBlock Grid.Row="1" Text="Volume step" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<Slider Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="{Binding SoundStepMaximum}" SmallChange="1" LargeChange="5" TickFrequency="1" IsSnapToTickEnabled="True"
+							Value="{Binding SoundStep, Mode=TwoWay}" MaxWidth="320" HorizontalAlignment="Stretch"
+							AutomationProperties.Name="Volume step in percent" />
+					<TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding SoundStepText}" MinWidth="44" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+				</Grid>
+				<StackPanel Spacing="4" IsVisible="{Binding HasHiddenSoundApps}">
+					<TextBlock Text="Hidden apps" Foreground="{DynamicResource C.E2E8F0}" />
+					<ItemsControl ItemsSource="{Binding HiddenSoundApps}">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate x:DataType="x:String">
+								<StackPanel Orientation="Horizontal" Spacing="10" Margin="0,2">
+									<TextBlock Text="{Binding}" MinWidth="170" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+									<Button Content="Show again" Command="{Binding $parent[ItemsControl].((vm:AppSettingsViewModel)DataContext).ShowSoundAppCommand}" CommandParameter="{Binding}" />
+								</StackPanel>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+				</StackPanel>
 			</StackPanel>
 		</Border>
 
