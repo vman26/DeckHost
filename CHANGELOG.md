@@ -28,6 +28,9 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - Your device can dim and then turn off when you don't use it: DeckHost settings → **When you don't use the device**, each from
   1 minute to 1 hour (both off by default). A dimmed device works as usual; on one that is off, the first press only wakes it.
 - **When the PC locks**: the lock background has its own brightness.
+- Stream Deck dial actions show their full Stream Deck + layout on the touch zone above the knob: icons, pictures, one or two bars,
+  gradients and layouts the plugin made itself, instead of only a title, a value and a bar. When the zone has its own action, the
+  knob's line below it now has the icon and the bar too.
 
 ### Changed
 

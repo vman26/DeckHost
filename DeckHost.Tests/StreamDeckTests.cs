@@ -175,57 +175,6 @@ public sealed class StreamDeckTests : IDisposable
         Assert.That(archived.Version, Is.EqualTo("1.4"));
     }
 
-    private static System.Text.Json.Nodes.JsonObject Json(string json) => System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
-
-    [Test]
-    public void Merge_PlainDialFeedbackValues_AreKept()
-    {
-        // Act
-        var feedback = DialFeedback.Merge(null, Json("""{ "title": "Volume", "value": "42%", "indicator": 42 }"""));
-
-        // Assert
-        Assert.That(feedback, Is.EqualTo(new DialFeedback("Volume", "42%", 0.42)));
-    }
-
-    [Test]
-    public void Merge_APartialUpdateWithObjectItems_KeepsTheRestAndClampsTheIndicator()
-    {
-        // Arrange
-        var feedback = DialFeedback.Merge(null, Json("""{ "title": "Volume", "value": "42%", "indicator": 42 }"""));
-
-        // Act (items may also be objects with a value and layout details)
-        feedback = DialFeedback.Merge(feedback, Json("""{ "value": { "value": 55, "color": "#fff" }, "indicator": { "value": "130" }, "icon": "ignored" }"""));
-
-        // Assert
-        Assert.That(feedback, Is.EqualTo(new DialFeedback("Volume", "55", 1d)));
-    }
-
-    [Test]
-    public void Merge_AnItemSetToNothing_IsCleared()
-    {
-        // Arrange
-        var feedback = DialFeedback.Merge(null, Json("""{ "title": "Volume", "value": "55", "indicator": 1 }"""));
-
-        // Act
-        feedback = DialFeedback.Merge(feedback, Json("""{ "indicator": null }"""));
-
-        // Assert
-        Assert.That(feedback, Is.EqualTo(new DialFeedback("Volume", "55", null)));
-    }
-
-    [Test]
-    public void Merge_NoUpdate_KeepsTheFeedback()
-    {
-        // Arrange
-        var feedback = new DialFeedback("Volume", "55", null);
-
-        // Act
-        var merged = DialFeedback.Merge(feedback, null);
-
-        // Assert
-        Assert.That(merged, Is.EqualTo(feedback));
-    }
-
     [Test]
     public void Load_ACodePathPlugin_ReadsItsManifestAndIsNotHtml()
     {

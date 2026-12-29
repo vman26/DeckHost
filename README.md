@@ -262,7 +262,7 @@ The N4 Pro's knobs have no screen of their own, so like on a Stream Deck +, each
 - **Touch zone has its own action, text or image:** the zone keeps it, and the knob gets a one-line strip along its bottom edge. A tap stays with the zone. A background color alone doesn't count: the knob then fills the zone on that color.
 - **Show this on Touch N** (the knob's editor) turns this off for a knob, leaving the zone to its own action.
 
-Text, image and text style set on a knob are used there too. Actions that show a value (Volume Knob, Clock, Counter, System Info, and Stream Deck dial actions through `setFeedback`) draw it as a compact one-liner in the strip.
+Text, image and text style set on a knob are used there too. Actions that show a value (Volume Knob, Clock, Counter, System Info, and Stream Deck dial actions with their icon and bar) draw it as a compact one-liner in the strip.
 
 ### Plugin store and Stream Deck plugins
 
@@ -282,7 +282,7 @@ Stream Deck plugins run through DeckHost's Stream Deck compatibility layer:
 
 - Each plugin starts as its own process (native `.exe` or Node.js) and talks to DeckHost over the standard Stream Deck SDK WebSocket protocol.
 - N4 Pro keys act as Stream Deck keys and the knobs as Stream Deck+ dials.
-- `setTitle`, `setImage` (PNG, JPG and SVG), `setState`, settings and global settings work. Dial actions' `setFeedback` (title, value and indicator bar) is shown on the knob's touch zone.
+- `setTitle`, `setImage` (PNG, JPG and SVG), `setState`, settings and global settings work. Dial actions show their full Stream Deck + layout on the knob's touch zone: the built-in ones (`$X1`, `$A0`, `$A1`, `$B1`, `$B2`, `$C1`) and a plugin's own layout files, changed while running with `setFeedback` and `setFeedbackLayout`.
 - HTML-based plugins (whose code is a web page) run in a hidden built-in browser page, as in the Stream Deck app. Their console output goes to the DeckHost log.
 - A plugin's own settings page (property inspector) opens inside the editor through the system's web view: WebView2 on Windows (Windows 10/11 include it), WKWebView on macOS, WebKitGTK on Linux (`libwebkit2gtk-4.1`, on most desktops). **Open in browser** is there as a fallback, and the editor offers it when no web view starts.
 

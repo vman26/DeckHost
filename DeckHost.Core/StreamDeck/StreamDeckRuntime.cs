@@ -382,6 +382,12 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         running.Connection = null;
         NotifyDevicePluginGone(running);
         FlushPictures(pluginUuid);
+        foreach (var layout in _layouts.Keys.Where(key => string.Equals(key.Plugin, pluginUuid, StringComparison.OrdinalIgnoreCase)))
+        {
+            // Another version of the plugin may bring other layouts.
+            _layouts.TryRemove(layout, out _);
+        }
+
         foreach (var key in _instances.Where(pair => string.Equals(pair.Value.PluginUuid, pluginUuid, StringComparison.OrdinalIgnoreCase)).Select(static pair => pair.Key).ToList())
         {
             _instances.TryRemove(key, out _);
@@ -945,17 +951,23 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             ? ownText
             : null;
 
-        if (state is not null && (state.Feedback ?? last?.Feedback) is { } feedback && IsDial(state.Controller))
+        // The user's own image (Customize) replaces the plugin's image. A strip is too low for one.
+        var hasOwnImage = context.Variables.TryGetValue<string>(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.AppearanceImage), out var ownImage) &&
+                          !string.IsNullOrWhiteSpace(ownImage);
+
+        if (state is not null && context is Rendering.SkiaRenderContext canvas && SceneOf(manifest, action, state) is { } scene)
         {
             // A dial action: what it shows on its touch-strip segment on a Stream Deck +, drawn where
             // DeckHost shows the knob (the touch zone above it).
-            context.DrawReading(ownTitle ?? feedback.Title ?? state.Title ?? last?.Title ?? manifestState?.Title ?? action.Name, feedback.Value ?? string.Empty, feedback.Indicator);
+            var title = scene.Items.FirstOrDefault(static item => item is { Key: "title", Type: DialItemTypes.Text });
+            DialRenderer.Draw(canvas, scene, new DialContent(
+                ownTitle ?? (title is { ValueSent: true } ? title.Value : null) ?? state.Title ?? last?.Title ?? title?.Value ?? manifestState?.Title ?? action.Name,
+                state.Image ?? last?.Image ?? DefaultImage(manifest, manifestState?.Image) ?? DefaultImage(manifest, action.EncoderIcon) ?? DefaultImage(manifest, action.Icon),
+                DefaultImage(manifest, action.EncoderBackground),
+                hasOwnImage));
         }
         else
         {
-            // The user's own image (Customize) replaces the plugin's image. A strip is too low for one.
-            var hasOwnImage = context.Variables.TryGetValue<string>(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.AppearanceImage), out var ownImage) &&
-                              !string.IsNullOrWhiteSpace(ownImage);
             var picture = hasOwnImage ? null : state?.Image ?? last?.Image ?? DefaultImage(manifest, manifestState?.Image ?? action.Icon);
 
             // A knob's strip on a shared touch zone is too low for a key picture, but a wide one (an
@@ -1090,6 +1102,66 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             using var codec = SkiaSharp.SKCodec.Create(data);
             return codec is { Info.Height: > 0 } && codec.Info.Width >= codec.Info.Height * WidePictureAspect;
         });
+
+    /// <summary>Layouts read from plugins' folders, by plugin, controller and name; a file that can't be used is null.</summary>
+    private readonly ConcurrentDictionary<(string Plugin, string Controller, string Name), DialLayout?> _layouts = new();
+
+    /// <summary>
+    /// The touch-strip layout a dial (or Neo info bar) action shows, filled with what the plugin
+    /// sent; null for a key, and for a dial action that has no layout and sent nothing (it shows its picture).
+    /// </summary>
+    private DialScene? SceneOf(StreamDeckManifest manifest, StreamDeckActionManifest action, InstanceState state)
+    {
+        if (!IsDial(state.Controller) && !DialLayout.IsInfoBar(state.Controller))
+        {
+            return null;
+        }
+
+        var feedback = state.Feedback ?? state.Last?.Feedback;
+        var name = feedback?.Layout ?? (IsDial(state.Controller) ? action.EncoderLayout : null);
+        if (name is null && feedback is null)
+        {
+            return null;
+        }
+
+        var layout = FindLayout(manifest, state.Controller, name) ?? DialLayout.BestFor(feedback);
+        if (state.Scene is { } cached && ReferenceEquals(cached.Feedback, feedback) && ReferenceEquals(cached.Scene.Layout, layout))
+        {
+            return cached.Scene;
+        }
+
+        var scene = DialScene.Create(layout, feedback, (source, size) => DecodeImage(source, size) ?? DefaultImage(manifest, source), state.Scene?.Scene);
+        state.Scene = new DrawnFeedback(feedback, scene);
+        return scene;
+    }
+
+    private DialLayout? FindLayout(StreamDeckManifest manifest, string controller, string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return null;
+        }
+
+        return DialLayout.FindBuiltIn(name) ?? _layouts.GetOrAdd((manifest.Uuid, controller, name), key =>
+        {
+            try
+            {
+                var file = Path.Combine(manifest.Directory, key.Name.Replace('/', Path.DirectorySeparatorChar));
+                if (DialLayout.Parse(File.ReadAllText(file), key.Name, key.Controller) is { } layout)
+                {
+                    return layout;
+                }
+
+                _log("Warn", $"{manifest.Name}: the layout {key.Name} has no items DeckHost can draw; a built-in layout is used.");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                _log("Warn", $"{manifest.Name}: the layout {key.Name} can't be read ({ex.Message}); a built-in layout is used.");
+            }
+
+            return null;
+        });
+    }
 
     private byte[]? DefaultImage(StreamDeckManifest manifest, string? relativePath)
     {
@@ -1253,6 +1325,12 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             case "setTitle" when state is not null:
                 state.Title = payload?["title"]?.GetValue<string>();
                 state.Last = state.Last is { } before ? before with { Title = null } : null;
+                if (!string.IsNullOrEmpty(state.Title))
+                {
+                    // The newest title wins, whichever way it was sent.
+                    state.Feedback = state.Feedback?.WithoutValue("title");
+                }
+
                 PictureChanged(state);
                 state.RequestRender();
                 break;
@@ -1264,8 +1342,11 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                 break;
             case "setFeedback" when state is not null:
                 state.Feedback = DialFeedback.Merge(state.Feedback ?? state.Last?.Feedback, payload);
-                PictureChanged(state);
-                state.RequestRender();
+                FeedbackChanged(state);
+                break;
+            case "setFeedbackLayout" when state is not null:
+                state.Feedback = (state.Feedback ?? state.Last?.Feedback ?? new DialFeedback()).WithLayout(payload?["layout"]?.GetValue<string>());
+                FeedbackChanged(state);
                 break;
             case "setState" when state is not null:
                 state.State = payload?["state"]?.GetValue<int>() ?? 0;
@@ -1318,6 +1399,18 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                 _log("Debug", $"[{pluginUuid}] {payload?["message"]?.GetValue<string>()}");
                 break;
         }
+    }
+
+    private void FeedbackChanged(InstanceState state)
+    {
+        // Pictures are decoded here, on the plugin's connection, not on the host's drawing thread.
+        if (_plugins.TryGetValue(state.PluginUuid, out var running) && running.Manifest.Actions.Find(action => action.Uuid == state.ActionUuid) is { } action)
+        {
+            SceneOf(running.Manifest, action, state);
+        }
+
+        PictureChanged(state);
+        state.RequestRender();
     }
 
     private void HandleInspectorMessage(string context, string? eventName, JsonObject message)
@@ -1622,7 +1715,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     /// Decodes a setImage payload: a data: URL (base64 or URL-encoded) with PNG/JPG/GIF/WebP or SVG,
     /// or raw SVG markup. SVG is rendered to PNG.
     /// </summary>
-    internal static byte[]? DecodeImage(string? image)
+    internal static byte[]? DecodeImage(string? image, int svgSize = Rendering.SvgRasterizer.DefaultSize)
     {
         if (string.IsNullOrWhiteSpace(image))
         {
@@ -1656,7 +1749,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             }
         }
 
-        return Rendering.SvgRasterizer.IsSvg(data) ? Rendering.SvgRasterizer.ToPng(data) : data;
+        return Rendering.SvgRasterizer.IsSvg(data) ? Rendering.SvgRasterizer.ToPng(data, svgSize) : data;
     }
 
     private void OpenUrl(string? url)
@@ -1899,6 +1992,8 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         public long LastAppearSentAt = long.MinValue / 2;
     }
 
+    private sealed record DrawnFeedback(DialFeedback? Feedback, DialScene Scene);
+
     private sealed class InstanceState(string context, string pluginUuid, string actionUuid, string deviceId, string profileId, string controlId, string controller, int row, int column)
     {
         public string Context { get; } = context;
@@ -1927,8 +2022,11 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
         public byte[]? Image { get; set; }
 
-        /// <summary>What a dial action sent with setFeedback; null until it does.</summary>
+        /// <summary>What a dial action sent with setFeedback and setFeedbackLayout; null until it does.</summary>
         public DialFeedback? Feedback { get; set; }
+
+        /// <summary>The layout filled with <see cref="Feedback"/>, kept until that changes.</summary>
+        public volatile DrawnFeedback? Scene;
 
         public int State { get; set; }
 

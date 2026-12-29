@@ -1,4 +1,5 @@
 using DeckHost.Core.StreamDeck;
+using System.Text.Json.Nodes;
 
 namespace DeckHost.Tests;
 
@@ -24,14 +25,33 @@ public sealed class KeyPictureCacheTests : IDisposable
     {
         // Arrange
         byte[] image = [1, 2, 3];
-        _cache.Save(Context, new KeyPicture("Title", image, new DialFeedback("Volume", "40 %", 0.4), State: 1));
+        var feedback = DialFeedback.Merge(new DialFeedback("$A1"), new JsonObject { ["value"] = "40 %" });
+        _cache.Save(Context, new KeyPicture("Title", image, feedback, State: 1));
 
         // Act
         var picture = _cache.Load(Context)!;
 
         // Assert
-        Assert.That((picture.Title, picture.Feedback, picture.State), Is.EqualTo(("Title", new DialFeedback("Volume", "40 %", 0.4), 1)));
+        Assert.That((picture.Title, picture.Feedback!.Layout, picture.State), Is.EqualTo(("Title", "$A1", 1)));
+        Assert.That(picture.Feedback.Items!["value"]["value"].GetString(), Is.EqualTo("40 %"));
         Assert.That(picture.Image, Is.EqualTo(image));
+    }
+
+    [Test]
+    public void Load_AFeedbackFromBeforeLayouts_IsEmpty()
+    {
+        // Arrange (DeckHost 0.1.1 kept the title, value and bar)
+        _cache.Save(Context, new KeyPicture("Title", null, new DialFeedback("$A1"), State: 0));
+        var file = Directory.EnumerateFiles(_root).Single();
+        var json = JsonNode.Parse(File.ReadAllText(file))!;
+        json["Feedback"] = new JsonObject { ["Title"] = "Volume", ["Value"] = "40 %", ["Indicator"] = 0.4 };
+        File.WriteAllText(file, json.ToJsonString());
+
+        // Act
+        var picture = _cache.Load(Context)!;
+
+        // Assert
+        Assert.That((picture.Feedback!.Layout, picture.Feedback.Items), Is.EqualTo(((string?)null, (IReadOnlyDictionary<string, IReadOnlyDictionary<string, System.Text.Json.JsonElement>>?)null)));
     }
 
     [Test]
