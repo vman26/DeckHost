@@ -12,12 +12,17 @@ namespace DeckHost.App.Assistant;
 /// <summary>
 /// The desktop extension that connects Claude Desktop to this DeckHost: a zip with a manifest and a server
 /// (github.com/modelcontextprotocol/mcpb). Claude shows it and the user clicks Install. Its server only starts DeckHost's
-/// own (<see cref="Mcp.McpHost"/>), with the Node.js that comes with Claude. The file holds no key, only the app's id.
+/// own (<see cref="Mcp.McpHost"/>), with the Node.js that comes with Claude. The file holds no key, only the app's id, and
+/// reads where DeckHost is from <see cref="ProgramFile"/>, so a DeckHost that moved needs no new extension.
 /// Nothing in it is compressed: some versions of Claude wait forever on a compressed file (anthropics/claude-code#67865).
 /// </summary>
 internal static class ClaudeExtension
 {
     internal const string FileName = "deckhost.mcpb";
+
+    /// <summary>Next to the extension's file: the DeckHost that ran last, which is the one Claude starts.</summary>
+    internal const string ProgramFile = "claude-program.txt";
+
     internal const string ManifestEntry = "manifest.json";
     internal const string ServerEntry = "server/index.js";
     private const string IconEntry = "icon.png";
@@ -28,7 +33,9 @@ internal static class ClaudeExtension
     /// <summary>Writes it. False when the file already does the same, so what the user installed still works.</summary>
     public static bool Write(string path, string program, string appId, DateTimeOffset now)
     {
-        var server = Server(program, appId);
+        var programFile = Path.Combine(Path.GetDirectoryName(path)!, ProgramFile);
+        WriteProgram(programFile, program);
+        var server = Server(programFile, appId);
         if (ServerIn(path) == server)
         {
             return false;
@@ -48,12 +55,54 @@ internal static class ClaudeExtension
         return true;
     }
 
+    /// <summary>
+    /// Notes where this DeckHost is, for an extension that was made before (by a build in another folder). Without an
+    /// extension there is nothing to note.
+    /// </summary>
+    public static void NoteProgram(string folder, string program)
+    {
+        if (!File.Exists(Path.Combine(folder, FileName)))
+        {
+            return;
+        }
+
+        try
+        {
+            WriteProgram(Path.Combine(folder, ProgramFile), program);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Claude then starts the DeckHost that was noted before.
+        }
+    }
+
+    private static void WriteProgram(string path, string program)
+    {
+        if (File.Exists(path) && File.ReadAllText(path) == program)
+        {
+            return;
+        }
+
+        // Claude may read it at any time: it finds the old file or the new one, never half of one.
+        File.WriteAllText(path + ".tmp", program);
+        File.Move(path + ".tmp", path, overwrite: true);
+    }
+
     /// <summary>Passes everything between Claude and DeckHost on, unchanged.</summary>
-    internal static string Server(string program, string appId) => $$"""
+    internal static string Server(string programFile, string appId) => $$"""
         // Starts DeckHost and connects it to Claude. Written by DeckHost.
         const { spawn } = require("node:child_process");
+        const { readFileSync } = require("node:fs");
 
-        const deckHost = spawn({{JsonSerializer.Serialize(program)}}, [{{JsonSerializer.Serialize(Mcp.McpHost.Argument)}}, {{JsonSerializer.Serialize(appId)}}], { stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
+        let program;
+        try {
+          program = readFileSync({{JsonSerializer.Serialize(programFile)}}, "utf8").trim();
+        } catch (error) {
+          console.error(`DeckHost wasn't found. Start DeckHost once and try again. (${error.message})`);
+          process.exit(1);
+        }
+
+        const deckHost = spawn(program, [{{JsonSerializer.Serialize(Mcp.McpHost.Argument)}}, {{JsonSerializer.Serialize(appId)}}], { stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
         deckHost.on("error", (error) => {
           console.error(`DeckHost couldn't be started: ${error.message}`);
           process.exit(1);

@@ -153,7 +153,8 @@ internal sealed class AiAppConnection(LocalApiService api, IAiApps apps)
             (OperatingSystem.IsMacOS()
                 ? T("Claude asks for a file. Press ⌘⇧G, paste (⌘V) and press Enter twice. DeckHost has already copied where the file is:")
                 : T("Claude asks for a file. Paste (Ctrl+V) in the box File name and press Enter. DeckHost has already copied where the file is:"), extension, T("Copy again"), true),
-            Do(T("Click Install, and confirm. DeckHost made this extension on your computer, so Claude may say that it isn't verified."))), extension);
+            Do(T("Click Install, and confirm. DeckHost made this extension on your computer, so Claude may say that it isn't verified.")),
+            Do(T("Later, after each DeckHost update: quit Claude completely, also from the tray or menu bar, and open it again. Then it gets DeckHost's new tools."))), extension);
     }
 
     /// <summary>Turns the local API on and adds the app to it. What the user set for it before stays.</summary>

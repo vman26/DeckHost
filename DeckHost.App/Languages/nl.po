@@ -3627,6 +3627,10 @@ msgstr "Laatst gecontroleerd op {0:g}."
 msgid "Later"
 msgstr "Later"
 
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Later, after each DeckHost update: quit Claude completely, also from the tray or menu bar, and open it again. Then it gets DeckHost's new tools."
+msgstr "Later, na elke update van DeckHost: sluit Claude helemaal af, ook via het systeemvak of de menubalk, en open het opnieuw. Dan krijgt het de nieuwe functies van DeckHost."
+
 #: built-in actions
 msgid "Launch App"
 msgstr "App starten"

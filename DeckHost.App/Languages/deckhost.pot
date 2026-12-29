@@ -3627,6 +3627,10 @@ msgstr ""
 msgid "Later"
 msgstr ""
 
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Later, after each DeckHost update: quit Claude completely, also from the tray or menu bar, and open it again. Then it gets DeckHost's new tools."
+msgstr ""
+
 #: built-in actions
 msgid "Launch App"
 msgstr ""

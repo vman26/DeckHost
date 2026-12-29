@@ -49,6 +49,8 @@ Claude Desktop takes DeckHost as an extension, which only you can install. You n
 4. Click **Install** and confirm. Claude may say that the extension isn't verified: DeckHost made it on your computer, and it only starts DeckHost.
 5. DeckHost now says **It works**, and its button becomes **Open Claude Desktop**: that opens a new chat with a question filled in.
 
+**After a DeckHost update**, quit Claude completely (on Windows also from the tray, on a Mac with ⌘Q) and open it again: it then gets DeckHost's new tools. You don't need to install the extension again, also not when DeckHost moved to another folder; start DeckHost there once.
+
 Don't double-click the extension or drop it on Claude's window: some versions of Claude for Windows then attach it to a chat instead of installing it. If you find **Extensions** in neither place, your organization may have turned them off. If you removed the extension from Claude and want it back, click **Set up again**.
 
 The list of changes and the **Undo** button below are only in the panel; Ctrl+Z in DeckHost works for both. To take the access back, remove the app in DeckHost settings → **Local API and AI**. Other AI apps work too, see [Other AI apps](api.md#other-ai-apps).

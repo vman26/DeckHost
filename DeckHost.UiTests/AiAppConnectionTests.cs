@@ -309,33 +309,47 @@ public sealed class AiAppConnectionTests
     }
 
     [AvaloniaTest]
-    public void WriteExtension_SameDeckHostAgain_LeavesTheFileAlone()
+    public void WriteExtension_DeckHostMoved_KeepsTheExtensionAndNotesTheNewPlace()
     {
         // Arrange
         var path = Path.Combine(Directory.CreateTempSubdirectory("deckhost-extension-").FullName, ClaudeExtension.FileName);
+        var moved = Program + "-moved";
         ClaudeExtension.Write(path, Program, "a1", DateTimeOffset.UtcNow);
 
         // Act
-        var again = ClaudeExtension.Write(path, Program, "a1", DateTimeOffset.UtcNow);
-        var moved = ClaudeExtension.Write(path, Program + "-moved", "a1", DateTimeOffset.UtcNow);
+        var changed = ClaudeExtension.Write(path, moved, "a1", DateTimeOffset.UtcNow);
 
         // Assert
-        Assert.That((again, moved), Is.EqualTo((false, true)));
+        Assert.That(changed, Is.False, "the user would have to install it again");
+        Assert.That(File.ReadAllText(Path.Combine(Path.GetDirectoryName(path)!, ClaudeExtension.ProgramFile)), Is.EqualTo(moved));
+    }
+
+    [Test]
+    public void NoteProgram_NoExtension_WritesNothing()
+    {
+        // Arrange
+        var folder = Directory.CreateTempSubdirectory("deckhost-extension-").FullName;
+
+        // Act
+        ClaudeExtension.NoteProgram(folder, Program);
+
+        // Assert
+        Assert.That(Directory.GetFiles(folder), Is.Empty);
     }
 
     [AvaloniaTest]
-    public void WriteExtension_WindowsPath_StartsThatProgramWithTheAppsId()
+    public void WriteExtension_Always_StartsDeckHostWithTheAppsIdAndIsNotCompressed()
     {
         // Arrange
         var path = Path.Combine(Directory.CreateTempSubdirectory("deckhost-extension-").FullName, ClaudeExtension.FileName);
 
         // Act
-        ClaudeExtension.Write(path, @"C:\Users\Zoë\DeckHost.App.exe", "a1", DateTimeOffset.UtcNow);
+        ClaudeExtension.Write(path, Program, "a1", DateTimeOffset.UtcNow);
 
         // Assert
         using var zip = ZipFile.OpenRead(path);
         using var server = new StreamReader(zip.GetEntry(ClaudeExtension.ServerEntry)!.Open());
-        Assert.That(server.ReadToEnd(), Does.Contain(@"spawn(""C:\\Users\\Zo\u00EB\\DeckHost.App.exe"", [""--mcp"", ""a1""]"));
+        Assert.That(server.ReadToEnd(), Does.Contain(@"spawn(program, [""--mcp"", ""a1""]"));
         Assert.That(zip.GetEntry(ClaudeExtension.ManifestEntry), Is.Not.Null);
         Assert.That(zip.Entries, Has.All.Matches<ZipArchiveEntry>(static entry => entry.CompressedLength == entry.Length), "Claude can hang on compressed files");
     }
