@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.IO.Pipes;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace DeckHost.App;
@@ -22,7 +23,11 @@ sealed class Program
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.
     [STAThread]
-    public static int Main(string[] args)
+    public static int Main(string[] args) => Mcp.McpBridge.IsThis ? Mcp.McpBridge.Run(args) : Start(args);
+
+    /// <summary>Apart from <see cref="Main"/>, which also runs where the libraries that this needs aren't (<see cref="Mcp.McpBridge"/>).</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int Start(string[] args)
     {
         // "DeckHost --mcp <app id>": the MCP server an AI app starts and talks to over standard input and output. Before Velopack,
         // which may apply a waiting update and end the process, and without the single-instance check.

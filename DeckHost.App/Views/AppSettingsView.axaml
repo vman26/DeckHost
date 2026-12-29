@@ -204,11 +204,12 @@
 						<Button Grid.Column="2" Content="Add and make a key" Classes="accent" Command="{Binding AddCommand}" />
 					</Grid>
 					<TextBlock Classes="hint" Margin="0" Text="It gets a key of its own and an example to try. An app that may change keys can put any action on a key, also one that starts a program." />
-					<TextBlock Text="{Binding Notice}" IsVisible="{Binding HasNotice}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
-					<Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="10">
+					<SelectableTextBlock Text="{Binding Notice}" IsVisible="{Binding HasNotice}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
+					<Grid ColumnDefinitions="110,*,Auto,Auto" ColumnSpacing="10">
 						<TextBlock Text="Address" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
 						<SelectableTextBlock Grid.Column="1" Text="{Binding Address}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
 						<Button Grid.Column="2" Content="Copy address" Command="{Binding CopyAddressCommand}" />
+						<Button Grid.Column="3" Content="See what the API can do" Command="{Binding OpenPageCommand}" ToolTip.Tip="Opens a page in your browser with every request, where you can try them with the key of an app" />
 					</Grid>
 					<Grid ColumnDefinitions="110,*" ColumnSpacing="10">
 						<TextBlock Text="Port" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />

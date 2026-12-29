@@ -511,6 +511,68 @@ public sealed class LocalApiTests : IAsyncDisposable
         Assert.That(service.Settings.Apps, Has.Count.EqualTo(1));
     }
 
+    private async Task<LocalApiService> RunningService()
+    {
+        int free;
+        await using (var probe = new LocalApiServer(0, false, Api.HandleAsync))
+        {
+            free = probe.Port;
+        }
+
+        var service = Service();
+        await service.UpdateAsync(new LocalApiSettings(Enabled: true) { Port = free });
+        return service;
+    }
+
+    [Test]
+    public async Task SettingsCard_OpenPage_OpensTheAddressThatAnswers()
+    {
+        // Arrange
+        await using var service = await RunningService();
+        var opened = string.Empty;
+        var card = new LocalApiSettingsViewModel(service) { OpenInBrowser = address => (opened = address).Length > 0 };
+
+        // Act
+        card.OpenPageCommand.Execute(null);
+
+        // Assert
+        Assert.That((await _http.GetAsync(opened)).StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(card.Notice, Does.Contain(opened));
+    }
+
+    [Test]
+    public async Task SettingsCard_OpenPageWithoutABrowser_CopiesAndShowsTheAddress()
+    {
+        // Arrange
+        await using var service = await RunningService();
+        var card = new LocalApiSettingsViewModel(service) { OpenInBrowser = static _ => false };
+        var copied = string.Empty;
+        card.CopyRequested += text => copied = text;
+
+        // Act
+        card.OpenPageCommand.Execute(null);
+
+        // Assert
+        Assert.That(copied, Is.EqualTo(card.PageAddress));
+        Assert.That(card.Notice, Does.Contain(card.PageAddress));
+    }
+
+    [Test]
+    public async Task SettingsCard_OpenPageWhileTheApiIsOff_SaysSoAndOpensNothing()
+    {
+        // Arrange
+        await using var service = Service();
+        var opened = false;
+        var card = new LocalApiSettingsViewModel(service) { OpenInBrowser = _ => opened = true };
+
+        // Act
+        card.OpenPageCommand.Execute(null);
+
+        // Assert
+        Assert.That(opened, Is.False);
+        Assert.That(card.Notice, Does.Contain(card.PageAddress));
+    }
+
     [Test]
     public async Task SettingsCard_AppRemoved_KeepsTheOthers()
     {

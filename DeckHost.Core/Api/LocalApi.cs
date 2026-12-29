@@ -18,7 +18,7 @@ namespace DeckHost.Core.Api;
 /// controls do. Every request needs the key of an app in <see cref="LocalApiSettings.Apps"/>. Documented in docs/api.md.
 /// </summary>
 /// <param name="icons">Where icons come from; null leaves them out.</param>
-public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<LocalApiSettings> settings, string version, ApiIcons? icons = null)
+public sealed partial class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<LocalApiSettings> settings, string version, ApiIcons? icons = null)
 {
     /// <summary>The most text a webhook stores.</summary>
     public const int MaxWebhookText = 64 * 1024;
@@ -76,17 +76,20 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
     private async Task<ApiResponse> RouteAsync(ApiRequest request)
     {
         var now = settings();
+        if (request.Path is [ApiPage.Folder, ..])
+        {
+            // The page itself holds nothing of the user's; what it shows and does goes through the API with a key.
+            MustBeLocal(request);
+            return ApiPage.Answer(request);
+        }
+
         var path = PathOf(request);
         if (path is ["webhooks", var hook])
         {
             return await WebhookAsync(request, now, hook).ConfigureAwait(false);
         }
 
-        // Only this computer, and only by its own name: a web page can't reach it through a name it made point here.
-        if (!request.FromThisComputer || !IsLocalName(request.Headers.GetValueOrDefault("Host")))
-        {
-            throw new ApiException(403, "The local API only answers this computer (127.0.0.1 or localhost).");
-        }
+        MustBeLocal(request);
 
         if (now.FindByKey(GivenKey(request)) is not { } app)
         {
@@ -99,6 +102,15 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
         return await AnswerAppAsync(request, app, path).ConfigureAwait(false);
     }
 
+    /// <summary>Only this computer, and only by its own name: a web page can't reach it through a name it made point here.</summary>
+    private static void MustBeLocal(ApiRequest request)
+    {
+        if (!request.FromThisComputer || !IsLocalName(request.Headers.GetValueOrDefault("Host")))
+        {
+            throw new ApiException(403, "The local API only answers this computer (127.0.0.1 or localhost).");
+        }
+    }
+
     private static string[] PathOf(ApiRequest request) =>
         request.Path is ["api", "v1", .. var path] ? path : throw new ApiException(404, "DeckHost's local API is at /api/v1.");
 
@@ -109,89 +121,26 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
             host.AppendLog("Information", $"Local API: {app.Name}: {request.Method} /{string.Join('/', path)}");
         }
 
-        switch (request.Method, path)
+        if (request.Method == "GET" && path is [])
         {
-            case ("GET", []):
-                return Ok(new { name = "DeckHost", version, app = app.Name, changesAllowed = app.Access == ApiAccess.Change });
-            case ("GET", ["devices"]):
-                return Ok(await DevicesAsync().ConfigureAwait(false));
-            case ("POST", ["devices", var device, "show"]):
-                return Ok(await ShowAsync(device, Body<ApiShow>(request).Layout).ConfigureAwait(false));
-            case ("POST", ["devices", var device, "controls", var control, "input"]):
-                return Ok(Press(device, control, request.Body.Length == 0 ? new ApiInput(null, null) : Body<ApiInput>(request)));
-            case ("GET", ["devices", var device, "controls", var control, "picture"]):
-                return new ApiResponse(200, "image/png", await PictureAsync(device, control).ConfigureAwait(false));
-            case ("GET", ["layouts"]):
-                return Ok(await LayoutsAsync(request.Query.GetValueOrDefault("device")).ConfigureAwait(false));
-            case ("GET", ["layouts", var layout]):
-                return Ok(await editor.GetLayoutAsync(layout).ConfigureAwait(false));
-            case ("PUT", ["layouts", var layout, "controls", var control]):
-                MustAllowChanges(app);
-                return Ok(await editor.SetControlAsync(layout, control, await WithIconAsync(Body<ApiControlChange>(request)).ConfigureAwait(false)).ConfigureAwait(false));
-            case ("DELETE", ["layouts", var layout, "controls", var control]):
-                MustAllowChanges(app);
-                return Ok(await editor.ClearControlAsync(layout, control).ConfigureAwait(false));
-            case ("PATCH", ["layouts", var layout, "controls", var control, "workflow"]):
-                MustAllowChanges(app);
-                return Ok(await editor.EditWorkflowAsync(layout, control, Body<ApiWorkflowEdit>(request)).ConfigureAwait(false));
-            case ("POST", ["layouts", var layout, "controls", var control, "move"]):
-                MustAllowChanges(app);
-                return Ok(await editor.MoveControlAsync(layout, control, Body<ApiMove>(request)).ConfigureAwait(false));
-            case ("POST", ["layouts", var layout, "controls", var control, "test"]):
-                return Ok(await TestAsync(layout, control, request.Body.Length == 0 ? null : Body<ApiTest>(request).Input).ConfigureAwait(false));
-            case ("GET", ["devices", var device, "controls", var control, "values"]):
-                return Ok(ValuesOf(device, control));
-            case ("PATCH", ["layouts", var layout]):
-                MustAllowChanges(app);
-                return Ok(await editor.ChangeLayoutAsync(layout, Body<ApiLayoutChange>(request)).ConfigureAwait(false));
-            case ("POST", ["layouts", var layout, "copy"]):
-                MustAllowChanges(app);
-                return Ok(await editor.CopyLayoutAsync(layout, request.Body.Length == 0 ? null : Body<ApiCopyLayout>(request).Name).ConfigureAwait(false));
-            case ("DELETE", ["layouts", var layout]):
-                MustAllowChanges(app);
-                return Ok(await editor.DeleteLayoutAsync(layout).ConfigureAwait(false));
-            case ("POST", ["undo"]):
-                MustAllowChanges(app);
-                return Ok(await editor.UndoAsync(request.Body.Length > 0 && Body<ApiUndo>(request).Redo).ConfigureAwait(false));
-            case ("GET", ["backups"]):
-                return Ok(await editor.GetBackupsAsync().ConfigureAwait(false));
-            case ("POST", ["backups"]):
-                MustAllowChanges(app);
-                return Ok(await editor.BackUpAsync().ConfigureAwait(false));
-            case ("POST", ["backups", var backup, "restore"]):
-                MustAllowChanges(app);
-                return Ok(await editor.RestoreBackupAsync(backup).ConfigureAwait(false));
-            case ("GET", ["shared-workflows"]):
-                return Ok(await editor.GetSharedWorkflowsAsync().ConfigureAwait(false));
-            case ("GET", ["workflow-runs"]):
-                return Ok(Runs(request));
-            case ("GET", ["icons"]):
-                return Ok(await (icons ?? throw new ApiException(404, "There are no icons here.")).SearchAsync(Needed(request.Query.GetValueOrDefault("search"), "search")).ConfigureAwait(false));
-            case ("POST", ["layouts"]):
-                MustAllowChanges(app);
-                var profile = Body<ApiNewProfile>(request);
-                return Ok(await editor.CreateProfileAsync(Device(profile.Device).Id, Needed(profile.Name, "name")).ConfigureAwait(false));
-            case ("POST", ["layouts", var layout, "pages"]):
-                MustAllowChanges(app);
-                return Ok(await editor.AddPageAsync(layout, request.Body.Length == 0 ? null : Body<ApiNewPage>(request).Name).ConfigureAwait(false));
-            case ("GET", ["actions"]):
-                return Ok(await ActionsAsync(request.Query.GetValueOrDefault("search")).ConfigureAwait(false));
-            case ("GET", ["workflow-nodes"]):
-                return Ok(WorkflowNodes());
-            case ("GET", ["variables"]):
-                return Ok(host.Variables().Select(ApiVariables.Describe).ToList());
-            case ("GET", ["variables", var name, "uses"]):
-                return Ok(await UsesOfAsync(VariableKey(name, request)).ConfigureAwait(false));
-            case ("PUT", ["variables", var name]):
-                var changed = VariableKey(name, request);
-                host.SetVariable(changed, Body<ApiVariableValue>(request).Value ?? string.Empty);
-                await host.WhenIdleAsync().ConfigureAwait(false);
-                return Ok(host.Variables().Where(info => info.Key == changed).Select(ApiVariables.Describe).FirstOrDefault());
-            case ("DELETE", ["variables", var name]):
-                return Ok(await RemoveVariableAsync(name, VariableKey(name, request), force: request.Query.GetValueOrDefault("force") == "true").ConfigureAwait(false));
-            default:
-                throw new ApiException(404, $"The local API has no {request.Method} /{string.Join('/', request.Path)}.");
+            return Ok(new { name = "DeckHost", version, app = app.Name, changesAllowed = app.Access == ApiAccess.Change });
         }
+
+        foreach (var route in Routes)
+        {
+            if (route.Method == request.Method && route.Match(path) is { } values)
+            {
+                if (route.ChangesControls)
+                {
+                    MustAllowChanges(app);
+                }
+
+                var answer = await route.Answer(new ApiCall(request, values)).ConfigureAwait(false);
+                return answer as ApiResponse ?? Ok(answer);
+            }
+        }
+
+        throw new ApiException(404, $"The local API has no {request.Method} /{string.Join('/', request.Path)}.");
     }
 
     // ---------------------------------------------------------------- keys
@@ -606,7 +555,7 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
     private static string Needed(string? value, string name) =>
         string.IsNullOrWhiteSpace(value) ? throw new ApiException(400, $"'{name}' is missing.") : value.Trim();
 
-    private static T Body<T>(ApiRequest request) =>
+    internal static T Body<T>(ApiRequest request) =>
         JsonSerializer.Deserialize<T>(request.Body.Length == 0 ? "{}" : request.Body, Json) ?? throw new ApiException(400, "The body is empty.");
 
     private static ApiResponse Ok(object? value) => new(200, "application/json; charset=utf-8", JsonSerializer.SerializeToUtf8Bytes(value, Json));

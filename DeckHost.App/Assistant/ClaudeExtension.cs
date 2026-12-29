@@ -76,7 +76,7 @@ internal static class ClaudeExtension
         }
     }
 
-    private static void WriteProgram(string path, string program)
+    internal static void WriteProgram(string path, string program)
     {
         if (File.Exists(path) && File.ReadAllText(path) == program)
         {

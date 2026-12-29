@@ -261,7 +261,7 @@ public partial class App : Application
             // The local API, when the user turned it on.
             var localApi = services.GetRequiredService<Platform.LocalApiService>();
             _ = localApi.StartAsync();
-            Assistant.ClaudeExtension.NoteProgram(localApi.Folder, LocalApiSettingsViewModel.ProgramPath);
+            Assistant.AiAppConnection.NoteProgram(localApi);
 
             // Locked: the devices go dark (or show the lock background, or stay on). Awake again: Stream Deck plugins reconnect.
             var lockedDeck = new Platform.LockedDeck(deviceHostService.SetLockScreen, settings);

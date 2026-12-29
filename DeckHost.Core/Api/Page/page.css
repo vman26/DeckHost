@@ -1,0 +1,25 @@
+body { margin: 0; background: #fff; color: #1e293b; font-family: system-ui, sans-serif; line-height: 1.5; }
+header, footer { max-width: 1420px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; }
+h1 { font-size: 1.6rem; margin: 24px 0 12px; }
+.warning { background: #fef3c7; border: 1px solid #d97706; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px; }
+#key { font: inherit; width: min(28rem, 100%); padding: 6px 10px; margin: 0 8px; border: 1px solid #64748b; border-radius: 6px; box-sizing: border-box; }
+button { font: inherit; }
+#open button { padding: 6px 18px; border: 0; border-radius: 6px; background: #1d4ed8; color: #fff; cursor: pointer; }
+#hint { color: #475569; }
+#problem { color: #b91c1c; font-weight: 600; }
+footer { color: #475569; font-size: .85rem; padding-block: 24px; }
+.link { padding: 0; border: 0; background: none; color: #1d4ed8; font-weight: 700; text-decoration: underline; cursor: pointer; }
+/* Stays in view, since the requests below use what is picked here. */
+#picker { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px 16px; max-width: 1380px; margin: 0 auto; padding: 12px 20px; box-sizing: border-box; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 0 0 8px 8px; }
+#picker[hidden] { display: none; }
+#picker label { flex: 1 1 12rem; min-width: 0; font-weight: 600; font-size: .9rem; }
+#picker select { display: block; width: 100%; margin-top: 2px; padding: 6px 8px; font: inherit; font-weight: 400; color: inherit; background: #fff; border: 1px solid #64748b; border-radius: 6px; }
+#picked { flex-basis: 100%; margin: 0; color: #475569; font-size: .85rem; }
+.swagger-ui .opblock { scroll-margin-top: 130px; }
+/* What a request does comes first, then its address. */
+.swagger-ui .opblock .opblock-summary-description { order: -1; flex: 0 1 auto; font-size: 15px; font-weight: 600; color: #1e293b; }
+.swagger-ui .opblock .opblock-summary-path { flex: 0 1 auto; max-width: none; font-size: 13px; font-weight: 400; }
+/* As high as most bodies need; it can be dragged. */
+.swagger-ui textarea.body-param__text { min-height: 130px; height: 130px; }
+/* The page's own title, warning and key form take the place of these. */
+.swagger-ui .information-container, .swagger-ui .scheme-container { display: none; }

@@ -19,6 +19,12 @@
     <ProjectReference Include="..\DeckHost.Contracts\DeckHost.Contracts.csproj" />
   </ItemGroup>
 
+  <!-- The page of the local API (/docs), with Swagger UI, so it works offline. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Api\Page\page.html;Api\Page\page.css;Api\Page\page.js" LogicalName="DeckHost.ApiPage.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Api\Page\swagger-ui\*" LogicalName="DeckHost.ApiPage.%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- T("…") and Plural(…): the user's language. -->
   <ItemGroup>
     <Using Include="DeckHost.Core.Localization.Translator" Static="true" />

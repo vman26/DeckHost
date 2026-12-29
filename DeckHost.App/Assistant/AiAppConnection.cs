@@ -58,6 +58,23 @@ internal sealed class AiAppConnection(LocalApiService api, IAiApps apps)
         }
     }
 
+    /// <summary>Notes where this DeckHost is, for the AI apps that start one from a note: it may have moved, or be another build.</summary>
+    public static void NoteProgram(LocalApiService api)
+    {
+        try
+        {
+            Mcp.McpBridge.NoteProgram(api.Folder, LocalApiSettingsViewModel.ProgramPath);
+            if (File.Exists(Path.Combine(api.Folder, ClaudeExtension.FileName)))
+            {
+                ClaudeExtension.NoteProgram(api.Folder, LocalApiSettingsViewModel.ProgramForAiApps(api));
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // They then start the DeckHost that was noted before.
+        }
+    }
+
     private ApiApp? Known(AiApp wanted) => api.Settings.Apps.FirstOrDefault(app => string.Equals(app.Name, wanted.Name, StringComparison.OrdinalIgnoreCase));
 
     private static IReadOnlyList<SetupStep> Steps(params (string Text, string? Copy, string CopyText, bool Shows)[] steps) =>
@@ -77,16 +94,16 @@ internal sealed class AiAppConnection(LocalApiService api, IAiApps apps)
             Do(T($"If {app.Name} asks whether it may use DeckHost, allow it."))));
     }
 
-    private static AiAppSetup AddToFile(AiApp app, string file, string appId)
+    private AiAppSetup AddToFile(AiApp app, string file, string appId)
     {
         try
         {
-            McpServersFile.Add(file, LocalApiSettingsViewModel.ProgramPath, appId);
+            McpServersFile.Add(file, LocalApiSettingsViewModel.ProgramForAiApps(api), appId);
         }
         catch (JsonException)
         {
             return new AiAppSetup(appId, T($"DeckHost can't change {file} safely, so add this part yourself."), Steps(
-                (T("Open that file and add this. If it already has mcpServers, add only the deckhost part to it:"), McpServersFile.Example(LocalApiSettingsViewModel.ProgramPath, appId), T("Copy"), true),
+                (T("Open that file and add this. If it already has mcpServers, add only the deckhost part to it:"), McpServersFile.Example(LocalApiSettingsViewModel.ProgramForAiApps(api), appId), T("Copy"), true),
                 Do(T($"Save it and restart {app.Name}.")),
                 Ask(T("Ask this in a new chat:"))));
         }
@@ -97,9 +114,9 @@ internal sealed class AiAppConnection(LocalApiService api, IAiApps apps)
             Ask(T("Ask this in a new chat:"))));
     }
 
-    private static AiAppSetup ByHand(AiApp app, string appId)
+    private AiAppSetup ByHand(AiApp app, string appId)
     {
-        var program = LocalApiSettingsViewModel.ProgramPath;
+        var program = LocalApiSettingsViewModel.ProgramForAiApps(api);
         var entry = McpServersFile.Example(program, appId);
         var status = T("DeckHost is ready for it. Now add DeckHost to the app:");
         return app == AiApp.Other
@@ -139,7 +156,7 @@ internal sealed class AiAppConnection(LocalApiService api, IAiApps apps)
     private AiAppSetup OpenDesktop(AiApp app, string program, string appId, bool again)
     {
         var extension = Path.Combine(api.Folder, ClaudeExtension.FileName);
-        var changed = ClaudeExtension.Write(extension, LocalApiSettingsViewModel.ProgramPath, appId, DateTimeOffset.UtcNow);
+        var changed = ClaudeExtension.Write(extension, LocalApiSettingsViewModel.ProgramForAiApps(api), appId, DateTimeOffset.UtcNow);
         if (!changed && !again && api.LastUsed(appId) is not null)
         {
             apps.Open(app, program, FirstQuestion);
@@ -188,6 +205,6 @@ internal sealed class AiAppConnection(LocalApiService api, IAiApps apps)
             // It wasn't there yet.
         }
 
-        apps.Run(program, app.AddArguments(LocalApiSettingsViewModel.ProgramPath, appId));
+        apps.Run(program, app.AddArguments(LocalApiSettingsViewModel.ProgramForAiApps(api), appId));
     }
 }

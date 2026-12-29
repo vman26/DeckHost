@@ -1937,6 +1937,11 @@ msgstr "DeckHost sloot onverwacht vlak na het starten."
 msgid "DeckHost closed unexpectedly the last times it started."
 msgstr "DeckHost sloot de laatste keren na het starten onverwacht."
 
+#. {0} = PageAddress
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "DeckHost couldn't start your browser. The page's address is copied, so you can paste it there: {0}"
+msgstr "DeckHost kon je browser niet starten. Het adres van de pagina is gekopieerd, zodat je het daar kunt plakken: {0}"
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "DeckHost dark blue"
@@ -4715,6 +4720,10 @@ msgstr "Opent een nieuw GitHub-issue met de versie van DeckHost, je systeem en j
 msgid "Opens a page here with a QR code: scan it with the phone's camera to open the deck with the pairing code filled in."
 msgstr "Opent hier een pagina met een QR-code: scan hem met de camera van je telefoon om het deck te openen met de koppelcode ingevuld."
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Opens a page in your browser with every request, where you can try them with the key of an app"
+msgstr "Opent een pagina in je browser met alle verzoeken, waar je ze kunt proberen met de sleutel van een app"
+
 #: built-in actions
 msgid "Opens a web page, file or folder with its default app."
 msgstr "Opent een webpagina, bestand of map met de standaardapp."
@@ -5916,6 +5925,10 @@ msgstr "Seconden"
 msgid "See and change the keys, knobs and workflows of your deck."
 msgstr "De toetsen, knoppen en workflows van je deck bekijken en wijzigen."
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "See what the API can do"
+msgstr "Bekijk wat de API kan"
+
 #: lists
 msgid "SegmentLed"
 msgstr "Segment-led"
@@ -6997,6 +7010,16 @@ msgstr "Het pakket heeft geen pictogrammen."
 #: DeckHost.Core/Plugins/PluginCatalog.cs
 msgid "The package does not contain {0}."
 msgstr "Het pakket bevat geen {0}."
+
+#. {0} = PageAddress
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "The page can't open while the local API isn't running. Turn it on above, then try again. Its address is {0}"
+msgstr "De pagina kan niet openen zolang de lokale API niet draait. Zet die hierboven aan en probeer het opnieuw. Het adres is {0}"
+
+#. {0} = PageAddress
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "The page opens in your browser and asks for a key: click Copy key at a script in the list. If you don't see the page, open {0} yourself."
+msgstr "De pagina opent in je browser en vraagt om een sleutel: klik op Sleutel kopiëren bij een script in de lijst. Zie je de pagina niet, open dan zelf {0}."
 
 #. {0} = ex.Message
 #: DeckHost.Core/Plugins/PluginCatalog.cs
