@@ -21,7 +21,7 @@ internal sealed class SoundAppAction(SoundAppDeck deck, SoundAppOptionsStore opt
     "Sound App",
     InputCapabilities.None,
     OutputCapabilities.Text,
-    "Fills itself with an open app that has sound; put it on several keys. Tap an app to pick it and the keys next to it become volume down, mute and up; tap it again to let go. Hold it to hide the app. On a knob, turn for the volume and press to mute. More in DeckHost settings → Sound apps. Windows and Linux."), IDeckAction
+    "Fills itself with an open app that has sound; put it on several keys. The master volume and, on Windows, its alert sounds get a key too. Tap an app to pick it and the keys next to it become volume down, mute and up; tap it again to let go. Hold it to hide the app. On a knob, turn for the volume and press to mute. More in DeckHost settings → Sound apps. Windows and Linux."), IDeckAction
 {
     internal const string PinnedKey = "app";
     private const uint FreeColor = 0x40FFFFFF;
@@ -228,10 +228,12 @@ internal sealed class SoundAppAction(SoundAppDeck deck, SoundAppOptionsStore opt
         }
 
         // The user's own text (Customize) takes the name's place, and is shown even with names turned off.
+        // So is the name of the master volume and the system's sounds: only apps are known by their icon.
         var ownText = ResolveDisplayText(context, string.Empty);
         var parts = deck.LookOf(context.ProfileId) ?? options.Current.Shown;
-        SoundAppLook.Draw(context, ownText.Length > 0 ? parts with { Name = true } : parts, new SoundAppPicture(
-            ownText.Length > 0 ? ownText : app?.Name ?? place.App!,
+        var named = ownText.Length > 0 || AppVolume.IsSystemEntry(place.App!);
+        SoundAppLook.Draw(context, named ? parts with { Name = true } : parts, new SoundAppPicture(
+            ownText.Length > 0 ? ownText : AppVolume.ShownName(place.App!, app),
             ResolveIcon(context, app?.IconPath),
             app?.Level,
             app is { Muted: true },

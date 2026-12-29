@@ -242,10 +242,10 @@
 					<TextBlock Text="Hidden apps" Foreground="{DynamicResource C.E2E8F0}" />
 					<ItemsControl ItemsSource="{Binding HiddenSoundApps}">
 						<ItemsControl.ItemTemplate>
-							<DataTemplate x:DataType="x:String">
+							<DataTemplate x:DataType="vm:HiddenSoundApp">
 								<StackPanel Orientation="Horizontal" Spacing="10" Margin="0,2">
-									<TextBlock Text="{Binding}" MinWidth="170" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
-									<Button Content="Show again" Command="{Binding $parent[ItemsControl].((vm:AppSettingsViewModel)DataContext).ShowSoundAppCommand}" CommandParameter="{Binding}" />
+									<TextBlock Text="{Binding Name}" MinWidth="170" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+									<Button Content="Show again" Command="{Binding $parent[ItemsControl].((vm:AppSettingsViewModel)DataContext).ShowSoundAppCommand}" CommandParameter="{Binding Id}" />
 								</StackPanel>
 							</DataTemplate>
 						</ItemsControl.ItemTemplate>

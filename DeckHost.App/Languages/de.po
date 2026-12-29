@@ -631,6 +631,10 @@ msgstr "Nach {0} Minuten"
 msgid "Alert"
 msgstr "Alarm"
 
+#: DeckHost.App/Platform/AppVolume.cs
+msgid "Alert sounds"
+msgstr "Warntöne"
+
 #: lists
 msgid "All"
 msgstr "Alle"
@@ -2639,8 +2643,8 @@ msgid "Fill the empty keys of this profile with everyday actions, or start empty
 msgstr "Fülle die leeren Tasten dieses Profils mit alltäglichen Aktionen oder beginne leer und ziehe Aktionen selbst aus der Liste rechts."
 
 #: built-in actions
-msgid "Fills itself with an open app that has sound; put it on several keys. Tap an app to pick it and the keys next to it become volume down, mute and up; tap it again to let go. Hold it to hide the app. On a knob, turn for the volume and press to mute. More in DeckHost settings → Sound apps. Windows and Linux."
-msgstr "Füllt sich selbst mit einer offenen App, die Ton hat; lege sie auf mehrere Tasten. Tippe auf eine App, um sie zu wählen, und die Tasten daneben werden zu leiser, stumm und lauter; tippe noch einmal, um sie loszulassen. Halte sie, um die App auszublenden. Auf einem Drehregler: drehen für die Lautstärke, drücken zum Stummschalten. Mehr unter DeckHost-Einstellungen → Sound-Apps. Windows und Linux."
+msgid "Fills itself with an open app that has sound; put it on several keys. The master volume and, on Windows, its alert sounds get a key too. Tap an app to pick it and the keys next to it become volume down, mute and up; tap it again to let go. Hold it to hide the app. On a knob, turn for the volume and press to mute. More in DeckHost settings → Sound apps. Windows and Linux."
+msgstr "Füllt sich selbst mit einer offenen App, die Ton hat; lege sie auf mehrere Tasten. Die Gesamtlautstärke und unter Windows die Warntöne bekommen auch eine Taste. Tippe auf eine App, um sie zu wählen, und die Tasten daneben werden zu leiser, stumm und lauter; tippe noch einmal, um sie loszulassen. Halte sie, um die App auszublenden. Auf einem Drehregler: drehen für die Lautstärke, drücken zum Stummschalten. Mehr unter DeckHost-Einstellungen → Sound-Apps. Windows und Linux."
 
 #: DeckHost.App/Views/IconPickerWindow.axaml
 msgid "Fills the key, like an image file"
@@ -3133,6 +3137,7 @@ msgid "Install"
 msgstr "Installieren"
 
 #: DeckHost.App/Platform/SystemControl.cs
+#: DeckHost.App/Platform/SystemVolume.cs
 msgid "Install PipeWire (wpctl), PulseAudio (pactl) or ALSA utilities (amixer) to change the volume."
 msgstr "Installiere PipeWire (wpctl), PulseAudio (pactl) oder ALSA utilities (amixer), um die Lautstärke zu ändern."
 
@@ -3777,6 +3782,10 @@ msgstr "Einen Workflow erstellen, der dasselbe tut, um Bedingungen (Wenn), Schle
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Manage…"
 msgstr "Verwalten…"
+
+#: DeckHost.App/Platform/AppVolume.cs
+msgid "Master volume"
+msgstr "Gesamtlautstärke"
 
 #: DeckHost.App/ViewModels/MainViewModel.cs
 #: DeckHost.App/ViewModels/StarterLayouts.cs
@@ -6944,6 +6953,10 @@ msgstr "Das Update ist fehlgeschlagen: {0}"
 msgid "The update wasn't installed: it was cancelled or administrator rights were declined."
 msgstr "Das Update wurde nicht installiert: Es wurde abgebrochen oder die Administratorrechte wurden abgelehnt."
 
+#: DeckHost.App/Platform/SystemVolume.cs
+msgid "The volume can't be changed."
+msgstr "Die Lautstärke lässt sich nicht ändern."
+
 #. {0} = Describe(exception)
 #: DeckHost.App/Platform/WebViewSupport.cs
 msgid "The web view stopped working ({0})."
@@ -6990,6 +7003,10 @@ msgstr "Es gibt keinen Ausdruck."
 #: DeckHost.App/Platform/SystemVolume.Microphone.cs
 msgid "There is no microphone."
 msgstr "Es gibt kein Mikrofon."
+
+#: DeckHost.App/Platform/SystemVolume.cs
+msgid "There is no playback device."
+msgstr "Es gibt kein Wiedergabegerät."
 
 #: DeckHost.Core/Profiles/ProfileBundle.cs
 msgid "There is no profile to export."

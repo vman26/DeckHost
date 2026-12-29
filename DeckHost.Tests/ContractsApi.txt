@@ -17,6 +17,7 @@
   DeckHost.Contracts.Enums.OutputCapabilities.value__ : System.Int32
   DeckHost.Contracts.Icons.Apps : System.String const
   DeckHost.Contracts.Icons.Back : System.String const
+  DeckHost.Contracts.Icons.Bell : System.String const
   DeckHost.Contracts.Icons.Bolt : System.String const
   DeckHost.Contracts.Icons.Branch : System.String const
   DeckHost.Contracts.Icons.Chip : System.String const

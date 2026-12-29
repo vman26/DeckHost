@@ -395,22 +395,56 @@ public sealed class SoundAppTests : IDisposable
         settings.ShowSoundAppCommand.Execute("a");
 
         // Assert
-        Assert.That(settings.HiddenSoundApps, Is.EqualTo(new[] { "b" }));
+        Assert.That(settings.HiddenSoundApps.Select(static app => app.Id), Is.EqualTo(new[] { "b" }));
+    }
+
+    [Test]
+    public void HiddenSoundApps_TheSystemsSounds_AreListedByTheNameOnTheKey()
+    {
+        // Arrange
+        _options.Hide(AppVolume.AlertsId);
+
+        // Act
+        var settings = new AppSettingsViewModel(null, null, null, _options);
+
+        // Assert
+        Assert.That(settings.HiddenSoundApps.Select(static app => app.Name), Is.EqualTo(new[] { "Alert sounds" }));
     }
 
     // ---------------------------------------------------------------- the look
 
+    [TestCase(AppVolume.MasterId, true)]
+    [TestCase(AppVolume.AlertsId, true)]
+    [TestCase(AppName, false)]
+    public void Render_NamesTurnedOff_StillNamesTheSystemsVolumes(string id, bool named)
+    {
+        // Arrange
+        _options.Update(static options => options with { Parts = new SoundAppParts(Name: false) });
+        _deck.Appear(Device, Page, FirstKey, string.Empty);
+        AudioApp[] apps = [new(id, id, StartLevel, false, Icons.Speaker)];
+        var action = new SoundAppAction(_deck, _options) { Apps = () => apps };
+        var picture = new SoundAppPicture(AppVolume.ShownName(id), Icons.Speaker, StartLevel);
+
+        // Act
+        var drawn = Draw(context => action.Render(context));
+
+        // Assert
+        Assert.That(drawn, Is.EqualTo(Draw(new SoundAppParts(Name: named), picture)));
+    }
+
     private const int KeySize = 112;
     private const string AppName = "Spotify";
 
-    private static byte[] Draw(SoundAppParts parts, SoundAppPicture app)
+    private static byte[] Draw(SoundAppParts parts, SoundAppPicture app) => Draw(context => SoundAppLook.Draw(context, parts, app));
+
+    private static byte[] Draw(Action<IRenderContext> draw)
     {
         using var bitmap = new SKBitmap(KeySize, KeySize);
         using var canvas = new SKCanvas(bitmap);
         using var resources = new SkiaDrawingResources();
-        var context = new SkiaRenderContext(canvas, KeySize, KeySize, Device, FirstKey, new VariableStore(), resources);
+        var context = new SkiaRenderContext(canvas, KeySize, KeySize, Device, FirstKey, new VariableStore(), resources, profileId: Page);
         context.Clear(0xFF000000);
-        SoundAppLook.Draw(context, parts, app);
+        draw(context);
         return bitmap.Bytes;
     }
 

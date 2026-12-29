@@ -14,6 +14,7 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 |---|---|
 | `const string Apps` |  |
 | `const string Back` | An arrow back (out of a folder). |
+| `const string Bell` | A bell, for alert sounds. |
 | `const string Bolt` | A lightning bolt (a workflow trigger). |
 | `const string Branch` | A decision diamond. |
 | `const string Chip` |  |

@@ -156,7 +156,12 @@ internal static partial class SystemVolume
     }
 
     [SupportedOSPlatform("windows")]
-    private static void WithCaptureEndpoint(Action<IAudioEndpointVolume> use)
+    private static void WithCaptureEndpoint(Action<IAudioEndpointVolume> use) =>
+        WithEndpoint(DataFlowCapture, RoleConsole, T("There is no microphone."), T("The microphone can't be muted."), use);
+
+    /// <summary>Hands the default device's volume to <paramref name="use"/> and releases it after.</summary>
+    [SupportedOSPlatform("windows")]
+    private static void WithEndpoint(int dataFlow, int role, string noDevice, string noVolume, Action<IAudioEndpointVolume> use)
     {
         object? enumerator = null;
         IMMDevice? device = null;
@@ -164,15 +169,15 @@ internal static partial class SystemVolume
         try
         {
             enumerator = new MMDeviceEnumerator();
-            if (((IMMDeviceEnumerator)enumerator).GetDefaultAudioEndpoint(DataFlowCapture, RoleConsole, out device) < 0 || device is null)
+            if (((IMMDeviceEnumerator)enumerator).GetDefaultAudioEndpoint(dataFlow, role, out device) < 0 || device is null)
             {
-                throw new InvalidOperationException(T("There is no microphone."));
+                throw new InvalidOperationException(noDevice);
             }
 
             var endpointVolumeId = typeof(IAudioEndpointVolume).GUID;
             if (device.Activate(ref endpointVolumeId, ClsCtxAll, IntPtr.Zero, out endpoint) < 0 || endpoint is not IAudioEndpointVolume volume)
             {
-                throw new InvalidOperationException(T("The microphone can't be muted."));
+                throw new InvalidOperationException(noVolume);
             }
 
             use(volume);

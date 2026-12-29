@@ -350,4 +350,50 @@ public sealed class AppVolumeTests
 
         public void Dispose() => Directory.Delete(Path, recursive: true);
     }
+
+    // ---------------------------------------------------------------- the master volume
+
+    private static readonly (double Level, bool Muted) MasterReading = (0.3, true);
+
+    [Test]
+    public void WithMaster_AppsAndTheSystemsSounds_ListsTheMasterFirstAndTheSoundsLast()
+    {
+        // Act
+        var apps = AppVolume.WithMaster([App(id: AppVolume.AlertsId), App(id: "zoom")], MasterReading);
+
+        // Assert
+        Assert.That(apps.Select(static app => app.Id), Is.EqualTo(new[] { AppVolume.MasterId, "zoom", AppVolume.AlertsId }));
+    }
+
+    [Test]
+    public void WithMaster_AReading_IsTheMastersLevelAndMute()
+    {
+        // Act
+        var master = AppVolume.WithMaster([], MasterReading).Single();
+
+        // Assert
+        Assert.That((master.Level, master.Muted), Is.EqualTo(MasterReading));
+    }
+
+    [Test]
+    public void WithMaster_NoPlaybackDevice_ListsOnlyTheApps()
+    {
+        // Act
+        var apps = AppVolume.WithMaster([App(id: "zoom")], null);
+
+        // Assert
+        Assert.That(apps.Select(static app => app.Id), Is.EqualTo(new[] { "zoom" }));
+    }
+
+    [TestCase("wpctl", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 30%; wpctl set-mute @DEFAULT_AUDIO_SINK@ 1")]
+    [TestCase("pactl", "pactl set-sink-volume @DEFAULT_SINK@ 30%; pactl set-sink-mute @DEFAULT_SINK@ 1")]
+    [TestCase("amixer", "amixer sset Master 30% mute")]
+    public void SetCommands_ALinuxTool_SetsLevelAndMute(string tool, string expected)
+    {
+        // Act
+        var commands = SystemVolume.SetCommands(tool, MasterReading.Level, MasterReading.Muted);
+
+        // Assert
+        Assert.That(string.Join("; ", commands.Select(static command => string.Join(' ', command))), Is.EqualTo(expected));
+    }
 }

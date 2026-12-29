@@ -10,9 +10,9 @@ namespace DeckHost.App.Platform;
 
 /// <summary>
 /// Reads the level and mute state of the default playback device: Windows Core Audio
-/// (IAudioEndpointVolume), on Linux wpctl / pactl / amixer, on macOS osascript. Read-only: the
-/// volume itself is changed with the media keys (<see cref="SystemControl"/>), so the system's
-/// volume overlay and every app keep working as usual.
+/// (IAudioEndpointVolume), on Linux wpctl / pactl / amixer, on macOS osascript. The volume
+/// actions change it with the media keys (<see cref="SystemControl"/>), so the system's volume
+/// overlay and every app keep working as usual; <see cref="Set"/> is for an exact level.
 /// <para>
 /// Windows answers in microseconds, so it is read on every call. Elsewhere reading starts a
 /// process, which mustn't happen while the host renders: <see cref="Read"/> returns the last
@@ -77,6 +77,52 @@ internal static partial class SystemVolume
         }
 
         return reading;
+    }
+
+    /// <summary>Sets the level (0..1) and mute state of the default playback device. Blocking.</summary>
+    public static void Set(double level, bool muted)
+    {
+        level = Math.Clamp(level, 0, 1);
+        if (OperatingSystem.IsWindows())
+        {
+            WithEndpoint(DataFlowRender, RoleMultimedia, T("There is no playback device."), T("The volume can't be changed."), volume =>
+            {
+                var context = Guid.Empty;
+                Marshal.ThrowExceptionForHR(volume.SetMasterVolumeLevelScalar((float)level, ref context));
+                Marshal.ThrowExceptionForHR(volume.SetMute(muted, ref context));
+            });
+        }
+        else if (OperatingSystem.IsLinux())
+        {
+            foreach (var arguments in SetCommands(ExternalTool.FirstAvailable("wpctl", "pactl", "amixer"), level, muted))
+            {
+                ExternalTool.Run(arguments[0], arguments[1..]);
+            }
+        }
+        else
+        {
+            throw new PlatformNotSupportedException();
+        }
+
+        lock (CacheLock)
+        {
+            s_cached = (level, muted);
+            s_cachedAt = Environment.TickCount64;
+        }
+    }
+
+    /// <summary>The commands that set the volume with a Linux tool, each with its program first (pure).</summary>
+    internal static string[][] SetCommands(string? tool, double level, bool muted)
+    {
+        var percent = string.Create(CultureInfo.InvariantCulture, $"{level * 100:0}%");
+        var mute = muted ? "1" : "0";
+        return tool switch
+        {
+            "wpctl" => [["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", percent], ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", mute]],
+            "pactl" => [["pactl", "set-sink-volume", "@DEFAULT_SINK@", percent], ["pactl", "set-sink-mute", "@DEFAULT_SINK@", mute]],
+            "amixer" => [["amixer", "sset", "Master", percent, muted ? "mute" : "unmute"]],
+            _ => throw new PlatformNotSupportedException(T("Install PipeWire (wpctl), PulseAudio (pactl) or ALSA utilities (amixer) to change the volume.")),
+        };
     }
 
     /// <summary>"Volume: 0.40 [MUTED]" (wpctl).</summary>

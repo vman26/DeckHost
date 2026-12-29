@@ -175,7 +175,7 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
         // A key has no room for a name next to an icon, so the app's own icon or else its name.
         var icon = ResolveIcon(context, app?.IconPath ?? (wide ? Icons.Speaker : null));
         context.DrawReading(
-            ResolveDisplayText(context, app?.Name ?? name),
+            ResolveDisplayText(context, AppVolume.ShownName(name, app)),
             app is null ? T("Silent") : app.Muted ? T("Muted") : app.Level.ToString("P0", CultureInfo.CurrentCulture) + suffix,
             app?.Level,
             app is { Muted: true } ? MutedColor : LevelColor,

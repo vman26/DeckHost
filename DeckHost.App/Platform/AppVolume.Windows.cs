@@ -1,3 +1,4 @@
+using DeckHost.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -18,7 +19,6 @@ internal static partial class AppVolume
     private const int Ok = 0;
     private const uint ProcessQueryLimitedInformation = 0x1000;
     private const int MaxPathLength = 1024;
-    private const string SystemSounds = "System sounds";
 
     /// <summary>Name and icon per program file: reading them opens the file.</summary>
     private static readonly Dictionary<string, (string Name, string? Icon)> Programs = new(StringComparer.OrdinalIgnoreCase);
@@ -144,7 +144,7 @@ internal static partial class AppVolume
     {
         if (control.IsSystemSoundsSession() == Ok)
         {
-            return (SystemSounds, SystemSounds, null);
+            return (AlertsId, AlertsName, Icons.Bell);
         }
 
         // A session of several processes answers with a success code and the first one's id.

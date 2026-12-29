@@ -631,6 +631,10 @@ msgstr ""
 msgid "Alert"
 msgstr ""
 
+#: DeckHost.App/Platform/AppVolume.cs
+msgid "Alert sounds"
+msgstr ""
+
 #: lists
 msgid "All"
 msgstr ""
@@ -2639,7 +2643,7 @@ msgid "Fill the empty keys of this profile with everyday actions, or start empty
 msgstr ""
 
 #: built-in actions
-msgid "Fills itself with an open app that has sound; put it on several keys. Tap an app to pick it and the keys next to it become volume down, mute and up; tap it again to let go. Hold it to hide the app. On a knob, turn for the volume and press to mute. More in DeckHost settings → Sound apps. Windows and Linux."
+msgid "Fills itself with an open app that has sound; put it on several keys. The master volume and, on Windows, its alert sounds get a key too. Tap an app to pick it and the keys next to it become volume down, mute and up; tap it again to let go. Hold it to hide the app. On a knob, turn for the volume and press to mute. More in DeckHost settings → Sound apps. Windows and Linux."
 msgstr ""
 
 #: DeckHost.App/Views/IconPickerWindow.axaml
@@ -3133,6 +3137,7 @@ msgid "Install"
 msgstr ""
 
 #: DeckHost.App/Platform/SystemControl.cs
+#: DeckHost.App/Platform/SystemVolume.cs
 msgid "Install PipeWire (wpctl), PulseAudio (pactl) or ALSA utilities (amixer) to change the volume."
 msgstr ""
 
@@ -3776,6 +3781,10 @@ msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Manage…"
+msgstr ""
+
+#: DeckHost.App/Platform/AppVolume.cs
+msgid "Master volume"
 msgstr ""
 
 #: DeckHost.App/ViewModels/MainViewModel.cs
@@ -6944,6 +6953,10 @@ msgstr ""
 msgid "The update wasn't installed: it was cancelled or administrator rights were declined."
 msgstr ""
 
+#: DeckHost.App/Platform/SystemVolume.cs
+msgid "The volume can't be changed."
+msgstr ""
+
 #. {0} = Describe(exception)
 #: DeckHost.App/Platform/WebViewSupport.cs
 msgid "The web view stopped working ({0})."
@@ -6989,6 +7002,10 @@ msgstr ""
 
 #: DeckHost.App/Platform/SystemVolume.Microphone.cs
 msgid "There is no microphone."
+msgstr ""
+
+#: DeckHost.App/Platform/SystemVolume.cs
+msgid "There is no playback device."
 msgstr ""
 
 #: DeckHost.Core/Profiles/ProfileBundle.cs
