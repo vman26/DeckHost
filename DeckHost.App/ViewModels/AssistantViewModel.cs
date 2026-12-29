@@ -11,6 +11,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DeckHost.App.Assistant;
 using DeckHost.App.Mcp;
+using DeckHost.App.Platform;
 using DeckHost.Core.Api;
 using DeckHost.Core.Interfaces;
 using ModelContextProtocol.Protocol;
@@ -27,6 +28,7 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
     private readonly LocalApi _api;
     private readonly string _path;
     private readonly HttpMessageHandler? _handler;
+    private readonly ClaudeCodeConnection? _claudeCode;
     private AssistantSettings _settings;
     private DeckAssistant? _assistant;
     private DeckChangeLog? _changes;
@@ -68,17 +70,22 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
     private string? _setupProblem;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(FindModelsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(FindModelsCommand), nameof(OpenInClaudeCommand))]
     private bool _isConnecting;
 
-    public AssistantViewModel(IDeviceHostService host, MainViewModel main)
-        : this(host, main, AssistantSettings.DefaultPath)
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasClaudeCodeStatus))]
+    private string? _claudeCodeStatus;
+
+    public AssistantViewModel(IDeviceHostService host, MainViewModel main, LocalApiService api)
+        : this(host, main, AssistantSettings.DefaultPath, claudeCode: new ClaudeCodeConnection(api, new ClaudeCode()))
     {
     }
 
     /// <param name="handler">Tests answer the requests here; null for the network.</param>
-    internal AssistantViewModel(IDeviceHostService host, MainViewModel main, string path, HttpMessageHandler? handler = null)
+    internal AssistantViewModel(IDeviceHostService host, MainViewModel main, string path, HttpMessageHandler? handler = null, ClaudeCodeConnection? claudeCode = null)
     {
+        _claudeCode = claudeCode;
         _main = main;
         _path = path;
         _handler = handler;
@@ -307,6 +314,34 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
     }
 
     private bool CanConnect => !IsConnecting;
+
+    public bool HasClaudeCodeStatus => ClaudeCodeStatus is not null;
+
+    /// <summary>For users with a Claude plan: opens their own Claude Code, connected to DeckHost.</summary>
+    [RelayCommand(CanExecute = nameof(CanConnect))]
+    private async Task OpenInClaudeAsync()
+    {
+        if (_claudeCode is null)
+        {
+            return;
+        }
+
+        IsConnecting = true;
+        ClaudeCodeStatus = "Connecting Claude Code to DeckHost…";
+        try
+        {
+            await _claudeCode.OpenAsync();
+            ClaudeCodeStatus = "Claude Code opens in a terminal. Ask there; your deck changes here.";
+        }
+        catch (AssistantException ex)
+        {
+            ClaudeCodeStatus = ex.Message;
+        }
+        finally
+        {
+            IsConnecting = false;
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(CanConnect))]
     private async Task FindModelsAsync()

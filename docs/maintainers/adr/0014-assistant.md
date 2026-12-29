@@ -9,8 +9,10 @@ that exist ([0013](0013-local-api.md)). DeckHost has no server or account of its
 ## Decision
 - The user brings the AI: the Claude API with their own key, or a local server that speaks the same API (`/v1/messages`:
   Ollama, LM Studio, llama.cpp). One client for both, the official `Anthropic` SDK. Claude plans (Pro, Max) are
-  [not allowed](https://code.claude.com/docs/en/legal-and-compliance) in other apps; those users connect the Claude app
-  over MCP.
+  [not allowed](https://code.claude.com/docs/en/legal-and-compliance) in other apps; those users ask in
+  Claude Code over MCP. **Open in Claude** (`ClaudeCodeConnection`) sets that up with `claude mcp add` and opens the user's own,
+  unchanged Claude Code in a terminal. DeckHost doesn't run it hidden to show its answers: that would come too close to
+  sending requests through the user's plan.
 - The panel uses the same tools as the MCP server (`Mcp/DeckTools`), through `IDeckApi`. The MCP server makes HTTP
   requests; the panel calls `LocalApi.HandleAsync(request, app)` directly, so it works while the local API is off.
 - Changes to controls happen at once and are recorded (`DeckChangeLog`), so an answer can be taken back as one undo step.

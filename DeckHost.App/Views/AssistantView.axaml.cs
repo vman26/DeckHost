@@ -12,6 +12,7 @@ namespace DeckHost.App.Views;
 public partial class AssistantView : UserControl
 {
     private const string KeyPage = "https://platform.claude.com/settings/keys";
+    private const string ClaudeCodePage = "https://code.claude.com/docs/en/setup";
     private const double NearEnd = 60;
 
     private AssistantViewModel? _shown;
@@ -67,5 +68,9 @@ public partial class AssistantView : UserControl
 
     private void Close_OnClick(object? sender, RoutedEventArgs e) => CloseRequested?.Invoke();
 
-    private void GetKey_OnClick(object? sender, RoutedEventArgs e) => _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri(KeyPage));
+    private void GetKey_OnClick(object? sender, RoutedEventArgs e) => OpenPage(KeyPage);
+
+    private void GetClaudeCode_OnClick(object? sender, RoutedEventArgs e) => OpenPage(ClaudeCodePage);
+
+    private void OpenPage(string address) => _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri(address));
 }

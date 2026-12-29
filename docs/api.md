@@ -39,6 +39,8 @@ To ask without leaving DeckHost, use the [Ask DeckHost](ask-deckhost.md) panel. 
 
 DeckHost has an MCP server (Model Context Protocol), which Claude Desktop, Claude Code, Cursor and other assistants can use.
 
+For Claude Code on this computer, **Open in Claude** in the Ask DeckHost panel does these steps for you.
+
 1. Add the assistant to the list, with **Use it and change keys** if it should set up your deck.
 2. For **Claude Code**: **Connect ▾** → **Copy the command for Claude Code**, and run it in a terminal.
    For **Claude Desktop** and others: **Connect ▾** → **Copy the MCP configuration**, and paste it into the app's MCP configuration (in Claude Desktop: Settings → Developer → Edit Config), then restart the app. If the file already has `mcpServers`, add only the `deckhost` part to it.

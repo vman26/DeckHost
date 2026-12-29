@@ -14,9 +14,19 @@ DeckHost has no AI of its own. The first time, you choose one:
 |---|---|---|---|
 | **Claude, with your API key** | A key from the [Claude Console](https://platform.claude.com/settings/keys) | You pay Anthropic for what you use | Anthropic |
 | **A model on your computer** | [Ollama](https://ollama.com), [LM Studio](https://lmstudio.ai) or llama.cpp, with a model that can use tools | Free | The server you fill in, normally your own computer |
-| **The Claude app**, not this panel | Claude Desktop or Claude Code | Counts toward your Claude plan | Anthropic |
+| **Your Claude plan** (Pro, Max), in Claude Code | [Claude Code](https://code.claude.com/docs/en/setup) on this computer | Counts toward your plan | Anthropic |
 
-**Do you have Claude Pro or Max?** Anthropic doesn't let other apps use those plans, so this panel can't. The Claude app can do the same things to your deck: [connect it to DeckHost](api.md#ai-control) and ask there.
+### With Claude Pro or Max
+
+Anthropic doesn't let other apps use those plans, so you ask in Claude Code instead, and your deck changes in DeckHost. Click **Open in Claude** in the panel. It:
+
+1. turns on DeckHost's [local API](api.md) and adds **Claude Code** to the list of apps, allowed to use your deck and change keys;
+2. adds DeckHost to your Claude Code, for all your folders;
+3. opens Claude Code in a terminal. The first time, you sign in there with your Claude account. After that, a first question is already filled in; press Enter to send it.
+
+Claude Code asks you before it uses a DeckHost tool. The list of changes and the **Undo** button below are only in the panel; Ctrl+Z in DeckHost works for both. To take the access back, remove Claude Code in DeckHost settings → **Local API and AI**. For Claude Desktop and other AI apps, see [AI control](api.md#ai-control).
+
+### In the panel
 
 **For Claude**, paste the key, choose a model and click **Connect**. Opus gives the best results; Sonnet and Haiku cost less. Opus 5.6 needs an account that lets Anthropic keep requests for 30 days, which is the normal setting.
 
@@ -48,5 +58,6 @@ Your API key is in `assistant.json` in DeckHost's data folder. Only your user ac
 |---|---|
 | Claude doesn't accept this API key | Check the key under **Connection**, or make a new one |
 | Your Claude account reached a limit | Wait, or check your credit and limits in the Claude Console |
+| Claude Code isn't installed | [Install it](https://code.claude.com/docs/en/setup), then click **Open in Claude** again. An installation inside WSL isn't found |
 | Nothing answers at the address | Start Ollama, LM Studio or your own server |
 | The local model couldn't take the request | Pick a model that can use tools, and set a longer context length |
