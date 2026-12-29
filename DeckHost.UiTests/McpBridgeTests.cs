@@ -28,29 +28,34 @@ public sealed class McpBridgeTests : IDisposable
         private readonly AnonymousPipeServerStream _answers = new(PipeDirection.In);
         private readonly StreamWriter _ask;
         private readonly StreamReader _hear;
-        private readonly Task _bridge;
+        private readonly Task _serving;
 
-        public App(string note)
+        public App(string note, string[]? arguments = null)
         {
             _ask = new StreamWriter(_questions) { AutoFlush = true };
             _hear = new StreamReader(_answers);
             var input = new StreamReader(new AnonymousPipeClientStream(PipeDirection.In, _questions.ClientSafePipeHandle));
             var output = new StreamWriter(new AnonymousPipeClientStream(PipeDirection.Out, _answers.ClientSafePipeHandle));
-            _bridge = Task.Run(() => new McpBridge(note, [McpHost.Argument, "a1"], AtOnce, input, output).Serve());
+            Bridge = new McpBridge(note, arguments ?? [McpHost.Argument, "a1"], AtOnce, input, output);
+            _serving = Task.Run(Bridge.Serve);
         }
+
+        public McpBridge Bridge { get; }
 
         public Task SayAsync(string line) => _ask.WriteLineAsync(line);
 
         public async Task<JsonNode> AskAsync(string line, CancellationToken cancellation)
         {
             await SayAsync(line);
-            return JsonNode.Parse((await _hear.ReadLineAsync(cancellation))!)!;
+            return await HearAsync(cancellation);
         }
+
+        public async Task<JsonNode> HearAsync(CancellationToken cancellation) => JsonNode.Parse((await _hear.ReadLineAsync(cancellation))!)!;
 
         public async ValueTask DisposeAsync()
         {
             await _ask.DisposeAsync();
-            await _bridge;
+            await _serving;
         }
     }
 
@@ -93,6 +98,41 @@ public sealed class McpBridgeTests : IDisposable
 
         // Assert
         Assert.That((string?)answer["error"]!["message"], Does.StartWith("DeckHost couldn't be started."));
+    }
+
+    [Test]
+    public async Task Serve_NothingAskedForAWhile_EndsTheProcess()
+    {
+        // Arrange
+        await using var app = await GreetedAsync(Note(DeckHost));
+
+        // Act
+        await app.Bridge.LastStarted!.WaitForExitAsync(_patience.Token);
+
+        // Assert
+        Assert.That(app.Bridge.LastStarted.ExitCode, Is.Zero, "it had to be killed");
+    }
+
+    [Test]
+    public async Task Serve_QuestionCancelled_StillEndsTheProcess()
+    {
+        // Arrange: it takes the question and never answers.
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Ignore("There is no program here that reads and stays silent.");
+        }
+
+        await using var app = new App(Note("/bin/sh"), ["-c", "cat > /dev/null"]);
+        await app.SayAsync(ListTools);
+
+        // Act
+        await app.SayAsync("""{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}""");
+        await app.SayAsync(Ping);
+        await app.HearAsync(_patience.Token);
+        await app.Bridge.LastStarted!.WaitForExitAsync(_patience.Token);
+
+        // Assert
+        Assert.That(app.Bridge.LastStarted.HasExited, Is.True);
     }
 
     [Test]

@@ -31,6 +31,8 @@ internal sealed class McpBridge(string noteFile, string[] arguments, TimeSpan qu
     /// <summary>Longer than an AI app usually thinks between two calls, shorter than going from there to a build.</summary>
     private static readonly TimeSpan Quiet = TimeSpan.FromSeconds(10);
 
+    private static readonly TimeSpan EndsWithin = TimeSpan.FromSeconds(3);
+
     private readonly Lock _state = new();
     private readonly Lock _writing = new();
     private readonly Dictionary<string, JsonNode> _unanswered = new(StringComparer.Ordinal);
@@ -56,6 +58,9 @@ internal sealed class McpBridge(string noteFile, string[] arguments, TimeSpan qu
             }
         }
     }
+
+    /// <summary>The DeckHost that was started last.</summary>
+    internal Process? LastStarted { get; private set; }
 
     private static string OwnNote => Path.Combine(AppContext.BaseDirectory, NoteName);
 
@@ -165,6 +170,11 @@ internal sealed class McpBridge(string noteFile, string[] arguments, TimeSpan qu
             }
 
             _greeted |= method == "notifications/initialized";
+            if (method == "notifications/cancelled" && message["params"]?["requestId"] is { } cancelled)
+            {
+                // No answer comes for it anymore.
+                Answered(cancelled);
+            }
         }
     }
 
@@ -184,6 +194,7 @@ internal sealed class McpBridge(string noteFile, string[] arguments, TimeSpan qu
             };
             process = Process.Start(start)!;
             process.StandardInput.AutoFlush = true;
+            LastStarted = process;
         }
         catch (Exception ex) when (ex is Win32Exception or IOException or UnauthorizedAccessException)
         {
@@ -229,12 +240,7 @@ internal sealed class McpBridge(string noteFile, string[] arguments, TimeSpan qu
             {
                 lock (_state)
                 {
-                    _unanswered.Remove(id.ToJsonString());
-                    if (_unanswered.Count == 0 && _deckHost == started)
-                    {
-                        _timer?.Dispose();
-                        _timer = new Timer(_ => CloseUnused(started), null, quiet, Timeout.InfiniteTimeSpan);
-                    }
+                    Answered(id);
                 }
             }
         }
@@ -248,7 +254,16 @@ internal sealed class McpBridge(string noteFile, string[] arguments, TimeSpan qu
             }
         }
 
-        started.Process.Dispose();
+    }
+
+    private void Answered(JsonNode id)
+    {
+        _unanswered.Remove(id.ToJsonString());
+        if (_unanswered.Count == 0 && _deckHost is { } started)
+        {
+            _timer?.Dispose();
+            _timer = new Timer(_ => CloseUnused(started), null, quiet, Timeout.InfiniteTimeSpan);
+        }
     }
 
     private void CloseUnused(Started started)
@@ -263,20 +278,27 @@ internal sealed class McpBridge(string noteFile, string[] arguments, TimeSpan qu
         }
     }
 
-    /// <summary>DeckHost's server ends by itself when nothing can come anymore.</summary>
+    /// <summary>DeckHost's server ends by itself when nothing can come anymore. One that doesn't is ended, since it holds its files.</summary>
     private void Close()
     {
         _timer?.Dispose();
-        try
+        if (_deckHost?.Process is { } process)
         {
-            _deckHost?.Process.StandardInput.Close();
-        }
-        catch (IOException)
-        {
-            // It ended already.
-        }
+            _deckHost = null;
+            try
+            {
+                process.StandardInput.Close();
+            }
+            catch (IOException)
+            {
+                // It ended already.
+            }
 
-        _deckHost = null;
+            if (!process.WaitForExit(EndsWithin))
+            {
+                process.Kill();
+            }
+        }
     }
 
     private void Refuse(string problem)
