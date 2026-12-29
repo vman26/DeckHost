@@ -1592,6 +1592,33 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// <summary>The Stream Deck actions the last <see cref="ImportProfile"/> couldn't map (empty after a DeckHost profile).</summary>
     public IReadOnlyList<DeckHost.App.Profiles.StreamDeckActionUse> LastImportUnavailableActions { get; private set; } = [];
 
+    private DeckHost.App.Profiles.StreamDeckImportResult ReadStreamDeckProfile(string path, string assetDirectory) =>
+        DeckHost.App.Profiles.StreamDeckProfileImporter.Import(path, SelectedDevice!.Id, [.. ControlItems.Select(static item => item.Control)], [.. _actionsByKey.Values], assetDirectory);
+
+    /// <summary>
+    /// What importing a <c>.streamDeckProfile</c> onto the edited device would bring, without changing anything.
+    /// </summary>
+    public StreamDeckImportPreviewViewModel PreviewStreamDeckProfile(string path)
+    {
+        // The pictures are only needed until the preview has read them.
+        var assets = Directory.CreateTempSubdirectory("deckhost-import-preview");
+        try
+        {
+            return new StreamDeckImportPreviewViewModel(path, ReadStreamDeckProfile(path, assets.FullName), SelectedDevice!);
+        }
+        finally
+        {
+            try
+            {
+                assets.Delete(recursive: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A virus scanner may still hold a file; the system cleans its temporary folder.
+            }
+        }
+    }
+
     /// <summary>
     /// Imports a DeckHost profile (<c>.deckhostprofile</c>) or a Stream Deck profile
     /// (<c>.streamDeckProfile</c>) as a new profile and shows it. Returns what happened.
@@ -1603,13 +1630,24 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         IReadOnlyList<DeviceProfile> layouts;
         if (path.EndsWith(DeckHost.App.Profiles.StreamDeckProfileImporter.Extension, StringComparison.OrdinalIgnoreCase))
         {
-            var result = DeckHost.App.Profiles.StreamDeckProfileImporter.Import(path, SelectedDevice!.Id, [.. ControlItems.Select(static item => item.Control)], [.. _actionsByKey.Values], ImportedAssetsDirectory);
+            var result = ReadStreamDeckProfile(path, ImportedAssetsDirectory);
+            foreach (var kept in result.PluginSettings)
+            {
+                // Before the keys appear, so the plugins get them with the first willAppear.
+                _pluginState?.SetControlSettings(new ControlSlot(SelectedDevice!.Id, kept.LayoutId, kept.ControlId), kept.ActionUuid, kept.Settings);
+            }
+
             layouts = result.Layouts;
             LastImportUnavailableActions = result.UnavailableActions;
             summary = $"{result.Imported} key(s) and dial(s) imported"
                 + (result.NotPlaced > 0 ? $", {result.NotPlaced} had no place on this device" : string.Empty)
                 + (result.Unavailable.Count > 0 ? $"; not in DeckHost (kept their look): {string.Join(", ", result.Unavailable.Take(6))}{(result.Unavailable.Count > 6 ? ", …" : string.Empty)}" : string.Empty)
-                + ". Stream Deck plugin actions need their settings again.";
+                + ".";
+            var toCheck = result.Keys.Where(static key => key.State == DeckHost.App.Profiles.StreamDeckKeyState.NeedsAttention).Select(static key => key.Name).ToList();
+            if (toCheck.Count > 0)
+            {
+                summary += $" Check: {string.Join(", ", toCheck.Take(6))}{(toCheck.Count > 6 ? ", …" : string.Empty)}.";
+            }
         }
         else
         {

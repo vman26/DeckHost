@@ -92,8 +92,19 @@
 				</WrapPanel>
 			</Grid>
 
+			<!-- A Stream Deck profile before it is imported -->
+			<ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasImportPreview}">
+				<Border Classes="card" VerticalAlignment="Top">
+					<ContentControl Content="{Binding ImportPreview}" HorizontalContentAlignment="Stretch">
+						<ContentControl.ContentTemplate>
+							<DataTemplate x:DataType="vm:StreamDeckImportPreviewViewModel"><local:StreamDeckImportPreviewView /></DataTemplate>
+						</ContentControl.ContentTemplate>
+					</ContentControl>
+				</Border>
+			</ScrollViewer>
+
 			<!-- Details -->
-			<ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasEditingProfile}">
+			<ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding ShowsDetails}">
 				<StackPanel Spacing="14">
 					<!-- After a Stream Deck import: the plugins it uses that aren't installed. -->
 					<Border Classes="card" IsVisible="{Binding MissingPlugins.HasItems}" BorderBrush="{DynamicResource C.1E3A8A}">

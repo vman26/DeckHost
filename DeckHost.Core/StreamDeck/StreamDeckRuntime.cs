@@ -1065,6 +1065,10 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         DropHidden(target);
     }
 
+    /// <summary>Sets the plugin settings of an action on a control before it appears (a profile import).</summary>
+    public void SetControlSettings(Plugins.ControlSlot control, string actionUuid, JsonObject settings) =>
+        SaveInstanceSettings(ContextId(control.DeviceId, control.ProfileId, control.ControlId, actionUuid), settings);
+
     /// <summary>The plugin's default image (PNG/JPG/GIF, or SVG rendered to PNG), cached.</summary>
     /// <summary>Pictures at least this many times wider than high are drawn in a knob's strip (see <see cref="IsWidePicture"/>).</summary>
     internal const double WidePictureAspect = 3;

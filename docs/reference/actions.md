@@ -262,7 +262,7 @@ Goes on: keys, knobs.
 |---|---|---|
 | Run when | choice | Which input on this control runs the action. Options: Pressed, Released, Held down (long press), Turned left, Turned right, Swiped left, Swiped right. Default: Pressed. |
 | Shortcut | choice | A common shortcut, with the right keys on every system (Ctrl on Windows and Linux, Cmd on macOS). Options: My own keys, Copy, Cut, Paste, Undo, Redo, Select all, Save, Find, Screenshot (area), New tab, Close tab, Reopen closed tab, Switch app, Show desktop, Emoji picker. Default: My own keys. |
-| Keys | hotkey | Click Record and press the combination, or type it: Ctrl, Alt, Shift, Win plus one key (A-Z, 0-9, F1-F24, Enter, Tab, Esc, Space, arrows, Home, End, PageUp, PageDown, Delete, PrintScreen, media keys). |
+| Keys | hotkey | Click Record and press the combination, or type it: Ctrl, Alt, Shift, Win plus one key (A-Z, 0-9, F1-F24, Enter, Tab, Esc, Space, arrows, Home, End, PageUp, PageDown, Delete, PrintScreen, Plus, Minus, Comma, Period, Semicolon, Slash, Backquote, Quote, Backslash, LeftBracket, RightBracket, media keys). |
 
 ### Launch App
 

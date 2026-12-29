@@ -319,6 +319,23 @@ public sealed class RenderingAndStoreTests : IDisposable
     }
 
     [Test]
+    public void SetControlSettings_AnImportedKey_WritesTheSettingsForItsAction()
+    {
+        // Arrange
+        var (instances, data) = WriteStreamDeckInstances();
+
+        // Act
+        using (var runtime = new StreamDeckRuntime(data, Path.Combine(_root, "logs"), (_, _) => { }))
+        {
+            ((IPluginStateTransfer)runtime).SetControlSettings(new ControlSlot("dev", "imported", "key.1"), "com.test.action", new JsonObject { ["channel"] = "music" });
+        }
+
+        // Assert
+        var saved = JsonNode.Parse(File.ReadAllText(instances))!.AsObject();
+        Assert.That(saved["dev|imported|key.1|com.test.action"]?["channel"]?.GetValue<string>(), Is.EqualTo("music"));
+    }
+
+    [Test]
     public void TransferControlSettings_CopyToAnotherPage_GivesTheCopyTheSameStreamDeckSettings()
     {
         // Arrange

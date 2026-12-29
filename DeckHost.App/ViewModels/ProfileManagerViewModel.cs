@@ -77,6 +77,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
                 OnPropertyChanged(nameof(BackgroundColorError));
                 OnPropertyChanged(nameof(HasBackgroundColorError));
                 OnPropertyChanged(nameof(HasEditingProfile));
+                OnPropertyChanged(nameof(ShowsDetails));
                 OnPropertyChanged(nameof(IsEditingActiveProfile));
                 OnPropertyChanged(nameof(CanDelete));
             }
@@ -382,8 +383,54 @@ public partial class ProfileManagerViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Imports a DeckHost or Stream Deck profile file.</summary>
+    private StreamDeckImportPreviewViewModel? _importPreview;
+
+    /// <summary>The Stream Deck profile waiting for Import or Cancel; shown instead of the profile's details.</summary>
+    public StreamDeckImportPreviewViewModel? ImportPreview
+    {
+        get => _importPreview;
+        private set
+        {
+            if (SetProperty(ref _importPreview, value))
+            {
+                OnPropertyChanged(nameof(HasImportPreview));
+                OnPropertyChanged(nameof(ShowsDetails));
+            }
+        }
+    }
+
+    public bool HasImportPreview => ImportPreview is not null;
+
+    public bool ShowsDetails => HasEditingProfile && !HasImportPreview;
+
+    /// <summary>Imports a DeckHost profile file; a Stream Deck one is shown first (<see cref="ImportPreview"/>).</summary>
     public void Import(string path)
+    {
+        if (!path.EndsWith(DeckHost.App.Profiles.StreamDeckProfileImporter.Extension, StringComparison.OrdinalIgnoreCase))
+        {
+            ImportNow(path);
+            return;
+        }
+
+        try
+        {
+            var preview = _main.PreviewStreamDeckProfile(path);
+            preview.ImportRequested += (_, _) =>
+            {
+                ImportPreview = null;
+                ImportNow(path);
+            };
+            preview.CancelRequested += (_, _) => ImportPreview = null;
+            ImportPreview = preview;
+        }
+        catch (Exception ex) when (ex is Core.Profiles.ProfileBundleException or System.IO.IOException or UnauthorizedAccessException)
+        {
+            ImportPreview = null;
+            Message = ex.Message;
+        }
+    }
+
+    private void ImportNow(string path)
     {
         try
         {
@@ -568,6 +615,12 @@ public partial class ProfileManagerViewModel : ViewModelBase
                 // Every edit of a background reaches the host through the main view model (CanvasBackground), and so does the device.
                 ProfilePreview.Invalidate();
                 DefaultPreview.Invalidate();
+                if (e.PropertyName == nameof(MainViewModel.SelectedDevice) && ImportPreview is { } preview && _main.SelectedDevice?.Id != preview.DeviceId)
+                {
+                    // Another device is edited now: show how the keys land there.
+                    Import(preview.Path);
+                }
+
                 break;
         }
     }

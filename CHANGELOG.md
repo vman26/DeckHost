@@ -12,6 +12,9 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Added
 
+- Importing a Stream Deck profile shows a preview first: each page and folder on your device, and a list of the keys that
+  aren't ready yet with the reason. Nothing is added until you click **Import**.
+- Hotkeys can use the punctuation keys: semicolon, slash, backquote, quote, backslash and the square brackets.
 - When you lock the PC, your device turns off: the keys and lights go dark and pressing them does nothing until you sign in again.
   DeckHost settings → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
 - **Restart plugin**: when a plugin keeps crashing and DeckHost stops restarting it, its keys are dimmed with a red mark.
@@ -19,6 +22,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Changed
 
+- A Stream Deck profile import keeps more of what you set up: the key combinations of hotkeys, the settings of plugins' keys
+  (also of plugins you install later), the steps and waits of Multi Actions, and the arguments of programs.
 - After DeckHost starts, the keys of Stream Deck plugins show their last picture, dimmed with the loading dots, until the plugin
   sends a new one, instead of the action's standard icon.
 - Keys of DeckHost plugins such as OBS show the loading dots too when their first picture takes a moment, or while the plugin restarts.
