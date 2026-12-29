@@ -360,10 +360,10 @@ public sealed class DialLayoutTests : IDisposable
         var scene = Layout("""{ "key": "title", "type": "text", "rect": [0, 0, 200, 100], "color": "lime", "font": { "size": 60, "weight": 900 } }""");
 
         // Act
-        using var picture = Draw(200, 100, scene, new DialContent("███"), context => context.TextStyle = new TextStyle(Color: Red));
+        using var picture = Draw(200, 100, scene, new DialContent("HHH"), context => context.TextStyle = new TextStyle(Color: Red));
 
         // Assert
-        Assert.That(picture.GetPixel(100, 50), Is.EqualTo(SKColors.Red));
+        Assert.That((picture.Pixels.Contains(SKColors.Red), picture.Pixels.Contains(SKColors.Lime)), Is.EqualTo((true, false)));
     }
 
     [Test]
