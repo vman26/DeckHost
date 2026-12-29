@@ -3545,6 +3545,10 @@ msgstr ""
 msgid "Keep running in the tray"
 msgstr ""
 
+#: built-in actions
+msgid "Keep the count in"
+msgstr ""
+
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Keep this workflow (it needs a name) so other workflows can run it with a Call workflow node"
 msgstr ""
@@ -4751,6 +4755,10 @@ msgstr ""
 
 #: lists
 msgid "Other"
+msgstr ""
+
+#: built-in actions
+msgid "Other keys and workflows can then read the count, and set it."
 msgstr ""
 
 #: built-in actions
@@ -8678,6 +8686,7 @@ msgstr ""
 msgid "the control's workflow"
 msgstr ""
 
+#: DeckHost.App/ViewModels/MainViewModel.ApiLayouts.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "the copy"
 msgstr ""
@@ -8686,6 +8695,7 @@ msgstr ""
 msgid "the id of a shared workflow"
 msgstr ""
 
+#: DeckHost.App/ViewModels/MainViewModel.ApiLayouts.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "the move"
 msgstr ""

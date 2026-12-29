@@ -33,7 +33,7 @@ public sealed class LocalApiService : IAsyncDisposable
     private volatile LocalApiSettings _settings;
     private LocalApiServer? _server;
 
-    public LocalApiService(IDeviceHostService host, IDeckEditor editor, string path, string version)
+    public LocalApiService(IDeviceHostService host, IDeckEditor editor, string path, string version, ApiIcons? icons = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         _host = host;
@@ -41,7 +41,7 @@ public sealed class LocalApiService : IAsyncDisposable
         _settings = LocalApiSettings.Load(path);
         _activityPath = Path.Combine(Path.GetDirectoryName(path)!, ActivityFileName);
         _lastUsed = new(LoadActivity(_activityPath));
-        _api = new LocalApi(host, editor, () => _settings, version);
+        _api = new LocalApi(host, editor, () => _settings, version, icons);
         _api.Used += OnUsed;
     }
 

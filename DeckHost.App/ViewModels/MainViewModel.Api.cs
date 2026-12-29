@@ -93,7 +93,7 @@ public partial class MainViewModel : IDeckEditor
         after = after with { Appearance = AppearanceFor(change, after.Appearance) };
         ChangeFromApi(layout, control, after);
         StatusMessage = $"{ApiActor} changed {control.DisplayName}{Where(layout)}.";
-        return new ApiChangeResult(DescribeBinding(after), before is null || SameBinding(before, after) ? null : DescribeBinding(before)) { Note = note };
+        return new ApiChangeResult(DescribeBinding(after, layout), before is null || SameBinding(before, after) ? null : DescribeBinding(before, layout)) { Note = note };
     });
 
     public Task<ApiChangeResult> ClearControlAsync(string layoutId, string controlId) => OnUi(() =>
@@ -107,9 +107,10 @@ public partial class MainViewModel : IDeckEditor
             return new ApiChangeResult(null, null);
         }
 
+        var described = DescribeBinding(before, layout);
         ChangeFromApi(layout, control, null);
         StatusMessage = $"{ApiActor} cleared {control.DisplayName}{Where(layout)}.";
-        return new ApiChangeResult(null, DescribeBinding(before));
+        return new ApiChangeResult(null, described);
     });
 
     public Task<ApiLayout> CreateProfileAsync(string deviceId, string name) => OnUi(() =>
@@ -312,8 +313,77 @@ public partial class MainViewModel : IDeckEditor
             appearance = appearance with { BackgroundColor = ColorForApi(background) };
         }
 
+        if (change.Look is { } look)
+        {
+            appearance = LookFor(look, appearance);
+        }
+
         return change.ShowTile is { } tile ? appearance with { ShowTile = tile } : appearance;
     }
+
+    private const double SmallestText = 6;
+    private const double LargestText = 200;
+    private const double RoundestCorners = 50;
+
+    private static readonly string[] ImageTypes = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".svg"];
+
+    /// <summary>The look with what is given changed. The icon is a file by now (<see cref="ApiIcons.FileOfAsync"/>).</summary>
+    private static ControlAppearance LookFor(ApiLook look, ControlAppearance appearance)
+    {
+        if (look.Icon is { } icon)
+        {
+            appearance = appearance with { IconPath = OrNull(icon) };
+        }
+
+        if (look.Image is { } image)
+        {
+            // Not a file of another computer: opening one can give away who is signed in here.
+            var path = image.Trim();
+            if (path.Length > 0 && (!System.IO.Path.IsPathFullyQualified(path) || path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal) ||
+                                    !ImageTypes.Contains(System.IO.Path.GetExtension(path), StringComparer.OrdinalIgnoreCase) || !System.IO.File.Exists(path)))
+            {
+                throw new ApiException(400, $"'{image}' isn't a picture on this computer. Give its full path ({string.Join(", ", ImageTypes)}).");
+            }
+
+            appearance = appearance with { ImagePath = OrNull(path) };
+        }
+
+        if (look.ImageFit is { } fit)
+        {
+            appearance = appearance with { ImageFit = fit.Length == 0 ? null : OneOf("imageFit", fit, ImageFits.Auto, ImageFits.Fill, ImageFits.Fit, ImageFits.Stretch) };
+        }
+
+        var text = appearance.TextStyle ?? new TextStyle();
+        text = text with
+        {
+            Size = look.TextSize is { } size ? size == 0 ? null : (float)InRange("textSize", size, SmallestText, LargestText) : text.Size,
+            FontFamily = look.Font is { } font ? OrNull(font) : text.FontFamily,
+            Bold = look.Bold ?? text.Bold,
+            Italic = look.Italic ?? text.Italic,
+            Horizontal = look.TextAlign is { } align ? Named<TextHorizontalAlignment>("textAlign", align) : text.Horizontal,
+            Vertical = look.TextPosition is { } position ? Named<TextVerticalAlignment>("textPosition", position) : text.Vertical,
+            Wrap = look.Wrap ?? text.Wrap,
+        };
+        var tile = appearance.Tile ?? new TileStyle();
+        tile = tile with
+        {
+            From = look.TileFrom is { } from ? ColorForApi(from) : tile.From,
+            To = look.TileTo is { } to ? ColorForApi(to) : tile.To,
+            CornerPercent = look.TileCorners is { } corners ? InRange("tileCorners", corners, 0, RoundestCorners) : tile.CornerPercent,
+        };
+        return appearance with { TextStyle = text == new TextStyle() ? null : text, Tile = tile == new TileStyle() ? null : tile };
+    }
+
+    private static string? OrNull(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    private static string OneOf(string name, string value, params string[] choices) =>
+        choices.FirstOrDefault(choice => string.Equals(choice, value.Trim(), StringComparison.OrdinalIgnoreCase)) ?? throw new ApiException(400, $"'{name}' is one of: {string.Join(", ", choices)}.");
+
+    private static T? Named<T>(string name, string value) where T : struct, Enum =>
+        value.Length == 0 ? null : Enum.Parse<T>(OneOf(name, value, [.. Enum.GetNames<T>().Select(static one => one.ToLowerInvariant())]), ignoreCase: true);
+
+    private static double InRange(string name, double value, double lowest, double highest) =>
+        value >= lowest && value <= highest ? value : throw new ApiException(400, $"'{name}' goes from {lowest} to {highest}.");
 
     private static string? ColorForApi(string color) =>
         color.Length == 0 ? null
@@ -326,60 +396,74 @@ public partial class MainViewModel : IDeckEditor
     /// <summary>The workflow a request describes, checked like an imported one and laid out from left to right.</summary>
     private Workflow ToWorkflow(ApiWorkflow given, Workflow? before, out string? note)
     {
-        var nodes = (given.Nodes ?? []).Select((node, index) =>
-        {
-            var id = string.IsNullOrWhiteSpace(node.Id) ? $"n{index + 1}" : node.Id.Trim();
-            var kind = node.Kind?.Trim() ?? (node.Action is null ? string.Empty : WorkflowNodeKinds.Action);
-            if (!WorkflowNodeKinds.All.Contains(kind))
-            {
-                throw new ApiException(400, $"Node '{id}' has the unknown kind '{kind}'. Kinds: {string.Join(", ", WorkflowNodeKinds.All)}.");
-            }
-
-            var definitions = kind == WorkflowNodeKinds.Action ? WorkflowNodeTypes.ActionFailureSettings : WorkflowNodeTypes.Of(kind).Settings;
-            foreach (var (key, value) in node.Settings ?? new Dictionary<string, string>())
-            {
-                if (definitions.FirstOrDefault(definition => definition.Key == key) is { } definition)
-                {
-                    Check(definition, value);
-                }
-                else if (!(kind == WorkflowNodeKinds.Switch && key == WorkflowKeys.Cases))
-                {
-                    throw new ApiException(400, $"A {kind} node has no setting '{key}'. Settings: {string.Join(", ", definitions.Select(static definition => definition.Key))}.");
-                }
-            }
-
-            ActionReference? action = null;
-            if (kind == WorkflowNodeKinds.Action)
-            {
-                var item = ActionForApi(node.Action ?? throw new ApiException(400, $"Node '{id}' needs an 'action'."), forStep: true);
-                var kept = before?.Find(id)?.Action is { } old && string.Equals(EditorActionIds.Key(old.PluginId, old.ActionId), item.Key, StringComparison.OrdinalIgnoreCase) ? old.Settings : null;
-                action = item.ToActionReference(SettingsFor(item, node.ActionSettings, kept));
-            }
-
-            return new WorkflowNode(id, kind)
-            {
-                Settings = node.Settings is { Count: > 0 } settings ? new ActionSettings(settings) : null,
-                Action = action,
-                Title = string.IsNullOrWhiteSpace(node.Title) ? null : node.Title.Trim(),
-            };
-        }).ToList();
+        var nodes = (given.Nodes ?? []).Select((node, index) => ToNode(node, string.IsNullOrWhiteSpace(node.Id) ? $"n{index + 1}" : node.Id.Trim(), before)).ToList();
         if (!nodes.Any(static node => node.Kind == WorkflowNodeKinds.Trigger))
         {
             throw new ApiException(400, "A workflow starts at a trigger node; add one, e.g. { \"id\": \"n1\", \"kind\": \"trigger\", \"settings\": { \"on\": \"down\" } }.");
         }
 
-        var whileRunning = given.WhileRunning ?? before?.WhileRunning ?? WorkflowConcurrency.Restart;
-        if (!WorkflowConcurrency.All.Contains(whileRunning))
+        var links = (given.Links ?? []).Select(ToLink).ToList();
+        return WorkflowFlowOrder.Arrange(Checked(new Workflow { Name = given.Name ?? before?.Name, Nodes = nodes, Links = links, WhileRunning = WhileRunningFor(given.WhileRunning, before) }, out note));
+    }
+
+    private static string WhileRunningFor(string? given, Workflow? before)
+    {
+        var whileRunning = given ?? before?.WhileRunning ?? WorkflowConcurrency.Restart;
+        return WorkflowConcurrency.All.Contains(whileRunning) ? whileRunning : throw new ApiException(400, $"'whileRunning' is one of: {string.Join(", ", WorkflowConcurrency.All)}.");
+    }
+
+    private static WorkflowLink ToLink(ApiWorkflowLink link) => new(link.From ?? string.Empty, string.IsNullOrWhiteSpace(link.Port) ? WorkflowPorts.Next : link.Port, link.To ?? string.Empty);
+
+    /// <summary>The workflow, checked like an imported one; the note names the links that can't be.</summary>
+    private static Workflow Checked(Workflow given, out string? note)
+    {
+        var workflow = WorkflowFile.Check(given, out var error) ?? throw new ApiException(400, error ?? "That workflow can't be used.");
+        var dropped = given.Links.Except(workflow.Links).Select(static link => $"{link.From}.{link.Port} → {link.To}").ToList();
+        note = dropped.Count == 0 ? null : $"Left out links that lead nowhere, use an output the node doesn't have, or close a loop: {string.Join(", ", dropped)}.";
+        return workflow;
+    }
+
+    /// <param name="before">The workflow it replaces: a node with the same id and action keeps the settings that aren't given.</param>
+    private WorkflowNode ToNode(ApiWorkflowNode node, string id, Workflow? before)
+    {
+        var kind = node.Kind?.Trim() ?? (node.Action is null ? string.Empty : WorkflowNodeKinds.Action);
+        if (!WorkflowNodeKinds.All.Contains(kind))
         {
-            throw new ApiException(400, $"'whileRunning' is one of: {string.Join(", ", WorkflowConcurrency.All)}.");
+            throw new ApiException(400, $"Node '{id}' has the unknown kind '{kind}'. Kinds: {string.Join(", ", WorkflowNodeKinds.All)}.");
         }
 
-        var links = (given.Links ?? []).Select(static link => new WorkflowLink(link.From ?? string.Empty, string.IsNullOrWhiteSpace(link.Port) ? WorkflowPorts.Next : link.Port, link.To ?? string.Empty)).ToList();
-        var workflow = WorkflowFile.Check(new Workflow { Name = given.Name ?? before?.Name, Nodes = nodes, Links = links, WhileRunning = whileRunning }, out var error)
-            ?? throw new ApiException(400, error ?? "That workflow can't be used.");
-        var dropped = links.Except(workflow.Links).Select(static link => $"{link.From}.{link.Port} → {link.To}").ToList();
-        note = dropped.Count == 0 ? null : $"Left out links that lead nowhere, use an output the node doesn't have, or close a loop: {string.Join(", ", dropped)}.";
-        return WorkflowFlowOrder.Arrange(workflow);
+        foreach (var (key, value) in node.Settings ?? new Dictionary<string, string>())
+        {
+            CheckNodeSetting(id, kind, key, value);
+        }
+
+        ActionReference? action = null;
+        if (kind == WorkflowNodeKinds.Action)
+        {
+            var item = ActionForApi(node.Action ?? throw new ApiException(400, $"Node '{id}' needs an 'action'."), forStep: true);
+            var kept = before?.Find(id)?.Action is { } old && string.Equals(KeyOf(old), item.Key, StringComparison.OrdinalIgnoreCase) ? old.Settings : null;
+            action = item.ToActionReference(SettingsFor(item, node.ActionSettings, kept));
+        }
+
+        return new WorkflowNode(id, kind)
+        {
+            Settings = node.Settings is { Count: > 0 } settings ? new ActionSettings(settings) : null,
+            Action = action,
+            Title = string.IsNullOrWhiteSpace(node.Title) ? null : node.Title.Trim(),
+        };
+    }
+
+    private static void CheckNodeSetting(string id, string kind, string key, string value)
+    {
+        var definitions = kind == WorkflowNodeKinds.Action ? WorkflowNodeTypes.ActionFailureSettings : WorkflowNodeTypes.Of(kind).Settings;
+        if (definitions.FirstOrDefault(definition => definition.Key == key) is { } definition)
+        {
+            Check(definition, value);
+        }
+        else if (!(kind == WorkflowNodeKinds.Switch && key == WorkflowKeys.Cases))
+        {
+            throw new ApiException(400, $"Node '{id}': a {kind} node has no setting '{key}'. Settings: {string.Join(", ", definitions.Select(static definition => definition.Key))}.");
+        }
     }
 
     // ---------------------------------------------------------------- describing
@@ -403,7 +487,7 @@ public partial class MainViewModel : IDeckEditor
         layout.Kind ?? "profile",
         layout.ParentId,
         shown,
-        withControls ? [.. layout.ToModel().Bindings.OrderBy(static binding => binding.ControlId, StringComparer.Ordinal).Select(DescribeBinding)] : null);
+        withControls ? [.. layout.ToModel().Bindings.OrderBy(static binding => binding.ControlId, StringComparer.Ordinal).Select(binding => DescribeBinding(binding, layout))] : null);
 
     private static string KindOf(ProfileActionKind kind) => kind switch
     {
@@ -414,30 +498,63 @@ public partial class MainViewModel : IDeckEditor
         _ => "action",
     };
 
-    private ApiAssignment DescribeBinding(ControlBinding binding) => new(binding.ControlId, KindOf(binding.ActionKind), EditorActionIds.Key(binding.Action.PluginId, binding.Action.ActionId), binding.Action.ActionName)
+    private ApiAssignment DescribeBinding(ControlBinding binding, ProfileItemViewModel layout) => new(binding.ControlId, KindOf(binding.ActionKind), EditorActionIds.Key(binding.Action.PluginId, binding.Action.ActionId), binding.Action.ActionName)
     {
         Settings = VisibleSettings(binding.Action),
         Text = binding.Appearance.Text,
         TextColor = binding.Appearance.TextStyle?.Color,
         BackgroundColor = binding.Appearance.BackgroundColor,
         ShowTile = binding.Appearance.ShowTile ? true : null,
+        Look = DescribeLook(binding.Appearance),
+        PluginSettings = binding.ActionKind == ProfileActionKind.Single ? PluginSettingsOf(layout, binding.ControlId, binding.Action, step: null) : null,
         Steps = binding.ActionKind is ProfileActionKind.Single or ProfileActionKind.Workflow
             ? null
-            : [.. binding.Steps.OrderBy(static step => step.Order).Select(step => new ApiStep(EditorActionIds.Key(step.Action.PluginId, step.Action.ActionId), step.Action.ActionName, step.Group, step.DelayMs, VisibleSettings(step.Action)))],
-        Workflow = binding.Workflow is not { } workflow ? null : new ApiWorkflow(
-            [.. workflow.Nodes.Select(node => new ApiWorkflowNode(
-                node.Id,
-                node.Kind,
-                node.Settings is { Count: > 0 } ? node.Settings : null,
-                node.Action is { } action ? EditorActionIds.Key(action.PluginId, action.ActionId) : null,
-                node.Action is { } reference ? VisibleSettings(reference) : null,
-                node.Title))],
-            [.. workflow.Links.Select(static link => new ApiWorkflowLink(link.From, link.To, link.Port))])
-        {
-            Name = workflow.Name,
-            WhileRunning = workflow.WhileRunning,
-        },
+            : [.. binding.Steps.OrderBy(static step => step.Order).Select(step => new ApiStep(EditorActionIds.Key(step.Action.PluginId, step.Action.ActionId), step.Action.ActionName, step.Group, step.DelayMs, VisibleSettings(step.Action))
+            {
+                PluginSettings = PluginSettingsOf(layout, binding.ControlId, step.Action, step.Action.EffectiveSettings.Get(Core.Plugins.StepInstance.Key)),
+            })],
+        Workflow = binding.Workflow is { } workflow ? DescribeWorkflow(workflow) : null,
     };
+
+    private ApiWorkflow DescribeWorkflow(Workflow workflow) => new(
+        [.. workflow.Nodes.Select(node => new ApiWorkflowNode(
+            node.Id,
+            node.Kind,
+            node.Settings is { Count: > 0 } ? node.Settings : null,
+            KeyOf(node.Action),
+            node.Action is { } reference ? VisibleSettings(reference) : null,
+            node.Title))],
+        [.. workflow.Links.Select(static link => new ApiWorkflowLink(link.From, link.To, link.Port))])
+    {
+        Name = workflow.Name,
+        WhileRunning = workflow.WhileRunning,
+    };
+
+    /// <summary>What a Stream Deck plugin keeps for the control, with what looks secret hidden.</summary>
+    private System.Text.Json.Nodes.JsonObject? PluginSettingsOf(ProfileItemViewModel layout, string controlId, ActionReference action, string? step) =>
+        _pluginState?.GetControlSettings(new Core.Plugins.ControlSlot(layout.DeviceId, layout.Id, controlId), action.ActionId, step) is { } settings ? ApiSecrets.Hide(settings) : null;
+
+    private static ApiLook? DescribeLook(ControlAppearance appearance)
+    {
+        var text = appearance.TextStyle;
+        var look = new ApiLook
+        {
+            Icon = appearance.IconPath is { Length: > 0 } icon ? ApiIcons.NameOf(icon) : null,
+            Image = appearance.ImagePath is { Length: > 0 } image ? image : null,
+            ImageFit = appearance.ImageFit,
+            TextSize = text?.Size,
+            Font = text?.FontFamily,
+            Bold = text is { Bold: true } ? true : null,
+            Italic = text is { Italic: true } ? true : null,
+            TextAlign = text?.Horizontal?.ToString().ToLowerInvariant(),
+            TextPosition = text?.Vertical?.ToString().ToLowerInvariant(),
+            Wrap = text is { Wrap: false } ? false : null,
+            TileFrom = appearance.Tile?.From,
+            TileTo = appearance.Tile?.To,
+            TileCorners = appearance.Tile?.CornerPercent,
+        };
+        return look == new ApiLook() ? null : look;
+    }
 
     /// <summary>
     /// The settings without secret values. An action whose plugin isn't loaded can't say which of its settings are

@@ -301,10 +301,12 @@ internal sealed class CounterAction() : DeckActionBase(
     protected override string? PaletteIcon => Icons.Counter;
 
     private const string StepKey = "step";
+    private const string VariableKey = "variable";
 
     protected override IReadOnlyList<ActionSettingDefinition> OwnSettings { get; } =
     [
         new(StepKey, "Step", ActionSettingKind.Number, "1", Description: "Added per press or knob step.") { Range = new(1, 100) },
+        new(VariableKey, "Keep the count in", ActionSettingKind.Variable, Placeholder: "Optional variable name", Description: "Other keys and workflows can then read the count, and set it."),
     ];
 
     public override bool CanBeMultiActionStep => false;
@@ -313,8 +315,7 @@ internal sealed class CounterAction() : DeckActionBase(
 
     protected override void Run(ActionContext context)
     {
-        var key = VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.Counter);
-        context.Variables.TryGetValue<int>(key, out var count);
+        var count = CountOf(context.Variables, context.Settings, context.DeviceId, context.ControlId);
         var step = context.Settings.GetInt(StepKey, 1);
 
         count = context.EventType switch
@@ -324,12 +325,29 @@ internal sealed class CounterAction() : DeckActionBase(
             _ => count + step,
         };
 
-        context.Variables.Publish(key, count);
+        context.Variables.Publish(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.Counter), count);
+        if (context.Settings.Get(VariableKey).Trim() is { Length: > 0 } name)
+        {
+            // Text, as every variable that workflows use.
+            context.Variables.Publish(VariableKeys.UserVariable(name), count.ToString(CultureInfo.InvariantCulture));
+        }
+    }
+
+    /// <summary>The count in its variable when it has one (0 while that holds no whole number), else the control's own.</summary>
+    private static int CountOf(IVariableStore variables, ActionSettings settings, string deviceId, string controlId)
+    {
+        if (settings.Get(VariableKey).Trim() is { Length: > 0 } name)
+        {
+            return variables.TryGetValue<string>(VariableKeys.UserVariable(name), out var text) && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var kept) ? kept : 0;
+        }
+
+        variables.TryGetValue<int>(VariableKeys.For(deviceId, controlId, VariableKeys.Counter), out var count);
+        return count;
     }
 
     public override void Render(IRenderContext context)
     {
-        context.Variables.TryGetValue<int>(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.Counter), out var count);
+        var count = CountOf(context.Variables, context.Settings, context.DeviceId, context.ControlId);
         context.DrawReading(ResolveDisplayText(context, Name), count.ToString(CultureInfo.CurrentCulture), null, SecondaryTextColor, ResolveIcon(context, Icons.Counter));
     }
 }

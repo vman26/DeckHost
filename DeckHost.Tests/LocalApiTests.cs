@@ -81,6 +81,28 @@ public sealed class LocalApiTests : IAsyncDisposable
         public Task<ApiLayout> CreateProfileAsync(string deviceId, string name) => Task.FromResult(new ApiLayout("new", name, deviceId, "profile", null, false));
 
         public Task<ApiLayout> AddPageAsync(string layoutId, string? name) => Task.FromResult(new ApiLayout("page", name ?? "Page 2", Device, "page", layoutId, false));
+
+        public List<ApiSharedWorkflow> Shared { get; } = [];
+
+        public Task<ApiLayout> ChangeLayoutAsync(string layoutId, ApiLayoutChange change) => Task.FromResult(new ApiLayout(layoutId, change.Name ?? "Layout", Device, "profile", null, false));
+
+        public Task<ApiLayout> CopyLayoutAsync(string layoutId, string? name) => Task.FromResult(new ApiLayout("copy", name ?? "Layout 2", Device, "profile", null, false));
+
+        public Task<ApiLayout> DeleteLayoutAsync(string layoutId) => Task.FromResult(new ApiLayout(layoutId, "Layout", Device, "profile", null, false));
+
+        public Task<ApiMoveResult> MoveControlAsync(string layoutId, string controlId, ApiMove move) => Task.FromResult(new ApiMoveResult(null, null, false));
+
+        public Task<ApiChangeResult> EditWorkflowAsync(string layoutId, string controlId, ApiWorkflowEdit edit) => Task.FromResult(new ApiChangeResult(null, null));
+
+        public Task<IReadOnlyList<ApiSharedWorkflow>> GetSharedWorkflowsAsync() => Task.FromResult<IReadOnlyList<ApiSharedWorkflow>>(Shared);
+
+        public Task<ApiUndoResult> UndoAsync(bool redo) => Task.FromResult(new ApiUndoResult(redo ? "redo" : "undo", false));
+
+        public Task<IReadOnlyList<ApiBackup>> GetBackupsAsync() => Task.FromResult<IReadOnlyList<ApiBackup>>([]);
+
+        public Task<ApiBackup> BackUpAsync() => Task.FromResult(new ApiBackup("now", DateTimeOffset.UtcNow));
+
+        public Task<ApiBackup> RestoreBackupAsync(string name) => Task.FromResult(new ApiBackup(name, DateTimeOffset.UtcNow));
     }
 
     private LocalApi Api => new(_host, _editor, () => _settings, Version);

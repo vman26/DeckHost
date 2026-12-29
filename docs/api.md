@@ -29,7 +29,7 @@ It is **off** until you turn it on in ☰ → DeckHost settings → **Local API 
 |---|---|
 | **Only call webhooks** | Starting workflows that wait for a [webhook](#webhooks). For other services and devices. |
 | **Use the deck** | Looking, pressing keys, switching profiles, variables and webhooks. Pressing a key runs its action for real. |
-| **Use it and change keys** | That, and putting actions and workflows on keys, clearing keys, new profiles and pages. This includes actions that start programs, so choose it only for apps you trust. |
+| **Use it and change keys** | That, and putting actions and workflows on keys, moving and clearing keys, making, changing and deleting profiles and pages, undo and backups. This includes actions that start programs, so choose it only for apps you trust. |
 
 The list shows every app with access and when it last used it. You can change what an app may do at any time, give it a **New key**, or **Remove** it; both work at once and don't affect the others. DeckHost's log names the app for everything it changed or pressed. Treat a key like a password.
 
@@ -58,7 +58,7 @@ The command has the id of the app in DeckHost's list (`--mcp 2005f3a2`), not its
 
 ### Good to know
 
-DeckHost has to be running. The assistant must say it wants to replace a key that already does something, and changes to the device you are editing can be undone with Ctrl+Z. Some limits: it can't fill in passwords for you unless you type them to it, set up Stream Deck plugin actions that have a settings page of their own (it can place them; you finish them in the editor), or change folders.
+DeckHost has to be running. The assistant must say it wants to replace a key that already does something, and changes to the device you are editing can be undone with Ctrl+Z. Some limits: it can't fill in passwords for you unless you type them to it, set up Stream Deck plugin actions that have a settings page of their own (it can place them and read their settings; you finish them in the editor), or make folders. It makes a backup of all profiles before it deletes a profile, page or folder.
 
 What the assistant reads (names, settings, pictures of keys, variables) goes to the company behind it. Passwords and other secret settings are never given out.
 
@@ -97,12 +97,20 @@ curl -H "Authorization: Bearer $KEY" -d '{"layout":"Streaming"}' http://127.0.0.
 | `POST /devices/{device}/show` `{"layout"}` | Shows a layout, by id or a profile by name |
 | `POST /devices/{device}/controls/{control}/input` `{"input","times"}` | `press` (default), `hold`, `turn-left`, `turn-right`, `swipe-left`, `swipe-right` |
 | `GET /devices/{device}/controls/{control}/picture` | What the control shows now, as a PNG |
+| `GET /devices/{device}/controls/{control}/values` | What the control keeps now, such as a Counter's number, and its last error |
 | `GET /layouts?device=` | Profiles, pages and folders |
 | `GET /layouts/{layout}` | What each control does |
 | `GET /actions?search=` | Actions with their settings |
-| `GET /workflow-nodes` | The kinds of workflow nodes, with their settings and outputs |
-| `GET /variables` | Variables with their values |
-| `PUT /variables/{name}` `{"value"}`, `DELETE /variables/{name}` | Sets or removes a variable of yours |
+| `POST /layouts/{layout}/controls/{control}/test` `{"input"}` | What the control would do, [without doing it](#trying-a-control-without-running-it) |
+| `GET /workflow-nodes` | The kinds of workflow nodes, with their settings and outputs, and how to write expressions |
+| `GET /workflow-runs?device=&control=&limit=` | The last steps workflows took, with the reason when something failed |
+| `GET /shared-workflows` | Workflows that others call, and what uses them |
+| `GET /icons?search=` | Icons for a control's look: installed ones and those of Iconify |
+| `GET /variables` | Variables with their values and [scope](#variables) |
+| `GET /variables/{name}/uses` | The nodes, actions and backgrounds that read or set a variable |
+| `PUT /variables/{name}` `{"value"}` | Sets a variable of yours |
+| `DELETE /variables/{name}` | Removes one; refused while something uses it, unless you add `?force=true` |
+| `GET /backups` | Backups of all profiles |
 | `POST /webhooks/{name}?key=` | Starts the workflows that wait for this webhook |
 
 These need an app with **Use it and change keys**:
@@ -110,9 +118,17 @@ These need an app with **Use it and change keys**:
 | Request | What it does |
 |---|---|
 | `PUT /layouts/{layout}/controls/{control}` | Puts an action or a workflow on a control, or changes its settings or look |
+| `PATCH /layouts/{layout}/controls/{control}/workflow` | Changes [parts of a workflow](#changing-part-of-a-workflow) |
+| `POST /layouts/{layout}/controls/{control}/move` `{"control","layout","copy","replace"}` | Moves a control's binding, or copies it. Two controls that both do something swap places |
 | `DELETE /layouts/{layout}/controls/{control}` | Clears a control |
 | `POST /layouts` `{"device","name"}` | Adds a profile |
 | `POST /layouts/{layout}/pages` `{"name"}` | Adds a page to a profile |
+| `PATCH /layouts/{layout}` `{"name","position"}` | Renames a profile, page or folder, or gives a profile or page another place (from 1) |
+| `POST /layouts/{layout}/copy` `{"name"}` | Copies a profile with its pages and folders, or a page |
+| `DELETE /layouts/{layout}` | Deletes a profile, page or folder, after making a backup |
+| `POST /undo` `{"redo"}` | Takes the last change to a control back, on the device open in the editor |
+| `POST /backups` | Makes a backup of all profiles |
+| `POST /backups/{name}/restore` | Replaces all profiles with a backup, after backing up what is there now |
 
 Show the result of a build on a key that has the **Show Variable** action with the variable `build`:
 
@@ -131,6 +147,16 @@ An action on a key:
 }
 ```
 
+Icons, pictures and text layout go in `look`; what you leave out there stays too:
+
+```json
+{
+  "look": { "icon": "mdi:microphone-off", "textSize": 18, "bold": true, "textPosition": "bottom" }
+}
+```
+
+The other fields are `image` (the full path of a picture on this computer), `imageFit`, `font`, `italic`, `textAlign`, `wrap`, `tileFrom`, `tileTo` and `tileCorners`.
+
 What you leave out stays as it is while the action stays the same. A control that has a different action is only changed with `"replace": true`. Secret settings read as `(hidden)`; sending that back keeps them.
 
 A workflow that counts when a webhook is called:
@@ -148,3 +174,29 @@ A workflow that counts when a webhook is called:
 ```
 
 The answer's `note` says so when a link was left out because it can't be.
+
+### Changing part of a workflow
+
+`PATCH …/workflow` leaves everything you don't name as it is. A node with an id the workflow has is changed, and only in the settings you give; a new id adds a node:
+
+```json
+{
+  "nodes": [ { "id": "reset", "kind": "set-variable", "settings": { "name": "taps", "op": "set", "value": "0" } } ],
+  "links": [ { "from": "count", "to": "reset" } ],
+  "removeNodes": [ "old" ],
+  "removeLinks": [ { "from": "when", "to": "count" } ]
+}
+```
+
+### Trying a control without running it
+
+`POST …/test` works out what an input would do and lists the actions that would run, the steps of a workflow and the variables it would change. Nothing happens for real, so it is safe for a key that shuts the computer down. Actions aren't run, so what they would bring back isn't known.
+
+### Variables
+
+A variable is `global`, or belongs to one `profile` (the workflows of one layout) or one `control`. The names of DeckHost's own, such as the app in front, have the scope `system` and can't be changed. For `PUT`, `DELETE` and `uses`, say which one you mean in the address; global is the default:
+
+- `?scope=profile&layout={layout}`
+- `?scope=control&device={device}&control={control}`
+
+Other keys can use a **Counter**'s number when you fill in a variable at its setting **Keep the count in**.

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace DeckHost.Core.Api;
@@ -35,13 +36,66 @@ public sealed record ApiAssignment(string Control, string Kind, string Action, s
 
     public bool? ShowTile { get; init; }
 
+    /// <summary>The rest of its look; null when nothing of it was changed.</summary>
+    public ApiLook? Look { get; init; }
+
+    /// <summary>
+    /// What a Stream Deck plugin keeps for this key (set on the plugin's own page in DeckHost's editor). Values that look
+    /// secret are <see cref="ApiText.Hidden"/>.
+    /// </summary>
+    public JsonObject? PluginSettings { get; init; }
+
     /// <summary>The actions of a Multi Action, Multi Action Switch or Key Logic, in order.</summary>
     public IReadOnlyList<ApiStep>? Steps { get; init; }
 
     public ApiWorkflow? Workflow { get; init; }
 }
 
-public sealed record ApiStep(string Action, string ActionName, string? Group, int DelayMs, IReadOnlyDictionary<string, string>? Settings);
+public sealed record ApiStep(string Action, string ActionName, string? Group, int DelayMs, IReadOnlyDictionary<string, string>? Settings)
+{
+    /// <inheritdoc cref="ApiAssignment.PluginSettings"/>
+    public JsonObject? PluginSettings { get; init; }
+}
+
+/// <summary>A control's icon, picture, text layout and tile. In a change, what is left out stays and an empty text is the default.</summary>
+public sealed record ApiLook
+{
+    /// <summary>Takes the place of the action's icon: an icon from <c>GET /icons</c>.</summary>
+    public string? Icon { get; init; }
+
+    /// <summary>A picture file on this computer (its full path).</summary>
+    public string? Image { get; init; }
+
+    /// <summary><see cref="Contracts.Models.ImageFits"/>: auto, fill, fit or stretch.</summary>
+    public string? ImageFit { get; init; }
+
+    /// <summary>The size of the text; 0 for the default.</summary>
+    public double? TextSize { get; init; }
+
+    public string? Font { get; init; }
+
+    public bool? Bold { get; init; }
+
+    public bool? Italic { get; init; }
+
+    /// <summary>left, center or right.</summary>
+    public string? TextAlign { get; init; }
+
+    /// <summary>top, middle or bottom.</summary>
+    public string? TextPosition { get; init; }
+
+    /// <summary>Whether long text goes on on the next line.</summary>
+    public bool? Wrap { get; init; }
+
+    /// <summary>The tile's first color, #RRGGBB (seen while the tile is shown).</summary>
+    public string? TileFrom { get; init; }
+
+    /// <summary>The color it runs to.</summary>
+    public string? TileTo { get; init; }
+
+    /// <summary>How round its corners are, 0 to 50 percent.</summary>
+    public double? TileCorners { get; init; }
+}
 
 /// <summary>A workflow in the local API: nodes and the links between them. Positions are left to DeckHost.</summary>
 public sealed record ApiWorkflow(IReadOnlyList<ApiWorkflowNode>? Nodes, IReadOnlyList<ApiWorkflowLink>? Links)
@@ -125,6 +179,8 @@ public sealed record ApiControlChange
     /// <summary>Whether the action's colored tile is drawn behind its icon.</summary>
     public bool? ShowTile { get; init; }
 
+    public ApiLook? Look { get; init; }
+
     public ApiWorkflow? Workflow { get; init; }
 
     /// <summary>Allows putting another action over the one the control has.</summary>
@@ -146,7 +202,100 @@ public sealed record ApiShow(string? Layout);
 
 public sealed record ApiInput(string? Input, int? Times);
 
-public sealed record ApiVariable(string Name, string Value, string Type, bool CanChange);
+/// <param name="Scope"><c>system</c>, <c>global</c>, <c>profile</c> (one layout's workflows) or <c>control</c> (one control's workflow).</param>
+/// <param name="Layout">For a profile variable: the layout it belongs to.</param>
+/// <param name="Device">For a control variable: the control's device.</param>
+public sealed record ApiVariable(string Name, string Value, string Type, bool CanChange, string Scope, string? Layout = null, string? Device = null, string? Control = null);
+
+/// <summary>A place that reads or sets a variable.</summary>
+/// <param name="Layout">The layout it is on; null in a shared workflow.</param>
+/// <param name="SharedWorkflow">The shared workflow it is in; null on a control.</param>
+/// <param name="Node">For a workflow: the node.</param>
+/// <param name="Sets">Whether it changes the variable.</param>
+public sealed record ApiVariableUse(string Where, bool Sets)
+{
+    public string? Device { get; init; }
+
+    public string? Layout { get; init; }
+
+    public string? LayoutName { get; init; }
+
+    public string? Control { get; init; }
+
+    public string? SharedWorkflow { get; init; }
+
+    public string? Node { get; init; }
+}
+
+/// <summary>A new name or place for a layout; what is left out stays.</summary>
+/// <param name="Position">From 1: the place among the device's profiles, or the page number.</param>
+public sealed record ApiLayoutChange(string? Name, int? Position);
+
+public sealed record ApiCopyLayout(string? Name);
+
+/// <summary>Where a control's assignment goes.</summary>
+/// <param name="Layout">Another layout; null for the same one.</param>
+/// <param name="Copy">Keeps it where it was, too.</param>
+/// <param name="Replace">Lets a copy go over what the target has. A move swaps the two instead.</param>
+public sealed record ApiMove(string? Control, string? Layout = null, bool Copy = false, bool Replace = false);
+
+/// <summary>What the two controls do after a move.</summary>
+public sealed record ApiMoveResult(ApiAssignment? Source, ApiAssignment? Target, bool Swapped);
+
+/// <summary>Changes to parts of a workflow; everything else stays as it is.</summary>
+public sealed record ApiWorkflowEdit
+{
+    /// <summary>
+    /// Nodes to add, or to change when the workflow has one with that id: then only the settings given change.
+    /// </summary>
+    public IReadOnlyList<ApiWorkflowNode>? Nodes { get; init; }
+
+    /// <summary>Ids of nodes to take out, with their links.</summary>
+    public IReadOnlyList<string>? RemoveNodes { get; init; }
+
+    public IReadOnlyList<ApiWorkflowLink>? Links { get; init; }
+
+    public IReadOnlyList<ApiWorkflowLink>? RemoveLinks { get; init; }
+
+    public string? WhileRunning { get; init; }
+}
+
+/// <summary>A workflow that Call nodes run, with who calls it.</summary>
+public sealed record ApiSharedWorkflow(string Id, string Name, ApiWorkflow Workflow, IReadOnlyList<string> UsedBy);
+
+/// <param name="Redo">Does again what was undone last.</param>
+public sealed record ApiUndo(bool Redo = false);
+
+/// <param name="More">Whether there is another step.</param>
+public sealed record ApiUndoResult(string Done, bool More);
+
+/// <param name="Name">What <c>POST /backups/{name}/restore</c> takes.</param>
+public sealed record ApiBackup(string Name, DateTimeOffset At);
+
+/// <summary>An icon for <see cref="ApiLook.Icon"/>.</summary>
+/// <param name="Icon">What to give as the icon.</param>
+/// <param name="License">The license of the icon's set, for an online one.</param>
+public sealed record ApiIcon(string Icon, string Name, string Set, string? License = null);
+
+/// <summary>One line of what workflows did.</summary>
+/// <param name="Kind">started, node, finished, stopped, failed, …</param>
+public sealed record ApiRunStep(DateTimeOffset At, int Run, string Device, string Layout, string Control, string? Node, string Kind, string Detail, string? SharedWorkflow = null);
+
+/// <summary>What would happen, without it happening.</summary>
+/// <param name="Actions">The actions that would run, in order.</param>
+/// <param name="Steps">Every step of the workflow; null for a plain action.</param>
+/// <param name="Variables">The variables the workflow would change.</param>
+public sealed record ApiTestResult(string Input, IReadOnlyList<ApiTestAction> Actions, IReadOnlyList<ApiTestStep>? Steps, IReadOnlyList<ApiTestVariable>? Variables, string Note);
+
+/// <param name="As">press, hold, turn-left, … as the action would get it.</param>
+public sealed record ApiTestAction(string Action, string ActionName, string As);
+
+public sealed record ApiTestStep(string? Node, string Kind, string Detail, string? SharedWorkflow = null);
+
+public sealed record ApiTestVariable(string Name, string Scope, string Before, string After);
+
+/// <param name="Input">One of <see cref="ApiInputs"/>, or a trigger such as <c>double</c>, <c>timer</c> or <c>webhook</c>.</param>
+public sealed record ApiTest(string? Input);
 
 public sealed record ApiVariableValue([property: JsonConverter(typeof(ApiTextConverter))] string? Value);
 

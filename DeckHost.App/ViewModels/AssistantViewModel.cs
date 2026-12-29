@@ -74,20 +74,20 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
     [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(FindModelsCommand))]
     private bool _isConnecting;
 
-    public AssistantViewModel(IDeviceHostService host, MainViewModel main, LocalApiService api)
-        : this(host, main, AssistantSettings.DefaultPath, apps: new AiAppConnection(api, new AiApps()))
+    public AssistantViewModel(IDeviceHostService host, MainViewModel main, LocalApiService api, ApiIcons icons)
+        : this(host, main, AssistantSettings.DefaultPath, apps: new AiAppConnection(api, new AiApps()), icons: icons)
     {
     }
 
     /// <param name="handler">Tests answer the requests here; null for the network.</param>
-    internal AssistantViewModel(IDeviceHostService host, MainViewModel main, string path, HttpMessageHandler? handler = null, AiAppConnection? apps = null)
+    internal AssistantViewModel(IDeviceHostService host, MainViewModel main, string path, HttpMessageHandler? handler = null, AiAppConnection? apps = null, ApiIcons? icons = null)
     {
         AppSetup = apps is null ? null : new AiAppSetupViewModel(apps);
         _main = main;
         _path = path;
         _handler = handler;
         _settings = AssistantSettings.Load(path);
-        _api = new LocalApi(host, main.EditorFor(() => _changes), static () => new LocalApiSettings(), AppInfo.Version);
+        _api = new LocalApi(host, main.EditorFor(() => _changes), static () => new LocalApiSettings(), AppInfo.Version, icons);
         _isSettingUp = !_settings.IsReady;
         FillForm();
     }
@@ -216,7 +216,7 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
     private DeckAssistant Create()
     {
         var deck = new InProcessDeckApi(_api);
-        return new DeckAssistant(_settings, deck, new AssistantGate(deck, _main.ControlName), _handler);
+        return new DeckAssistant(_settings, deck, new AssistantGate(deck, _main.ControlName, _main.LayoutTitle), _handler);
     }
 
     /// <summary>Stops after the step it is doing; what it changed so far stays, with its Undo.</summary>
@@ -300,6 +300,15 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
             "clear_control" => $"{_main.ControlName(Given("layout"), Given("control"))}: cleared",
             "create_profile" => $"New profile: {Answer<ApiLayout>()?.Name}",
             "add_page" => $"New page: {Answer<ApiLayout>()?.Name}",
+            "edit_workflow" => $"{_main.ControlName(Given("layout"), Given("control"))}: workflow changed",
+            "move_control" => $"{_main.ControlName(Given("layout"), Given("control"))}: {(Answer<ApiMoveResult>()?.Swapped == true ? "swapped with" : Given("copy") == "true" ? "copied to" : "moved to")} {_main.ControlName(Given("toLayout") is { Length: > 0 } other ? other : Given("layout"), Given("toControl") is { Length: > 0 } target ? target : Given("control"))}",
+            "change_layout" => $"Changed {Answer<ApiLayout>()?.Name}",
+            "copy_layout" => $"New copy: {Answer<ApiLayout>()?.Name}",
+            "delete_layout" => $"Deleted {Answer<ApiLayout>()?.Name}",
+            "delete_variable" => $"Deleted the variable {Given("name")}",
+            "undo" => Answer<ApiUndoResult>()?.Done ?? tool.Title,
+            "back_up" => "Backed up all profiles",
+            "restore_backup" => $"Restored the backup {Given("name")}",
             "press_control" => $"Used {Given("control")}",
             "set_variable" => $"Set {Given("name")} to {Given("value")}",
             _ => tool.Title,

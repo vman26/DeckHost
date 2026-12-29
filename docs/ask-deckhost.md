@@ -57,13 +57,13 @@ The list of changes and the **Undo** button below are only in the panel; Ctrl+Z 
 
 ## What it may do
 
-It can look at your layouts, put actions, texts, colors and workflows on controls, clear them, and make profiles and pages.
+It can look at your layouts, put actions, texts, icons, colors and workflows on controls, change part of a workflow, move, copy, swap or clear controls, and make, rename, reorder, copy or delete profiles and pages. It can also tell what a key would do without running it, and find what uses a variable before removing it.
 
-- **Every change is listed** above the answer, and **Undo** under the answer takes them all back. Something you changed yourself in the meantime stays as you made it. Ctrl+Z works too.
-- **It asks you first** before it presses a key for real, sets a variable, or puts something on a control that runs a program, opens a file or address, types, or starts by itself. You see exactly what would run.
+- **Every change is listed** above the answer, and **Undo** under the answer takes them all back. Something you changed yourself in the meantime stays as you made it. Ctrl+Z works for changes to controls too. A deleted profile, page or folder comes back from the backup that DeckHost makes first (**Profiles** → backups).
+- **It asks you first** before it presses a key for real, sets or deletes a variable, deletes a profile, page or folder, restores a backup, undoes a change, or puts something on a control that runs a program, opens a file or address, types, or starts by itself. You see exactly what would run.
 - **Stop** ends an answer half way. What it already changed stays, with the Undo button.
 
-It can't change folders, fill in passwords (type those in the editor yourself), or finish Stream Deck plugin actions that have a settings page of their own.
+It can rename or delete a folder, but not make or copy one. It can read the settings of a Stream Deck plugin's key but not change them, and it can't fill in passwords: do both in the editor yourself.
 
 An AI can be wrong. Look at the result before you rely on it.
 

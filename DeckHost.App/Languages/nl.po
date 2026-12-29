@@ -3545,6 +3545,10 @@ msgstr "Aan laten"
 msgid "Keep running in the tray"
 msgstr "In het systeemvak laten draaien"
 
+#: built-in actions
+msgid "Keep the count in"
+msgstr "Bewaar de telling in"
+
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Keep this workflow (it needs a name) so other workflows can run it with a Call workflow node"
 msgstr "Bewaar deze workflow (hij heeft een naam nodig), zodat andere workflows hem met een knooppunt Workflow aanroepen kunnen uitvoeren"
@@ -4752,6 +4756,10 @@ msgstr "Of typ een procesnaam of een regel: obs64, chrome | *YouTube*, steam_app
 #: lists
 msgid "Other"
 msgstr "Overig"
+
+#: built-in actions
+msgid "Other keys and workflows can then read the count, and set it."
+msgstr "Andere toetsen en workflows kunnen de telling dan lezen en instellen."
 
 #: built-in actions
 msgid "Output device (Linux, optional)"
@@ -8678,6 +8686,7 @@ msgstr "de wijziging van {0}"
 msgid "the control's workflow"
 msgstr "de workflow van het bedieningselement"
 
+#: DeckHost.App/ViewModels/MainViewModel.ApiLayouts.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "the copy"
 msgstr "het kopiëren"
@@ -8686,6 +8695,7 @@ msgstr "het kopiëren"
 msgid "the id of a shared workflow"
 msgstr "de id van een gedeelde workflow"
 
+#: DeckHost.App/ViewModels/MainViewModel.ApiLayouts.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "the move"
 msgstr "het verplaatsen"

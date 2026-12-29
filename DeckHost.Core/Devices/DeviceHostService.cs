@@ -416,6 +416,9 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             .ThenBy(static info => info.Name, StringComparer.OrdinalIgnoreCase)];
     }
 
+    public IReadOnlyList<KeyValuePair<string, object?>> VariablesUnder(string prefix) =>
+        _variableStore is State.VariableStore store ? store.Snapshot(prefix) : [];
+
     public void RemoveVariable(string key) => Enqueue(() =>
     {
         if (key.StartsWith("vars.", StringComparison.Ordinal) && _variableStore is State.VariableStore store)
@@ -511,8 +514,30 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         MarkControlDirty(deviceId, controlId);
     });
 
+    /// <summary>How many steps of workflow runs are kept for looking back.</summary>
+    internal const int TracesKept = 1000;
+
+    private readonly Queue<WorkflowTrace> _recentTraces = new();
+
+    public IReadOnlyList<WorkflowTrace> RecentWorkflowTraces()
+    {
+        lock (_recentTraces)
+        {
+            return [.. _recentTraces];
+        }
+    }
+
     private void OnWorkflowTraced(WorkflowTrace trace)
     {
+        lock (_recentTraces)
+        {
+            _recentTraces.Enqueue(trace);
+            if (_recentTraces.Count > TracesKept)
+            {
+                _recentTraces.Dequeue();
+            }
+        }
+
         if (trace.Kind is WorkflowTraceKind.Started or WorkflowTraceKind.Finished or WorkflowTraceKind.Stopped or WorkflowTraceKind.Failed or WorkflowTraceKind.Ignored)
         {
             Log(trace.Kind == WorkflowTraceKind.Failed ? "Warning" : "Info", $"Workflow on '{trace.ControlId}' (run {trace.RunId}): {trace.Kind}: {trace.Detail}");

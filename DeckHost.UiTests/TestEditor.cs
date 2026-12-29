@@ -5,6 +5,7 @@ using DeckHost.Contracts.Interfaces;
 using DeckHost.Contracts.Models;
 using DeckHost.Core.Devices;
 using DeckHost.Core.Plugins;
+using DeckHost.Core.Profiles;
 using DeckHost.Core.State;
 
 namespace DeckHost.UiTests;
@@ -24,7 +25,8 @@ internal sealed class TestEditor(MainViewModel main, DeviceHostService host, Var
 
     public string Shown => Main.SelectedProfile!.Id;
 
-    public static async Task<TestEditor> OpenAsync()
+    /// <param name="saves">Keeps the profiles in a file in <see cref="Root"/>, so there is something to back up.</param>
+    public static async Task<TestEditor> OpenAsync(bool saves = false)
     {
         var root = Path.Combine(Path.GetTempPath(), "deckhost-editor-" + Guid.NewGuid().ToString("N"));
         var store = new VariableStore();
@@ -33,7 +35,7 @@ internal sealed class TestEditor(MainViewModel main, DeviceHostService host, Var
         var host = new DeviceHostService([devices], catalog.EnabledApplicationPlugins, store);
         await host.StartAsync(CancellationToken.None);
         await host.WhenIdleAsync();
-        return new TestEditor(new MainViewModel(host, catalog), host, store, catalog, root);
+        return new TestEditor(saves ? new MainViewModel(host, catalog, new ProfileStore(Path.Combine(root, "profiles.json"))) : new MainViewModel(host, catalog), host, store, catalog, root);
     }
 
     public async ValueTask DisposeAsync()
