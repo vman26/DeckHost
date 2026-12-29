@@ -44,7 +44,8 @@ Before tagging:
 The release workflow checks this before it builds anything (a stable tag without its section, or
 an empty section, stops the release), then publishes `scripts/release-notes.py compose <tag>`:
 
-1. the changelog section,
+1. for a pre-release, a warning that it is a test version and can contain bugs, then the changelog
+   section,
 2. the download table,
 3. how to check the files (checksums, build provenance), and
 4. the pull requests since the previous release, folded and grouped by label (`.github/release.yml`;
