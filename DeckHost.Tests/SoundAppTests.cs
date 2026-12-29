@@ -4,6 +4,7 @@ using DeckHost.App.ViewModels;
 using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Interfaces;
 using DeckHost.Contracts.Models;
+using DeckHost.Core.Profiles;
 using DeckHost.Core.Rendering;
 using DeckHost.Core.State;
 using DeckHost.Contracts;
@@ -506,15 +507,47 @@ public sealed class SoundAppTests : IDisposable
     }
 
     [Test]
-    public void SoundShowsBorder_TurnedOnInTheSettings_KeepsTheOtherParts()
+    public void SoundParts_BorderTurnedOnInTheSettings_KeepsTheOtherParts()
     {
         // Arrange
         var settings = new AppSettingsViewModel(null, null, null, _options);
 
         // Act
-        settings.SoundShowsBorder = true;
+        settings.SoundParts.Border = true;
 
         // Assert
         Assert.That(new SoundAppOptionsStore(OptionsPath).Current.Shown, Is.EqualTo(new SoundAppParts(Border: true)));
+    }
+
+    [Test]
+    public void Draw_ThePercentageOnTheIcon_LeavesTheIconMoreRoom()
+    {
+        // Arrange
+        var below = NoParts with { Icon = true, Percentage = true };
+
+        // Act
+        var plain = Draw(below, Picture());
+        var over = Draw(below with { PercentageOnIcon = true }, Picture());
+
+        // Assert
+        Assert.That(LitRows(over), Is.GreaterThan(LitRows(plain)));
+
+        static int LitRows(byte[] pixels) => pixels.Chunk(KeySize * 4).Count(static row => row.Where(static (_, i) => i % 4 != 3).Any(static value => value > 0));
+    }
+
+    [Test]
+    public void Export_AProfileWithALookOfItsOwn_KeepsIt()
+    {
+        // Arrange
+        var look = new SoundAppParts(Border: true, PercentageOnIcon: true);
+        var profile = new DeviceProfile(Page, "Profile", Device, []) { SoundAppLook = look };
+        var file = Path.Combine(_folder, "look.deckhostprofile");
+
+        // Act
+        ProfileBundle.Export([profile], file);
+        var imported = ProfileBundle.Import(file, Device, _folder);
+
+        // Assert
+        Assert.That(imported[0].SoundAppLook, Is.EqualTo(look));
     }
 }

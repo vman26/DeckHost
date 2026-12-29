@@ -1,6 +1,6 @@
-using DeckHost.App.Platform;
 using DeckHost.Contracts;
 using DeckHost.Contracts.Interfaces;
+using DeckHost.Contracts.Models;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -26,6 +26,7 @@ internal static class SoundAppLook
     private const uint MutedColor = 0xFF64748B;
     private const uint TrackColor = 0x33FFFFFF;
     private const uint PickedTint = 0x4D38BDF8;
+    private const uint PlateColor = 0xB3000000;
     private const uint TextColor = 0xFFFFFFFF;
 
     /// <summary>Steps of one rounded corner: smooth at the size of a key.</summary>
@@ -91,10 +92,15 @@ internal static class SoundAppLook
 
         // Muted and silent are always said: no other part tells them apart from a low volume.
         var reading = app.Level is null ? T("Silent") : app.Muted ? T("Muted") : parts.Percentage ? level.ToString("P0", CultureInfo.CurrentCulture) : string.Empty;
-        AddLine(reading);
 
         // Something has to say which app it is.
         var icon = parts.Icon ? app.Icon : null;
+        var onIcon = parts.PercentageOnIcon && icon is not null;
+        if (!onIcon)
+        {
+            AddLine(reading);
+        }
+
         if (icon is null)
         {
             IReadOnlyList<string> lines = app.IsOwnText ? [app.Name] : SplitName(app.Name);
@@ -114,7 +120,19 @@ internal static class SoundAppLook
             AddLine(app.Name);
         }
 
-        context.DrawIcon(icon, middle, (edge + bottom) / 2, Math.Min(bottom - edge, context.Width - (2 * edge)), textColor);
+        var iconSize = Math.Min(bottom - edge, context.Width - (2 * edge));
+        var iconMiddle = (edge + bottom) / 2;
+        context.DrawIcon(icon, middle, iconMiddle, iconSize, textColor);
+        if (onIcon && reading.Length > 0)
+        {
+            // On a dark plate: an icon can have any color.
+            var height = FittedSize(reading, size * SmallText);
+            var plateHeight = height * 1.35;
+            var plateWidth = Math.Min(context.Width - (2 * edge), (reading.Length * CharacterWidth * height) + height);
+            var plateMiddle = iconMiddle + (iconSize / 2) - (plateHeight / 2) - (gap / 2);
+            context.FillRoundedRect(middle - (plateWidth / 2), plateMiddle - (plateHeight / 2), plateWidth, plateHeight, plateHeight / 2, PlateColor);
+            context.DrawCenteredText(reading, middle, plateMiddle, (float)height, textColor);
+        }
 
         void AddLine(string text)
         {

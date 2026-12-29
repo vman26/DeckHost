@@ -48,6 +48,12 @@ internal sealed class SoundAppDeck(Func<long>? clock = null)
     /// <summary>A device's controls, to keep the volume controls in the picked key's row (set by the app; none: reading order only).</summary>
     public Func<string, IReadOnlyList<PhysicalControl>>? ControlsOf { get; set; }
 
+    /// <summary>What keys show, by the id of a layout whose profile has a look of its own. Replaced as a whole, never changed.</summary>
+    public IReadOnlyDictionary<string, SoundAppParts> Looks { get; set; } = new Dictionary<string, SoundAppParts>();
+
+    /// <summary>The look the layout's profile chose; null for the one in DeckHost's settings.</summary>
+    public SoundAppParts? LookOf(string layoutId) => Looks.GetValueOrDefault(layoutId);
+
     public static bool IsKnob(string controlId) => controlId.StartsWith(KnobPrefix, StringComparison.Ordinal);
 
     public void Appear(string deviceId, string profileId, string controlId, string pinned)

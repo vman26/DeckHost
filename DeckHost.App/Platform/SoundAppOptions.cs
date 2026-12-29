@@ -1,3 +1,4 @@
+using DeckHost.Contracts.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,10 +8,6 @@ using System.Text.Json.Serialization;
 using System.Threading;
 
 namespace DeckHost.App.Platform;
-
-/// <summary>The parts of a Sound App key, each on or off by itself.</summary>
-/// <param name="Border">The volume as a border that fills clockwise around the key.</param>
-internal sealed record SoundAppParts(bool Icon = true, bool Name = false, bool Bar = true, bool Border = false, bool Percentage = true);
 
 /// <summary>How every Sound App key behaves (DeckHost settings → Sound apps).</summary>
 /// <param name="ControlsOnNearbyKeys">Picking an app turns the Sound App keys next to it into volume down, mute and up.</param>

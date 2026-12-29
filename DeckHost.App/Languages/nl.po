@@ -716,7 +716,7 @@ msgstr "Elke invoer"
 msgid "Any system"
 msgstr "Elk systeem"
 
-#: DeckHost.App/ViewModels/AppSettingsViewModel.cs
+#: DeckHost.App/ViewModels/SoundAppPartsViewModel.cs
 #: built-in actions
 msgid "App"
 msgstr "App"
@@ -725,7 +725,7 @@ msgstr "App"
 msgid "App Volume"
 msgstr "App-volume"
 
-#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "App icon"
 msgstr "App-pictogram"
 
@@ -733,7 +733,7 @@ msgstr "App-pictogram"
 msgid "App in front"
 msgstr "App op de voorgrond"
 
-#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "App name"
 msgstr "App-naam"
 
@@ -927,7 +927,7 @@ msgstr "Inhoud"
 msgid "Bold"
 msgstr "Vet"
 
-#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "Border that fills with the volume"
 msgstr "Rand die zich vult met het volume"
 
@@ -1333,8 +1333,8 @@ msgid "Columns"
 msgstr "Kolommen"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
-msgid "Combine them as you like. Without its icon, a key shows the app's name."
-msgstr "Combineer ze zoals je wilt. Zonder pictogram toont een toets de naam van de app."
+msgid "Combine them as you like. Without its icon, a key shows the app's name. A profile can have a look of its own (Profiles)."
+msgstr "Combineer ze zoals je wilt. Zonder pictogram toont een toets de naam van de app. Een profiel kan een eigen uiterlijk hebben (Profielen)."
 
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Coming from the Stream Deck app?"
@@ -4584,6 +4584,10 @@ msgstr "Uitvoerapparaat (Linux, optioneel)"
 msgid "Outputs"
 msgstr "Uitvoer"
 
+#: DeckHost.App/Views/SoundAppPartsView.axaml
+msgid "Over the icon"
+msgstr "Over het pictogram"
+
 #: built-in actions
 msgid "PATCH"
 msgstr "PATCH"
@@ -4919,7 +4923,7 @@ msgstr "Vorig profiel"
 msgid "Preview"
 msgstr "Voorbeeld"
 
-#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "Preview of a Sound App key"
 msgstr "Voorbeeld van een Geluidsapp-toets"
 
@@ -5530,6 +5534,10 @@ msgstr "Runtimelogboek"
 msgid "SHARED WORKFLOWS"
 msgstr "GEDEELDE WORKFLOWS"
 
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "SOUND APP KEYS ON THIS PROFILE"
+msgstr "GELUIDSAPP-TOETSEN IN DIT PROFIEL"
+
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
 msgid "STEPS (EACH PRESS RUNS THE NEXT SET)"
 msgstr "STAPPEN (ELKE DRUK VOERT DE VOLGENDE SET UIT)"
@@ -6020,6 +6028,10 @@ msgstr "Effen kleur"
 #: built-in actions
 msgid "Sound App"
 msgstr "Geluidsapp"
+
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "Sound App keys show what DeckHost settings, Sound apps say. Tick the box to choose something else for this profile, its pages and its folders."
+msgstr "Geluidsapp-toetsen tonen wat in de DeckHost-instellingen bij Geluidsapps staat. Zet het vinkje om voor dit profiel, de pagina's en de mappen ervan iets anders te kiezen."
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Sound apps"
@@ -7493,6 +7505,10 @@ msgstr "Gebruik Plug-in installeren… om een plug-inpakket (.zip) toe te voegen
 msgid "Use a background of its own (override the default)"
 msgstr "Een eigen achtergrond gebruiken (in plaats van de standaard)"
 
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "Use a look of its own (override the default)"
+msgstr "Een eigen uiterlijk gebruiken (in plaats van het standaard)"
+
 #. {0} = range.Format(range.Minimum)
 #. {1} = range.Format(range.Maximum)
 #: DeckHost.App/ViewModels/SettingsEditorViewModels.cs
@@ -7610,7 +7626,7 @@ msgstr "Volumeknop"
 msgid "Volume Up"
 msgstr "Volume omhoog"
 
-#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "Volume bar"
 msgstr "Volumebalk"
 
@@ -7618,7 +7634,7 @@ msgstr "Volumebalk"
 msgid "Volume down, mute and up, on the other Sound App keys. With or without this, an App Volume knob or key can follow the picked app."
 msgstr "Zachter, dempen en harder, op de andere Geluidsapp-toetsen. Met of zonder dit kan een draaiknop of toets met App-volume de gekozen app volgen."
 
-#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "Volume in percent"
 msgstr "Volume in procenten"
 

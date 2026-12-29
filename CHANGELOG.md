@@ -24,7 +24,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   Tap an app to pick it, and the keys next to it become volume down, mute and up; an **App Volume** knob can follow the picked app too.
   Hold a key to hide its app, or set one app to always keep its key. With more apps than keys, the last key shows the next ones.
   On a knob, turn and press change the app directly. DeckHost settings → **Sound apps** has the options and the hidden apps.
-  Choose there what a key shows: the app's icon, its name, a volume bar, a border that fills with the volume, and the percentage, in any combination.
+  Choose there what a key shows: the app's icon, its name, a volume bar, a border that fills with the volume, and the percentage, below the icon or over it, in any combination.
+  A profile can have a look of its own (Profiles → Sound App keys on this profile).
 - Importing a Stream Deck profile shows a preview first: each page and folder on your device, and a list of the keys that
   aren't ready yet with the reason. Nothing is added until you click **Import**.
 - Steps of a Multi Action that run a Stream Deck plugin have a **Plugin settings…** button, so you can set up each step's plugin

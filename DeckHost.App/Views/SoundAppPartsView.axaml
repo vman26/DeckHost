@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:vm="using:DeckHost.App.ViewModels"
+			 x:Class="DeckHost.App.Views.SoundAppPartsView"
+			 x:DataType="vm:SoundAppPartsViewModel">
+	<StackPanel Orientation="Horizontal" Spacing="24">
+		<StackPanel Spacing="2">
+			<CheckBox Content="App icon" IsChecked="{Binding Icon}" />
+			<CheckBox Content="App name" IsChecked="{Binding Name}" />
+			<CheckBox Content="Volume bar" IsChecked="{Binding Bar}" />
+			<CheckBox Content="Border that fills with the volume" IsChecked="{Binding Border}" />
+			<CheckBox Content="Volume in percent" IsChecked="{Binding Percentage}" />
+			<CheckBox Content="Over the icon" IsChecked="{Binding PercentageOnIcon}" IsEnabled="{Binding CanBeOnIcon}" Margin="28,0,0,0" />
+		</StackPanel>
+		<Border Width="112" Height="112" CornerRadius="10" ClipToBounds="True" VerticalAlignment="Center">
+			<Image Source="{Binding Preview}" AutomationProperties.Name="Preview of a Sound App key" />
+		</Border>
+	</StackPanel>
+</UserControl>

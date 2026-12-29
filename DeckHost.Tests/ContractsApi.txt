@@ -430,6 +430,7 @@
   DeckHost.Contracts.Models.DeviceProfile.Name : System.String {set}
   DeckHost.Contracts.Models.DeviceProfile.OverridesBackground : System.Nullable<System.Boolean> {set}
   DeckHost.Contracts.Models.DeviceProfile.ParentId : System.String {set}
+  DeckHost.Contracts.Models.DeviceProfile.SoundAppLook : DeckHost.Contracts.Models.SoundAppParts {set}
   DeckHost.Contracts.Models.DeviceProfile.ToString() : System.String
   DeckHost.Contracts.Models.DeviceSide.Back = 5
   DeckHost.Contracts.Models.DeviceSide.Bottom = 4
@@ -667,6 +668,19 @@
   DeckHost.Contracts.Models.SettingCondition.Key : System.String {set}
   DeckHost.Contracts.Models.SettingCondition.ToString() : System.String
   DeckHost.Contracts.Models.SettingCondition.Values : System.String[] {set}
+  DeckHost.Contracts.Models.SoundAppParts(System.Boolean Icon, System.Boolean Name, System.Boolean Bar, System.Boolean Border, System.Boolean Percentage, System.Boolean PercentageOnIcon)
+  DeckHost.Contracts.Models.SoundAppParts.<Clone>$() : DeckHost.Contracts.Models.SoundAppParts
+  DeckHost.Contracts.Models.SoundAppParts.Bar : System.Boolean {set}
+  DeckHost.Contracts.Models.SoundAppParts.Border : System.Boolean {set}
+  DeckHost.Contracts.Models.SoundAppParts.Deconstruct(System.Boolean& Icon, System.Boolean& Name, System.Boolean& Bar, System.Boolean& Border, System.Boolean& Percentage, System.Boolean& PercentageOnIcon) : System.Void
+  DeckHost.Contracts.Models.SoundAppParts.Equals(DeckHost.Contracts.Models.SoundAppParts other) : System.Boolean
+  DeckHost.Contracts.Models.SoundAppParts.Equals(System.Object obj) : System.Boolean
+  DeckHost.Contracts.Models.SoundAppParts.GetHashCode() : System.Int32
+  DeckHost.Contracts.Models.SoundAppParts.Icon : System.Boolean {set}
+  DeckHost.Contracts.Models.SoundAppParts.Name : System.Boolean {set}
+  DeckHost.Contracts.Models.SoundAppParts.Percentage : System.Boolean {set}
+  DeckHost.Contracts.Models.SoundAppParts.PercentageOnIcon : System.Boolean {set}
+  DeckHost.Contracts.Models.SoundAppParts.ToString() : System.String
   DeckHost.Contracts.Models.StepGroups.DoublePress : System.String const
   DeckHost.Contracts.Models.StepGroups.First : System.String const
   DeckHost.Contracts.Models.StepGroups.For(DeckHost.Contracts.Models.ProfileActionKind kind) : System.Collections.Generic.IReadOnlyList<System.String>
@@ -946,6 +960,7 @@ class DeckHost.Contracts.Models.PhysicalSize
 class DeckHost.Contracts.Models.ProfileBackground
 class DeckHost.Contracts.Models.RgbFeedback
 class DeckHost.Contracts.Models.SettingCondition
+class DeckHost.Contracts.Models.SoundAppParts
 class DeckHost.Contracts.Models.TextStyle
 class DeckHost.Contracts.Models.TileStyle
 class DeckHost.Contracts.Models.Workflow

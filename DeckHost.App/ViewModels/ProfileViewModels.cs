@@ -99,6 +99,9 @@ public class ProfileItemViewModel : ViewModelBase
     /// <summary>Whether the profile uses its own background instead of the default; off keeps the stored background but doesn't use it.</summary>
     public bool OverridesBackground { get; set; }
 
+    /// <summary>What Sound App keys show on this profile; null for what DeckHost's settings say (see <see cref="DeviceProfile.SoundAppLook"/>).</summary>
+    public SoundAppParts? SoundAppLook { get; set; }
+
     /// <summary>More background layers over the color and image (gradients, pictures, layers that follow a variable).</summary>
     public IReadOnlyList<BackgroundLayer> BackgroundLayers { get; set; }
 
@@ -178,6 +181,7 @@ public class ProfileItemViewModel : ViewModelBase
         ParentId = ParentId,
         Kind = Kind,
         OverridesBackground = OverridesBackground,
+        SoundAppLook = SoundAppLook,
     };
 
     /// <summary>The profile and all its pages and folders, as saved and as the host gets them.</summary>

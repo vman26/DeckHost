@@ -716,7 +716,7 @@ msgstr ""
 msgid "Any system"
 msgstr ""
 
-#: DeckHost.App/ViewModels/AppSettingsViewModel.cs
+#: DeckHost.App/ViewModels/SoundAppPartsViewModel.cs
 #: built-in actions
 msgid "App"
 msgstr ""
@@ -725,7 +725,7 @@ msgstr ""
 msgid "App Volume"
 msgstr ""
 
-#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "App icon"
 msgstr ""
 
@@ -733,7 +733,7 @@ msgstr ""
 msgid "App in front"
 msgstr ""
 
-#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "App name"
 msgstr ""
 
@@ -927,7 +927,7 @@ msgstr ""
 msgid "Bold"
 msgstr ""
 
-#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "Border that fills with the volume"
 msgstr ""
 
@@ -1333,7 +1333,7 @@ msgid "Columns"
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
-msgid "Combine them as you like. Without its icon, a key shows the app's name."
+msgid "Combine them as you like. Without its icon, a key shows the app's name. A profile can have a look of its own (Profiles)."
 msgstr ""
 
 #: DeckHost.App/Views/WelcomeView.axaml
@@ -4584,6 +4584,10 @@ msgstr ""
 msgid "Outputs"
 msgstr ""
 
+#: DeckHost.App/Views/SoundAppPartsView.axaml
+msgid "Over the icon"
+msgstr ""
+
 #: built-in actions
 msgid "PATCH"
 msgstr ""
@@ -4919,7 +4923,7 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "Preview of a Sound App key"
 msgstr ""
 
@@ -5530,6 +5534,10 @@ msgstr ""
 msgid "SHARED WORKFLOWS"
 msgstr ""
 
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "SOUND APP KEYS ON THIS PROFILE"
+msgstr ""
+
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
 msgid "STEPS (EACH PRESS RUNS THE NEXT SET)"
 msgstr ""
@@ -6019,6 +6027,10 @@ msgstr ""
 
 #: built-in actions
 msgid "Sound App"
+msgstr ""
+
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "Sound App keys show what DeckHost settings, Sound apps say. Tick the box to choose something else for this profile, its pages and its folders."
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
@@ -7493,6 +7505,10 @@ msgstr ""
 msgid "Use a background of its own (override the default)"
 msgstr ""
 
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "Use a look of its own (override the default)"
+msgstr ""
+
 #. {0} = range.Format(range.Minimum)
 #. {1} = range.Format(range.Maximum)
 #: DeckHost.App/ViewModels/SettingsEditorViewModels.cs
@@ -7610,7 +7626,7 @@ msgstr ""
 msgid "Volume Up"
 msgstr ""
 
-#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "Volume bar"
 msgstr ""
 
@@ -7618,7 +7634,7 @@ msgstr ""
 msgid "Volume down, mute and up, on the other Sound App keys. With or without this, an App Volume knob or key can follow the picked app."
 msgstr ""
 
-#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "Volume in percent"
 msgstr ""
 

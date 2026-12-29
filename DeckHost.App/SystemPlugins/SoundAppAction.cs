@@ -229,7 +229,7 @@ internal sealed class SoundAppAction(SoundAppDeck deck, SoundAppOptionsStore opt
 
         // The user's own text (Customize) takes the name's place, and is shown even with names turned off.
         var ownText = ResolveDisplayText(context, string.Empty);
-        var parts = options.Current.Shown;
+        var parts = deck.LookOf(context.ProfileId) ?? options.Current.Shown;
         SoundAppLook.Draw(context, ownText.Length > 0 ? parts with { Name = true } : parts, new SoundAppPicture(
             ownText.Length > 0 ? ownText : app?.Name ?? place.App!,
             ResolveIcon(context, app?.IconPath),
