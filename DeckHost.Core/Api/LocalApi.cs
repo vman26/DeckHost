@@ -34,12 +34,28 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    public async Task<ApiResponse> HandleAsync(ApiRequest request)
+    public Task<ApiResponse> HandleAsync(ApiRequest request) => AnswerAsync(request, RouteAsync);
+
+    /// <summary>
+    /// A request from DeckHost itself (the assistant in its window): it needs no key, the switch in the settings
+    /// doesn't count for it, and <paramref name="from"/> says what it may do.
+    /// </summary>
+    public Task<ApiResponse> HandleAsync(ApiRequest request, ApiApp from)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        return AnswerAsync(request, trusted =>
+        {
+            MustAllowUse(from);
+            return AnswerAppAsync(trusted, from, PathOf(trusted));
+        });
+    }
+
+    private async Task<ApiResponse> AnswerAsync(ApiRequest request, Func<ApiRequest, Task<ApiResponse>> route)
     {
         ArgumentNullException.ThrowIfNull(request);
         try
         {
-            return await RouteAsync(request).ConfigureAwait(false);
+            return await route(request).ConfigureAwait(false);
         }
         catch (ApiException ex)
         {
@@ -59,11 +75,7 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
     private async Task<ApiResponse> RouteAsync(ApiRequest request)
     {
         var now = settings();
-        if (request.Path is not ["api", "v1", .. var path])
-        {
-            throw new ApiException(404, "DeckHost's local API is at /api/v1.");
-        }
-
+        var path = PathOf(request);
         if (path is ["webhooks", var hook])
         {
             return await WebhookAsync(request, now, hook).ConfigureAwait(false);
@@ -80,12 +92,17 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
             throw new ApiException(401, "Add this app in DeckHost settings → Local API and AI, and send its key as 'Authorization: Bearer <key>'.");
         }
 
-        if (app.Access == ApiAccess.Webhooks)
-        {
-            throw new ApiException(403, $"'{app.Name}' may only call webhooks. The user can change that in DeckHost settings → Local API and AI.");
-        }
+        MustAllowUse(app);
 
         Used?.Invoke(app.Id);
+        return await AnswerAppAsync(request, app, path).ConfigureAwait(false);
+    }
+
+    private static string[] PathOf(ApiRequest request) =>
+        request.Path is ["api", "v1", .. var path] ? path : throw new ApiException(404, "DeckHost's local API is at /api/v1.");
+
+    private async Task<ApiResponse> AnswerAppAsync(ApiRequest request, ApiApp app, string[] path)
+    {
         if (request.Method != "GET")
         {
             host.AppendLog("Information", $"Local API: {app.Name}: {request.Method} /{string.Join('/', path)}");
@@ -161,6 +178,14 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
         }
 
         return uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || (IPAddress.TryParse(uri.Host.Trim('[', ']'), out var address) && IPAddress.IsLoopback(address));
+    }
+
+    private static void MustAllowUse(ApiApp app)
+    {
+        if (app.Access == ApiAccess.Webhooks)
+        {
+            throw new ApiException(403, $"'{app.Name}' may only call webhooks. The user can change that in DeckHost settings → Local API and AI.");
+        }
     }
 
     private static void MustAllowChanges(ApiApp app)

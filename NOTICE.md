@@ -42,7 +42,9 @@ DeckHost uses third-party packages under their own licenses (MIT, BSD, Apache-2.
 [NCalc](https://github.com/ncalc/ncalc) (the `NCalcSync` package), MIT License, © its contributors; it is
 used behind `WorkflowExpression` and not exposed to plugins. The MCP server for AI assistants uses the
 [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk) (the `ModelContextProtocol.Core` package),
-Apache License 2.0, © its contributors. Installing and updating is
+Apache License 2.0, © its contributors. The Ask DeckHost panel uses the
+[Anthropic C# SDK](https://github.com/anthropics/anthropic-sdk-csharp) (the `Anthropic` package), Apache License 2.0,
+© Anthropic. Installing and updating is
 [Velopack](https://github.com/velopack/velopack), MIT License, © its contributors: its updater
 (`Update.exe` on Windows, and the one inside the macOS app and the AppImage) and the Windows
 installers ship with DeckHost; the MSI is built with Velopack's fork of the WiX Toolset (MS-RL).

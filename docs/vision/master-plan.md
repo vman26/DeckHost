@@ -2525,6 +2525,8 @@ product and are kept as it grows.
   switch profiles, set variables and, when allowed, change what controls do. Webhooks start workflows.
 - **AI control:** `DeckHost --mcp`, a Model Context Protocol server on top of the local API, so an assistant such as
   Claude can read and set up the deck.
+- **Ask DeckHost:** a chat panel in the window that uses the same tools, with the user's own Claude key or a local
+  model. Changes can be taken back per answer; what runs programs or can't be undone is asked first.
 
 **Application**
 

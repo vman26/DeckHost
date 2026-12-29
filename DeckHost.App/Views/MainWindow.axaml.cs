@@ -488,6 +488,8 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
+        // One of the tips points at the actions.
+        AssistantButton.IsChecked = false;
         var marks = new CoachMarksViewModel();
         marks.PropertyChanged += (_, e) =>
         {
@@ -611,6 +613,26 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         if (TryResolve<PluginManagerViewModel>() is { } plugins)
         {
             OpenSingle("Plugins", () => new PluginManagerView { DataContext = plugins });
+        }
+    }
+
+    /// <summary>Shows the Ask DeckHost chat in the place of the actions, or the actions again.</summary>
+    private void Assistant_OnChanged(object? sender, RoutedEventArgs e)
+    {
+        var open = AssistantButton.IsChecked == true;
+        if (open && AssistantArea.Child is null && TryResolve<AssistantViewModel>() is { } assistant)
+        {
+            var view = new AssistantView { DataContext = assistant };
+            view.CloseRequested += () => AssistantButton.IsChecked = false;
+            AssistantArea.Child = view;
+        }
+
+        AssistantArea.IsVisible = open;
+        ActionsArea.IsVisible = !open;
+        if (open)
+        {
+            GoHome();
+            (AssistantArea.Child as AssistantView)?.FocusQuestion();
         }
     }
 

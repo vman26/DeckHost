@@ -45,6 +45,7 @@ nav:
       - Multi Action and Key Logic: multi-actions.md
       - Workflows: workflows.md
       - Lights: lights.md
+      - Ask DeckHost: ask-deckhost.md
       - Plugins and the store: plugins.md
   - Reference:
       - Built-in actions: reference/actions.md
@@ -82,3 +83,4 @@ nav:
           - "0011 Device descriptor": maintainers/adr/0011-device-descriptor.md
           - "0012 Device plugin packages": maintainers/adr/0012-device-plugin-packages.md
           - "0013 Local API and MCP": maintainers/adr/0013-local-api.md
+          - "0014 The assistant": maintainers/adr/0014-assistant.md

@@ -52,6 +52,8 @@ The rules ([0001](adr/0001-dependency-rule.md)) are checked by `ArchitectureTest
 | NCalcSync (NCalc) | Workflow expressions, behind `WorkflowExpression` | MIT |
 | HidSharp | Elgato Stream Deck over USB | Apache-2.0 |
 | ModelContextProtocol.Core | The MCP server for AI assistants (`Mcp/McpHost`) | Apache-2.0 |
+| Anthropic | The Claude API for Ask DeckHost (`Assistant/DeckAssistant`), local models too | Apache-2.0 |
+| System.Security.Cryptography.ProtectedData | Encrypting the API key on Windows | MIT |
 | Markdig | Plugin READMEs in the store | BSD-2-Clause |
 | Velopack (+ `vpk`, its WiX fork for the MSI) | Installers and updates (`Platform/AppUpdater`, `scripts/package-velopack.sh`); its updater ships in every package | MIT (WiX: MS-RL) |
 | Microsoft.Web.WebView2 | HTML Stream Deck plugins on Windows | Microsoft (redistributable) |

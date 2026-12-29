@@ -1,0 +1,152 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:vm="using:DeckHost.App.ViewModels"
+			 xmlns:local="using:DeckHost.App.Views"
+			 x:Class="DeckHost.App.Views.AssistantView"
+			 x:DataType="vm:AssistantViewModel">
+	<UserControl.Styles>
+		<Style Selector="TextBlock.hint">
+			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
+			<Setter Property="FontSize" Value="12" />
+			<Setter Property="TextWrapping" Value="Wrap" />
+		</Style>
+		<Style Selector="TextBlock.label">
+			<Setter Property="Foreground" Value="{DynamicResource C.CBD5E1}" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Margin" Value="0,6,0,0" />
+		</Style>
+		<Style Selector="Button.link">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="FontSize" Value="12" />
+			<Setter Property="Foreground" Value="{DynamicResource C.93C5FD}" />
+		</Style>
+	</UserControl.Styles>
+
+	<Grid RowDefinitions="Auto,*,Auto">
+		<Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6" Margin="14,12,10,8">
+			<TextBlock Text="Ask DeckHost" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" VerticalAlignment="Center" />
+			<Button Grid.Column="1" Content="New chat" FontSize="12" Command="{Binding NewChatCommand}" IsVisible="{Binding IsChatting}" />
+			<Button Grid.Column="2" Content="Connection" FontSize="12" Command="{Binding SetUpCommand}" IsVisible="{Binding IsChatting}" ToolTip.Tip="Choose which AI answers: Claude with your key, or a model on your computer" />
+			<Button Grid.Column="3" Content="✕" FontSize="12" Click="Close_OnClick" ToolTip.Tip="Close and show the actions again" />
+		</Grid>
+
+		<!-- The connection -->
+		<ScrollViewer Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsSettingUp}" HorizontalScrollBarVisibility="Disabled">
+			<StackPanel Margin="14,4,14,16" Spacing="8">
+				<TextBlock Text="Say what you want, and DeckHost sets up your keys, pages and workflows. Choose which AI does that:" TextWrapping="Wrap" Foreground="{DynamicResource C.E2E8F0}" />
+				<RadioButton GroupName="source" Content="Claude, with your API key" IsChecked="{Binding UsesClaude, Mode=TwoWay}" />
+				<RadioButton GroupName="source" Content="A model on your computer" IsChecked="{Binding UsesLocal, Mode=TwoWay}" />
+
+				<StackPanel Spacing="6" IsVisible="{Binding UsesClaude}">
+					<TextBlock Classes="label" Text="API key" />
+					<TextBox PasswordChar="•" Text="{Binding ApiKey, Mode=TwoWay}" PlaceholderText="{Binding KeyHint}" AutomationProperties.Name="API key" />
+					<Button Classes="link" Content="Make a key in the Claude Console" Click="GetKey_OnClick" />
+					<TextBlock Classes="label" Text="Model" />
+					<ComboBox ItemsSource="{Binding ClaudeModels}" SelectedItem="{Binding ClaudeModelName, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Claude model" />
+					<TextBlock Classes="hint" Text="You pay Anthropic for what you use. Your questions go to Anthropic, with what the AI reads about your deck: names, texts, settings, variables and key pictures. Passwords and other secret settings stay here." />
+				</StackPanel>
+
+				<StackPanel Spacing="6" IsVisible="{Binding UsesLocal}">
+					<TextBlock Classes="label" Text="Server address" />
+					<TextBox Text="{Binding LocalAddress, Mode=TwoWay}" AutomationProperties.Name="Server address" />
+					<TextBlock Classes="label" Text="Model" />
+					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+						<ComboBox ItemsSource="{Binding FoundModels}" SelectedItem="{Binding LocalModel, Mode=TwoWay}" HorizontalAlignment="Stretch" PlaceholderText="None found yet" AutomationProperties.Name="Local model" />
+						<Button Grid.Column="1" Content="Find models" Command="{Binding FindModelsCommand}" />
+					</Grid>
+					<TextBlock Classes="hint" Text="Free and private: questions go only to the server you fill in here. You need Ollama (http://localhost:11434), LM Studio (http://localhost:1234) or llama.cpp, with a model that can use tools and a context length of at least 16,000 tokens. Small models make more mistakes and can be slow." />
+				</StackPanel>
+
+				<TextBlock Classes="hint" Text="Do you have Claude Pro or Max? This panel can't use your plan, but the Claude app can: add it in DeckHost settings → Local API and AI, and ask it the same things there." />
+				<TextBlock Text="{Binding SetupProblem}" IsVisible="{Binding HasSetupProblem}" TextWrapping="Wrap" Foreground="{DynamicResource C.FBBF24}" />
+				<StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+					<Button Content="Connect" Classes="accent" Command="{Binding ConnectCommand}" />
+					<Button Content="Cancel" Command="{Binding CancelSetUpCommand}" IsVisible="{Binding CanForget}" />
+					<Button Content="Remove connection" Command="{Binding ForgetCommand}" IsVisible="{Binding CanForget}" ToolTip.Tip="Deletes the key and the connection from this computer" />
+				</StackPanel>
+			</StackPanel>
+		</ScrollViewer>
+
+		<!-- The chat -->
+		<ScrollViewer Grid.Row="1" x:Name="ChatScroll" IsVisible="{Binding IsChatting}" HorizontalScrollBarVisibility="Disabled">
+			<StackPanel Margin="14,4,14,12" Spacing="10">
+				<StackPanel Spacing="8" IsVisible="{Binding IsEmpty}">
+					<TextBlock Text="Say what you want to change, or ask about your deck. For example:" TextWrapping="Wrap" Foreground="{DynamicResource C.CBD5E1}" />
+					<ItemsControl ItemsSource="{Binding Examples}">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate x:DataType="x:String">
+								<Button Margin="0,0,0,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).AskExampleCommand}" CommandParameter="{Binding}">
+									<TextBlock Text="{Binding}" TextWrapping="Wrap" />
+								</Button>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+				</StackPanel>
+				<ItemsControl ItemsSource="{Binding Entries}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<StackPanel Spacing="10" />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+					<ItemsControl.DataTemplates>
+						<DataTemplate DataType="vm:AssistantAskedEntry">
+							<Border HorizontalAlignment="Right" Margin="40,0,0,0" Padding="12,8" CornerRadius="12" Background="{DynamicResource C.1D4ED8}">
+								<SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="#FFFFFF" />
+							</Border>
+						</DataTemplate>
+						<DataTemplate DataType="vm:AssistantAnswerEntry">
+							<!-- The Markdown view draws for a dark background in both themes. -->
+							<Border HorizontalAlignment="Left" Padding="12,8" CornerRadius="12" Background="#1E293B">
+								<Panel>
+									<TextBlock Text="{Binding Text}" IsVisible="{Binding !IsComplete}" TextWrapping="Wrap" Foreground="#CBD5E1" />
+									<local:MarkdownView Markdown="{Binding Markdown}" IsVisible="{Binding IsComplete}" />
+								</Panel>
+							</Border>
+						</DataTemplate>
+						<DataTemplate DataType="vm:AssistantStepEntry">
+							<Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="4,0,0,0">
+								<TextBlock Text="✓" Foreground="{DynamicResource C.93C5FD}" />
+								<TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" Foreground="{DynamicResource C.CBD5E1}" />
+							</Grid>
+						</DataTemplate>
+						<DataTemplate DataType="vm:AssistantProblemEntry">
+							<TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="4,0,0,0" Foreground="{DynamicResource C.FBBF24}" />
+						</DataTemplate>
+						<DataTemplate DataType="vm:AssistantQuestionEntry">
+							<Border Padding="12,10" CornerRadius="12" BorderThickness="1" BorderBrush="{DynamicResource C.FBBF24}">
+								<StackPanel Spacing="8">
+									<TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource C.F1F5F9}" />
+									<SelectableTextBlock Text="{Binding Details}" IsVisible="{Binding HasDetails}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource C.CBD5E1}" />
+									<StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsOpen}">
+										<Button Content="Yes, do it" Classes="accent" Command="{Binding AllowCommand}" />
+										<Button Content="No" Command="{Binding RefuseCommand}" />
+									</StackPanel>
+									<TextBlock Classes="hint" Text="{Binding Outcome}" IsVisible="{Binding !IsOpen}" />
+								</StackPanel>
+							</Border>
+						</DataTemplate>
+						<DataTemplate DataType="vm:AssistantUndoEntry">
+							<Border Padding="12,8" CornerRadius="12" Background="{DynamicResource C.1E222B}">
+								<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+									<TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
+									<Button Grid.Column="1" Content="Undo" Command="{Binding UndoCommand}" ToolTip.Tip="Puts back what was there before this answer" />
+								</Grid>
+							</Border>
+						</DataTemplate>
+					</ItemsControl.DataTemplates>
+				</ItemsControl>
+				<TextBlock Classes="hint" Margin="4,0,0,0" Text="{Binding Activity}" IsVisible="{Binding IsWorking}" />
+			</StackPanel>
+		</ScrollViewer>
+
+		<StackPanel Grid.Row="2" Margin="12,8,12,12" Spacing="6" IsVisible="{Binding IsChatting}">
+			<TextBox x:Name="QuestionBox" Text="{Binding Question, Mode=TwoWay}" PlaceholderText="Ask or tell DeckHost something" AcceptsReturn="False" TextWrapping="Wrap" MaxHeight="140" AutomationProperties.Name="Your question" KeyDown="Question_OnKeyDown" />
+			<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+				<TextBlock Classes="hint" Text="{Binding ModelText}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+				<Button Grid.Column="1" Content="Stop" Command="{Binding StopCommand}" IsVisible="{Binding IsWorking}" />
+				<Button Grid.Column="2" Content="Ask" Classes="accent" Command="{Binding AskCommand}" IsVisible="{Binding !IsWorking}" />
+			</Grid>
+		</StackPanel>
+	</Grid>
+</UserControl>

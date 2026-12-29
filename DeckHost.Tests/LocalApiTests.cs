@@ -666,4 +666,20 @@ public sealed class LocalApiTests : IAsyncDisposable
         // Assert
         Assert.That(result!.Content.Single(), Is.InstanceOf<ImageContentBlock>());
     }
+
+    [TestCase(ApiAccess.Use, HttpStatusCode.OK)]
+    [TestCase(ApiAccess.Webhooks, HttpStatusCode.Forbidden)]
+    public async Task HandleAsync_FromDeckHostItselfWhileTheApiIsOff_GoesByWhatItMayDo(string access, HttpStatusCode expected)
+    {
+        // Arrange
+        await Start();
+        _settings = _settings with { Enabled = false };
+        var request = new ApiRequest("GET", ["api", "v1", "devices"], new Dictionary<string, string>(), new Dictionary<string, string>(), string.Empty, FromThisComputer: true);
+
+        // Act
+        var response = await Api.HandleAsync(request, ApiApp.Create("DeckHost", access));
+
+        // Assert
+        Assert.That(response.Status, Is.EqualTo((int)expected));
+    }
 }

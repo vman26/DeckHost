@@ -15,14 +15,13 @@ namespace DeckHost.App.Mcp;
 /// Calls the local API of the running DeckHost for an AI tool. It reads <c>api.json</c> for every call, so it follows
 /// a new port or a changed access, and says what to do when the API is off or DeckHost isn't running.
 /// </summary>
-internal sealed class DeckHostApiClient(string settingsPath, string? appId) : IDisposable
+internal sealed class DeckHostApiClient(string settingsPath, string? appId) : IDeckApi, IDisposable
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
+    internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
 
     // Straight to this computer, never through a proxy.
     private readonly HttpClient _http = new(new SocketsHttpHandler { UseProxy = false, ConnectTimeout = TimeSpan.FromSeconds(5) }) { Timeout = TimeSpan.FromSeconds(15) };
 
-    /// <summary>The answer as a tool result: JSON as text, a picture as an image, a refusal as an error the assistant can read.</summary>
     public async Task<CallToolResult> CallAsync(HttpMethod method, string path, object? body = null, CancellationToken cancellation = default)
     {
         var settings = LocalApiSettings.Load(settingsPath);
@@ -64,7 +63,7 @@ internal sealed class DeckHostApiClient(string settingsPath, string? appId) : ID
         }
     }
 
-    private static string ErrorIn(string text)
+    internal static string ErrorIn(string text)
     {
         try
         {
@@ -77,7 +76,7 @@ internal sealed class DeckHostApiClient(string settingsPath, string? appId) : ID
         }
     }
 
-    private static CallToolResult Failed(string message) => new() { IsError = true, Content = [new TextContentBlock { Text = message }] };
+    internal static CallToolResult Failed(string message) => new() { IsError = true, Content = [new TextContentBlock { Text = message }] };
 
     public void Dispose() => _http.Dispose();
 }

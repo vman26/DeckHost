@@ -35,6 +35,8 @@ The list shows every app with access and when it last used it. You can change wh
 
 ## AI control
 
+To ask without leaving DeckHost, use the [Ask DeckHost](ask-deckhost.md) panel. This part is for AI apps you already have, and works with a Claude Pro or Max plan.
+
 DeckHost has an MCP server (Model Context Protocol), which Claude Desktop, Claude Code, Cursor and other assistants can use.
 
 1. Add the assistant to the list, with **Use it and change keys** if it should set up your deck.
