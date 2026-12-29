@@ -212,7 +212,7 @@ public class ControlItemViewModel : ViewModelBase
         }
     }
 
-    public string AssignmentLabel => AssignedBinding?.DisplayName ?? (UnavailableBinding is { } missing ? $"{missing.Action.ActionName} (unavailable)" : "Drop action here");
+    public string AssignmentLabel => AssignedBinding?.DisplayName ?? (MissingAction is { } missing ? $"{missing.ActionName} (unavailable)" : "Drop action here");
 
     /// <summary>
     /// The control's binding when its plugin isn't installed or is turned off (null otherwise): the canvas marks it
@@ -237,6 +237,11 @@ public class ControlItemViewModel : ViewModelBase
     }
 
     public bool IsUnavailable => UnavailableBinding is not null;
+
+    /// <summary>Which action of <see cref="UnavailableBinding"/> isn't there, when it's a step; set before the binding.</summary>
+    public ActionReference? UnavailableStep { get; set; }
+
+    private ActionReference? MissingAction => UnavailableBinding is { } binding ? UnavailableStep ?? binding.Action : null;
 
     private string? _stoppedPlugin;
 
@@ -278,7 +283,7 @@ public class ControlItemViewModel : ViewModelBase
     internal const double CutOpacity = 0.4;
 
     /// <summary>Why the control does nothing: "Needs the Discord plugin".</summary>
-    public string UnavailableText => UnavailableBinding is { } missing ? UnavailableAction.Describe(missing) : string.Empty;
+    public string UnavailableText => MissingAction is { } missing ? UnavailableAction.Describe(missing) : string.Empty;
 
     public bool HasAssignment => AssignedBinding is not null;
 

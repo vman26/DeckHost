@@ -13,7 +13,7 @@ namespace DeckHost.Device.Elgato;
 /// app, which otherwise holds the device). Devices are found and followed as they are plugged in
 /// and out; each one seen before stays listed while unplugged, so its profiles can be edited.
 /// </summary>
-public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IConfigurableDevicePlugin, IDeviceFirmware, IDeviceModelCatalog, IDeviceSettingActions, IDeviceRelease
+public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceBacklightOutput, IConfigurableDevicePlugin, IDeviceFirmware, IDeviceModelCatalog, IDeviceSettingActions, IDeviceRelease
 {
     /// <summary>Lets go of a deck (it shows its own logo again) so another app can open it, or takes it back.</summary>
     public void SetDeviceReleased(string deviceId, bool released)
@@ -243,6 +243,31 @@ public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IConfigur
         }
     }
 
+    /// <summary>The brightness setting, scaled down.</summary>
+    public bool TrySetBacklight(string deviceId, int percent, out string? error)
+    {
+        error = null;
+        if (Find(deviceId) is not { } session || !session.Model.HasDisplays)
+        {
+            return true;
+        }
+
+        session.Backlight = Math.Clamp(percent, 0, 100);
+        if (session.Stream is null)
+        {
+            error = "The Stream Deck is not connected.";
+            return false;
+        }
+
+        if (!ApplySettings(session, GetDeviceSettings(deviceId)))
+        {
+            error = "The device did not accept the brightness.";
+            return false;
+        }
+
+        return true;
+    }
+
     public void Clear(string deviceId)
     {
         if (Find(deviceId) is not { Stream: not null } session || !session.Model.HasDisplays)
@@ -361,6 +386,12 @@ public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IConfigur
                     changed |= session.Released;
                 }
 
+                if (session.Lost)
+                {
+                    // Plugged in again before anybody saw it was gone (as after sleep): open it afresh.
+                    session.Close();
+                }
+
                 if (session.Stream is not null || session.Released)
                 {
                     continue;
@@ -456,6 +487,7 @@ public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IConfigur
             // Unplugged or closed: the device list change follows.
             if (!_disposed && ReferenceEquals(session.Stream, stream))
             {
+                session.Lost = true;
                 OnDeviceListChanged(this, null!);
             }
         }
@@ -489,7 +521,7 @@ public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IConfigur
 
     private bool ApplySettings(Session session, ActionSettings settings)
     {
-        var percent = settings.GetInt(Brightness, 70);
+        var percent = settings.GetInt(Brightness, 70) * session.Backlight / 100;
         lock (session.WriteLock)
         {
             try
@@ -639,8 +671,14 @@ public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IConfigur
         /// <summary>Let go for other apps: not opened while plugged in.</summary>
         public bool Released { get; set; }
 
+        /// <summary>The share of the brightness setting the host asked for.</summary>
+        public int Backlight { get; set; } = 100;
+
         /// <summary>The firmware version the deck reported when it connected.</summary>
         public string? Firmware { get; set; }
+
+        /// <summary>Reading from the open stream failed: the deck was unplugged, or lost power and came back.</summary>
+        public bool Lost { get; set; }
 
         public void Open(HidStream stream) => Stream = stream;
 
@@ -648,6 +686,7 @@ public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IConfigur
         {
             var stream = Stream;
             Stream = null;
+            Lost = false;
             try
             {
                 stream?.Dispose();

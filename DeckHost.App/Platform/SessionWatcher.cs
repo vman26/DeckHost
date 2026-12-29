@@ -5,36 +5,30 @@ using System.Threading;
 namespace DeckHost.App.Platform;
 
 /// <summary>
-/// Tells when the computer is locked or unlocked and when it woke up from sleep. The lock state is read
-/// now and then: on Windows from the session (WTS), on macOS from the login session's dictionary, on
-/// Linux from logind's LockedHint (set by GNOME, KDE and most lock screens; a process per reading, so
-/// less often). Waking up shows as a gap between two readings. Events come on a background thread.
+/// Tells when the computer is locked or unlocked and when it woke up from sleep, from the system's own
+/// events: session and power notifications on Windows, the workspace's and the login window's
+/// notifications on macOS, logind's D-Bus signals on Linux. Nothing is polled. Events come on any thread.
 /// </summary>
-internal sealed partial class SessionWatcher : IDisposable
+internal sealed class SessionWatcher : IDisposable
 {
-    /// <summary>A reading that comes this much later than planned means the computer slept.</summary>
-    internal static readonly TimeSpan SleepGap = TimeSpan.FromSeconds(10);
+    private readonly ISessionEvents? _events;
+    private readonly Lock _lock = new();
+    private bool _disposed;
 
-    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(OperatingSystem.IsLinux() ? 3 : 1);
-
-    private readonly Func<bool?> _readLocked;
-    private readonly Func<DateTimeOffset> _now;
-    private readonly Timer _timer;
-    private DateTimeOffset? _lastReading;
-    private int _polling;
-    private volatile bool _disposed;
-
-    public SessionWatcher()
-        : this(ReadLocked, static () => DateTimeOffset.UtcNow)
+    /// <param name="warn">Gets a line for the log when the system's events can't be followed.</param>
+    public SessionWatcher(Action<string> warn)
+        : this(CreateEvents(warn))
     {
     }
 
-    /// <param name="readLocked">The lock state now; null when it can't be read.</param>
-    internal SessionWatcher(Func<bool?> readLocked, Func<DateTimeOffset> now)
+    internal SessionWatcher(ISessionEvents? events)
     {
-        _readLocked = readLocked;
-        _now = now;
-        _timer = new Timer(_ => Poll());
+        _events = events;
+        if (_events is not null)
+        {
+            _events.LockReported += OnLockReported;
+            _events.Woke += OnWoke;
+        }
     }
 
     /// <summary>The computer was locked (true) or unlocked (false).</summary>
@@ -45,77 +39,48 @@ internal sealed partial class SessionWatcher : IDisposable
 
     public bool IsLocked { get; private set; }
 
-    /// <summary>Whether the lock state matters (some setting uses it); off, only waking up is watched.</summary>
-    public bool WatchesLock { get; set; } = true;
-
-    public void Start() => _timer.Change(TimeSpan.Zero, Interval);
+    /// <summary>Starts listening; a computer that is locked already is reported too.</summary>
+    public void Start() => _events?.Start();
 
     public void Dispose()
     {
-        _disposed = true;
-        _timer.Dispose();
-    }
-
-    /// <summary>Whether so much time passed between two readings that the computer must have slept.</summary>
-    internal static bool Slept(DateTimeOffset previous, DateTimeOffset now, TimeSpan interval) => now - previous > interval + SleepGap;
-
-    internal void Poll()
-    {
-        // A slow loginctl must not pile up readings.
-        if (_disposed || Interlocked.Exchange(ref _polling, 1) == 1)
+        lock (_lock)
         {
-            return;
+            _disposed = true;
         }
 
-        try
+        _events?.Dispose();
+    }
+
+    private void OnLockReported(bool? reported)
+    {
+        // Unknown (no session, a lock screen that doesn't say) counts as unlocked: never locked forever.
+        var locked = reported ?? false;
+        lock (_lock)
         {
-            var now = _now();
-            if (_lastReading is { } previous && Slept(previous, now, Interval))
+            if (_disposed || locked == IsLocked)
             {
-                Woke?.Invoke();
+                return;
             }
 
-            // Unreadable (no session, a lock screen that doesn't say): whatever it was stays, but never locked forever.
-            var locked = WatchesLock && (_readLocked() ?? false);
-            _lastReading = _now();
-            if (locked != IsLocked && !_disposed)
+            // Raised inside the lock, so a lock and unlock right after each other arrive in order.
+            IsLocked = locked;
+            LockedChanged?.Invoke(locked);
+        }
+    }
+
+    private void OnWoke()
+    {
+        lock (_lock)
+        {
+            if (_disposed)
             {
-                IsLocked = locked;
-                LockedChanged?.Invoke(locked);
+                return;
             }
         }
-        finally
-        {
-            Volatile.Write(ref _polling, 0);
-        }
+
+        Woke?.Invoke();
     }
-
-    private static bool? ReadLocked()
-    {
-        if (OperatingSystem.IsWindows())
-        {
-            return WindowsLocked();
-        }
-
-        if (OperatingSystem.IsMacOS())
-        {
-            return MacNative.IsScreenLocked();
-        }
-
-        return OperatingSystem.IsLinux() && ExternalTool.Exists("loginctl")
-            ? ParseLockedHint(ExternalTool.TryRun("loginctl", ["show-session", LinuxSession, "--property=LockedHint", "--value"]))
-            : null;
-    }
-
-    private static string LinuxSession => Environment.GetEnvironmentVariable("XDG_SESSION_ID") is { Length: > 0 } id ? id : "auto";
-
-    /// <summary>"yes" or "no" from loginctl; anything else is unknown.</summary>
-    internal static bool? ParseLockedHint(string? output) => output?.Trim() switch
-    {
-        "yes" => true,
-        "no" => false,
-        _ => null,
-    };
 
     /// <summary>
     /// The lock state in a WTSINFOEXW: its level (1), then at offset 8 the session id, its state and its
@@ -137,29 +102,20 @@ internal sealed partial class SessionWatcher : IDisposable
         };
     }
 
-    private static unsafe bool? WindowsLocked()
-    {
-        const int CurrentSession = -1;
-        const int SessionInfoEx = 25;
-        if (!WTSQuerySessionInformationW(IntPtr.Zero, CurrentSession, SessionInfoEx, out var buffer, out var length))
-        {
-            return null;
-        }
+    private static ISessionEvents? CreateEvents(Action<string> warn) =>
+        OperatingSystem.IsWindows() ? new WindowsSessionEvents(warn)
+        : OperatingSystem.IsMacOS() ? new MacSessionEvents()
+        : OperatingSystem.IsLinux() ? new LogindSessionEvents(warn)
+        : null;
+}
 
-        try
-        {
-            return ParseSessionInfo(new ReadOnlySpan<byte>((void*)buffer, (int)length));
-        }
-        finally
-        {
-            WTSFreeMemory(buffer);
-        }
-    }
+/// <summary>One system's lock and sleep events.</summary>
+internal interface ISessionEvents : IDisposable
+{
+    /// <summary>The lock state: once after <see cref="Start"/>, then whenever the system says it changed (null: unknown).</summary>
+    event Action<bool?>? LockReported;
 
-    [LibraryImport("wtsapi32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool WTSQuerySessionInformationW(IntPtr server, int sessionId, int infoClass, out IntPtr buffer, out uint bytesReturned);
+    event Action? Woke;
 
-    [LibraryImport("wtsapi32.dll")]
-    private static partial void WTSFreeMemory(IntPtr memory);
+    void Start();
 }

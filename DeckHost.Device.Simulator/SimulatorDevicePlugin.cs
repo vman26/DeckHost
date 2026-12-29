@@ -26,7 +26,7 @@ namespace DeckHost.Device.Simulator;
 /// window closes; opening the same model again brings back the id and its profiles.
 /// </para>
 /// </summary>
-public sealed class SimulatorDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceBackdropOutput, IDeviceLightBatchOutput, IConfigurableDevicePlugin
+public sealed class SimulatorDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceBackdropOutput, IDeviceBacklightOutput, IDeviceLightBatchOutput, IConfigurableDevicePlugin
 {
     public const string IdPrefix = "simulator.";
     public const string BrightnessSetting = "brightness";
@@ -428,6 +428,29 @@ public sealed class SimulatorDevicePlugin : IDevicePlugin, IDeviceOutput, IDevic
         return true;
     }
 
+    /// <summary>The brightness setting, scaled down.</summary>
+    public bool TrySetBacklight(string deviceId, int percent, out string? error)
+    {
+        if (!TryConnection(deviceId, out var connection, out error))
+        {
+            return false;
+        }
+
+        SimulatedDevice? device;
+        lock (_sync)
+        {
+            device = Find(deviceId);
+        }
+
+        if (device is not null)
+        {
+            device.Backlight = Math.Clamp(percent, 0, 100);
+            connection.Send(SettingsMessage(device, GetDeviceSettings(deviceId)));
+        }
+
+        return true;
+    }
+
     public void Clear(string deviceId)
     {
         if (TryConnection(deviceId, out var connection, out _))
@@ -521,7 +544,7 @@ public sealed class SimulatorDevicePlugin : IDevicePlugin, IDeviceOutput, IDevic
     private static SimulatorMessage SettingsMessage(SimulatedDevice device, ActionSettings settings) => new()
     {
         Type = SimulatorMessage.Settings,
-        Brightness = Math.Clamp(settings.GetInt(BrightnessSetting, 100), 0, 100),
+        Brightness = Math.Clamp(settings.GetInt(BrightnessSetting, 100), 0, 100) * device.Backlight / 100,
         Vibrate = device.Definition.Has(DeviceCapabilities.Haptics) && settings.Get(VibrateSetting, "on") != "off",
     };
 
@@ -556,6 +579,9 @@ public sealed class SimulatorDevicePlugin : IDevicePlugin, IDeviceOutput, IDevic
         public string Id => Definition.Id;
 
         public SimulatorConnection? Connection { get; set; }
+
+        /// <summary>The share of the brightness setting the host asked for.</summary>
+        public int Backlight { get; set; } = 100;
 
         public DeviceDefinition Current => Definition with { IsConnected = Connection is not null };
     }

@@ -667,6 +667,10 @@ public sealed class MultiSelectionTests
         public void CopyProfileSettings(string sourceProfileId, string targetProfileId)
         {
         }
+
+        public void SetControlSettings(ControlSlot control, string actionUuid, System.Text.Json.Nodes.JsonObject settings, string? step = null)
+        {
+        }
     }
 
     private sealed class GridDevice : IDevicePlugin, IDeviceOutput

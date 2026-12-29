@@ -177,7 +177,7 @@
 								ToolTip.Tip="Make a workflow that does the same, to add conditions (If), loops, toggles and variables" />
 						<Button Content="Open folder" Classes="accent" Command="{Binding OpenFolderCommand}" IsVisible="{Binding IsFolder}" HorizontalAlignment="Left"
 								ToolTip.Tip="Show the folder's keys here (and on the device); Back under the device returns" />
-						<TextBlock Classes="hint" IsVisible="{Binding ShowSettingsPage}"
+						<TextBlock Classes="hint" IsVisible="{Binding HasSettingsPage}"
 								   Text="This plugin has its own settings, shown on the right. They are saved straight to the plugin." />
 					</StackPanel>
 				</Border>
@@ -222,6 +222,8 @@
 																		   FormatString="0" Width="130" ToolTip.Tip="Waits this long before the step runs; the device keeps working meanwhile" />
 														</Grid>
 														<ContentControl Content="{Binding Settings}" IsVisible="{Binding HasSettings}" />
+														<!-- A Stream Deck plugin's step: its own page, shown below the steps. -->
+														<Button Content="{Binding SettingsPageLabel}" Command="{Binding ToggleSettingsPageCommand}" IsVisible="{Binding HasSettingsPage}" />
 													</StackPanel>
 												</Border>
 											</StackPanel>
@@ -256,7 +258,7 @@
 			<Grid RowDefinitions="Auto,*">
 				<DockPanel Margin="12,8">
 					<Button DockPanel.Dock="Right" Content="Open in browser" Padding="10,2" FontSize="12" Command="{Binding OpenSettingsPageInBrowserCommand}" />
-					<TextBlock Text="Plugin settings" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" VerticalAlignment="Center" />
+					<TextBlock Text="{Binding SettingsPageTitle}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" VerticalAlignment="Center" />
 				</DockPanel>
 				<local:SettingsBrowserHost Grid.Row="1" Source="{Binding SettingsPageUri}" />
 			</Grid>
