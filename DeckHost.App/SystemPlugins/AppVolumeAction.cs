@@ -14,12 +14,12 @@ namespace DeckHost.App.SystemPlugins;
 /// The volume of one app (<see cref="AppVolume"/>): turn a knob to change it, press to mute; on a key
 /// the press can also turn it up, down or to a level. Shows the app's icon and its volume.
 /// </summary>
-internal sealed class AppVolumeAction() : DeckActionBase(
+internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBase(
     "media.app-volume",
     "App Volume",
     InputCapabilities.None,
     OutputCapabilities.Text,
-    "Changes the volume of one app, or of the app in front: turn a knob, or press a key to mute it, turn it up or down, or set a level. Windows and Linux; macOS has no volume per app."), IDeckAction
+    "Changes the volume of one app, the app in front or the app picked on a Sound App key: turn a knob, or press a key to mute it, turn it up or down, or set a level. Windows and Linux; macOS has no volume per app."), IDeckAction
 {
     internal const string TargetKey = "target";
     internal const string AppKey = "app";
@@ -29,6 +29,7 @@ internal sealed class AppVolumeAction() : DeckActionBase(
 
     internal const string ChosenApp = "app";
     internal const string FocusedApp = "focused";
+    internal const string PickedApp = "picked";
     internal const string PressMute = "mute";
     internal const string PressUp = "up";
     internal const string PressDown = "down";
@@ -48,6 +49,7 @@ internal sealed class AppVolumeAction() : DeckActionBase(
         [
             new(ChosenApp, "One app"),
             new(FocusedApp, "The app in front"),
+            new(PickedApp, "The app picked on a Sound App key"),
         ]),
         new(AppKey, "App", ActionSettingKind.AudioApp, Placeholder: "e.g. Spotify", Description: "Pick an app that is open, or type its name.")
         {
@@ -89,7 +91,8 @@ internal sealed class AppVolumeAction() : DeckActionBase(
             return;
         }
 
-        var app = AppName(context.Settings, context.Variables);
+        var app = AppName(context.Settings, context.Variables, context.DeviceId);
+        deck?.KeepPick(context.DeviceId, app);
         RunQueued(context, () =>
         {
             if (app.Length == 0)
@@ -125,10 +128,12 @@ internal sealed class AppVolumeAction() : DeckActionBase(
         };
     }
 
-    private static string AppName(ActionSettings settings, IVariableStore variables) =>
-        settings.Get(TargetKey, ChosenApp) != FocusedApp ? settings.Get(AppKey).Trim()
-        : variables.TryGetValue<string>(VariableKeys.ForegroundApp, out var focused) ? focused?.Trim() ?? string.Empty
-        : string.Empty;
+    private string AppName(ActionSettings settings, IVariableStore variables, string deviceId) => settings.Get(TargetKey, ChosenApp) switch
+    {
+        FocusedApp => variables.TryGetValue<string>(VariableKeys.ForegroundApp, out var focused) ? focused?.Trim() ?? string.Empty : string.Empty,
+        PickedApp => deck?.FollowedApp(deviceId) ?? string.Empty,
+        _ => settings.Get(AppKey).Trim(),
+    };
 
     protected override string Title(IRenderContext context) => Name;
 
@@ -139,13 +144,18 @@ internal sealed class AppVolumeAction() : DeckActionBase(
     protected override string? Subtitle(IRenderContext context) => null;
 
     protected override string? Caption(IRenderContext context) =>
-        context.Settings.Get(TargetKey, ChosenApp) == FocusedApp ? "App in front" : "Choose an app";
+        context.Settings.Get(TargetKey, ChosenApp) switch
+        {
+            FocusedApp => "App in front",
+            PickedApp => "Pick an app",
+            _ => "Choose an app",
+        };
 
     public override void Render(IRenderContext context) => Draw(context, AppVolume.Read());
 
     internal void Draw(IRenderContext context, IReadOnlyList<AudioApp>? apps)
     {
-        var name = AppName(context.Settings, context.Variables);
+        var name = AppName(context.Settings, context.Variables, context.DeviceId);
         var failed = context.Variables.TryGetValue<string>(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.LastError), out var error) &&
                      !string.IsNullOrWhiteSpace(error);
         if (failed || name.Length == 0)
@@ -154,14 +164,19 @@ internal sealed class AppVolumeAction() : DeckActionBase(
             return;
         }
 
-        var app = AppVolume.Find(apps, name);
+        DrawApp(context, name, AppVolume.Find(apps, name), PressSign(context.Settings));
+    }
+
+    /// <summary>An app's icon (or name) with its volume; <paramref name="app"/> is null while it has no sound.</summary>
+    internal static void DrawApp(IRenderContext context, string name, AudioApp? app, string suffix)
+    {
         var wide = context.IsCompact || context.Width > context.Height * WideAspect;
 
         // A key has no room for a name next to an icon, so the app's own icon or else its name.
         var icon = ResolveIcon(context, app?.IconPath ?? (wide ? Icons.Speaker : null));
         context.DrawReading(
             ResolveDisplayText(context, app?.Name ?? name),
-            app is null ? "Silent" : app.Muted ? "Muted" : app.Level.ToString("P0", CultureInfo.CurrentCulture) + PressSign(context.Settings),
+            app is null ? "Silent" : app.Muted ? "Muted" : app.Level.ToString("P0", CultureInfo.CurrentCulture) + suffix,
             app?.Level,
             app is { Muted: true } ? MutedColor : LevelColor,
             icon);
