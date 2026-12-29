@@ -534,7 +534,7 @@ public sealed class PluginCatalog : IDisposable
                 }
                 catch (Exception ex) when (ex is InvalidDataException or IOException or JsonException)
                 {
-                    _slots.Add(new Slot(Path.GetFileName(directory), SlotKind.StreamDeck, IsRequired: false, directory) { Error = T($"Invalid plugin: {ex.Message}") });
+                    _slots.Add(new Slot(Path.GetFileName(directory), SlotKind.StreamDeck, IsRequired: false, directory) { Error = ex is ProtectedPluginException ? ex.Message : T($"Invalid plugin: {ex.Message}") });
                 }
             }
         }
@@ -744,6 +744,10 @@ public sealed class PluginCatalog : IDisposable
         try
         {
             manifest = StreamDeckManifest.Load(sdPluginDirectory);
+        }
+        catch (ProtectedPluginException ex)
+        {
+            throw new PluginException(ex.Message, ex);
         }
         catch (Exception ex) when (ex is InvalidDataException or JsonException or IOException)
         {

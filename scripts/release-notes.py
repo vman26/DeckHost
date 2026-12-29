@@ -144,12 +144,23 @@ def virustotal_lines(results):
     return "- VirusTotal, scanned when the release was made:\n" + "\n".join(lines) + "\n"
 
 
+def prerelease_warning(version):
+    """What people should know before they install a version that isn't a stable release."""
+    if "-" not in version:
+        return []
+    kind = "release candidate" if "-rc" in version else "pre-release"
+    return [f"> **This is a test version ({kind}) and can contain bugs.** "
+            "Install it if you want to help test; otherwise use the "
+            f"[latest stable release]({DOCS}download/). Found a problem? Use **Report a problem** in DeckHost."]
+
+
 def compose(text, tag, pull_requests="", files=(), unsigned=(), virustotal=()):
     version = tag[1:] if tag.startswith("v") else tag
     names = package_names(version, files)
     # The pkg needs a Developer ID Installer certificate; without one the release has only the zip.
     mac_installer = f" or `{names['pkg']}` (installer)" if names["pkg"] in set(files) else ""
     parts = [
+        *prerelease_warning(version),
         section_for(text, tag),
         "## Downloads\n\n"
         "| System | File |\n"

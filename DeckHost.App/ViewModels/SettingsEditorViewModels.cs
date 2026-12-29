@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace DeckHost.App.ViewModels;
 
@@ -82,6 +83,7 @@ public sealed class SettingsEditorViewModel : ViewModelBase
             ActionSettingKind.FilePath => new FilePathSettingField(definition, value),
             ActionSettingKind.Hotkey => new HotkeySettingField(definition, value),
             ActionSettingKind.Variable => new VariableSettingField(definition, value),
+            ActionSettingKind.AudioApp => new AudioAppSettingField(definition, value),
             ActionSettingKind.Secret => new SecretSettingField(definition, value),
             ActionSettingKind.Number => new NumberSettingField(definition, value),
             _ => new TextSettingField(definition, value),
@@ -182,10 +184,53 @@ public sealed class TextSettingField(ActionSettingDefinition definition, string 
 public sealed class SecretSettingField(ActionSettingDefinition definition, string value) : SettingFieldViewModel(definition, value);
 
 /// <summary>A variable's name: typed freely, or picked from the variables DeckHost knows (see <see cref="VariableSuggestions"/>).</summary>
-public sealed class VariableSettingField(ActionSettingDefinition definition, string value) : SettingFieldViewModel(definition, value)
+public sealed class VariableSettingField(ActionSettingDefinition definition, string value)
+    : SuggestionSettingField(definition, value, VariableSuggestions.Names(), T("Pick one of the variables DeckHost knows (or type a new name)"));
+
+/// <summary>An app's name: typed freely, or picked from the apps that play sound and the open ones.</summary>
+public sealed class AudioAppSettingField : SuggestionSettingField
 {
-    /// <summary>The names to offer, read when the editor is built.</summary>
-    public IReadOnlyList<string> Suggestions { get; } = VariableSuggestions.Names();
+    /// <summary>Lists the apps; replaced in tests. It asks the system, so it runs in the background.</summary>
+    internal static Func<IReadOnlyList<string>> Source { get; set; } = Platform.AppVolume.Suggestions;
+
+    public AudioAppSettingField(ActionSettingDefinition definition, string value)
+        : base(definition, value, [], T("Pick one of the apps that are open (or type a name)"))
+    {
+        Loaded = LoadAsync();
+    }
+
+    /// <summary>Completes once the apps are listed.</summary>
+    internal Task Loaded { get; }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var apps = await Task.Run(Source).ConfigureAwait(false);
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => Suggestions = apps);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or System.ComponentModel.Win32Exception)
+        {
+            // No list to pick from; typing a name still works.
+        }
+    }
+}
+
+/// <summary>A text that is typed freely or picked from a list.</summary>
+public abstract class SuggestionSettingField(ActionSettingDefinition definition, string value, IReadOnlyList<string> suggestions, string pickToolTip)
+    : SettingFieldViewModel(definition, value)
+{
+    private IReadOnlyList<string> _suggestions = suggestions;
+
+    /// <summary>The names to offer.</summary>
+    public IReadOnlyList<string> Suggestions
+    {
+        get => _suggestions;
+        protected set => SetProperty(ref _suggestions, value);
+    }
+
+    /// <summary>The tooltip of the button that opens the list.</summary>
+    public string PickToolTip { get; } = pickToolTip;
 }
 
 public sealed class FilePathSettingField(ActionSettingDefinition definition, string value) : SettingFieldViewModel(definition, value);

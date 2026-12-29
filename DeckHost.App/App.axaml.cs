@@ -65,6 +65,8 @@ public partial class App : Application
             var services = ConfigureServices();
             Ioc.Default.ConfigureServices(services);
             ViewModels.VariableSuggestions.Source = services.GetRequiredService<IDeviceHostService>().Variables;
+            var devices = services.GetRequiredService<IDeviceHostService>();
+            SystemPluginSet.SoundApps.ControlsOf = deviceId => devices.Devices.FirstOrDefault(device => device.Id == deviceId)?.Controls ?? [];
 
             var logger = services.GetRequiredService<ILogger<App>>();
             var deviceHostService = services.GetRequiredService<DeviceHostService>();

@@ -61,6 +61,9 @@ internal abstract class DeckActionBase(
 
     public virtual bool ShowInPalette => true;
 
+    /// <summary>False when this system can't do what the action does: the action list then leaves it out.</summary>
+    public virtual bool WorksHere => true;
+
     public virtual bool CanBeMultiActionStep => true;
 
     /// <summary>

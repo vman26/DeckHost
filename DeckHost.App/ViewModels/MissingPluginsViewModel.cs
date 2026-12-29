@@ -256,7 +256,7 @@ public partial class MissingPluginItemViewModel : ViewModelBase
     /// <summary>The store was read and doesn't list it.</summary>
     public bool IsNotInStore => _looked && _entry is null;
 
-    public string SearchHint => T($"Not in the store. Search the Elgato Marketplace for “{Plugin.Name ?? Plugin.Id}”, then install the file with Plugins → Install plugin….");
+    public string SearchHint => T($"Not in the store. Search the Elgato Marketplace for “{Plugin.Name ?? Plugin.Id}”, then install the file with Plugins → Install plugin…. If that file is locked to Elgato's app, use the author's own download.");
 
     /// <summary>A paid plugin: Buy opens its page.</summary>
     public bool IsPaid => _entry is { PurchaseUrl: not null, DownloadUrl: null };

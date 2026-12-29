@@ -21,6 +21,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     private bool _languageNeedsRestart;
     private string _status = string.Empty;
 
+    private readonly SoundAppOptionsStore _soundApps;
     private readonly MainViewModel? _main;
     private readonly Core.State.VariableStore? _variables;
     private string _whenLocked;
@@ -32,7 +33,13 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     /// <param name="main">For the lock background's preview: the device being edited (none in tests).</param>
     /// <param name="variables">For the preview's layers that follow a variable.</param>
     public AppSettingsViewModel(UpdateViewModel? updates = null, MainViewModel? main = null, Core.State.VariableStore? variables = null)
+        : this(updates, main, variables, SoundAppOptionsStore.Shared)
     {
+    }
+
+    internal AppSettingsViewModel(UpdateViewModel? updates, MainViewModel? main, Core.State.VariableStore? variables, SoundAppOptionsStore soundApps)
+    {
+        _soundApps = soundApps;
         Updates = updates;
         _main = main;
         _variables = variables;
@@ -343,6 +350,64 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
                 Save();
             }
         }
+    }
+
+    // ---------------------------------------------------------------- sound apps
+
+    public bool HasSoundApps => AppVolume.IsSupported;
+
+    /// <summary>Picking an app turns the Sound App keys next to it into volume keys.</summary>
+    public bool SoundControlsOnNearbyKeys
+    {
+        get => _soundApps.Current.ControlsOnNearbyKeys;
+        set
+        {
+            _soundApps.Update(options => options with { ControlsOnNearbyKeys = value });
+            OnPropertyChanged();
+        }
+    }
+
+    public double SoundLetGoMaximum => SoundAppOptions.MaximumLetGoSeconds;
+
+    public double SoundLetGoSeconds
+    {
+        get => _soundApps.Current.LetGoSeconds;
+        set
+        {
+            _soundApps.Update(options => options with { LetGoSeconds = (int)Math.Clamp(Math.Round(value), 0, SoundAppOptions.MaximumLetGoSeconds) });
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SoundLetGoText));
+        }
+    }
+
+    public string SoundLetGoText => _soundApps.Current.LetGoSeconds == 0 ? T("Never") : $"{_soundApps.Current.LetGoSeconds} s";
+
+    public double SoundStepMaximum => SoundAppOptions.MaximumStep;
+
+    public double SoundStep
+    {
+        get => _soundApps.Current.Step;
+        set
+        {
+            _soundApps.Update(options => options with { Step = (int)Math.Clamp(Math.Round(value), 1, SoundAppOptions.MaximumStep) });
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SoundStepText));
+        }
+    }
+
+    public string SoundStepText => $"{_soundApps.Current.Step} %";
+
+    /// <summary>The apps hidden by holding their key.</summary>
+    public IReadOnlyList<string> HiddenSoundApps => _soundApps.Current.Hidden ?? [];
+
+    public bool HasHiddenSoundApps => HiddenSoundApps.Count > 0;
+
+    [RelayCommand]
+    private void ShowSoundApp(string app)
+    {
+        _soundApps.Show(app);
+        OnPropertyChanged(nameof(HiddenSoundApps));
+        OnPropertyChanged(nameof(HasHiddenSoundApps));
     }
 
     public string Status

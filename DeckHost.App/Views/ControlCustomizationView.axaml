@@ -81,10 +81,10 @@
 				<TextBlock Classes="hint" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
 			</StackPanel>
 		</DataTemplate>
-		<DataTemplate DataType="vm:VariableSettingField">
+		<DataTemplate DataType="vm:SuggestionSettingField">
 			<StackPanel Spacing="4">
 				<TextBlock Classes="label" Text="{Binding Label}" />
-				<local:VariableNameBox Text="{Binding Value, Mode=TwoWay}" Items="{Binding Suggestions}" Watermark="{Binding Placeholder}" />
+				<local:VariableNameBox Text="{Binding Value, Mode=TwoWay}" Items="{Binding Suggestions}" Watermark="{Binding Placeholder}" PickToolTip="{Binding PickToolTip}" />
 				<TextBlock Classes="hint" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
 			</StackPanel>
 		</DataTemplate>
