@@ -257,6 +257,104 @@ public sealed class StreamDeckTests : IDisposable
         Assert.That(html.IsHtml, Is.True);
     }
 
+    /// <summary>A plugin folder as the Elgato Marketplace protects it: the manifest starts with ELGATO, the rest is encrypted.</summary>
+    private string WriteProtectedPlugin()
+    {
+        var directory = WritePlugin(HtmlPage);
+        File.WriteAllBytes(Path.Combine(directory, "manifest.json"), [.. "ELGATO"u8, 0x01, 0x9F, 0x00, 0xC3, 0x7B, 0xE2]);
+        return directory;
+    }
+
+    [Test]
+    public void Load_AProtectedPlugin_ThrowsWithItsId()
+    {
+        // Arrange
+        var directory = WriteProtectedPlugin();
+
+        // Act
+        void Load() => StreamDeckManifest.Load(directory);
+
+        // Assert
+        Assert.That(Load, Throws.TypeOf<ProtectedPluginException>().With.Property(nameof(ProtectedPluginException.PluginId)).EqualTo(PluginUuid));
+    }
+
+    [TestCase("")]
+    [TestCase("ELG")]
+    [TestCase("not json")]
+    public void Load_ABrokenManifest_IsNotCalledProtected(string content)
+    {
+        // Arrange
+        var directory = WritePlugin(HtmlPage);
+        File.WriteAllText(Path.Combine(directory, "manifest.json"), content);
+
+        // Act
+        void Load() => StreamDeckManifest.Load(directory);
+
+        // Assert
+        Assert.That(Load, Throws.InstanceOf<System.Text.Json.JsonException>());
+    }
+
+    [Test]
+    public void Install_AProtectedPlugin_SaysItIsLockedAndWhereToLook()
+    {
+        // Arrange
+        using var runtime = NewRuntime();
+        using var catalog = NewCatalog(runtime);
+        var package = PackPlugin(WriteProtectedPlugin());
+
+        // Act
+        void Install() => catalog.Install(package);
+
+        // Assert
+        Assert.That(Install, Throws.TypeOf<PluginException>().With.Message.StartsWith($"{PluginUuid} is locked").And.Message.Contains("author's own download"));
+    }
+
+    [Test]
+    public void Install_AProtectedUpdate_KeepsTheInstalledVersion()
+    {
+        // Arrange
+        using var runtime = NewRuntime();
+        using var catalog = NewCatalog(runtime);
+        InstallWrapped(catalog);
+        var package = PackPlugin(WriteProtectedPlugin());
+
+        // Act
+        void Install() => catalog.Install(package);
+
+        // Assert
+        Assert.That(Install, Throws.TypeOf<PluginException>());
+        Assert.That(StreamDeckManifest.Load(Path.Combine(catalog.StreamDeckDirectory, PluginUuid + ".sdPlugin")).Name, Is.EqualTo("Test"));
+    }
+
+    [Test]
+    public void Load_AProtectedPluginInThePluginsFolder_IsListedAsLocked()
+    {
+        // Arrange
+        using var runtime = NewRuntime();
+        var folder = Path.Combine(_root, "plugins", "streamdeck");
+        Directory.CreateDirectory(folder);
+        Directory.Move(WriteProtectedPlugin(), Path.Combine(folder, PluginUuid + ".sdPlugin"));
+
+        // Act
+        using var catalog = NewCatalog(runtime);
+
+        // Assert
+        Assert.That(catalog.Entries.Select(static entry => entry.Error), Has.Some.StartsWith($"{PluginUuid} is locked"));
+    }
+
+    [Test]
+    public void Check_AProtectedPackage_SaysItIsLocked()
+    {
+        // Arrange
+        var package = PackPlugin(WriteProtectedPlugin());
+
+        // Act
+        var problems = PluginDiagnostics.Check(package);
+
+        // Assert
+        Assert.That(Expect.Single(problems).Message, Does.StartWith($"{PluginUuid} is locked"));
+    }
+
     private PluginEntry InstallWrapped(PluginCatalog catalog)
     {
         // A .zip that contains the real .streamDeckPlugin, as some downloads do.
@@ -1456,8 +1554,7 @@ public sealed class StreamDeckTests : IDisposable
 
         // Act
         await using var second = await StartNodePluginAsync(AppearLogScript, runtime, NewCatalog(runtime));
-        // The key has to appear first: before that there is no old picture to drop.
-        await second.Host.WhenIdleAsync();
+        await second.Host.WhenIdleAsync(); // before that the key hasn't appeared, so it shows no title yet
         await WaitUntilAsync(() => !Draw(second.Action).Texts.Contains(HelloTitle));
 
         // Assert

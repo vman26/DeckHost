@@ -477,7 +477,7 @@ public partial class MissingPluginItemViewModel : ViewModelBase
         MissingPluginState.Paid => $"Paid{(_entry?.Price is { Length: > 0 } price ? $" ({price})" : string.Empty)}: buy it from its maker, then {InstallTheFile}",
         MissingPluginState.OtherSystem => $"Made for {PluginPlatforms.List(_entry!.Platforms!)} only: it doesn't run on this computer.",
         MissingPluginState.NoDownload => $"The store lists it without a download. If you get the file from its maker, {InstallTheFile}",
-        MissingPluginState.NotInStore => $"Not in the store. Look for “{Plugin.Name ?? Plugin.Id}” on the Elgato Marketplace. If you get a file there, {InstallTheFile}",
+        MissingPluginState.NotInStore => $"Not in the store. Look for “{Plugin.Name ?? Plugin.Id}” on the Elgato Marketplace. If you get a file there, {InstallTheFile}. If that file is locked to Elgato's app, use the author's own download.",
         MissingPluginState.Unchecked => "Not checked: the store couldn't be read completely.",
         MissingPluginState.InstallsOff => "In the store, but DeckHost is in safe mode and installs no plugins. Restart it normally first.",
         _ => string.Empty,

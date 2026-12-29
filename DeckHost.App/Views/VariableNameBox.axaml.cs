@@ -7,8 +7,8 @@ using Avalonia.Interactivity;
 namespace DeckHost.App.Views;
 
 /// <summary>
-/// A box for a variable: type any name, or open the list of the variables DeckHost knows. Shared by the workflow editor,
-/// the Customize and Device Settings pages (a <see cref="ViewModels.VariableSettingField"/>) and the Background Studio.
+/// A box for a name (a variable, an app): type any, or open the list of the ones DeckHost knows. Shared by the workflow editor,
+/// the Customize and Device Settings pages (a <see cref="ViewModels.SuggestionSettingField"/>) and the Background Studio.
 /// </summary>
 public partial class VariableNameBox : UserControl
 {
@@ -20,6 +20,9 @@ public partial class VariableNameBox : UserControl
 
     public static readonly StyledProperty<string?> WatermarkProperty =
         AvaloniaProperty.Register<VariableNameBox, string?>(nameof(Watermark));
+
+    public static readonly StyledProperty<string?> PickToolTipProperty =
+        AvaloniaProperty.Register<VariableNameBox, string?>(nameof(PickToolTip), "Pick one of the variables DeckHost knows (or type a new name)");
 
     public VariableNameBox()
     {
@@ -42,6 +45,13 @@ public partial class VariableNameBox : UserControl
     {
         get => GetValue(WatermarkProperty);
         set => SetValue(WatermarkProperty, value);
+    }
+
+    /// <summary>The tooltip of the ▾ button.</summary>
+    public string? PickToolTip
+    {
+        get => GetValue(PickToolTipProperty);
+        set => SetValue(PickToolTipProperty, value);
     }
 
     private void Box_OnGotFocus(object? sender, RoutedEventArgs e) => Box.IsDropDownOpen = true;

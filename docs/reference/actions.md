@@ -130,6 +130,20 @@ Goes on: keys, knobs. Not available as a Multi Action step.
 
 ## Media Controls
 
+### App Volume
+
+Changes the volume of one app, the app in front or the app picked on a Sound App key: turn a knob, or press a key to mute it, turn it up or down, or set a level. Windows and Linux; macOS has no volume per app.
+
+Goes on: keys, knobs. Redraws every 1 s.
+
+| Setting | Kind | |
+|---|---|---|
+| Change the volume of | choice | Options: One app, The app in front, The app picked on a Sound App key. Default: One app. |
+| App | app | Pick an app that is open, or type its name. |
+| Press | choice | Options: Mutes or unmutes, Turns it up, Turns it down, Sets a level. Default: Mutes or unmutes. |
+| Step | number 1–25 % | How much one click of a knob, or one press that turns it up or down, changes. Default: 5. |
+| Level | number 0–100 % | Default: 50. |
+
 ### Microphone Mute
 
 Mutes or unmutes the default microphone, or unmutes it only while you hold the key (push to talk).
@@ -193,6 +207,16 @@ Goes on: keys, knobs.
 | Setting | Kind | |
 |---|---|---|
 | Run when | choice | Which input on this control runs the action. Options: Pressed, Released, Held down (long press), Turned left, Turned right, Swiped left, Swiped right. Default: Pressed. |
+
+### Sound App
+
+Fills itself with an open app that has sound; put it on several keys. Tap an app to pick it and the keys next to it become volume down, mute and up; tap it again to let go. Hold it to hide the app. On a knob, turn for the volume and press to mute. More in DeckHost settings → Sound apps. Windows and Linux.
+
+Goes on: keys, knobs. Redraws every 1 s. Not available as a Multi Action step.
+
+| Setting | Kind | |
+|---|---|---|
+| Always this app | app | Empty: the next app that has no place yet. With an app it stays here, also while that app is closed. |
 
 ### Stop
 

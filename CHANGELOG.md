@@ -12,6 +12,12 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Added
 
+- **App Volume** (Media Controls): the volume of one app, or of the app in front, on a knob or a key.
+  Turn to change it, press to mute; a key can also turn it up, down or to a level. It shows the app's icon and volume. Windows and Linux.
+- **Sound App** (Media Controls): keys that fill themselves with the open apps that have sound, each with its icon and volume.
+  Tap an app to pick it, and the keys next to it become volume down, mute and up; an **App Volume** knob can follow the picked app too.
+  Hold a key to hide its app, or set one app to always keep its key. With more apps than keys, the last key shows the next ones.
+  On a knob, turn and press change the app directly. DeckHost settings → **Sound apps** has the options and the hidden apps.
 - Importing a Stream Deck profile shows a preview first: each page and folder on your device, and a list of the keys that
   aren't ready yet with the reason. Nothing is added until you click **Import**.
 - Steps of a Multi Action that run a Stream Deck plugin have a **Plugin settings…** button, so you can set up each step's plugin
@@ -19,6 +25,19 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - **Install all** on the list of plugins an imported profile is missing. The list now says which ones DeckHost can install and which
   it can't, with the reason: paid, made for another system, not in the store, or the store couldn't be read.
 - Hotkeys can use the punctuation keys: semicolon, slash, backquote, quote, backslash and the square brackets.
+
+### Changed
+
+- Installing a Stream Deck plugin that the Elgato Marketplace locked with copy protection (DRM) now says so, and points you to the
+  author's own download, instead of only saying that its manifest can't be read.
+- A Stream Deck profile import keeps more of what you set up: the key combinations of hotkeys, the settings of plugins' keys
+  (also of plugins you install later), the steps and waits of Multi Actions (each step with its own plugin settings), the page of Go to Page keys,
+  and the arguments of programs. A step whose plugin isn't installed is kept and skipped until you install the plugin or remove the step.
+
+## [0.1.1] - 2026-12-29
+
+### Added
+
 - When you lock the PC, your device turns off: the keys and lights go dark and pressing them does nothing until you sign in again.
   DeckHost settings → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
 - **Restart plugin**: when a plugin keeps crashing and DeckHost stops restarting it, its keys are dimmed with a red mark.
@@ -26,9 +45,6 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Changed
 
-- A Stream Deck profile import keeps more of what you set up: the key combinations of hotkeys, the settings of plugins' keys
-  (also of plugins you install later), the steps and waits of Multi Actions (each step with its own plugin settings), the page of Go to Page keys,
-  and the arguments of programs. A step whose plugin isn't installed is kept and skipped until you install the plugin or remove the step.
 - After DeckHost starts, the keys of Stream Deck plugins show their last picture, dimmed with the loading dots, until the plugin
   sends a new one, instead of the action's standard icon.
 - Keys of DeckHost plugins such as OBS show the loading dots too when their first picture takes a moment, or while the plugin restarts.
@@ -331,6 +347,7 @@ The first public pre-release.
 - Updates from GitHub releases, verified against their checksums.
 - Windows, Linux and macOS (Apple silicon) packages.
 
-[Unreleased]: https://github.com/vman26/DeckHost/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/vman26/DeckHost/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/vman26/DeckHost/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/vman26/DeckHost/compare/v0.1.0-rc.1...v0.1.0
 [0.1.0-rc.1]: https://github.com/vman26/DeckHost/releases/tag/v0.1.0-rc.1
