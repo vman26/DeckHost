@@ -140,7 +140,7 @@
 			<StackPanel Spacing="10" DataContext="{Binding LocalApi}" x:DataType="vm:LocalApiSettingsViewModel">
 				<TextBlock Text="Local API and AI" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
 				<CheckBox Content="Let other apps on this computer control DeckHost" IsChecked="{Binding Enabled}" />
-				<TextBlock Classes="hint" Text="For scripts, webhooks that start a workflow, and AI assistants such as Claude. Only the apps you add below get in, each with its own key. Off by default." />
+				<TextBlock Classes="hint" Text="For scripts, webhooks that start a workflow, and AI assistants such as ChatGPT, Claude or Gemini. Only the apps you add below get in, each with its own key. Off by default." />
 				<StackPanel Spacing="12" IsVisible="{Binding Enabled}">
 					<TextBlock Text="Apps with access" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
 					<TextBlock Classes="hint" Margin="0" Text="No app has access yet. Add one to get its key." IsVisible="{Binding !HasApps}" />
@@ -164,8 +164,11 @@
 											<Button Content="Connect ▾" Margin="0,0,8,0">
 												<Button.Flyout>
 													<MenuFlyout>
-														<MenuItem Header="Copy the command for Claude Code" Command="{Binding CopyClaudeCodeCommand}" IsVisible="{Binding CanUseMcp}" />
-														<MenuItem Header="Copy the MCP configuration (Claude Desktop, Cursor, …)" Command="{Binding CopyConfigCommand}" IsVisible="{Binding CanUseMcp}" />
+														<MenuItem Header="Copy the command for Codex (ChatGPT)" Command="{Binding CopyCommandCommand}" CommandParameter="codex" IsVisible="{Binding CanUseMcp}" />
+														<MenuItem Header="Copy the command for Claude Code" Command="{Binding CopyCommandCommand}" CommandParameter="claude" IsVisible="{Binding CanUseMcp}" />
+														<MenuItem Header="Copy the command for GitHub Copilot CLI" Command="{Binding CopyCommandCommand}" CommandParameter="copilot" IsVisible="{Binding CanUseMcp}" />
+														<MenuItem Header="Copy the command for Google Antigravity" Command="{Binding CopyCommandCommand}" CommandParameter="agy" IsVisible="{Binding CanUseMcp}" />
+														<MenuItem Header="Copy the MCP configuration (Claude Desktop, Cursor, LM Studio, …)" Command="{Binding CopyConfigCommand}" IsVisible="{Binding CanUseMcp}" />
 														<MenuItem Header="Copy a webhook address with this key" Command="{Binding CopyWebhookCommand}" />
 													</MenuFlyout>
 												</Button.Flyout>
@@ -184,7 +187,7 @@
 						</ItemsControl.ItemTemplate>
 					</ItemsControl>
 					<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-						<TextBox Text="{Binding NewName}" PlaceholderText="Name of the app, e.g. Claude or Home Assistant" MaxLength="60" AutomationProperties.Name="Name of the app to add" />
+						<TextBox Text="{Binding NewName}" PlaceholderText="Name of the app, e.g. Cursor or Home Assistant" MaxLength="60" AutomationProperties.Name="Name of the app to add" />
 						<ComboBox Grid.Column="1" ItemsSource="{Binding AccessOptions}" SelectedItem="{Binding NewAccess}" MinWidth="230" AutomationProperties.Name="What the app may do" />
 						<Button Grid.Column="2" Content="Add and make a key" Classes="accent" Command="{Binding AddCommand}" />
 					</Grid>

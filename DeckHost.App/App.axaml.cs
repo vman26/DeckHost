@@ -508,6 +508,7 @@ public partial class App : Application
             provider.GetRequiredService<MainViewModel>(),
             Core.Api.LocalApiSettings.DefaultPath,
             AppInfo.Version));
+        services.AddSingleton(provider => new AssistantViewModel(provider.GetRequiredService<IDeviceHostService>(), provider.GetRequiredService<MainViewModel>(), provider.GetRequiredService<Platform.LocalApiService>()));
         services.AddSingleton(provider => new Core.Firmware.FirmwareService(provider.GetRequiredService<Core.Devices.LiveDevicePlugins>(), provider.GetRequiredService<IDeviceHostService>()));
         services.AddSingleton(provider => new PluginDocsService(provider.GetRequiredService<PluginCatalog>()));
         services.AddSingleton(provider => new DeviceSettingsService(provider.GetRequiredService<Core.Devices.LiveDevicePlugins>(), () => provider.GetRequiredService<MainViewModel>(), provider.GetRequiredService<Core.Firmware.FirmwareService>()));

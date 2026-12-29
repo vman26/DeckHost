@@ -25,8 +25,11 @@ pages. It measures DeckHost from the outside, the way the system's task manager 
 | **Memory growth** | How much the memory grew from the start to the end of the busy minute, to catch leaks. |
 
 CPU is the share of **one** processor core, summed over every DeckHost process (the app and plugins
-that run in their own process): 100 % would be one core fully busy. Memory is the working set (what
-the system shows as memory in use) of all of them together. Every number is sampled once a second.
+that run in their own process): 100 % would be one core fully busy. Memory is what the system
+shows as memory in use, of all of them together: the working set on Windows and Linux, and on macOS the
+physical footprint (the Memory column in Activity Monitor). Up to 0.1.1 macOS was measured by its working
+set too, which also counts files and system libraries that macOS shares between apps, so its older numbers
+are up to about 90 MB higher and swing more. Every number is sampled once a second.
 Update checks and plugin updates are off during the run, so the numbers are DeckHost's own and not
 the network's.
 

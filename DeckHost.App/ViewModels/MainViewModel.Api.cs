@@ -92,7 +92,7 @@ public partial class MainViewModel : IDeckEditor
 
         after = after with { Appearance = AppearanceFor(change, after.Appearance) };
         ChangeFromApi(layout, control, after);
-        StatusMessage = $"The local API changed {control.DisplayName}{Where(layout)}.";
+        StatusMessage = $"{ApiActor} changed {control.DisplayName}{Where(layout)}.";
         return new ApiChangeResult(DescribeBinding(after), before is null || SameBinding(before, after) ? null : DescribeBinding(before)) { Note = note };
     });
 
@@ -108,7 +108,7 @@ public partial class MainViewModel : IDeckEditor
         }
 
         ChangeFromApi(layout, control, null);
-        StatusMessage = $"The local API cleared {control.DisplayName}{Where(layout)}.";
+        StatusMessage = $"{ApiActor} cleared {control.DisplayName}{Where(layout)}.";
         return new ApiChangeResult(null, DescribeBinding(before));
     });
 
@@ -134,7 +134,8 @@ public partial class MainViewModel : IDeckEditor
             SyncProfilesToHost();
         }
 
-        StatusMessage = $"The local API created the profile {profile.Name}.";
+        StatusMessage = $"{ApiActor} created the profile {profile.Name}.";
+        _changeLog?.AddLayout(profile.Id);
         return DescribeLayout(profile, shown: false, withControls: false);
     });
 
@@ -151,7 +152,8 @@ public partial class MainViewModel : IDeckEditor
         root.Layouts.Add(page);
         RefreshPageTabs();
         SyncProfilesToHost();
-        StatusMessage = $"The local API added page {number} to {root.Name}.";
+        StatusMessage = $"{ApiActor} added page {number} to {root.Name}.";
+        _changeLog?.AddLayout(page.Id);
         return DescribeLayout(page, shown: false, withControls: false);
     });
 
@@ -218,6 +220,7 @@ public partial class MainViewModel : IDeckEditor
 
     private void ChangeFromApi(ProfileItemViewModel layout, PhysicalControl control, ControlBinding? binding)
     {
+        _changeLog?.Add(new DeckChange(layout.Id, control.Id, layout.GetModel(control.Id), binding));
         if (ReferenceEquals(layout, SelectedProfile))
         {
             ApplyBinding(control.Id, binding);
@@ -244,9 +247,11 @@ public partial class MainViewModel : IDeckEditor
                 ?? (at > 0 ? action.SettingDefinitions.FirstOrDefault(definition => definition.PerInput && definition.Key == key[..at]) : null);
             if (definition is null)
             {
-                throw new ApiException(400, action.SettingDefinitions.Count == 0
+                // The usual mistake: the text every control can have, given as a setting of the action.
+                var ownText = key.Equals("text", StringComparison.OrdinalIgnoreCase) ? " For the control's own text, use 'text' next to 'action', not in 'settings'." : string.Empty;
+                throw new ApiException(400, (action.SettingDefinitions.Count == 0
                     ? action.Action.HasSettingsPage ? $"{action.Name} is set up on its own page in DeckHost's editor, not here." : $"{action.Name} has no settings."
-                    : $"{action.Name} has no setting '{key}'. Settings: {string.Join(", ", action.SettingDefinitions.Select(static definition => definition.Key))}.");
+                    : $"{action.Name} has no setting '{key}'. Settings: {string.Join(", ", action.SettingDefinitions.Select(static definition => definition.Key))}.") + ownText);
             }
 
             if (definition.Kind == ActionSettingKind.Secret && value == ApiText.Hidden)

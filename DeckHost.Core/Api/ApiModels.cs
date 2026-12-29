@@ -217,7 +217,7 @@ public sealed class ApiTextConverter : JsonConverter<string>
 
     public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options) => writer.WriteStringValue(value);
 
-    internal static string TextOf(JsonElement value) => value.ValueKind switch
+    public static string TextOf(JsonElement value) => value.ValueKind switch
     {
         JsonValueKind.String => value.GetString() ?? string.Empty,
         JsonValueKind.Null => string.Empty,

@@ -36,6 +36,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Anthropic" Version="13.25.0" />
     <PackageReference Include="Avalonia" Version="12.1.1" />
     <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.1.1" />
     <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.1" />
@@ -53,6 +54,7 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" PrivateAssets="all" />
     <PackageReference Include="ModelContextProtocol.Core" Version="2.5.0" />
     <PackageReference Include="NLog" Version="6.2.2" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
     <!-- logind's sleep and lock signals (Platform/LogindSessionEvents); the version Avalonia uses. -->
     <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
     <PackageReference Include="Velopack" Version="1.2.161" />

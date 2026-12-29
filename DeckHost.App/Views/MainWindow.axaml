@@ -39,6 +39,9 @@
 		<Style Selector="Path.toolIcon">
 			<Setter Property="Fill" Value="{DynamicResource C.CBD5E1}" />
 		</Style>
+		<Style Selector="ToggleButton.tool:checked Path.toolIcon">
+			<Setter Property="Fill" Value="White" />
+		</Style>
 		<!-- The action list, like the Stream Deck app: plugin rows that fold open, actions with their icon. -->
 		<Style Selector="Border.actionItem">
 			<Setter Property="Background" Value="Transparent" />
@@ -227,6 +230,9 @@
 
 					<StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
 						<Button Classes="accent" IsVisible="{Binding HasDiscoveredDevices}" Content="{Binding DiscoveredDevicesText}" Click="OpenDevices_OnClick" Margin="0,0,8,0" ToolTip.Tip="DeckHost found a device that isn't in the list yet" />
+						<ToggleButton x:Name="AssistantButton" Classes="tool" IsCheckedChanged="Assistant_OnChanged" ToolTip.Tip="Ask DeckHost: say what you want on your deck">
+							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8l-6 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M12 5.5l-1.3 3.7L7 10.5l3.7 1.3L12 15.5l1.3-3.7l3.7-1.3l-3.7-1.3Z" /></Canvas></Viewbox>
+						</ToggleButton>
 						<Button Classes="tool" ToolTip.Tip="{Binding UndoTip}" IsEnabled="{Binding CanUndo}" Command="{Binding UndoCommand}">
 							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M9 4 3 10l6 6v-4.5h5a4.5 4.5 0 0 1 0 9h-3V23h3a7 7 0 0 0 0-14H9Z" /></Canvas></Viewbox>
 						</Button>
@@ -250,7 +256,7 @@
 			</Border>
 
 			<!-- The workspace: the device and the selected control's editor, the debug panel, the actions. -->
-			<Grid Grid.Row="1" x:Name="Workspace" ColumnDefinitions="*,Auto,320">
+			<Grid Grid.Row="1" x:Name="Workspace" ColumnDefinitions="*,Auto,Auto">
 				<Grid RowDefinitions="400,5,*" MinWidth="560">
 					<!-- The device, at a fixed size: opening plugins or the editor doesn't resize it. -->
 					<Grid x:Name="DeviceBackground" Background="{DynamicResource C.111318}" Focusable="True" IsTabStop="False"
@@ -612,8 +618,11 @@
 					</ScrollViewer>
 				</Border>
 
+				<!-- Ask DeckHost: a chat that sets up the deck, in the place of the actions (made when it is first opened). -->
+				<Border Grid.Column="2" x:Name="AssistantArea" Width="380" IsVisible="False" Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="1,0,0,0" />
+
 				<!-- Actions, grouped by plugin. Drag one onto a control (or into a Multi Action's steps). -->
-				<Border Grid.Column="2" x:Name="ActionsArea" Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="1,0,0,0">
+				<Border Grid.Column="2" x:Name="ActionsArea" Width="320" Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="1,0,0,0">
 					<Grid RowDefinitions="Auto,Auto,*">
 						<Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="12,12,12,4">
 							<TextBox PlaceholderText="Search actions" Text="{Binding SearchText, Mode=TwoWay}" />

@@ -16,47 +16,12 @@ public sealed class ApiEditorTests
 {
     private const string FirstKey = "key.0";
     private const string SecondKey = "key.1";
-    private const string EditedDevice = "test.edited";
-    private const string OtherDevice = "test.other";
     private const string Counter = SystemPluginSet.BuiltInPluginId + ":builtin.counter";
     private const string WebRequest = SystemPluginSet.SystemControlsPluginId + ":system.http";
     private const string StepSetting = "step";
     private const string StepValue = "5";
     private const int Conflict = 409;
     private const int BadRequest = 400;
-
-    private sealed class Editor(MainViewModel main, DeviceHostService host, VariableStore store, PluginCatalog catalog, string root) : IAsyncDisposable
-    {
-        public MainViewModel Main { get; } = main;
-
-        public DeviceHostService Host { get; } = host;
-
-        public string Shown => Main.SelectedProfile!.Id;
-
-        public async ValueTask DisposeAsync()
-        {
-            Main.Dispose();
-            await Host.DisposeAsync();
-            store.Dispose();
-            catalog.Dispose();
-            if (Directory.Exists(root))
-            {
-                Directory.Delete(root, recursive: true);
-            }
-        }
-    }
-
-    private static async Task<Editor> OpenEditor()
-    {
-        var root = Path.Combine(Path.GetTempPath(), "deckhost-api-editor-" + Guid.NewGuid().ToString("N"));
-        var store = new VariableStore();
-        var devices = new TwoDevices();
-        var catalog = new PluginCatalog(root, [devices], SystemPluginSet.Create(), SystemPluginSet.RequiredPluginIds);
-        var host = new DeviceHostService([devices], catalog.EnabledApplicationPlugins, store);
-        await host.StartAsync(CancellationToken.None);
-        await host.WhenIdleAsync();
-        return new Editor(new MainViewModel(host, catalog), host, store, catalog, root);
-    }
 
     private static ApiControlChange CounterChange => new() { Action = Counter, Settings = new Dictionary<string, string> { [StepSetting] = StepValue }, Text = "Mine" };
 
@@ -66,7 +31,7 @@ public sealed class ApiEditorTests
     public async Task SetControlAsync_EmptyKeyOnTheShownLayout_PutsTheActionThereAndCanBeUndone()
     {
         // Arrange
-        await using var editor = await OpenEditor();
+        await using var editor = await TestEditor.OpenAsync();
         var main = editor.Main;
 
         // Act
@@ -84,7 +49,7 @@ public sealed class ApiEditorTests
     public async Task SetControlAsync_KeyWithAnotherAction_IsRefusedUntilReplaceIsAsked()
     {
         // Arrange
-        await using var editor = await OpenEditor();
+        await using var editor = await TestEditor.OpenAsync();
         var main = editor.Main;
         await main.SetControlAsync(editor.Shown, FirstKey, CounterChange);
         var change = new ApiControlChange { Action = SystemPluginSet.BuiltInPluginId + ":builtin.page" };
@@ -102,7 +67,7 @@ public sealed class ApiEditorTests
     public async Task SetControlAsync_OnlyAText_KeepsTheActionAndItsSettings()
     {
         // Arrange
-        await using var editor = await OpenEditor();
+        await using var editor = await TestEditor.OpenAsync();
         var main = editor.Main;
         await main.SetControlAsync(editor.Shown, FirstKey, CounterChange);
 
@@ -118,7 +83,7 @@ public sealed class ApiEditorTests
     public async Task SetControlAsync_UnknownSetting_IsRefusedWithTheRealOnes()
     {
         // Arrange
-        await using var editor = await OpenEditor();
+        await using var editor = await TestEditor.OpenAsync();
 
         // Act
         var refusal = Refusal(() => editor.Main.SetControlAsync(editor.Shown, FirstKey, CounterChange with { Settings = new Dictionary<string, string> { ["nope"] = "1" } }));
@@ -134,7 +99,7 @@ public sealed class ApiEditorTests
         // Arrange
         const string Headers = "headers";
         const string Secret = "Authorization: Bearer abc";
-        await using var editor = await OpenEditor();
+        await using var editor = await TestEditor.OpenAsync();
         var main = editor.Main;
         var set = await main.SetControlAsync(editor.Shown, FirstKey, new ApiControlChange { Action = WebRequest, Settings = new Dictionary<string, string> { [Headers] = Secret } });
 
@@ -150,7 +115,7 @@ public sealed class ApiEditorTests
     public async Task SetControlAsync_FolderKey_IsRefused()
     {
         // Arrange
-        await using var editor = await OpenEditor();
+        await using var editor = await TestEditor.OpenAsync();
         var main = editor.Main;
         var folder = main.ActionGroups.SelectMany(static group => group.Actions).First(static action => action.Id == "builtin.folder").Action;
         main.AssignActionToControl(main.ControlItems.First(static item => item.Id == FirstKey).Control, folder);
@@ -168,7 +133,7 @@ public sealed class ApiEditorTests
     public async Task SetControlAsync_Workflow_IsLaidOutAndNotesALinkThatCannotBe()
     {
         // Arrange
-        await using var editor = await OpenEditor();
+        await using var editor = await TestEditor.OpenAsync();
         var workflow = new ApiWorkflow(
             [
                 new ApiWorkflowNode("n1", WorkflowNodeKinds.Trigger, new Dictionary<string, string> { [WorkflowKeys.On] = WorkflowTriggers.Webhook, [WorkflowKeys.Hook] = "door" }),
@@ -192,7 +157,7 @@ public sealed class ApiEditorTests
     public async Task SetControlAsync_WorkflowWithoutATrigger_IsRefused()
     {
         // Arrange
-        await using var editor = await OpenEditor();
+        await using var editor = await TestEditor.OpenAsync();
         var workflow = new ApiWorkflow([new ApiWorkflowNode("n1", WorkflowNodeKinds.Action, Action: Counter)], []);
 
         // Act
@@ -206,17 +171,17 @@ public sealed class ApiEditorTests
     public async Task CreateProfileAsync_ForAnotherDevice_ReachesTheHostAndTakesKeys()
     {
         // Arrange
-        await using var editor = await OpenEditor();
+        await using var editor = await TestEditor.OpenAsync();
         var main = editor.Main;
 
         // Act
-        var profile = await main.CreateProfileAsync(OtherDevice, "Editing");
+        var profile = await main.CreateProfileAsync(TestEditor.OtherDevice, "Editing");
         await main.SetControlAsync(profile.Id, SecondKey, CounterChange);
         await editor.Host.WhenIdleAsync();
 
         // Assert
         var stored = editor.Host.Profiles.Single(layout => layout.Id == profile.Id);
-        Assert.That(stored.DeviceId, Is.EqualTo(OtherDevice));
+        Assert.That(stored.DeviceId, Is.EqualTo(TestEditor.OtherDevice));
         Assert.That(stored.Bindings.Single().ControlId, Is.EqualTo(SecondKey));
         Assert.That((await main.GetLayoutAsync(profile.Id)).Shown, Is.False);
     }
@@ -225,7 +190,7 @@ public sealed class ApiEditorTests
     public async Task AddPageAsync_ToTheEditedProfile_KeepsTheEditorWhereItIs()
     {
         // Arrange
-        await using var editor = await OpenEditor();
+        await using var editor = await TestEditor.OpenAsync();
         var shown = editor.Shown;
 
         // Act
@@ -242,7 +207,7 @@ public sealed class ApiEditorTests
     public async Task GetActionsAsync_Always_LeavesOutFoldersAndMultiActions()
     {
         // Arrange
-        await using var editor = await OpenEditor();
+        await using var editor = await TestEditor.OpenAsync();
 
         // Act
         var actions = await editor.Main.GetActionsAsync();
@@ -251,47 +216,17 @@ public sealed class ApiEditorTests
         Assert.That(actions.Select(static action => action.Id), Has.Some.EqualTo(Counter).And.None.EndsWith("builtin.folder").And.None.EndsWith("builtin.workflow"));
     }
 
-    private sealed class TwoDevices : IDevicePlugin, IDeviceOutput
+    [AvaloniaTest]
+    public async Task SetControl_TextGivenAsASetting_SaysWhereTheTextGoes()
     {
-        public string Id => "test.two";
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        var change = new ApiControlChange { Action = Counter, Settings = new Dictionary<string, string> { ["text"] = "Coffee" } };
 
-        public string Name => "Two devices";
+        // Act
+        var problem = Assert.ThrowsAsync<ApiException>(() => editor.Main.SetControlAsync(editor.Shown, FirstKey, change));
 
-        public IReadOnlyCollection<DeviceDefinition> Devices { get; } = [Keys(EditedDevice), Keys(OtherDevice)];
-
-        private static DeviceDefinition Keys(string id) => new(id, id,
-            [.. Enumerable.Range(0, 2).Select(static index => new PhysicalControl($"key.{index}", $"Key {index + 1}", ControlType.Key,
-                new Rect(index * 10, 0, 10, 10), InputCapabilities.Press | InputCapabilities.Release, OutputCapabilities.ColorImage | OutputCapabilities.Text, 8, 8))],
-            true);
-
-        public IDeviceOutput Output => this;
-
-        public event EventHandler? DevicesChanged
-        {
-            add { }
-            remove { }
-        }
-
-        public Task InitializeAsync(IDevicePluginContext context, CancellationToken cancellationToken) => Task.CompletedTask;
-
-        public bool TryPushImage(string deviceId, string controlId, ReadOnlySpan<byte> rgba, int width, int height, out string? error)
-        {
-            error = null;
-            return true;
-        }
-
-        public bool TrySetLight(string deviceId, string controlId, byte red, byte green, byte blue, out string? error)
-        {
-            error = null;
-            return true;
-        }
-
-        public void Clear(string deviceId)
-        {
-        }
-
-        public void Dispose()
-        {
-        }
+        // Assert
+        Assert.That(problem!.Message, Does.Contain("next to 'action'"));
     }
 }

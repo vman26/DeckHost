@@ -10,8 +10,10 @@ DeckHost has no account, no analytics and no telemetry. It only goes online for 
 | Icon search | `api.iconify.design` | When you search for icons |
 | Plugins | Wherever a plugin connects | Plugins run on their own; DeckHost doesn't see or limit their traffic |
 | Web Deck | Nothing outside your network; phones connect to DeckHost | When you turn sharing on |
+| Ask DeckHost, with an AI service | The service you choose: Anthropic, DeepSeek, Google, Mistral, OpenAI, OpenRouter, xAI or an address you fill in | When you connect it or ask something, with your own key; [what it sends](ask-deckhost.md#what-it-sees) |
+| Ask DeckHost, with a local model | The server address you fill in, normally this computer | When you connect it or ask something |
 | Local API | Nothing goes out; apps on this computer you add connect to DeckHost with a key. With webhooks from the network on, other devices in it can call your webhooks | When you turn it on |
 
-**AI assistants** that you connect through the [local API](api.md) see your profiles, action settings, variables and key pictures, and pass what they read on to their maker. Passwords and other secret settings are never given out. DeckHost itself doesn't contact any AI service.
+**AI assistants** that you connect through the [local API](api.md) see your profiles, action settings, variables and key pictures, and pass what they read on to their maker. Passwords and other secret settings are never given out. DeckHost itself contacts an AI service only when you connect one in [Ask DeckHost](ask-deckhost.md) and ask it something.
 
 **Crash reports** stay on your computer. DeckHost offers to report one after a crash, by opening a GitHub issue in your browser that you can read and change first. **Support bundles** are files you save and share yourself.

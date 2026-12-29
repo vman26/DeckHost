@@ -8,7 +8,7 @@ public sealed record Sample(double CpuPercent, double MemoryMb, int Threads, int
 /// <summary>
 /// Samples every DeckHost process started since <paramref name="since"/> (the app and its plugin
 /// hosts run the same program): CPU from the processor time used between samples, as % of one core,
-/// and the working set.
+/// and its memory (<see cref="ProcessMemory"/>).
 /// </summary>
 internal sealed class ProcessSampler(string processName, DateTime since)
 {
@@ -46,7 +46,7 @@ internal sealed class ProcessSampler(string processName, DateTime since)
                     var total = process.TotalProcessorTime;
                     cpu += (total - _cpu.GetValueOrDefault(process.Id, total)).TotalSeconds;
                     _cpu[process.Id] = total;
-                    memory += process.WorkingSet64 / 1024.0 / 1024.0;
+                    memory += ProcessMemory.BytesOf(process) / 1024.0 / 1024.0;
                     threads += process.Threads.Count;
                     count++;
                 }
