@@ -13,9 +13,9 @@ using ModelContextProtocol.Server;
 namespace DeckHost.App.Mcp;
 
 /// <summary>
-/// <c>DeckHost --mcp</c>: a Model Context Protocol server on standard input and output, which AI apps such as Claude
+/// <c>DeckHost --mcp &lt;app id&gt;</c>: a Model Context Protocol server on standard input and output, which AI apps such as Claude
 /// Desktop and Claude Code start themselves. It has no window and does nothing on its own: each tool is a call to the
-/// local API of the running DeckHost, so what the user allows there counts here too.
+/// local API of the running DeckHost, so what the user allows that app there counts here too.
 /// </summary>
 internal static class McpHost
 {
@@ -31,15 +31,15 @@ internal static class McpHost
         """;
 
     /// <summary>Serves until the AI app closes the connection.</summary>
-    public static async Task<int> RunAsync()
+    public static async Task<int> RunAsync(string? appId)
     {
         await using var transport = new StdioServerTransport("DeckHost", NullLoggerFactory.Instance);
-        return await RunAsync(transport, LocalApiSettings.DefaultPath, CancellationToken.None).ConfigureAwait(false);
+        return await RunAsync(transport, LocalApiSettings.DefaultPath, appId, CancellationToken.None).ConfigureAwait(false);
     }
 
-    internal static async Task<int> RunAsync(ITransport transport, string settingsPath, CancellationToken cancellation)
+    internal static async Task<int> RunAsync(ITransport transport, string settingsPath, string? appId, CancellationToken cancellation)
     {
-        using var client = new DeckHostApiClient(settingsPath);
+        using var client = new DeckHostApiClient(settingsPath, appId);
         var options = new McpServerOptions
         {
             ServerInfo = new Implementation { Name = "DeckHost", Version = AppInfo.Version },

@@ -2,24 +2,45 @@
 
 Other programs on your computer can use DeckHost: scripts, home automation, and AI assistants such as Claude. They can look at your layouts, press keys, switch profiles, set variables, start workflows and, if you allow it, change what keys do.
 
-It is **off** until you turn it on: ☰ → DeckHost settings → **Local API and AI** → **Let other apps on this computer control DeckHost**.
+## What you can do with it
 
-| Setting | What it allows |
+| Who | For example |
 |---|---|
-| **Let other apps on this computer control DeckHost** | Looking, pressing keys, switching profiles, variables and webhooks. Pressing a key runs its action for real. |
-| **Let them change keys and profiles** | Putting actions and workflows on keys, clearing keys, new profiles and pages. This includes actions that start programs, so turn it on only for apps you trust. |
-| **Take webhooks from other devices on my network** | Calling webhooks from a phone or a smart home hub. Everything else stays on this computer. |
+| **An AI assistant** | "What does every key on this page do?", "Make a Streaming page with start, stop, mute and a clock", "Build a workflow that mutes my microphone and pauses the music when I press Ctrl+Alt+M", "Clear the bottom row" |
+| **A script** | Show the status of your build on a key, switch profiles when a job starts, press a key every morning, save a picture of a key |
+| **A webhook** | The doorbell, Home Assistant or a shortcut on your phone starts a workflow |
 
-Treat the key like a password. **Make new keys** stops the old ones at once.
+This page was made through the AI tools: seven keys and a workflow that starts from the key, a hotkey or a webhook.
+
+![A deck with a clock, media keys, a microphone key, a Focus workflow, a counter and a build status](images/api-deck.png)
+
+![The Focus workflow in the editor: three When nodes lead to Microphone Mute, a wait and Play / Pause](images/api-workflow.png)
+
+## Give an app access
+
+It is **off** until you turn it on: ☰ → DeckHost settings → **Local API and AI** → **Let other apps on this computer control DeckHost**. After that, still no app has access until you add it:
+
+1. Type the app's name, choose what it may do, and click **Add and make a key**. The key shows in the app's row; **Copy key** copies it.
+2. Give the key to the app. For an AI app or a webhook, **Connect ▾** copies the text you need.
+
+![The list of apps with access, each with its key, what it may do and when it was last used](images/api-apps.png)
+
+| It may | What that allows |
+|---|---|
+| **Only call webhooks** | Starting workflows that wait for a [webhook](#webhooks). For other services and devices. |
+| **Use the deck** | Looking, pressing keys, switching profiles, variables and webhooks. Pressing a key runs its action for real. |
+| **Use it and change keys** | That, and putting actions and workflows on keys, clearing keys, new profiles and pages. This includes actions that start programs, so choose it only for apps you trust. |
+
+The list shows every app with access and when it last used it. You can change what an app may do at any time, give it a **New key**, or **Remove** it; both work at once and don't affect the others. DeckHost's log names the app for everything it changed or pressed. Treat a key like a password.
 
 ## AI control
 
 DeckHost has an MCP server (Model Context Protocol), which Claude Desktop, Claude Code, Cursor and other assistants can use.
 
-1. Turn on the local API, and **Let them change keys and profiles** if the assistant should set up your deck.
-2. For **Claude Code**: click **Copy command for Claude Code** and run it in a terminal.
-   For **Claude Desktop** and others: click **Copy MCP configuration** and paste it into the app's MCP configuration (in Claude Desktop: Settings → Developer → Edit Config), then restart the app. If the file already has `mcpServers`, add only the `deckhost` part to it.
-3. Ask for something: "Make a page with my most used OBS scenes", "Mute the microphone and pause the music when I press the last key", "What does key 3 do?"
+1. Add the assistant to the list, with **Use it and change keys** if it should set up your deck.
+2. For **Claude Code**: **Connect ▾** → **Copy the command for Claude Code**, and run it in a terminal.
+   For **Claude Desktop** and others: **Connect ▾** → **Copy the MCP configuration**, and paste it into the app's MCP configuration (in Claude Desktop: Settings → Developer → Edit Config), then restart the app. If the file already has `mcpServers`, add only the `deckhost` part to it.
+3. Ask for something.
 
 DeckHost has to be running. The assistant must say it wants to replace a key that already does something, and changes to the device you are editing can be undone with Ctrl+Z. Some limits: it can't fill in passwords for you unless you type them to it, set up Stream Deck plugin actions that have a settings page of their own (it can place them; you finish them in the editor), or change folders.
 
@@ -32,18 +53,18 @@ If the tools stop working after a DeckHost update, restart the AI app: the updat
 A workflow can start when another program opens an address.
 
 1. In the [workflow editor](workflows.md#workflows-that-start-by-themselves), set the When node to **A webhook is called** and give it a name, such as `doorbell`.
-2. In DeckHost settings → Local API and AI, click **Copy with key** and change `my-hook` in the address to that name.
+2. In DeckHost settings → Local API and AI, add the app that will call it with **Only call webhooks**, click **Connect ▾** → **Copy a webhook address with this key**, and change `my-hook` in the address to that name.
 3. Open the address from the other program, with POST or GET.
 
 ```sh
-curl -X POST "http://127.0.0.1:9124/api/v1/webhooks/doorbell?key=WEBHOOK_KEY" -d "Front door"
+curl -X POST "http://127.0.0.1:9124/api/v1/webhooks/doorbell?key=KEY" -d "Front door"
 ```
 
-The text sent along (the body, or `?text=` in the address) goes into the variable the When node names, up to 64 KB. The webhook key only calls webhooks, so it is safe to paste into other apps. On your network the address isn't encrypted: use it on a network you trust.
+The text sent along (the body, or `?text=` in the address) goes into the variable the When node names, up to 64 KB. To call webhooks from a phone or a smart home hub, turn on **Take webhooks from other devices on my network**. From there DeckHost only takes keys that may only call webhooks, and nothing but webhooks. On your network the address isn't encrypted: use it on a network you trust.
 
 ## Using the API from a script
 
-Send the key with every request, as `Authorization: Bearer <key>` or in the `X-DeckHost-Key` header. Bodies and answers are JSON; a refused request answers `{"error": "…"}` with what is wrong.
+Add the script to the list and send its key with every request, as `Authorization: Bearer <key>` or in the `X-DeckHost-Key` header. Bodies and answers are JSON; a refused request answers `{"error": "…"}` with what is wrong.
 
 ```sh
 KEY=…
@@ -53,7 +74,7 @@ curl -H "Authorization: Bearer $KEY" -d '{"layout":"Streaming"}' http://127.0.0.
 
 | Request | What it does |
 |---|---|
-| `GET /api/v1` | DeckHost's version, and whether changes are allowed |
+| `GET /api/v1` | DeckHost's version, and whether this app may change keys |
 | `GET /devices` | Devices with their controls, what each can do, and the layout shown |
 | `POST /devices/{device}/show` `{"layout"}` | Shows a layout, by id or a profile by name |
 | `POST /devices/{device}/controls/{control}/input` `{"input","times"}` | `press` (default), `hold`, `turn-left`, `turn-right`, `swipe-left`, `swipe-right` |
@@ -66,7 +87,7 @@ curl -H "Authorization: Bearer $KEY" -d '{"layout":"Streaming"}' http://127.0.0.
 | `PUT /variables/{name}` `{"value"}`, `DELETE /variables/{name}` | Sets or removes a variable of yours |
 | `POST /webhooks/{name}?key=` | Starts the workflows that wait for this webhook |
 
-These need **Let them change keys and profiles**:
+These need an app with **Use it and change keys**:
 
 | Request | What it does |
 |---|---|
@@ -74,6 +95,12 @@ These need **Let them change keys and profiles**:
 | `DELETE /layouts/{layout}/controls/{control}` | Clears a control |
 | `POST /layouts` `{"device","name"}` | Adds a profile |
 | `POST /layouts/{layout}/pages` `{"name"}` | Adds a page to a profile |
+
+Show the result of a build on a key that has the **Show Variable** action with the variable `build`:
+
+```sh
+curl -X PUT -H "Authorization: Bearer $KEY" -d '{"value":"Passed"}' http://127.0.0.1:9124/api/v1/variables/build
+```
 
 An action on a key:
 

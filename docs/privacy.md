@@ -10,7 +10,7 @@ DeckHost has no account, no analytics and no telemetry. It only goes online for 
 | Icon search | `api.iconify.design` | When you search for icons |
 | Plugins | Wherever a plugin connects | Plugins run on their own; DeckHost doesn't see or limit their traffic |
 | Web Deck | Nothing outside your network; phones connect to DeckHost | When you turn sharing on |
-| Local API | Nothing goes out; apps on this computer connect to DeckHost with your key. With webhooks from the network on, other devices in it can call your webhooks | When you turn it on |
+| Local API | Nothing goes out; apps on this computer you add connect to DeckHost with a key. With webhooks from the network on, other devices in it can call your webhooks | When you turn it on |
 
 **AI assistants** that you connect through the [local API](api.md) see your profiles, action settings, variables and key pictures, and pass what they read on to their maker. Passwords and other secret settings are never given out. DeckHost itself doesn't contact any AI service.
 

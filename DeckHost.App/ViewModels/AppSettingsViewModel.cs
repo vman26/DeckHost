@@ -238,6 +238,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     /// <summary>The page closed: the preview stops following variables.</summary>
     public void Detach()
     {
+        LocalApi?.Detach();
         _lockPreview?.Dispose();
         _lockPreview = null;
     }

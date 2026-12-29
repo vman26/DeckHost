@@ -13,9 +13,9 @@ namespace DeckHost.App.Mcp;
 
 /// <summary>
 /// Calls the local API of the running DeckHost for an AI tool. It reads <c>api.json</c> for every call, so it follows
-/// a new key or port, and says what to do when the API is off or DeckHost isn't running.
+/// a new port or a changed access, and says what to do when the API is off or DeckHost isn't running.
 /// </summary>
-internal sealed class DeckHostApiClient(string settingsPath) : IDisposable
+internal sealed class DeckHostApiClient(string settingsPath, string? appId) : IDisposable
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
 
@@ -31,8 +31,13 @@ internal sealed class DeckHostApiClient(string settingsPath) : IDisposable
             return Failed("DeckHost's local API is off. Ask the user to turn it on in DeckHost settings → Local API and AI.");
         }
 
+        if (settings.FindApp(appId) is not { } app)
+        {
+            return Failed("The user hasn't given this app access to DeckHost, or removed it. Ask them to add it in DeckHost settings → Local API and AI and to copy the new MCP configuration from there.");
+        }
+
         using var request = new HttpRequestMessage(method, $"http://127.0.0.1:{settings.Port}/api/v1/{path}");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.Key);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", app.Key);
         if (body is not null)
         {
             request.Content = new StringContent(JsonSerializer.Serialize(body, Json), Encoding.UTF8, "application/json");

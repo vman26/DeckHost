@@ -2521,7 +2521,7 @@ product and are kept as it grows.
 
 - **Web Deck:** a QR code page for phones, a connect page with a short pairing code and an optional PIN, rate limiting of
   wrong tries, and a new code that disconnects every phone.
-- **Local API** (`/api/v1` on this computer, off by default, with a key): look at devices and layouts, press controls,
+- **Local API** (`/api/v1` on this computer, off by default, with a list of apps that have access, each with its own key and rights): look at devices and layouts, press controls,
   switch profiles, set variables and, when allowed, change what controls do. Webhooks start workflows.
 - **AI control:** `DeckHost --mcp`, a Model Context Protocol server on top of the local API, so an assistant such as
   Claude can read and set up the deck.

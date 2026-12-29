@@ -33,10 +33,17 @@ public sealed class LocalApiTests : IAsyncDisposable
     private readonly DeviceHostService _host;
     private readonly FakeEditor _editor = new();
     private readonly HttpClient _http = new(new SocketsHttpHandler { UseProxy = false });
-    private LocalApiSettings _settings = new LocalApiSettings(Enabled: true).WithKeys();
+    private readonly ApiApp _user = ApiApp.Create("Script", ApiAccess.Use);
+    private readonly ApiApp _changer = ApiApp.Create("Claude", ApiAccess.Change);
+    private readonly ApiApp _hooks = ApiApp.Create("Doorbell", ApiAccess.Webhooks);
+    private LocalApiSettings _settings;
     private LocalApiServer? _server;
 
-    public LocalApiTests() => _host = new DeviceHostService([new FakeDevicePlugin()], [new TestApplicationPlugin("p", _action)], _store);
+    public LocalApiTests()
+    {
+        _host = new DeviceHostService([new FakeDevicePlugin()], [new TestApplicationPlugin("p", _action)], _store);
+        _settings = new LocalApiSettings(Enabled: true) { Apps = [_user, _changer, _hooks] };
+    }
 
     public async ValueTask DisposeAsync()
     {
@@ -90,7 +97,7 @@ public sealed class LocalApiTests : IAsyncDisposable
     private async Task<(HttpStatusCode Status, string Text)> Send(HttpMethod method, string path, string? body = null, string? key = null, string? host = null)
     {
         using var request = new HttpRequestMessage(method, $"http://127.0.0.1:{_server!.Port}/api/v1/{path}");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key ?? _settings.Key);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key ?? _user.Key);
         request.Headers.Host = host;
         if (body is not null)
         {
@@ -123,10 +130,10 @@ public sealed class LocalApiTests : IAsyncDisposable
         await Start();
 
         // Act
-        var (status, _) = await Send(HttpMethod.Get, "devices", key: _settings.WebhookKey);
+        var (status, _) = await Send(HttpMethod.Get, "devices", key: _hooks.Key);
 
         // Assert
-        Assert.That(status, Is.EqualTo(HttpStatusCode.Unauthorized));
+        Assert.That(status, Is.EqualTo(HttpStatusCode.Forbidden));
     }
 
     [Test]
@@ -143,21 +150,21 @@ public sealed class LocalApiTests : IAsyncDisposable
     }
 
     [Test]
-    public async Task Request_NoKeyMade_IsUnauthorized()
+    public async Task Request_AppRemoved_IsUnauthorized()
     {
         // Arrange
         await Start();
-        _settings = _settings with { Key = string.Empty };
+        _settings = _settings with { Apps = [_changer] };
 
         // Act
-        var (status, _) = await Send(HttpMethod.Get, "devices", key: string.Empty);
+        var (status, _) = await Send(HttpMethod.Get, "devices");
 
         // Assert
         Assert.That(status, Is.EqualTo(HttpStatusCode.Unauthorized));
     }
 
     private ApiRequest FromNetwork(params string[] path) =>
-        new("POST", ["api", "v1", .. path], new Dictionary<string, string> { ["key"] = _settings.WebhookKey }, new Dictionary<string, string> { ["Host"] = "192.168.1.2:9124" }, string.Empty, FromThisComputer: false);
+        new("POST", ["api", "v1", .. path], new Dictionary<string, string> { ["key"] = _hooks.Key }, new Dictionary<string, string> { ["Host"] = "192.168.1.2:9124" }, string.Empty, FromThisComputer: false);
 
     [TestCase(false, 403)]
     [TestCase(true, 404)]
@@ -180,10 +187,24 @@ public sealed class LocalApiTests : IAsyncDisposable
         // Arrange
         await Start();
         _settings = _settings with { WebhooksOnNetwork = true };
-        var request = FromNetwork("devices") with { Headers = new Dictionary<string, string> { ["Host"] = "127.0.0.1", ["Authorization"] = "Bearer " + _settings.Key } };
+        var request = FromNetwork("devices") with { Headers = new Dictionary<string, string> { ["Host"] = "127.0.0.1", ["Authorization"] = "Bearer " + _user.Key } };
 
         // Act
         var response = await Api.HandleAsync(request);
+
+        // Assert
+        Assert.That(response.Status, Is.EqualTo((int)HttpStatusCode.Forbidden));
+    }
+
+    [Test]
+    public async Task HandleAsync_WebhookFromTheNetworkWithAKeyThatOpensMore_IsForbidden()
+    {
+        // Arrange
+        await Start();
+        _settings = _settings with { WebhooksOnNetwork = true };
+
+        // Act
+        var response = await Api.HandleAsync(FromNetwork("webhooks", "door") with { Query = new Dictionary<string, string> { ["key"] = _changer.Key } });
 
         // Assert
         Assert.That(response.Status, Is.EqualTo((int)HttpStatusCode.Forbidden));
@@ -210,10 +231,9 @@ public sealed class LocalApiTests : IAsyncDisposable
     {
         // Arrange
         await Start();
-        _settings = _settings with { AllowChanges = true };
 
         // Act
-        var (status, _) = await Send(HttpMethod.Put, $"layouts/{LayoutId}/controls/{KeyId}", """{"action":"p:volume","settings":{"step":5,"mute":true}}""");
+        var (status, _) = await Send(HttpMethod.Put, $"layouts/{LayoutId}/controls/{KeyId}", """{"action":"p:volume","settings":{"step":5,"mute":true}}""", _changer.Key);
 
         // Assert
         Assert.That(status, Is.EqualTo(HttpStatusCode.OK));
@@ -288,7 +308,7 @@ public sealed class LocalApiTests : IAsyncDisposable
 
         // Act
         using var request = new HttpRequestMessage(HttpMethod.Get, $"http://localhost:{_server!.Port}/api/v1/devices/{Device}/controls/{KeyId}/picture");
-        request.Headers.Add("X-DeckHost-Key", _settings.Key);
+        request.Headers.Add("X-DeckHost-Key", _user.Key);
         using var response = await _http.SendAsync(request);
         using var picture = SkiaSharp.SKBitmap.Decode(await response.Content.ReadAsByteArrayAsync());
 
@@ -346,14 +366,15 @@ public sealed class LocalApiTests : IAsyncDisposable
     {
         // Arrange
         var path = Path.Combine(_folder, LocalApiSettings.FileName);
-        var settings = _settings with { AllowChanges = true };
 
         // Act
-        settings.Save(path);
-        settings.Save(path);
+        _settings.Save(path);
+        _settings.Save(path);
 
         // Assert
-        Assert.That(LocalApiSettings.Load(path), Is.EqualTo(settings));
+        var loaded = LocalApiSettings.Load(path);
+        Assert.That((loaded.Enabled, loaded.Port), Is.EqualTo((_settings.Enabled, _settings.Port)));
+        Assert.That(loaded.Apps, Is.EqualTo(_settings.Apps));
         if (!OperatingSystem.IsWindows())
         {
             Assert.That(File.GetUnixFileMode(path), Is.EqualTo(UnixFileMode.UserRead | UnixFileMode.UserWrite));
@@ -367,8 +388,8 @@ public sealed class LocalApiTests : IAsyncDisposable
         var settings = LocalApiSettings.Load(Path.Combine(_folder, LocalApiSettings.FileName));
 
         // Assert
-        Assert.That(settings, Is.EqualTo(new LocalApiSettings()));
         Assert.That(settings.Enabled, Is.False);
+        Assert.That(settings.Apps, Is.Empty);
     }
 
     [Test]
@@ -394,8 +415,85 @@ public sealed class LocalApiTests : IAsyncDisposable
         Assert.That(service.Problem, Is.Null);
     }
 
+    private LocalApiService Service() => new(_host, _editor, Path.Combine(_folder, LocalApiSettings.FileName), Version);
+
+    private static async Task<ApiAppViewModel> Add(LocalApiSettingsViewModel card, string name, string access)
+    {
+        card.NewName = name;
+        card.NewAccess = LocalApiSettingsViewModel.TextOf(access);
+        await card.AddCommand.ExecuteAsync(null);
+        return card.Apps.Single(app => app.Name == name);
+    }
+
     [Test]
-    public async Task SettingsCard_NeverTurnedOnThenTurnedOn_ShowsTheWebhookWithoutItsKey()
+    public async Task SettingsCard_AppAdded_ShowsItsKeyAndCanCopyIt()
+    {
+        // Arrange
+        await using var service = Service();
+        var card = new LocalApiSettingsViewModel(service);
+        var copied = string.Empty;
+        card.CopyRequested += text => copied = text;
+
+        // Act
+        var row = await Add(card, "Claude", ApiAccess.Change);
+        row.CopyKeyCommand.Execute(null);
+
+        // Assert
+        var saved = LocalApiSettings.Load(Path.Combine(_folder, LocalApiSettings.FileName)).Apps.Single();
+        Assert.That(saved.Access, Is.EqualTo(ApiAccess.Change));
+        Assert.That(row.ShownKey, Is.EqualTo(saved.Key));
+        Assert.That(copied, Is.EqualTo(saved.Key));
+    }
+
+    [Test]
+    public async Task SettingsCard_KeyHidden_DoesNotShowTheKey()
+    {
+        // Arrange
+        await using var service = Service();
+        var row = await Add(new LocalApiSettingsViewModel(service), "Claude", ApiAccess.Use);
+
+        // Act
+        row.ToggleKeyCommand.Execute(null);
+
+        // Assert
+        Assert.That(row.ShownKey, Does.Not.Contain(service.Settings.Apps.Single().Key));
+    }
+
+    [Test]
+    public async Task SettingsCard_NameAlreadyInTheList_AddsNothing()
+    {
+        // Arrange
+        await using var service = Service();
+        var card = new LocalApiSettingsViewModel(service);
+        await Add(card, "Claude", ApiAccess.Use);
+
+        // Act
+        card.NewName = "claude";
+        await card.AddCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.That(service.Settings.Apps, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task SettingsCard_AppRemoved_KeepsTheOthers()
+    {
+        // Arrange
+        await using var service = Service();
+        var card = new LocalApiSettingsViewModel(service);
+        var gone = await Add(card, "Claude", ApiAccess.Use);
+        await Add(card, "Doorbell", ApiAccess.Webhooks);
+
+        // Act
+        await gone.RemoveCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.That(service.Settings.Apps.Select(static app => app.Name), Is.EqualTo(new[] { "Doorbell" }));
+        Assert.That(card.Apps, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Service_AppUsedIt_RemembersWhenAfterARestart()
     {
         // Arrange
         int free;
@@ -404,17 +502,20 @@ public sealed class LocalApiTests : IAsyncDisposable
             free = probe.Port;
         }
 
-        await using var service = new LocalApiService(_host, _editor, Path.Combine(_folder, LocalApiSettings.FileName), Version);
-        var card = new LocalApiSettingsViewModel(service);
-        var before = card.WebhookShown;
+        await using (var service = Service())
+        {
+            await service.UpdateAsync(_settings with { Port = free });
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"http://127.0.0.1:{free}/api/v1");
+            request.Headers.Add("X-DeckHost-Key", _user.Key);
+            using var response = await _http.SendAsync(request);
+        }
 
         // Act
-        await card.ApplyAsync(service.Settings with { Enabled = true, Port = free }, null);
+        await using var restarted = Service();
 
         // Assert
-        Assert.That(before, Does.EndWith("key=…"));
-        Assert.That(card.WebhookAddress, Does.EndWith(service.Settings.WebhookKey));
-        Assert.That(card.WebhookShown, Does.Not.Contain(service.Settings.WebhookKey));
+        Assert.That(restarted.LastUsed(_user.Id), Is.EqualTo(DateTimeOffset.UtcNow).Within(TimeSpan.FromMinutes(1)));
+        Assert.That(restarted.LastUsed(_changer.Id), Is.Null);
     }
 
     [Test]
@@ -424,11 +525,11 @@ public sealed class LocalApiTests : IAsyncDisposable
         const string Program = @"C:\Users\me\AppData\Local\DeckHost\current\DeckHost.App.exe";
 
         // Act
-        var server = JsonDocument.Parse(LocalApiSettingsViewModel.McpConfig(Program)).RootElement.GetProperty("mcpServers").GetProperty("deckhost");
+        var server = JsonDocument.Parse(LocalApiSettingsViewModel.McpConfig(Program, _changer.Id)).RootElement.GetProperty("mcpServers").GetProperty("deckhost");
 
         // Assert
         Assert.That(server.GetProperty("command").GetString(), Is.EqualTo(Program));
-        Assert.That(server.GetProperty("args")[0].GetString(), Is.EqualTo(McpHost.Argument));
+        Assert.That(server.GetProperty("args").EnumerateArray().Select(static argument => argument.GetString()), Is.EqualTo(new[] { McpHost.Argument, _changer.Id }));
     }
 
     // ---------------------------------------------------------------- AI control
@@ -441,7 +542,7 @@ public sealed class LocalApiTests : IAsyncDisposable
         var toClient = new Pipe();
         using var stop = new CancellationTokenSource();
         await using var transport = new StreamServerTransport(toServer.Reader.AsStream(), toClient.Writer.AsStream(), "test");
-        var serving = McpHost.RunAsync(transport, path, stop.Token);
+        var serving = McpHost.RunAsync(transport, path, _changer.Id, stop.Token);
         await using (var client = await McpClient.CreateAsync(new StreamClientTransport(toServer.Writer.AsStream(), toClient.Reader.AsStream())))
         {
             await use(client);
@@ -503,7 +604,6 @@ public sealed class LocalApiTests : IAsyncDisposable
     {
         // Arrange
         await Start();
-        _settings = _settings with { AllowChanges = true };
         var workflow = JsonSerializer.SerializeToElement(new
         {
             nodes = new object[] { new { id = "n1", kind = "trigger", settings = new { on = "timer", every = 60 } }, new { id = "n2", kind = "action", action = "p:volume" } },
@@ -535,6 +635,22 @@ public sealed class LocalApiTests : IAsyncDisposable
         // Assert
         Assert.That(result!.IsError, Is.True);
         Assert.That(TextOf(result), Does.Contain("Local API and AI"));
+    }
+
+    [Test]
+    public async Task Mcp_AppRemoved_SaysToAskForAccess()
+    {
+        // Arrange
+        await Start();
+        _settings = _settings with { Apps = [_user] };
+        CallToolResult? result = null;
+
+        // Act
+        await WithMcp(async client => result = await client.CallToolAsync("list_devices"));
+
+        // Assert
+        Assert.That(result!.IsError, Is.True);
+        Assert.That(TextOf(result), Does.Contain("access"));
     }
 
     [Test]

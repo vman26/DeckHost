@@ -1,6 +1,4 @@
 using System.Net;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DeckHost.Contracts;
@@ -17,7 +15,7 @@ namespace DeckHost.Core.Api;
 /// <summary>
 /// The local API (<c>/api/v1/…</c>, JSON) for scripts, other apps and AI assistants: look at devices, layouts and
 /// actions, press controls, switch profiles, set variables, call webhooks and, when the user allows it, change what
-/// controls do. Every request needs a key (<see cref="LocalApiSettings"/>). Documented in docs/api.md.
+/// controls do. Every request needs the key of an app in <see cref="LocalApiSettings.Apps"/>. Documented in docs/api.md.
 /// </summary>
 public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<LocalApiSettings> settings, string version)
 {
@@ -26,6 +24,9 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
 
     /// <summary>The most turns or presses one request makes.</summary>
     public const int MaxTimes = 50;
+
+    /// <summary>An app (its id) made a request with a key that is good.</summary>
+    public event Action<string>? Used;
 
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -74,15 +75,26 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
             throw new ApiException(403, "The local API only answers this computer (127.0.0.1 or localhost).");
         }
 
-        if (!Same(GivenKey(request), now.Key))
+        if (now.FindByKey(GivenKey(request)) is not { } app)
         {
-            throw new ApiException(401, "Send the API key from DeckHost settings → Local API and AI as 'Authorization: Bearer <key>'.");
+            throw new ApiException(401, "Add this app in DeckHost settings → Local API and AI, and send its key as 'Authorization: Bearer <key>'.");
+        }
+
+        if (app.Access == ApiAccess.Webhooks)
+        {
+            throw new ApiException(403, $"'{app.Name}' may only call webhooks. The user can change that in DeckHost settings → Local API and AI.");
+        }
+
+        Used?.Invoke(app.Id);
+        if (request.Method != "GET")
+        {
+            host.AppendLog("Information", $"Local API: {app.Name}: {request.Method} /{string.Join('/', path)}");
         }
 
         switch (request.Method, path)
         {
             case ("GET", []):
-                return Ok(new { name = "DeckHost", version, changesAllowed = now.AllowChanges });
+                return Ok(new { name = "DeckHost", version, app = app.Name, changesAllowed = app.Access == ApiAccess.Change });
             case ("GET", ["devices"]):
                 return Ok(await DevicesAsync().ConfigureAwait(false));
             case ("POST", ["devices", var device, "show"]):
@@ -96,17 +108,17 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
             case ("GET", ["layouts", var layout]):
                 return Ok(await editor.GetLayoutAsync(layout).ConfigureAwait(false));
             case ("PUT", ["layouts", var layout, "controls", var control]):
-                MustAllowChanges(now);
+                MustAllowChanges(app);
                 return Ok(await editor.SetControlAsync(layout, control, Body<ApiControlChange>(request)).ConfigureAwait(false));
             case ("DELETE", ["layouts", var layout, "controls", var control]):
-                MustAllowChanges(now);
+                MustAllowChanges(app);
                 return Ok(await editor.ClearControlAsync(layout, control).ConfigureAwait(false));
             case ("POST", ["layouts"]):
-                MustAllowChanges(now);
+                MustAllowChanges(app);
                 var profile = Body<ApiNewProfile>(request);
                 return Ok(await editor.CreateProfileAsync(Device(profile.Device).Id, Needed(profile.Name, "name")).ConfigureAwait(false));
             case ("POST", ["layouts", var layout, "pages"]):
-                MustAllowChanges(now);
+                MustAllowChanges(app);
                 return Ok(await editor.AddPageAsync(layout, request.Body.Length == 0 ? null : Body<ApiNewPage>(request).Name).ConfigureAwait(false));
             case ("GET", ["actions"]):
                 return Ok(await ActionsAsync(request.Query.GetValueOrDefault("search")).ConfigureAwait(false));
@@ -141,9 +153,6 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
         return request.Headers.GetValueOrDefault("X-DeckHost-Key") ?? (inAddress ? request.Query.GetValueOrDefault("key") : null) ?? string.Empty;
     }
 
-    private static bool Same(string given, string expected) =>
-        expected.Length > 0 && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(given), Encoding.UTF8.GetBytes(expected));
-
     internal static bool IsLocalName(string? hostHeader)
     {
         if (string.IsNullOrEmpty(hostHeader) || !Uri.TryCreate("http://" + hostHeader, UriKind.Absolute, out var uri))
@@ -154,11 +163,11 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
         return uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || (IPAddress.TryParse(uri.Host.Trim('[', ']'), out var address) && IPAddress.IsLoopback(address));
     }
 
-    private static void MustAllowChanges(LocalApiSettings now)
+    private static void MustAllowChanges(ApiApp app)
     {
-        if (!now.AllowChanges)
+        if (app.Access != ApiAccess.Change)
         {
-            throw new ApiException(403, "Changing keys is off. The user can turn on DeckHost settings → Local API and AI → Let them change keys and profiles.");
+            throw new ApiException(403, $"'{app.Name}' may not change keys. The user can allow it in DeckHost settings → Local API and AI, in the list of apps.");
         }
     }
 
@@ -172,10 +181,18 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
         }
 
         var key = GivenKey(request, inAddress: true);
-        if (!Same(key, now.WebhookKey) && !(request.FromThisComputer && Same(key, now.Key)))
+        if (now.FindByKey(key) is not { } app)
         {
-            throw new ApiException(401, "Add ?key= with the webhook key from DeckHost settings → Local API and AI.");
+            throw new ApiException(401, "Add ?key= with the key of an app in DeckHost settings → Local API and AI.");
         }
+
+        // A key that opens more must not travel over the network.
+        if (!request.FromThisComputer && app.Access != ApiAccess.Webhooks)
+        {
+            throw new ApiException(403, $"From another device, use the key of an app that may only call webhooks; '{app.Name}' may do more.");
+        }
+
+        Used?.Invoke(app.Id);
 
         if (request.Method is not ("POST" or "GET"))
         {
