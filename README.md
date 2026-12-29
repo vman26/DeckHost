@@ -198,7 +198,7 @@ The window is laid out like the Stream Deck app:
 **Sharing and backups** (Profiles page):
 
 - **Export…** writes the profile with its pages, folders and images to a `.deckhostprofile` file; **Import…** adds one as a new profile (it never replaces one you have).
-- **Import…** also takes an Elgato **`.streamDeckProfile`**. Keys and dials keep their place (as far as the device has room), their title and image; pages and folders come along. Elgato's own actions become DeckHost's (hotkey, website, open, text, multimedia, pages, folders, Multi Action, Multi Action Switch), installed Stream Deck plugins keep their actions (set their options again), and anything DeckHost doesn't have keeps its look, listed after the import. Hotkeys come in as Hotkey actions without their keys.
+- **Import…** also takes an Elgato **`.streamDeckProfile`**. Keys and dials keep their place (as far as the device has room), their title and image; pages and folders come along. Elgato's own actions become DeckHost's (hotkey, website, open, text, multimedia, pages, folders, Multi Action, Multi Action Switch), with their settings such as key combinations and Multi Action waits. Plugins' keys keep their settings too, also when you install the plugin later (sign in to its account again: that isn't in the file). Anything DeckHost doesn't have keeps its look. A preview shows every page and what isn't ready before anything is added.
 - **Backups:** all profiles are backed up once a day (14 days kept) in `backups/` next to `profiles.json`; **Back up now** and **Restore** are on the Profiles page.
 
 **Key logic**, also like the Stream Deck app:
@@ -209,7 +209,7 @@ The window is laid out like the Stream Deck app:
 
 **Testing in the editor:** double-click a control to press it (it runs the real action, as the device would), and scroll over a knob to turn it. Double-clicking the left or right half of the swipe bar swipes it.
 
-Actions with settings (the app to launch, a hotkey, a scene name, ...) are set up in the editor. A **Multi Action** shows its steps there: drop actions from the list onto the steps to add them exactly where you drop them, drag **⠿** to change the order, or use **Or choose an action** / **Add step**. Dropping an action onto the control itself adds it as the last step. For a Hotkey, click **Record** and press the combination.
+Actions with settings (the app to launch, a hotkey, a scene name, ...) are set up in the editor. A **Multi Action** shows its steps there: drop actions from the list onto the steps to add them exactly where you drop them, drag **⠿** to change the order, or use **Or choose an action** / **Add step**. A Stream Deck plugin's step has **Plugin settings…**, which opens the plugin's own page for that step. Dropping an action onto the control itself adds it as the last step. For a Hotkey, click **Record** and press the combination.
 
 Drag a mapped control onto another control to move it (the two swap if the target is taken), hold **Ctrl** to copy it, or drop it on an empty area to remove it.
 

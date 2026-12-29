@@ -15,6 +15,13 @@ public interface IPluginStateTransfer
     /// a folder, or a paste elsewhere), so the action there starts with the same settings.
     /// </summary>
     void TransferControlSettings(ControlSlot source, ControlSlot target, bool copy);
+
+    /// <summary>
+    /// Gives a plugin's action on a control its settings (an imported Stream Deck profile brings them along), also for a
+    /// plugin that isn't installed yet: it finds them once it is.
+    /// </summary>
+    /// <param name="step">The step's name when the action is a Multi Action step (<see cref="StepInstance"/>).</param>
+    void SetControlSettings(ControlSlot control, string actionUuid, System.Text.Json.Nodes.JsonObject settings, string? step = null);
 }
 
 /// <summary>A control on one layout (profile, page or folder) of a device.</summary>

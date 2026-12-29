@@ -200,7 +200,7 @@ internal sealed class HotkeyAction() : DeckActionBase(
     [
         new(PresetKey, "Shortcut", ActionSettingKind.Choice, Custom, "A common shortcut, with the right keys on every system (Ctrl on Windows and Linux, Cmd on macOS).",
             [new(Custom, "My own keys"), .. HotkeyPresets.All.Select(static preset => new ActionSettingOption(preset.Id, preset.Label))]),
-        new(KeysKey, "Keys", ActionSettingKind.Hotkey, Placeholder: "Ctrl+Shift+M", Description: "Click Record and press the combination, or type it: Ctrl, Alt, Shift, Win plus one key (A-Z, 0-9, F1-F24, Enter, Tab, Esc, Space, arrows, Home, End, PageUp, PageDown, Delete, PrintScreen, media keys).")
+        new(KeysKey, "Keys", ActionSettingKind.Hotkey, Placeholder: "Ctrl+Shift+M", Description: "Click Record and press the combination, or type it: Ctrl, Alt, Shift, Win plus one key (A-Z, 0-9, F1-F24, Enter, Tab, Esc, Space, arrows, Home, End, PageUp, PageDown, Delete, PrintScreen, Plus, Minus, Comma, Period, Semicolon, Slash, Backquote, Quote, Backslash, LeftBracket, RightBracket, media keys).")
         {
             ShowWhen = new(PresetKey, Custom),
         },

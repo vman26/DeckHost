@@ -407,7 +407,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     internal void Appear(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext context)
     {
-        var state = GetOrCreateInstance(manifest, action, context.DeviceId, context.ProfileId, context.ControlId, context.Host);
+        var state = GetOrCreateInstance(manifest, action, context);
         state.Visible = true;
         state.Hidden = false;
         if (_plugins.TryGetValue(manifest.Uuid, out var running))
@@ -479,7 +479,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             return;
         }
 
-        var states = places.Select(place => GetOrCreateInstance(manifest, action, place.DeviceId, place.ProfileId, place.ControlId, place.Host)).ToList();
+        var states = places.Select(place => GetOrCreateInstance(manifest, action, place)).ToList();
         var contexts = states.Select(static state => state.Context).ToHashSet(StringComparer.Ordinal);
         DropHidden(running, state => state.ActionUuid == action.Uuid && !contexts.Contains(state.Context));
         lock (running.TurnLock)
@@ -551,7 +551,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     /// <summary>The layout went out of view: the plugin hears about it (willDisappear) only when the user stays away.</summary>
     internal void Hide(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext context)
     {
-        if (!_instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, context.ControlId, action.Uuid), out var state)
+        if (!_instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, Plugins.StepInstance.Slot(context.ControlId, context.Settings), action.Uuid), out var state)
             || !_plugins.TryGetValue(manifest.Uuid, out var running)
             || running.Connection is not { } connection)
         {
@@ -641,7 +641,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     internal void Disappear(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext context)
     {
-        if (_instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, context.ControlId, action.Uuid), out var state))
+        if (_instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, Plugins.StepInstance.Slot(context.ControlId, context.Settings), action.Uuid), out var state))
         {
             if (_plugins.TryGetValue(manifest.Uuid, out var running))
             {
@@ -903,7 +903,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     internal void Execute(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext context)
     {
-        var state = GetOrCreateInstance(manifest, action, context.DeviceId, context.ProfileId, context.ControlId, context.Host);
+        var state = GetOrCreateInstance(manifest, action, context);
         var encoder = IsDial(state.Controller);
         // Inputs wait behind the willAppears still being handed over (SendInTurn): plugins such as
         // Audio Mixer reset what a press selected whenever another key appears, so a tap while a
@@ -933,7 +933,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     internal void Render(StreamDeckManifest manifest, StreamDeckActionManifest action, IRenderContext context)
     {
-        _instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, context.ControlId, action.Uuid), out var state);
+        _instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, Plugins.StepInstance.Slot(context.ControlId, context.Settings), action.Uuid), out var state);
         // Until the plugin sends something new: what the key showed before DeckHost restarted.
         var last = state?.Last;
         var stateIndex = Math.Clamp(last?.State ?? state?.State ?? 0, 0, Math.Max(0, action.States.Count - 1));
@@ -1002,7 +1002,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             return null;
         }
 
-        var state = GetOrCreateInstance(manifest, action, context.DeviceId, context.ProfileId, context.ControlId, context.Host);
+        var state = GetOrCreateInstance(manifest, action, context);
         return new Uri($"http://127.0.0.1:{Port}/pi/{Uri.EscapeDataString(state.Context)}");
     }
 
@@ -1044,9 +1044,10 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             foreach (var (context, settings) in _instanceSettings.ToList())
             {
                 var parts = context.Split(ContextSeparator);
-                if (parts.Length == 4 && parts[0] == source.DeviceId && parts[1] == source.ProfileId && parts[2] == source.ControlId)
+                if (parts.Length == 4 && parts[0] == source.DeviceId && parts[1] == source.ProfileId &&
+                    Plugins.StepInstance.Move(parts[2], source.ControlId, target.ControlId) is { } slot)
                 {
-                    _instanceSettings[string.Join(ContextSeparator, target.DeviceId, target.ProfileId, target.ControlId, parts[3])] = settings?.DeepClone();
+                    _instanceSettings[string.Join(ContextSeparator, target.DeviceId, target.ProfileId, slot, parts[3])] = settings?.DeepClone();
                     if (!copy)
                     {
                         _instanceSettings.Remove(context);
@@ -1070,6 +1071,10 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         DropHidden(source);
         DropHidden(target);
     }
+
+    /// <summary>Sets the plugin settings of an action on a control before it appears (a profile import).</summary>
+    public void SetControlSettings(Plugins.ControlSlot control, string actionUuid, JsonObject settings, string? step = null) =>
+        SaveInstanceSettings(ContextId(control.DeviceId, control.ProfileId, Plugins.StepInstance.Slot(control.ControlId, step), actionUuid), settings);
 
     /// <summary>The plugin's default image (PNG/JPG/GIF, or SVG rendered to PNG), cached.</summary>
     /// <summary>Pictures at least this many times wider than high are drawn in a knob's strip (see <see cref="IsWidePicture"/>).</summary>
@@ -1382,15 +1387,16 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     // ---------------------------------------------------------------- helpers
 
-    private InstanceState GetOrCreateInstance(StreamDeckManifest manifest, StreamDeckActionManifest action, string deviceId, string profileId, string controlId, IActionHost host)
+    private InstanceState GetOrCreateInstance(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext place)
     {
-        var context = ContextId(deviceId, profileId, controlId, action.Uuid);
+        var (deviceId, profileId, controlId) = (place.DeviceId, place.ProfileId, place.ControlId);
+        var context = ContextId(deviceId, profileId, Plugins.StepInstance.Slot(controlId, place.Settings), action.Uuid);
         var state = _instances.GetOrAdd(context, _ =>
         {
             var (row, column, controller) = Coordinates(controlId, action);
             return new InstanceState(context, manifest.Uuid, action.Uuid, deviceId, profileId, controlId, controller, row, column) { Last = _pictures.Load(context) };
         });
-        state.Host = host;
+        state.Host = place.Host;
         return state;
     }
 
