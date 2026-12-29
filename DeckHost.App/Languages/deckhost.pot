@@ -93,7 +93,7 @@ msgid "+ Solid"
 msgstr ""
 
 #: DeckHost.App/ViewModels/ControlItemViewModel.cs
-msgid ", Delete to remove its action, arrow keys to go to the next control, the menu key for more."
+msgid ", Delete to remove its action, arrow keys to go to the next control, with Shift to select more, Control+Space to add it to the selection, the menu key for more."
 msgstr ""
 
 #. {0} = WorkflowEngine.FormatDuration(ms)
@@ -149,10 +149,6 @@ msgstr ""
 
 #: built-in actions
 msgid "--fast \"a file.txt\""
-msgstr ""
-
-#: DeckHost.App/ViewModels/MainViewModel.cs
-msgid ". Stream Deck plugin actions need their settings again."
 msgstr ""
 
 #: workflow nodes
@@ -275,6 +271,14 @@ msgstr ""
 msgid "A deck in a small window on your desktop, on top of other windows: click its keys like a Stream Deck"
 msgstr ""
 
+#: workflow nodes
+msgid "A device connects"
+msgstr ""
+
+#: workflow nodes
+msgid "A device disconnects"
+msgstr ""
+
 #: DeckHost.App/Platform/DeviceSetupHelp.cs
 msgid "A device is plugged in, but the device rule is missing: without it DeckHost can't open the device unless it runs as root."
 msgstr ""
@@ -293,6 +297,14 @@ msgstr ""
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "A gradient from a center point outwards"
+msgstr ""
+
+#: workflow nodes
+msgid "A hotkey is pressed"
+msgstr ""
+
+#: workflow nodes
+msgid "A hotkey is pressed on the keyboard"
 msgstr ""
 
 #: built-in actions
@@ -321,6 +333,15 @@ msgstr ""
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "A paid plugin: buy it on its page, then install the file you get with Install plugin…"
+msgstr ""
+
+#. {0} = errors[0]
+#: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
+msgid "A part of the plugin store couldn't be reached ({0})."
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "A plan works in the AI company's own app: ask there, and your deck changes here. This turns on DeckHost's local API and lets that app use your deck and change keys. You can take that back in DeckHost settings → Local API and AI."
 msgstr ""
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
@@ -364,11 +385,23 @@ msgid "A variable"
 msgstr ""
 
 #: workflow nodes
+msgid "A variable (shared by every workflow) that gets the text sent with the call, for the nodes after this one."
+msgstr ""
+
+#: workflow nodes
 msgid "A variable changes"
 msgstr ""
 
 #: DeckHost.Device.Web/plugin.json
 msgid "A virtual deck in a browser: a phone, a tablet or a window on this computer."
+msgstr ""
+
+#: workflow nodes
+msgid "A webhook is called"
+msgstr ""
+
+#: workflow nodes
+msgid "A webhook is called (another app or script)"
 msgstr ""
 
 #: DeckHost.Device.Simulator/plugin.json
@@ -397,6 +430,14 @@ msgstr ""
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "ACTIONS"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "AI service"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "API key"
 msgstr ""
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -464,6 +505,10 @@ msgstr ""
 
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Add an app"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Add and make a key"
 msgstr ""
 
 #: DeckHost.App/Views/DeviceManagerView.axaml
@@ -544,6 +589,7 @@ msgstr ""
 msgid "Added {0} to the workflow on {1}."
 msgstr ""
 
+#: DeckHost.App/Views/AppSettingsView.axaml
 #: built-in actions
 msgid "Address"
 msgstr ""
@@ -560,12 +606,25 @@ msgstr ""
 msgid "Adds ☰ → Device simulator: a window that acts like any device DeckHost supports, for trying devices and plugins without the hardware. Off, no simulator can connect."
 msgstr ""
 
+#: DeckHost.App/ViewModels/AppSettingsViewModel.cs
+msgid "After 1 hour"
+msgstr ""
+
+#: DeckHost.App/ViewModels/AppSettingsViewModel.cs
+msgid "After 1 minute"
+msgstr ""
+
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "After a crash, offer to report it"
 msgstr ""
 
 #: DeckHost.App/Views/SupportView.axaml
 msgid "After a crash, offer to report it when DeckHost starts"
+msgstr ""
+
+#. {0} = minutes
+#: DeckHost.App/ViewModels/AppSettingsViewModel.cs
+msgid "After {0} minutes"
 msgstr ""
 
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
@@ -618,6 +677,10 @@ msgstr ""
 
 #: workflow nodes
 msgid "An app comes to the front"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "An app that may change keys can put any action on a key, also one that starts a program. An assistant that sets up your deck needs that."
 msgstr ""
 
 #: workflow nodes
@@ -673,6 +736,10 @@ msgstr ""
 msgid "Applying…"
 msgstr ""
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Apps with access"
+msgstr ""
+
 #: built-in actions
 msgid "Arguments"
 msgstr ""
@@ -685,6 +752,22 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Arranged"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Ask"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Ask DeckHost"
+msgstr ""
+
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Ask DeckHost: say what you want on your deck"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Ask or tell DeckHost something"
 msgstr ""
 
 #: devices
@@ -729,6 +812,7 @@ msgid "Auto: {0}"
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 #: lists
 msgid "Automatic"
 msgstr ""
@@ -747,6 +831,10 @@ msgstr ""
 
 #: DeckHost.App/Views/ColorPickerPanel.axaml
 msgid "B"
+msgstr ""
+
+#: DeckHost.App/Views/MultiSelectionView.axaml
+msgid "BACKGROUND AND PICTURES"
 msgstr ""
 
 #: DeckHost.App/Views/ProfileManagerView.axaml
@@ -801,6 +889,7 @@ msgid "Backed up all profiles."
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Background"
 msgstr ""
 
@@ -825,6 +914,7 @@ msgid "Body"
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Bold"
 msgstr ""
 
@@ -847,6 +937,7 @@ msgid "Breathing"
 msgstr ""
 
 #: DeckHost.App/ViewModels/PluginViewModels.cs
+#: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Brightness"
 msgstr ""
 
@@ -959,18 +1050,20 @@ msgstr ""
 msgid "Can't swap: {0} doesn't fit where {1} was. Remove it first, or hold Ctrl to copy over it."
 msgstr ""
 
+#: DeckHost.App/Views/AssistantView.axaml
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 #: DeckHost.App/Views/DeviceManagerView.axaml
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 #: DeckHost.App/Views/IconPickerWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/StreamDeckImportPreviewView.axaml
 #: DeckHost.App/Views/UpdateView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Cancel"
 msgstr ""
 
-#. {0} = clip.Name
+#. {0} = name
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
 msgid "Cancelled cutting {0}."
 msgstr ""
@@ -1053,6 +1146,12 @@ msgstr ""
 msgid "Check now"
 msgstr ""
 
+#. {0} = string.Join(", ", toCheck.Take(6))
+#. {1} = (toCheck.Count > 6 ? ", …" : string.Empty)
+#: DeckHost.App/ViewModels/MainViewModel.cs
+msgid "Check: {0}{1}."
+msgstr ""
+
 #: workflow nodes
 msgid "Checked before every round; names ignore case. Stops after 10 000 rounds at most."
 msgstr ""
@@ -1077,6 +1176,10 @@ msgstr ""
 #: DeckHost.App/SystemPlugins/SystemActions.cs
 #: DeckHost.App/SystemPlugins/ToolActions.cs
 msgid "Choose a program in Customize."
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Choose a service"
 msgstr ""
 
 #: DeckHost.App/SystemPlugins/SoundActions.cs
@@ -1104,8 +1207,20 @@ msgstr ""
 msgid "Choose the Web Deck in the device picker at the top, open Device settings and turn on sharing with phones. Its QR code opens the deck on your phone."
 msgstr ""
 
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Choose which AI answers"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Choose your plan"
+msgstr ""
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Choose…"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Claude model"
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
@@ -1122,7 +1237,7 @@ msgid "Clear {0}"
 msgstr ""
 
 #: built-in actions
-msgid "Click Record and press the combination, or type it: Ctrl, Alt, Shift, Win plus one key (A-Z, 0-9, F1-F24, Enter, Tab, Esc, Space, arrows, Home, End, PageUp, PageDown, Delete, PrintScreen, media keys)."
+msgid "Click Record and press the combination, or type it: Ctrl, Alt, Shift, Win plus one key (A-Z, 0-9, F1-F24, Enter, Tab, Esc, Space, arrows, Home, End, PageUp, PageDown, Delete, PrintScreen, Plus, Minus, Comma, Period, Semicolon, Slash, Backquote, Quote, Backslash, LeftBracket, RightBracket, media keys)."
 msgstr ""
 
 #: DeckHost.App/Views/WelcomeView.axaml
@@ -1148,6 +1263,10 @@ msgstr ""
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 #: DeckHost.App/Views/WhatsNewView.axaml
 msgid "Close"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Close and show the actions again"
 msgstr ""
 
 #: built-in actions
@@ -1208,12 +1327,20 @@ msgstr ""
 msgid "Communication"
 msgstr ""
 
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Connect"
+msgstr ""
+
 #: DeckHost.App/Views/BackgroundPreviewView.axaml
 msgid "Connect a device (or start the simulator) to preview the background."
 msgstr ""
 
 #: DeckHost.Core/Firmware/FirmwareService.cs
 msgid "Connect the device first."
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Connect ▾"
 msgstr ""
 
 #: DeckHost.App/ViewModels/DeviceManagerViewModel.cs
@@ -1237,6 +1364,10 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/DeviceSettingsViewModel.cs
 msgid "Connected. Saving applies the settings right away."
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Connection"
 msgstr ""
 
 #: built-in actions
@@ -1285,7 +1416,7 @@ msgstr ""
 msgid "Copied {0} to {1}."
 msgstr ""
 
-#. {0} = binding.DisplayName
+#. {0} = ClipboardName
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
 msgid "Copied {0}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste."
 msgstr ""
@@ -1300,9 +1431,18 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/StarterLayouts.cs
 #: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 #: DeckHost.App/Views/WelcomeView.axaml
 #: built-in actions
 msgid "Copy"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Copy a webhook address with this key"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Copy address"
 msgstr ""
 
 #. {0} = license
@@ -1310,8 +1450,36 @@ msgstr ""
 msgid "Copy kept by the DeckHost plugin repository, under the {0} license."
 msgstr ""
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Copy key"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Copy the MCP configuration (Claude Desktop, Cursor, LM Studio, …)"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Copy the command for Claude Code"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Copy the command for Codex (ChatGPT)"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Copy the command for GitHub Copilot CLI"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Copy the command for Google Antigravity"
+msgstr ""
+
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Copy the commands"
+msgstr ""
+
+#: DeckHost.App/Views/MultiSelectionView.axaml
+msgid "Copy them, to paste them on another place, page or folder (Ctrl+C)"
 msgstr ""
 
 #: DeckHost.App/Views/ProfileManagerView.axaml
@@ -1323,6 +1491,7 @@ msgid "Copy, paste, undo and a screenshot, lock the computer, mute the microphon
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Corners"
 msgstr ""
 
@@ -1597,11 +1766,12 @@ msgid "Custom (compose your own)"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 #: built-in actions
 msgid "Cut"
 msgstr ""
 
-#. {0} = binding.DisplayName
+#. {0} = ClipboardName
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
 msgid "Cut {0}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste; Esc cancels."
 msgstr ""
@@ -1863,6 +2033,10 @@ msgstr ""
 msgid "Default background"
 msgstr ""
 
+#: DeckHost.App/Views/MultiSelectionView.axaml
+msgid "Default font (type to search)"
+msgstr ""
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Default font (type to search, or open the list)"
 msgstr ""
@@ -1889,6 +2063,10 @@ msgstr ""
 msgid "Deleted {0}."
 msgstr ""
 
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Deletes the keys and connections from this computer"
+msgstr ""
+
 #: DeckHost.App/App.axaml.cs
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Desktop deck"
@@ -1904,6 +2082,10 @@ msgstr ""
 
 #: DeckHost.App/Views/DesktopDeckWindow.cs
 msgid "Device"
+msgstr ""
+
+#: workflow nodes
+msgid "Device name contains"
 msgstr ""
 
 #: DeckHost.App/ViewModels/PluginDocsViewModel.cs
@@ -1945,6 +2127,18 @@ msgstr ""
 
 #: devices
 msgid "Dial"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Dim it"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Dimmed brightness"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Dimmed brightness, in percent"
 msgstr ""
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
@@ -2109,6 +2303,10 @@ msgstr ""
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 msgid "Downloading…"
+msgstr ""
+
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "Downloads and installs them one after the other. Plugins run with your user's rights, so only install ones you trust."
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
@@ -2435,6 +2633,10 @@ msgstr ""
 msgid "Find"
 msgstr ""
 
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Find models"
+msgstr ""
+
 #. {0} = run.NodesEntered
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 msgid "Finished after {0} step."
@@ -2514,6 +2716,14 @@ msgstr ""
 
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "For a knob that can be pushed: push it after clicking"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "For a phone or a smart home hub, with the key of an app that may only call webhooks. Everything else stays on this computer."
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "For scripts, webhooks that start a workflow, and AI assistants such as ChatGPT, Claude or Gemini. Only the apps you add below get in, each with its own key. Off by default."
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
@@ -2740,10 +2950,12 @@ msgid "Hold to open while dragging, in seconds"
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Horizontal"
 msgstr ""
 
 #: built-in actions
+#: workflow nodes
 msgid "Hotkey"
 msgstr ""
 
@@ -2825,6 +3037,10 @@ msgstr ""
 msgid "Image file"
 msgstr ""
 
+#: DeckHost.App/Views/StreamDeckImportPreviewView.axaml
+msgid "Import"
+msgstr ""
+
 #: DeckHost.App/Views/WelcomeView.axaml.cs
 msgid "Import a Stream Deck profile"
 msgstr ""
@@ -2859,6 +3075,20 @@ msgstr ""
 #: DeckHost.App/Views/ProfileManagerView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Import…"
+msgstr ""
+
+#: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
+msgid "In the store, but DeckHost is in safe mode and installs no plugins. Restart it normally first."
+msgstr ""
+
+#. {0} = MissingPluginsViewModel.ThisSystem
+#: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
+msgid "In the store, runs on {0}."
+msgstr ""
+
+#. {0} = MissingPluginsViewModel.ThisSystem
+#: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
+msgid "In the store, which doesn't say whether it runs on {0}."
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
@@ -3023,7 +3253,7 @@ msgid "Installed, but it can't run: {0}"
 msgstr ""
 
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
-msgid "Installed. Its actions are in the action list now; set the keys up again."
+msgid "Installed. Its keys work again by themselves; you may have to sign in to its account."
 msgstr ""
 
 #. {0} = Path.GetFileName(packagePath)
@@ -3047,6 +3277,10 @@ msgstr ""
 
 #: workflow nodes
 msgid "Is"
+msgstr ""
+
+#: DeckHost.App/Views/StreamDeckImportPreviewView.axaml
+msgid "It becomes a new profile. Your other profiles stay as they are."
 msgstr ""
 
 #. {0} = string.Join(", ", known.Take(known.Count - 1))
@@ -3089,11 +3323,20 @@ msgstr ""
 msgid "It isn't running."
 msgstr ""
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "It loses access at once. Remove it?"
+msgstr ""
+
+#: DeckHost.App/ViewModels/AppSettingsViewModel.cs
+msgid "It turns off before it would dim: choose a shorter time to dim it first."
+msgstr ""
+
 #: DeckHost.App/Platform/StartupGuard.cs
 msgid "It was started in safe mode."
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Italic"
 msgstr ""
 
@@ -3111,6 +3354,10 @@ msgstr ""
 
 #: built-in actions
 msgid "JSON"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Keep"
 msgstr ""
 
 #: DeckHost.App/Views/DeviceManagerView.axaml
@@ -3249,6 +3496,10 @@ msgid "Leave as it is"
 msgstr ""
 
 #: workflow nodes
+msgid "Leave empty to start for every device. A device that is already there counts when DeckHost starts."
+msgstr ""
+
+#: workflow nodes
 msgid "Leave empty to start on every change."
 msgstr ""
 
@@ -3282,6 +3533,10 @@ msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Let go of it after"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Let other apps on this computer control DeckHost"
 msgstr ""
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -3360,8 +3615,16 @@ msgstr ""
 msgid "Loading the plugin catalogs…"
 msgstr ""
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Local API and AI"
+msgstr ""
+
 #: built-in actions
 msgid "Lock Computer"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Lock background brightness, in percent"
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
@@ -3445,11 +3708,6 @@ msgstr ""
 msgid "Made for {0} controls: it may not react to every input here."
 msgstr ""
 
-#. {0} = PluginPlatforms.List(platforms)
-#: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
-msgid "Made for {0} only"
-msgstr ""
-
 #. {0} = Plugins.PluginPlatforms.List(known)
 #. {0} = string.Join(", ", platforms)
 #: DeckHost.Core/StreamDeck/StreamDeckManifest.cs
@@ -3461,6 +3719,11 @@ msgstr ""
 #. {2} = LearnedNote
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 msgid "Made for {0} only: it can't run on {1}.{2}"
+msgstr ""
+
+#. {0} = PluginPlatforms.List(_entry!.Platforms!)
+#: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
+msgid "Made for {0} only: it doesn't run on this computer."
 msgstr ""
 
 #. {0} = PluginPlatforms.List(Platforms!)
@@ -3476,6 +3739,10 @@ msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Make a button box, pedal, jog wheel or other USB device into a deck"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Make a key on its website"
 msgstr ""
 
 #: devices
@@ -3543,6 +3810,10 @@ msgstr ""
 msgid "MiraBox StreamDock"
 msgstr ""
 
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Model"
+msgstr ""
+
 #: DeckHost.App/SystemPlugins/SoundAppAction.cs
 msgid "More"
 msgstr ""
@@ -3562,6 +3833,10 @@ msgstr ""
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "Move down in the picture (drawn earlier)"
+msgstr ""
+
+#: DeckHost.App/Views/MultiSelectionView.axaml
+msgid "Move them: paste them on another place, page or folder (Ctrl+X)"
 msgstr ""
 
 #: DeckHost.App/Views/ProfileManagerView.axaml
@@ -3672,6 +3947,14 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Name of the app to add"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Name of the app, e.g. Cursor or Home Assistant"
+msgstr ""
+
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Name on the canvas"
 msgstr ""
@@ -3701,7 +3984,7 @@ msgstr ""
 msgid "Needs a control with a display."
 msgstr ""
 
-#. {0} = PluginName(binding)
+#. {0} = PluginName(action)
 #: DeckHost.App/ViewModels/UnavailableActionViewModel.cs
 msgid "Needs the {0} plugin"
 msgstr ""
@@ -3722,6 +4005,10 @@ msgstr ""
 msgid "New Profile"
 msgstr ""
 
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "New chat"
+msgstr ""
+
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "New device"
 msgstr ""
@@ -3729,6 +4016,10 @@ msgstr ""
 #. {0} = Version
 #: DeckHost.App/ViewModels/WhatsNewViewModel.cs
 msgid "New in DeckHost {0}"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "New key"
 msgstr ""
 
 #: devices
@@ -3786,9 +4077,14 @@ msgstr ""
 msgid "Next to the editor: the selected control's inputs and outputs, the runtime connection and the runtime log."
 msgstr ""
 
+#: DeckHost.App/Views/AssistantView.axaml
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 #: workflow nodes
 msgid "No"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "No API key, but a plan?"
 msgstr ""
 
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
@@ -3813,6 +4109,10 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "No active mappings"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "No app has access yet. Add one to get its key."
 msgstr ""
 
 #: DeckHost.App/Views/ColorField.axaml
@@ -3957,6 +4257,10 @@ msgstr ""
 msgid "Not checked yet."
 msgstr ""
 
+#: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
+msgid "Not checked: the store couldn't be read completely."
+msgstr ""
+
 #: DeckHost.App/ViewModels/DeviceManagerViewModel.cs
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Not connected"
@@ -3977,8 +4281,9 @@ msgid "Not everything was updated. {0}"
 msgstr ""
 
 #. {0} = Plugin.Name ?? Plugin.Id
+#. {1} = InstallTheFile
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
-msgid "Not in the store. Search the Elgato Marketplace for “{0}”, then install the file with Plugins → Install plugin…. If that file is locked to Elgato's app, use the author's own download."
+msgid "Not in the store. Look for “{0}” on the Elgato Marketplace. If you get a file there, {1}. If that file is locked to Elgato's app, use the author's own download."
 msgstr ""
 
 #: lists
@@ -3987,6 +4292,10 @@ msgstr ""
 
 #: DeckHost.App/Views/SupportView.axaml
 msgid "Not now"
+msgstr ""
+
+#: DeckHost.App/Views/StreamDeckImportPreviewView.axaml
+msgid "Not ready yet"
 msgstr ""
 
 #: DeckHost.App/ViewModels/FirmwareViewModel.cs
@@ -4344,6 +4653,21 @@ msgstr ""
 msgid "Pages"
 msgstr ""
 
+#: DeckHost.App/Views/StreamDeckImportPreviewView.axaml
+msgid "Pages and folders of the profile"
+msgstr ""
+
+#. {0} = price
+#. {1} = InstallTheFile
+#: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
+msgid "Paid ({0}): buy it from its maker, then {1}"
+msgstr ""
+
+#. {0} = InstallTheFile
+#: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
+msgid "Paid: buy it from its maker, then {0}"
+msgstr ""
+
 #: devices
 msgid "Pairing code"
 msgstr ""
@@ -4428,6 +4752,7 @@ msgid "Pick the device on the left, then click Add key and press a key on it. Ad
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Picture fit"
 msgstr ""
 
@@ -4487,12 +4812,12 @@ msgstr ""
 msgid "Plugin folder"
 msgstr ""
 
-#: DeckHost.App/Views/PluginManagerView.axaml.cs
-msgid "Plugin packages (DeckHost, Stream Deck)"
+#: DeckHost.App/Views/StreamDeckImportPreviewView.axaml
+msgid "Plugin keys keep their settings. Accounts and passwords aren't in the file, so sign in to those plugins again."
 msgstr ""
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Plugin settings"
+#: DeckHost.App/Views/PluginManagerView.axaml.cs
+msgid "Plugin packages (DeckHost, Stream Deck)"
 msgstr ""
 
 #: DeckHost.App/Views/PluginManagerView.axaml
@@ -4519,8 +4844,13 @@ msgstr ""
 msgid "Police"
 msgstr ""
 
+#: DeckHost.App/Views/AppSettingsView.axaml
 #: devices
 msgid "Port"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Port of the local API"
 msgstr ""
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
@@ -4662,6 +4992,10 @@ msgstr ""
 msgid "Put these on my {0}"
 msgstr ""
 
+#: workflow nodes
+msgid "Put what was sent in"
+msgstr ""
+
 #. {0} = editor.DisplayName
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Put {0} back as it was."
@@ -4675,6 +5009,10 @@ msgstr ""
 #. {0} = SummaryOf(node)
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Put {0} into a link"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Puts back what was there before this answer"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
@@ -4767,12 +5105,13 @@ msgstr ""
 msgid "Remind me next time DeckHost starts"
 msgstr ""
 
+#: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 #: DeckHost.App/Views/DeviceManagerView.axaml
 #: DeckHost.App/Views/IconPickerWindow.axaml
 #: DeckHost.App/Views/LightStyleEditor.axaml
-#: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
 #: DeckHost.App/Views/VariablesView.axaml
 #: DeckHost.App/Views/WorkflowCanvas.cs
@@ -4786,6 +5125,10 @@ msgstr ""
 
 #: DeckHost.App/Views/WorkflowCanvas.cs
 msgid "Remove breakpoint"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Remove connection"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
@@ -4813,8 +5156,8 @@ msgstr ""
 msgid "Remove the action from this control"
 msgstr ""
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Remove this action from the control"
+#: DeckHost.App/Views/MultiSelectionView.axaml
+msgid "Remove the actions from these controls (Delete)"
 msgstr ""
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -4894,6 +5237,10 @@ msgstr ""
 msgid "Removes it from the device list until it's plugged in again. Its profiles are kept for then."
 msgstr ""
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Remove…"
+msgstr ""
+
 #: DeckHost.Core/Plugins/PluginCatalog.cs
 msgid "Removing files…"
 msgstr ""
@@ -4953,6 +5300,10 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Required"
+msgstr ""
+
+#: DeckHost.App/Views/MultiSelectionView.axaml
+msgid "Reset the look"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
@@ -5266,6 +5617,14 @@ msgstr ""
 msgid "Saved. Applied when the device connects."
 msgstr ""
 
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Say what you want to change, or ask about your deck. For example:"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Say what you want, and your keys, pages and workflows are set up for you."
+msgstr ""
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Scan with your phone"
 msgstr ""
@@ -5423,6 +5782,10 @@ msgstr ""
 
 #: built-in actions
 msgid "Separated by spaces; put an argument with spaces in double quotes."
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Server address"
 msgstr ""
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -5774,6 +6137,7 @@ msgid "Still running: input ignored."
 msgstr ""
 
 #: DeckHost.App/ViewModels/SettingsEditorViewModels.cs
+#: DeckHost.App/Views/AssistantView.axaml
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
 #: built-in actions
@@ -5890,6 +6254,10 @@ msgstr ""
 
 #: workflow nodes
 msgid "Subtract"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Suggest one for me"
 msgstr ""
 
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
@@ -6017,6 +6385,7 @@ msgid "Systems not listed"
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "TEXT STYLE"
 msgstr ""
 
@@ -6026,6 +6395,10 @@ msgstr ""
 
 #: DeckHost.App/Views/WorkflowCanvas.cs
 msgid "Take off its links"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Take webhooks from other devices on my network"
 msgstr ""
 
 #: workflow nodes
@@ -6056,6 +6429,10 @@ msgstr ""
 
 #: DeckHost.Core/Workflows/WorkflowExpression.cs
 msgid "Text and numbers can't be combined that way (use number(…) or text(…))."
+msgstr ""
+
+#: DeckHost.App/Views/MultiSelectionView.axaml
+msgid "Text style, background and picture fit back to the actions' own, on all of them"
 msgstr ""
 
 #: built-in actions
@@ -6238,6 +6615,10 @@ msgstr ""
 msgid "The device stays as it is, and its keys keep working: anyone near it can use them while the PC is locked."
 msgstr ""
 
+#: DeckHost.App/ViewModels/AppSettingsViewModel.cs
+msgid "The device stays on. Choose a time to dim it or turn it off when nobody touches it."
+msgstr ""
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "The device works without the window. Open DeckHost from the tray icon."
 msgstr ""
@@ -6307,6 +6688,10 @@ msgid "The installation was cancelled."
 msgstr ""
 
 #: DeckHost.App/ViewModels/UnavailableActionViewModel.cs
+msgid "The installed version doesn't have this action (it may come from another version), so the step is skipped. Remove the step to edit the others."
+msgstr ""
+
+#: DeckHost.App/ViewModels/UnavailableActionViewModel.cs
 msgid "The installed version doesn't have this action (it may come from another version). Drop another action on the control to replace it, or remove it."
 msgstr ""
 
@@ -6321,6 +6706,10 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 msgid "The keys and lights go dark while the PC is locked, and the keys and knobs do nothing until you sign in again."
+msgstr ""
+
+#: workflow nodes
+msgid "The last part of its address: letters, digits, - and _. Turn on DeckHost settings → Local API and AI, where you also find the address and its key."
 msgstr ""
 
 #: DeckHost.Core/StreamDeck/StreamDeckManifest.cs
@@ -6341,6 +6730,10 @@ msgstr ""
 
 #: DeckHost.App/Views/WhatsNewView.axaml
 msgid "The notes for this version aren't in this build. All changes has them."
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "The old key stops working at once"
 msgstr ""
 
 #: DeckHost.Core/Icons/IconLibrary.cs
@@ -6367,6 +6760,11 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/UnavailableActionViewModel.cs
 msgid "The plugin isn't installed, so this control does nothing yet. Install it and every control with its actions works again by itself. Or drop another action on the control to replace this one, or remove it."
+msgstr ""
+
+#. {0} = ActionName
+#: DeckHost.App/ViewModels/UnavailableActionViewModel.cs
+msgid "The plugin isn't installed, so “{0}” is skipped; the other steps still run. Install the plugin and the step works by itself. Or remove the step to edit the others now."
 msgstr ""
 
 #: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
@@ -6443,6 +6841,18 @@ msgstr ""
 msgid "The runtime host has not started yet."
 msgstr ""
 
+#: DeckHost.App/ViewModels/AppSettingsViewModel.cs
+msgid "The screen and lights dim first; the keys keep working then. After that the device turns off."
+msgstr ""
+
+#: DeckHost.App/ViewModels/AppSettingsViewModel.cs
+msgid "The screen and lights dim. The keys keep working, and the first touch makes it bright again."
+msgstr ""
+
+#: DeckHost.App/ViewModels/AppSettingsViewModel.cs
+msgid "The screen and lights turn off."
+msgstr ""
+
 #: DeckHost.App/Views/ColorPickerPanel.axaml.cs
 msgid "The screen can't be read here."
 msgstr ""
@@ -6462,6 +6872,22 @@ msgstr ""
 
 #: DeckHost.App/Platform/AppVolume.cs
 msgid "The sound service doesn't answer."
+msgstr ""
+
+#. {0} = ActionName
+#: DeckHost.App/ViewModels/UnavailableActionViewModel.cs
+msgid "The step “{0}” is skipped; the other steps still run. Turn the plugin on, or remove the step to edit the others now."
+msgstr ""
+
+#. {0} = ActionName
+#. {1} = PluginName
+#: DeckHost.App/ViewModels/UnavailableActionViewModel.cs
+msgid "The step “{0}” needs the {1} plugin"
+msgstr ""
+
+#. {0} = InstallTheFile
+#: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
+msgid "The store lists it without a download. If you get the file from its maker, {0}"
 msgstr ""
 
 #: workflow nodes
@@ -6700,6 +7126,10 @@ msgstr ""
 msgid "Touch Strip Swipe"
 msgstr ""
 
+#: DeckHost.App/ViewModels/AppSettingsViewModel.cs
+msgid "Touch any key or knob to wake it: that first press does nothing else."
+msgstr ""
+
 #: built-in actions
 msgid "Track Swipe"
 msgstr ""
@@ -6751,6 +7181,10 @@ msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Turn into a workflow…"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Turn it off"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
@@ -6865,6 +7299,7 @@ msgid "Undid {0}."
 msgstr ""
 
 #: DeckHost.App/ViewModels/StarterLayouts.cs
+#: DeckHost.App/Views/AssistantView.axaml
 #: DeckHost.App/Views/WorkflowCanvas.cs
 #: built-in actions
 msgid "Undo"
@@ -7119,6 +7554,7 @@ msgid "Version {0} is available.{1}"
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Vertical"
 msgstr ""
 
@@ -7225,6 +7661,10 @@ msgstr ""
 msgid "Web Request"
 msgstr ""
 
+#: workflow nodes
+msgid "Webhook name"
+msgstr ""
+
 #: DeckHost.App/ViewModels/PluginDocsViewModel.cs
 msgid "Website"
 msgstr ""
@@ -7258,6 +7698,10 @@ msgid "What the LEDs show while idle, in every profile. A knob can have a light 
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
+msgid "What the app may do"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
 msgid "What the device does when the PC locks"
 msgstr ""
 
@@ -7285,6 +7729,14 @@ msgstr ""
 
 #: workflow nodes
 msgid "When"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "When an unused device dims"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "When an unused device turns off"
 msgstr ""
 
 #: inputs
@@ -7339,6 +7791,15 @@ msgstr ""
 msgid "When used"
 msgstr ""
 
+#. {0} = Or(settings.Get(WorkflowKeys.Hook), "…")
+#: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
+msgid "When webhook {0} is called"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "When you don't use the device"
+msgstr ""
+
 #. {0} = InSentence(T(WorkflowTriggers.Describe(on)))
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
 msgid "When {0}"
@@ -7360,12 +7821,31 @@ msgstr ""
 msgid "When {0} comes to the front"
 msgstr ""
 
+#. {0} = Or(settings.Get(WorkflowKeys.Device), T("a device"))
+#: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
+msgid "When {0} connects"
+msgstr ""
+
+#. {0} = Or(settings.Get(WorkflowKeys.Device), T("a device"))
+#: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
+msgid "When {0} disconnects"
+msgstr ""
+
+#. {0} = Or(settings.Get(WorkflowKeys.Hotkey), T("a hotkey"))
+#: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
+msgid "When {0} is pressed"
+msgstr ""
+
 #: workflow nodes
 msgid "Where DeckHost can see the app in front (Windows, macOS, Linux on X11)."
 msgstr ""
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "Where this color starts along the gradient (%)"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Which AI should answer?"
 msgstr ""
 
 #: built-in actions
@@ -7405,8 +7885,16 @@ msgstr ""
 msgid "Workflow · {0}"
 msgstr ""
 
+#: workflow nodes
+msgid "Works"
+msgstr ""
+
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Works here: made for this system, or its systems aren't listed. Made for: only the ones known to run here."
+msgstr ""
+
+#: workflow nodes
+msgid "Works in every app, and that app no longer gets the keys. Needs Ctrl, Alt or Win, or a function or media key. Windows, macOS and Linux on X11."
 msgstr ""
 
 #. {0} = PluginPlatforms.DisplayName(PluginPlatforms.Current)
@@ -7415,6 +7903,7 @@ msgid "Works on {0}"
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Wrap long lines"
 msgstr ""
 
@@ -7425,6 +7914,10 @@ msgstr ""
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 #: workflow nodes
 msgid "Yes"
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Yes, do it"
 msgstr ""
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -7473,8 +7966,16 @@ msgstr ""
 msgid "Your devices: what they are and can do, their firmware and their settings"
 msgstr ""
 
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Your plan"
+msgstr ""
+
 #: DeckHost.App/ViewModels/PluginUpdatesViewModel.cs
 msgid "Your plugins are up to date."
+msgstr ""
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Your question"
 msgstr ""
 
 #: DeckHost.App/Views/SupportView.axaml.cs
@@ -7482,7 +7983,16 @@ msgid "Zip file"
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "a color of your own"
+msgstr ""
+
+#: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
+msgid "a device"
+msgstr ""
+
+#: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
+msgid "a hotkey"
 msgstr ""
 
 #: workflow nodes
@@ -7498,7 +8008,12 @@ msgid "a shared workflow"
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "action default"
+msgstr ""
+
+#: workflow nodes
+msgid "always, whichever profile is shown"
 msgstr ""
 
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
@@ -7508,6 +8023,10 @@ msgstr ""
 #: DeckHost.App/Platform/DeviceSetupHelp.cs
 #: DeckHost.Core/Plugins/PluginPlatforms.cs
 msgid "and"
+msgstr ""
+
+#: workflow nodes
+msgid "any device"
 msgstr ""
 
 #: workflow nodes
@@ -7566,6 +8085,10 @@ msgstr ""
 msgid "copying {0} to {1}"
 msgstr ""
 
+#: workflow nodes
+msgid "e.g. Ctrl+Alt+M"
+msgstr ""
+
 #: built-in actions
 msgid "e.g. Spotify"
 msgstr ""
@@ -7580,6 +8103,10 @@ msgstr ""
 
 #: workflow nodes
 msgid "e.g. [mode]  or  [count] % 3"
+msgstr ""
+
+#: workflow nodes
+msgid "e.g. doorbell"
 msgstr ""
 
 #: built-in actions
@@ -7642,6 +8169,10 @@ msgstr ""
 
 #: built-in actions
 msgid "https://example.com/hook"
+msgstr ""
+
+#: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
+msgid "install it with Plugins → Install plugin…"
 msgstr ""
 
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
@@ -7721,6 +8252,10 @@ msgstr ""
 msgid "name"
 msgstr ""
 
+#: workflow nodes
+msgid "no variable"
+msgstr ""
+
 #: DeckHost.App/ViewModels/SupportViewModel.cs
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "not connected"
@@ -7759,7 +8294,12 @@ msgid "on"
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "one color (or the action's gradient)"
+msgstr ""
+
+#: workflow nodes
+msgid "only while this profile, page or folder is shown"
 msgstr ""
 
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
@@ -7840,6 +8380,7 @@ msgid "the MiraBox StreamDock app"
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "the action's colors"
 msgstr ""
 
@@ -7953,7 +8494,7 @@ msgstr ""
 msgid "{0} (offline)"
 msgstr ""
 
-#. {0} = T(missing.Action.ActionName)
+#. {0} = T(missing.ActionName)
 #: DeckHost.App/ViewModels/ControlItemViewModel.cs
 msgid "{0} (unavailable)"
 msgstr ""
