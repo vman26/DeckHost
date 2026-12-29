@@ -33,6 +33,22 @@ every second or so.
   ("access permissions") when it connects means a firewall blocked it. In Bitdefender: **Protection →
   Firewall → Settings → Rules**. Antivirus and web-protection exceptions don't change firewall rules.
 
+## A plugin is locked by the Elgato Marketplace
+
+Elgato encrypts some of the plugins on its Marketplace
+([copy protection, DRM](https://docs.elgato.com/streamdeck/sdk/introduction/distribution/)), so only
+Elgato's Stream Deck app can open them. DeckHost can't read such a file, says that the plugin is
+locked when you install it, and doesn't try to get around the protection. A version you
+installed before stays as it is.
+
+The protection is added by the Marketplace, so the same plugin from somewhere else often works:
+
+1. Look for the plugin in DeckHost's **Store** tab.
+2. Else look for the author's own download, on their website or GitHub (the plugin's Marketplace
+   page names the author). For a GitHub repository, use **Install from GitHub** in the store; install
+   any other file with **Install plugin…**.
+3. If there is none, ask the author for a version without Elgato's protection.
+
 ## The Discord plugin keeps asking for access
 
 The OpenAction **Discord** plugin (`me.amankhanna.oadiscord`) talks to the Discord app on your

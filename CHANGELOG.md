@@ -22,6 +22,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - After DeckHost starts, the keys of Stream Deck plugins show their last picture, dimmed with the loading dots, until the plugin
   sends a new one, instead of the action's standard icon.
 - Keys of DeckHost plugins such as OBS show the loading dots too when their first picture takes a moment, or while the plugin restarts.
+- Installing a Stream Deck plugin that the Elgato Marketplace locked with copy protection (DRM) now says so, and points you to the
+  author's own download, instead of only saying that its manifest can't be read.
 - Web Request shows "Running…" on its key while it waits for the answer.
 - Stream Deck plugins are told when the PC wakes up from sleep, so those that support it reconnect by themselves.
 
