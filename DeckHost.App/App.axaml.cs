@@ -251,11 +251,14 @@ public partial class App : Application
             var session = new Platform.SessionWatcher(message => logger.LogWarning("{Message}", message));
             session.LockedChanged += lockedDeck.SetLocked;
             session.Woke += services.GetRequiredService<StreamDeckRuntime>().NotifySystemWake;
+            session.Woke += deviceHostService.WakeDevices;
             session.Woke += deviceHostService.RedrawDevices;
+            deviceHostService.SetIdleBehavior(settings.IdleBehavior);
             mainViewModel.LockBackground = settings.LockBackground;
             AppSettingsViewModel.Changed += changed =>
             {
                 lockedDeck.SetSettings(changed);
+                deviceHostService.SetIdleBehavior(changed.IdleBehavior);
                 mainViewModel.LockBackground = changed.LockBackground;
             };
             session.Start();

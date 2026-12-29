@@ -438,6 +438,24 @@ public sealed class OpenActionDeviceTests : IDisposable
     }
 
     [Test]
+    public void TrySetBacklight_WithABrightnessSetting_SendsAShareOfIt()
+    {
+        // Arrange
+        const int Backlight = 20;
+        const int Expected = NewBrightness * Backlight / 100;
+        using var runtime = Runtime();
+        using var plugin = RegisteredXl(runtime);
+        plugin.ApplyDeviceSettings(DeviceId, ActionSettings.Empty.With(OpenActionDevicePlugin.BrightnessSetting, NewBrightness.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        _sent.Clear();
+
+        // Act
+        plugin.TrySetBacklight(DeviceId, Backlight, out _);
+
+        // Assert
+        Assert.That(_sent.Single().Message["brightness"]!.GetValue<int>(), Is.EqualTo(Expected));
+    }
+
+    [Test]
     public void GetDeviceSettings_AfterApplyingABrightness_ReturnsIt()
     {
         // Arrange

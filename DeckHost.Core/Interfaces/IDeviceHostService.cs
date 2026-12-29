@@ -49,6 +49,19 @@ public interface IDeviceHostService : IAsyncDisposable
     {
     }
 
+    /// <summary>
+    /// When a device nobody uses dims, and when it goes dark (black screen, lights and backlight off), until
+    /// it is used again. The press that wakes a dark device does nothing else; on a dimmed one it works as usual.
+    /// </summary>
+    void SetIdleBehavior(IdleBehavior behavior)
+    {
+    }
+
+    /// <summary>Wakes every device that is dimmed or sleeps (the computer woke up).</summary>
+    void WakeDevices()
+    {
+    }
+
     /// <summary>Per device: inputs, images and lights sent, failures and the last error since start.</summary>
     IReadOnlyList<DeviceStatistics> DeviceStatistics => [];
 

@@ -47,6 +47,6 @@ internal sealed class LockedDeck(Action<DeviceLockScreen?> show, AppSettingsData
     internal static DeviceLockScreen? ScreenFor(bool locked, AppSettingsData settings) => !locked || settings.WhenLocked == LockedDeckModes.KeepOn
         ? null
         : settings.WhenLocked == LockedDeckModes.Background
-            ? new DeviceLockScreen(settings.LockBackground ?? new ProfileBackground(), LightsOff: false)
+            ? new DeviceLockScreen(settings.LockBackground ?? new ProfileBackground(), LightsOff: false, Math.Clamp(settings.LockBacklight, AppSettingsData.MinimumBacklight, 100))
             : DeviceLockScreen.Off;
 }
