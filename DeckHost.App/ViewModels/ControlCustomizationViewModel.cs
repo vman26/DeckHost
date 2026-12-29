@@ -242,7 +242,7 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     public IReadOnlyList<string> VerticalOptions { get; } = [AutomaticAlignment, nameof(TextVerticalAlignment.Top), nameof(TextVerticalAlignment.Middle), nameof(TextVerticalAlignment.Bottom)];
 
     /// <summary>Installed font families (empty = the default font).</summary>
-    private static readonly Lazy<IReadOnlyList<string>> Fonts = new(LoadFontFamilies);
+    internal static readonly Lazy<IReadOnlyList<string>> Fonts = new(LoadFontFamilies);
 
     /// <summary>The installed fonts (read once; the editor is created for every selected control).</summary>
     public IReadOnlyList<string> FontFamilies => Fonts.Value;
@@ -968,9 +968,9 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     private bool TryParseDuration(out int duration) =>
         int.TryParse(ActiveDurationText, NumberStyles.None, CultureInfo.InvariantCulture, out duration) && duration <= 10000;
 
-    private static string NormalizeColor(string value) => value.Trim().TrimStart('#').ToUpperInvariant();
+    internal static string NormalizeColor(string value) => value.Trim().TrimStart('#').ToUpperInvariant();
 
-    private static bool IsHexColor(string value, bool allowAlpha = false) =>
+    internal static bool IsHexColor(string value, bool allowAlpha = false) =>
         (allowAlpha ? HexColorWithAlphaRegex() : HexColorRegex()).IsMatch(value.Trim());
 
     [GeneratedRegex("^#?[0-9A-Fa-f]{6}$")]

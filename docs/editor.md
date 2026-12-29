@@ -14,12 +14,29 @@ The main window is laid out like the Stream Deck app: the device at the top, the
 - **Drag a control off the device** to remove its action.
 - **Double-click** a control to try it. The real action runs.
 
+### Several controls at once
+
+Select more than one control to move, copy, remove or style them together:
+
+- **Ctrl+click** (⌘ on macOS) adds a control to the selection or takes it out.
+- **Shift+click** selects everything between the control you clicked last and this one.
+- **Drag a rectangle** around controls, starting beside them. **Ctrl+A** selects all of them.
+- **Esc**, or a click beside the controls, goes back to one.
+
+Then:
+
+- **Drag** any of them to move them all: they keep their places around the one you drag, and actions that were in the way move to the places that come free. Hold **Ctrl** to copy. Dropping them on a page button, a Folder key or the Back button moves them there. When they don't all fit, nothing moves and a message says why. Knobs and touch zones selected together with the key you drag stay where they are.
+- **Ctrl+X, Ctrl+C, Ctrl+V and Delete** (and the right-click menu) work on all of them. Select where the first one goes and paste: they keep their shape, or fill the next controls in order when it doesn't fit. Copy a single control and select several to paste it on all of them.
+- **Style them** in the editor below the device: text color, size, font and alignment, background, and picture fit. A field that isn't the same on all of them says **Different**, and only what you change goes to all of them; their texts, icons and settings stay their own.
+
+Each of these is one undo step.
+
 ### With the keyboard
 
 The device and the action list work without a mouse, and screen readers read each control as its name and action ("Key 3, Mute").
 
 - **Tab** moves between the controls on the device and the actions in the list; a blue ring shows which has the focus.
-- On a control: **Enter** opens its editor, **Space** presses it, **+** and **−** turn a knob, **Delete** removes its action, the **arrow keys** go to the control next to it, and the **menu key** (or Shift+F10) opens its menu.
+- On a control: **Enter** opens its editor, **Space** presses it, **+** and **−** turn a knob, **Delete** removes its action, the **arrow keys** go to the control next to it (with **Shift** they select it too, and **Ctrl+Space** adds or takes out the one with the focus), and the **menu key** (or Shift+F10) opens its menu.
 - On an action: **Enter** puts it on the selected control.
 
 ## Setting up a control

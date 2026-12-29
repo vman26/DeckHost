@@ -14,7 +14,7 @@ namespace DeckHost.App.ViewModels;
 /// </summary>
 public partial class MainViewModel
 {
-    private BindingClip? _clipboard;
+    private IReadOnlyList<BindingClip> _clipboard = [];
     private string _dropWarning = string.Empty;
     private Avalonia.Threading.DispatcherTimer? _warningTimer;
 
@@ -56,17 +56,17 @@ public partial class MainViewModel
     }
 
     /// <summary>Something was cut or copied, so Paste can put it on a control.</summary>
-    public bool CanPaste => _clipboard is not null;
+    public bool CanPaste => _clipboard.Count > 0;
 
     /// <summary>What Paste would put on a control, for menus and tooltips.</summary>
-    public string ClipboardName => _clipboard is null ? string.Empty : _clipboard.Name;
+    public string ClipboardName => NameOf(_clipboard);
 
     /// <summary>Copies what a control does (Ctrl+C, right-click → Copy).</summary>
     public void CopyControl(string controlId)
     {
-        if (Clip(controlId, cut: false) is { } binding)
+        if (SelectedProfile?.GetBinding(controlId) is not null && Clip([controlId], cut: false))
         {
-            StatusMessage = $"Copied {binding.DisplayName}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste.";
+            StatusMessage = $"Copied {ClipboardName}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste.";
         }
     }
 
@@ -76,43 +76,52 @@ public partial class MainViewModel
     /// </summary>
     public void CutControl(string controlId)
     {
-        if (Clip(controlId, cut: true) is not { } binding)
+        if (SelectedProfile?.GetBinding(controlId) is null || !Clip([controlId], cut: true))
         {
             return;
         }
 
-        RefreshCutMarks();
-        StatusMessage = $"Cut {binding.DisplayName}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste; Esc cancels.";
+        StatusMessage = $"Cut {ClipboardName}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste; Esc cancels.";
     }
 
     /// <summary>Whether something is cut and waits for a paste (its control shows faded).</summary>
-    public bool HasPendingCut => _clipboard is { Cut: true };
+    public bool HasPendingCut => _clipboard is [{ Cut: true }, ..];
 
     /// <summary>Forgets a cut that wasn't pasted (Esc): the control stays as it is. False when nothing was cut.</summary>
     public bool CancelCut()
     {
-        if (_clipboard is not { Cut: true } clip)
+        if (!HasPendingCut)
         {
             return false;
         }
 
-        _clipboard = null;
-        OnPropertyChanged(nameof(CanPaste));
-        OnPropertyChanged(nameof(ClipboardName));
-        OnPropertyChanged(nameof(HasPendingCut));
-        RefreshCutMarks();
-        StatusMessage = $"Cancelled cutting {clip.Name}.";
+        var name = ClipboardName;
+        SetClipboard([]);
+        StatusMessage = $"Cancelled cutting {name}.";
         return true;
     }
 
     /// <summary>Whether a control of a layout is the one a pending cut takes from (and still does what was cut).</summary>
     private bool IsCutSource(ProfileItemViewModel? layout, string controlId) =>
-        _clipboard is { Cut: true } clip &&
         layout is not null &&
-        clip.Source.DeviceId == SelectedDevice?.Id &&
-        clip.Source.ProfileId == layout.Id &&
-        clip.Source.ControlId == controlId &&
-        Equals(layout.GetModel(controlId), clip.Binding);
+        _clipboard.Any(clip => clip.Cut && clip.Source.ProfileId == layout.Id && clip.Source.ControlId == controlId && IsCutSourceOn(layout, clip));
+
+    /// <summary>Replaces what is on the clipboard, and shows (or stops showing) what is cut.</summary>
+    private void SetClipboard(IReadOnlyList<BindingClip> clips)
+    {
+        _clipboard = clips;
+        OnPropertyChanged(nameof(CanPaste));
+        OnPropertyChanged(nameof(ClipboardName));
+        OnPropertyChanged(nameof(HasPendingCut));
+        RefreshCutMarks();
+    }
+
+    private static string NameOf(IReadOnlyList<BindingClip> clips) => clips switch
+    {
+        [] => string.Empty,
+        [var only] => only.Name,
+        _ => $"{clips.Count} controls",
+    };
 
     /// <summary>Fades the control a pending cut takes from, and only that one.</summary>
     private void RefreshCutMarks()
@@ -126,11 +135,17 @@ public partial class MainViewModel
     /// <summary>Puts what was cut or copied on a control (Ctrl+V, right-click → Paste), replacing what it did.</summary>
     public void PasteToControl(string controlId)
     {
-        if (_clipboard is not { } clip ||
+        if (_clipboard is not [var clip, ..] ||
             SelectedProfile is not { } layout ||
             SelectedDevice is not { } device ||
             !_controlsById.TryGetValue(controlId, out var target))
         {
+            return;
+        }
+
+        if (_clipboard.Count > 1)
+        {
+            PasteSeveral(_clipboard, layout, device, target);
             return;
         }
 
@@ -200,9 +215,7 @@ public partial class MainViewModel
 
         if (clip.Cut)
         {
-            _clipboard = clip with { Cut = false, Source = here };
-            OnPropertyChanged(nameof(HasPendingCut));
-            RefreshCutMarks();
+            SetClipboard([clip with { Cut = false, Source = here }]);
             if (!moveFolder)
             {
                 // Pasted as a copy (another profile): the cut folder itself isn't needed any more.
@@ -447,39 +460,49 @@ public partial class MainViewModel
         PutOn(layout, controlId, model);
     }
 
-    /// <summary>Copies a control's binding to the clipboard; null when the control has none.</summary>
-    private ControlBindingViewModel? Clip(string controlId, bool cut)
+    /// <summary>Puts what the controls do on the clipboard (the empty ones are left out); false when none does anything.</summary>
+    private bool Clip(IReadOnlyCollection<string> controlIds, bool cut)
     {
-        if (SelectedProfile is not { } layout || SelectedDevice is not { } device || layout.GetBinding(controlId) is not { } binding)
+        if (SelectedProfile is not { } layout || SelectedDevice is not { } device)
         {
-            return null;
+            return false;
+        }
+
+        var clips = new List<BindingClip>();
+        foreach (var item in ControlItems.Where(item => controlIds.Contains(item.Id)))
+        {
+            if (layout.GetModel(item.Id) is { } model)
+            {
+                clips.Add(new BindingClip(
+                    new ControlSlot(device.Id, layout.Id, item.Id),
+                    item.Control,
+                    model,
+                    FolderIdOf(model) is { } folderId ? LayoutTransfer.TreeOf(folderId, layout.RootProfile.ToModels()) : [],
+                    cut,
+                    NameOf(layout, model)));
+            }
+        }
+
+        if (clips.Count == 0)
+        {
+            return false;
         }
 
         var previous = _clipboard;
-        var folderId = FolderIdOf(binding.Model);
-        _clipboard = new BindingClip(
-            new ControlSlot(device.Id, layout.Id, binding.ControlId),
-            binding.Model,
-            folderId is null ? [] : LayoutTransfer.TreeOf(folderId, layout.RootProfile.ToModels()),
-            cut,
-            binding.DisplayName);
+        SetClipboard(clips);
 
-        // A cut Folder key that was never pasted: its folder goes now.
-        if (previous is { Cut: true })
+        // A cut Folder key that was removed before it was pasted: its folder goes now.
+        foreach (var clip in previous.Where(static clip => clip.Cut))
         {
-            RemoveFolderIfUnused(FolderIdOf(previous.Binding));
+            RemoveFolderIfUnused(FolderIdOf(clip.Binding), undoable: false);
         }
 
-        OnPropertyChanged(nameof(CanPaste));
-        OnPropertyChanged(nameof(ClipboardName));
-        OnPropertyChanged(nameof(HasPendingCut));
-        if (previous is { Cut: true })
-        {
-            RefreshCutMarks();
-        }
-
-        return binding;
+        return true;
     }
+
+    /// <summary>What a binding is called in messages (its action's name when its plugin isn't loaded).</summary>
+    private static string NameOf(ProfileItemViewModel layout, ControlBinding model) =>
+        layout.GetBinding(model.ControlId)?.DisplayName ?? model.Action.ActionName;
 
     /// <summary>Where a binding goes on another layout (see <see cref="LayoutTransfer.FindPlace"/>).</summary>
     /// <remarks>Only controls of the same kind (a key goes onto a key), so a full folder is full and a key doesn't end up on a knob.</remarks>
@@ -545,16 +568,22 @@ public partial class MainViewModel
         LayoutTransfer.Subtree(folderId, layout.RootProfile.ToModels()).Contains(layout.Id);
 
     /// <summary>Removes a folder no key opens any more, unless it waits on the clipboard (cut, not pasted yet).</summary>
-    private void RemoveFolderIfUnused(string? folderId)
+    /// <param name="undoable">Whether undoing the last step brings the folder back (the step removed its key).</param>
+    private void RemoveFolderIfUnused(string? folderId, bool undoable = true)
     {
         if (folderId is null || IsFolderUsed(folderId) ||
-            (_clipboard is { Cut: true } clip && FolderIdOf(clip.Binding) == folderId) ||
+            _clipboard.Any(clip => clip.Cut && FolderIdOf(clip.Binding) == folderId) ||
             FindFolder(folderId) is not { } folder)
         {
             return;
         }
 
-        RemoveLayoutTree(folder);
+        var removed = RemoveLayoutTree(folder);
+        if (undoable)
+        {
+            RecordRemovedLayouts(removed);
+        }
+
         SyncProfilesToHost();
     }
 
@@ -565,5 +594,5 @@ public partial class MainViewModel
     /// What was cut or copied: the binding as it was, where it came from (for the plugins'
     /// settings), and for a Folder key the folder's layouts as they were.
     /// </summary>
-    private sealed record BindingClip(ControlSlot Source, ControlBinding Binding, IReadOnlyList<DeviceProfile> Folder, bool Cut, string Name);
+    private sealed record BindingClip(ControlSlot Source, PhysicalControl Control, ControlBinding Binding, IReadOnlyList<DeviceProfile> Folder, bool Cut, string Name);
 }

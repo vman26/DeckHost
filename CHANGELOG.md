@@ -12,6 +12,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Added
 
+- Work on several controls at once: select them with Ctrl+click, Shift+click, a rectangle or Ctrl+A, then drag, cut, copy, paste or delete them together,
+  or give them the same text style, background and picture fit in one go. Copy one control and select several to paste it on all of them. Each is one undo step.
 - **App Volume** (Media Controls): the volume of one app, or of the app in front, on a knob or a key.
   Turn to change it, press to mute; a key can also turn it up, down or to a level. It shows the app's icon and volume. Windows and Linux.
 - **Sound App** (Media Controls): keys that fill themselves with the open apps that have sound, each with its icon and volume.
@@ -49,6 +51,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - After the PC wakes from sleep, every device gets its keys, background and lights again, also when its USB connection only comes
   back a moment later. Keys could stay blank or show an old picture.
 - An Elgato Stream Deck or USB device that briefly lost its connection works again by itself instead of only after plugging it in again.
+- Undo after removing a Folder key brings its folder back with everything in it; before, the key came back without its folder.
 
 ## [0.1.1] - 2026-12-29
 
