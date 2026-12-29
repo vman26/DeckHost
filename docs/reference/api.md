@@ -1090,6 +1090,9 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 
 | Member | |
 |---|---|
+| `const string Active` | Trigger (hotkey, webhook, device): when it works, `ActiveAlways` (the default) or `ActiveShown`. |
+| `const string ActiveAlways` | The trigger works whichever profile, page or folder is shown. |
+| `const string ActiveShown` | The trigger works only while the workflow's own profile, page or folder is shown. |
 | `const string Add` |  |
 | `const string App` | If (app): part of the focused app's name. |
 | `const string As` | Set variable: what type the result is stored as (`AsAuto`, `AsText`, `AsNumber` or `AsBool`). |
@@ -1107,10 +1110,13 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `const string Clear` |  |
 | `const string Contains` |  |
 | `const string Count` | Repeat: how many times (`ModeCount`). |
+| `const string Device` | Trigger (device connects or disconnects): part of the device's name; empty for any device. |
 | `const string Every` | Trigger (timer): the seconds between runs. |
 | `const string Expression` | If (expression) and Set variable (Calculate): the expression, e.g. `[count] > 3 && hour() < 18`. |
 | `const string Flip` |  |
 | `const string From` | If (time): from and to, "HH:mm" (may wrap past midnight). |
+| `const string Hook` | Trigger (webhook): the name in the webhook's address. |
+| `const string Hotkey` | Trigger (hotkey): the key combination, e.g. `Ctrl+Alt+M`. |
 | `const string Interval` | Repeat: how long to wait between rounds, in milliseconds (0: none). |
 | `const string IsEmpty` |  |
 | `const string IsEqual` |  |
@@ -1145,6 +1151,7 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `const string ScopeProfile` | Shared by the workflows of the same profile only. |
 | `const string Set` |  |
 | `const string ShowOnControl` | Action: "true" when the control shows this action (its readout, its picture) instead of the workflow's own tile. The first such node counts. |
+| `const string StoreIn` | Trigger (webhook): the variable that gets what was sent along; empty for none. |
 | `const string Subtract` |  |
 | `const string Times` | Repeat (`ModeVariable`): the variable that holds the number of rounds. |
 | `const string To` |  |
@@ -1224,9 +1231,12 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | Member | |
 |---|---|
 | `const string AppInFront` | Event: an app comes to the front (`App`: part of its name). |
+| `const string DeviceConnected` | Event: a device is connected (`Device`: part of its name, empty for any). |
+| `const string DeviceDisconnected` | Event: a device is disconnected (`Device`). |
 | `const string DoublePress` |  |
 | `const string Down` | The key goes down (right away). |
 | `const string Hold` | Held down (the device's long press). |
+| `const string Hotkey` | Event: a key combination is pressed on the keyboard, whichever app is in front (`Hotkey`). |
 | `const string ProfileShown` | Event: the workflow's profile (page or folder) comes onto the device. |
 | `const string RotateLeft` |  |
 | `const string RotateRight` |  |
@@ -1236,6 +1246,9 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `const string Timer` | Event: every so many seconds (`Every`) while the profile is shown. |
 | `const string Up` | The key comes up. |
 | `const string VariableChanged` | Event: a variable changes (`Name`, optionally to `Value`). |
+| `const string Webhook` | Event: another program calls the webhook with this name (`Hook`) on DeckHost's local API. |
 | `static string Describe(string trigger)` |  |
+| `static bool HasActiveSetting(string trigger)` | Whether a trigger can also start a workflow whose profile isn't shown (`Active`). |
 | `static string Immediate(InputCapabilities eventType, int value)` | The triggers a raw input fires at once (tap, double press and hold need timing: the host decides those). |
 | `static bool IsEvent(string trigger)` | Whether a trigger starts without the control being used: something happens instead (a timer, a variable, an app, the profile). |
+| `static bool IsRequest(string trigger)` | Whether an event is someone asking for the workflow (a hotkey, a webhook). Like a press, asking again while it runs does what the workflow says (`WhileRunning`); other events wait for the run to end. |

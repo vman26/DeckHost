@@ -9,6 +9,28 @@ namespace DeckHost.Core.Workflows;
 /// </summary>
 public static class WorkflowFlowOrder
 {
+    /// <summary>The workflow laid out from left to right in the order of the flow, for one that comes without positions.</summary>
+    public static Workflow Arrange(Workflow workflow)
+    {
+        ArgumentNullException.ThrowIfNull(workflow);
+        var depths = Depths(workflow);
+        var order = Order(workflow).ToList();
+        var unreached = depths.Count == 0 ? 0 : depths.Values.Max() + 1;
+        var rows = new Dictionary<int, int>();
+        var placed = new Dictionary<string, WorkflowNode>(StringComparer.Ordinal);
+        foreach (var node in workflow.Nodes
+                     .OrderBy(node => depths.GetValueOrDefault(node.Id, unreached))
+                     .ThenBy(node => order.IndexOf(node.Id)))
+        {
+            var column = depths.GetValueOrDefault(node.Id, unreached);
+            var row = rows.GetValueOrDefault(column);
+            rows[column] = row + 1;
+            placed[node.Id] = node with { X = WorkflowConverter.Left + (column * WorkflowConverter.ColumnWidth), Y = WorkflowConverter.Top + (row * WorkflowConverter.RowHeight) };
+        }
+
+        return workflow with { Nodes = [.. workflow.Nodes.Select(node => placed[node.Id])] };
+    }
+
     /// <summary>The column of each node reachable from a trigger (the longest distance from one; workflows have no loops).</summary>
     public static IReadOnlyDictionary<string, int> Depths(Workflow workflow)
     {

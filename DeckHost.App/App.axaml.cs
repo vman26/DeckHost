@@ -243,6 +243,20 @@ public partial class App : Application
             logger.LogInformation("DeckHost {Version} started on {OS}.", AppInfo.Version, System.Runtime.InteropServices.RuntimeInformation.OSDescription);
             _ = deviceHostService.StartAsync(CancellationToken.None);
 
+            // Workflows that start on a hotkey: the combinations follow the profiles and what the devices show.
+            var hotkeys = new Platform.GlobalHotkeys(warning =>
+            {
+                deviceHostService.AppendLog("Warning", warning);
+                Dispatcher.UIThread.Post(() => mainViewModel.StatusMessage = warning);
+            });
+            hotkeys.Pressed += deviceHostService.FireHotkey;
+            deviceHostService.WorkflowHotkeysChanged += () => Dispatcher.UIThread.Post(() => hotkeys.Set(deviceHostService.WorkflowHotkeys));
+            hotkeys.Set(deviceHostService.WorkflowHotkeys);
+
+            // The local API, when the user turned it on.
+            var localApi = services.GetRequiredService<Platform.LocalApiService>();
+            _ = localApi.StartAsync();
+
             // Locked: the devices go dark (or show the lock background, or stay on). Awake again: Stream Deck plugins reconnect.
             var lockedDeck = new Platform.LockedDeck(deviceHostService.SetLockScreen, settings);
             var session = new Platform.SessionWatcher { WatchesLock = settings.WhenLocked != Platform.LockedDeckModes.KeepOn };
@@ -260,6 +274,8 @@ public partial class App : Application
             desktop.Exit += (_, _) =>
             {
                 session.Dispose();
+                hotkeys.Dispose();
+                localApi.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(1));
                 Platform.CrashReporter.Guard?.MarkCleanExit();
                 mainViewModel.FlushPendingSave();
 
@@ -481,6 +497,11 @@ public partial class App : Application
             provider.GetRequiredService<PluginCatalog>(),
             provider.GetRequiredService<ProfileStore>(),
             provider.GetRequiredService<IPluginStateTransfer>()));
+        services.AddSingleton(provider => new Platform.LocalApiService(
+            provider.GetRequiredService<IDeviceHostService>(),
+            provider.GetRequiredService<MainViewModel>(),
+            Core.Api.LocalApiSettings.DefaultPath,
+            AppInfo.Version));
         services.AddSingleton(provider => new Core.Firmware.FirmwareService(provider.GetRequiredService<Core.Devices.LiveDevicePlugins>(), provider.GetRequiredService<IDeviceHostService>()));
         services.AddSingleton(provider => new PluginDocsService(provider.GetRequiredService<PluginCatalog>()));
         services.AddSingleton(provider => new DeviceSettingsService(provider.GetRequiredService<Core.Devices.LiveDevicePlugins>(), () => provider.GetRequiredService<MainViewModel>(), provider.GetRequiredService<Core.Firmware.FirmwareService>()));

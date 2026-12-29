@@ -111,6 +111,41 @@
 			</StackPanel>
 		</Border>
 
+		<Border Classes="card" IsVisible="{Binding HasLocalApi}">
+			<StackPanel Spacing="10" DataContext="{Binding LocalApi}" x:DataType="vm:LocalApiSettingsViewModel">
+				<TextBlock Text="Local API and AI" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+				<CheckBox Content="Let other apps on this computer control DeckHost" IsChecked="{Binding Enabled}" />
+				<TextBlock Classes="hint" Text="For scripts, webhooks that start a workflow, and AI assistants such as Claude. They can see your layouts, press keys and switch profiles, but only with your key. Off by default." />
+				<StackPanel Spacing="10" IsVisible="{Binding Enabled}">
+					<CheckBox Content="Let them change keys and profiles" IsChecked="{Binding AllowChanges}" />
+					<TextBlock Classes="hint" Text="They can put any action on a key, also one that starts a program. Turn this on when you want an assistant to set up your deck." />
+					<CheckBox Content="Take webhooks from other devices on my network" IsChecked="{Binding WebhooksOnNetwork}" />
+					<TextBlock Classes="hint" Text="For a phone or a smart home hub. Only webhooks, and only with the webhook key; everything else stays on this computer." />
+					<Grid ColumnDefinitions="110,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+						<TextBlock Text="Port" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+						<TextBox Grid.Column="1" Text="{Binding Port, UpdateSourceTrigger=LostFocus}" Width="90" HorizontalAlignment="Left" AutomationProperties.Name="Port of the local API" />
+						<TextBlock Grid.Row="1" Text="API" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+						<SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Address}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
+						<StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+							<Button Content="Copy address" Command="{Binding CopyAddressCommand}" />
+							<Button Content="Copy key" Command="{Binding CopyKeyCommand}" />
+						</StackPanel>
+						<TextBlock Grid.Row="2" Text="Webhooks" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+						<TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding WebhookShown}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
+						<Button Grid.Row="2" Grid.Column="2" Content="Copy with key" Command="{Binding CopyWebhookCommand}" HorizontalAlignment="Right" />
+					</Grid>
+					<TextBlock Text="AI assistants (MCP)" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
+					<TextBlock Classes="hint" Margin="0" Text="Claude Code takes a command; Claude Desktop, Cursor and others take an entry in their MCP configuration. The assistant starts DeckHost's MCP server itself; the key isn't in the text you paste." />
+					<WrapPanel>
+						<Button Content="Copy command for Claude Code" Command="{Binding CopyClaudeCodeCommand}" Margin="0,0,8,8" />
+						<Button Content="Copy MCP configuration" Command="{Binding CopyConfigCommand}" Margin="0,0,8,8" />
+						<Button Content="Make new keys" Command="{Binding NewKeysCommand}" ToolTip.Tip="The old keys stop working at once" Margin="0,0,8,8" />
+					</WrapPanel>
+				</StackPanel>
+				<TextBlock Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
+			</StackPanel>
+		</Border>
+
 		<Border Classes="card">
 			<StackPanel Spacing="10">
 				<TextBlock Text="Developer" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />

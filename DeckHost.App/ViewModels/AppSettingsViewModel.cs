@@ -30,8 +30,9 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
 
     /// <param name="main">For the lock background's preview: the device being edited (none in tests).</param>
     /// <param name="variables">For the preview's layers that follow a variable.</param>
-    public AppSettingsViewModel(UpdateViewModel? updates = null, MainViewModel? main = null, Core.State.VariableStore? variables = null)
+    public AppSettingsViewModel(UpdateViewModel? updates = null, MainViewModel? main = null, Core.State.VariableStore? variables = null, LocalApiService? localApi = null)
     {
+        LocalApi = localApi is null ? null : new LocalApiSettingsViewModel(localApi);
         Updates = updates;
         _main = main;
         _variables = variables;
@@ -51,6 +52,11 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
         _showDebugPanel = settings.ShowDebugPanel;
         _deviceSimulator = settings.DeviceSimulator;
     }
+
+    /// <summary>The local API and AI card (null where there is no service, e.g. in tests).</summary>
+    public LocalApiSettingsViewModel? LocalApi { get; }
+
+    public bool HasLocalApi => LocalApi is not null;
 
     /// <summary>Update checks and the available update (null where there is no update service, e.g. in tests).</summary>
     public UpdateViewModel? Updates { get; }

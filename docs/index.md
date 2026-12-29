@@ -9,6 +9,7 @@ DeckHost drives your control surfaces from one app: the MiraBox / StreamDock **N
 - **Every control does what you put on it.** Drag an action onto a key, knob or touch zone. Give it text, an icon, a background and a light.
 - **Profiles, pages and folders**, switched by hand, by a key, or by the app in front.
 - **Multi Action, Key Logic and Workflows**: from a sequence of actions to a canvas of triggers, conditions, waits and loops.
+- **Local API and AI control**: let scripts, webhooks and assistants such as Claude use and set up your deck ([how](api.md)).
 - **Plugins**: DeckHost plugins, OpenAction plugins and Stream Deck plugins from the built-in store.
 - **Updates** that are checked against their checksum before they install.
 

@@ -163,6 +163,39 @@ public interface IDeviceHostService : IAsyncDisposable
     {
     }
 
+    /// <summary>The key combinations that workflows wait for now (<see cref="WorkflowTriggers.Hotkey"/>), as they are written in the trigger nodes.</summary>
+    IReadOnlyList<string> WorkflowHotkeys => [];
+
+    /// <summary>Raised when <see cref="WorkflowHotkeys"/> changed.</summary>
+    event Action? WorkflowHotkeysChanged
+    {
+        add
+        {
+        }
+
+        remove
+        {
+        }
+    }
+
+    /// <summary>A key combination of <see cref="WorkflowHotkeys"/> was pressed: starts the workflows that wait for it.</summary>
+    void FireHotkey(string keys)
+    {
+    }
+
+    /// <summary>
+    /// A webhook was called: starts the workflows that wait for it, with <paramref name="text"/> in the variable their
+    /// trigger names. The result is how many trigger nodes have this name and how many workflows started.
+    /// </summary>
+    Task<(int Listening, int Started)> FireWebhookAsync(string name, string text) => Task.FromResult((0, 0));
+
+    /// <summary>The layout (profile, page or folder) each device shows: layout ids by device id.</summary>
+    Task<IReadOnlyDictionary<string, string>> GetShownLayoutsAsync() =>
+        Task.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string>());
+
+    /// <summary>What a control shows right now; null when it has no picture (or nothing was drawn yet).</summary>
+    Task<ControlFrame?> GetFrameAsync(string deviceId, string controlId) => Task.FromResult<ControlFrame?>(null);
+
     /// <summary>Adds a line to the runtime log (for parts of the app outside the host).</summary>
     void AppendLog(string level, string message);
 

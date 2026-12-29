@@ -48,6 +48,40 @@ public static class WorkflowEvents
         return part.Length > 0 && !string.IsNullOrEmpty(app) && app.Contains(part, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>The trigger nodes of a workflow that start on <paramref name="trigger"/>.</summary>
+    public static IEnumerable<WorkflowNode> TriggerNodes(Workflow? workflow, string trigger) =>
+        (workflow?.Nodes ?? []).Where(node => node.Kind == WorkflowNodeKinds.Trigger &&
+                                             node.EffectiveSettings.Get(WorkflowKeys.On, WorkflowTriggers.Down) == trigger);
+
+    /// <summary>Whether a hotkey, webhook or device trigger node works now, given whether its layout is shown.</summary>
+    public static bool IsActive(WorkflowNode node, bool shown)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        return shown || node.EffectiveSettings.Get(WorkflowKeys.Active, WorkflowKeys.ActiveAlways) != WorkflowKeys.ActiveShown;
+    }
+
+    /// <summary>Whether a hotkey trigger node waits for this combination (as it was written in the node).</summary>
+    public static bool MatchesHotkey(WorkflowNode node, string keys)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        return keys.Length > 0 && string.Equals(node.EffectiveSettings.Get(WorkflowKeys.Hotkey).Trim(), keys, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Whether a webhook trigger node has this name.</summary>
+    public static bool MatchesHook(WorkflowNode node, string name)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        return name.Length > 0 && string.Equals(node.EffectiveSettings.Get(WorkflowKeys.Hook).Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Whether a "device connects" (or disconnects) trigger node is about this device (part of its name or its id; empty: any).</summary>
+    public static bool MatchesDevice(WorkflowNode node, string deviceId, string deviceName)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        var part = node.EffectiveSettings.Get(WorkflowKeys.Device).Trim();
+        return part.Length == 0 || deviceName.Contains(part, StringComparison.OrdinalIgnoreCase) || string.Equals(deviceId, part, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>The time between runs of a timer trigger node, kept within what is allowed.</summary>
     public static TimeSpan EveryOf(WorkflowNode node)
     {

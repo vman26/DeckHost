@@ -53,6 +53,10 @@ public static class WorkflowNodeTypes
                 new(WorkflowTriggers.AppInFront, "An app comes to the front"),
                 new(WorkflowTriggers.VariableChanged, "A variable changes"),
                 new(WorkflowTriggers.Timer, "Every so many seconds (while the profile is shown)"),
+                new(WorkflowTriggers.Hotkey, "A hotkey is pressed on the keyboard"),
+                new(WorkflowTriggers.Webhook, "A webhook is called (another app or script)"),
+                new(WorkflowTriggers.DeviceConnected, "A device connects"),
+                new(WorkflowTriggers.DeviceDisconnected, "A device disconnects"),
             ]),
             new(WorkflowKeys.App, "App name contains", Placeholder: "e.g. obs", Description: "Where DeckHost can see the app in front (Windows, macOS, Linux on X11).")
             {
@@ -71,6 +75,30 @@ public static class WorkflowNodeTypes
             {
                 Range = new(WorkflowKeys.MinEverySeconds, WorkflowKeys.MaxEverySeconds, 1) { Unit = "s" },
                 ShowWhen = new(WorkflowKeys.On, WorkflowTriggers.Timer),
+            },
+            new(WorkflowKeys.Hotkey, "Hotkey", ActionSettingKind.Hotkey, Placeholder: "e.g. Ctrl+Alt+M", Description: "Works in every app, and that app no longer gets the keys. Needs Ctrl, Alt or Win, or a function or media key. Windows, macOS and Linux on X11.")
+            {
+                ShowWhen = new(WorkflowKeys.On, WorkflowTriggers.Hotkey),
+            },
+            new(WorkflowKeys.Hook, "Webhook name", Placeholder: "e.g. doorbell", Description: "The last part of its address: letters, digits, - and _. Turn on DeckHost settings → Local API and AI, where you also find the address and its key.")
+            {
+                ShowWhen = new(WorkflowKeys.On, WorkflowTriggers.Webhook),
+            },
+            new(WorkflowKeys.StoreIn, "Put what was sent in", ActionSettingKind.Variable, Placeholder: "no variable", Description: "A variable (shared by every workflow) that gets the text sent with the call, for the nodes after this one.")
+            {
+                ShowWhen = new(WorkflowKeys.On, WorkflowTriggers.Webhook),
+            },
+            new(WorkflowKeys.Device, "Device name contains", Placeholder: "any device", Description: "Leave empty to start for every device. A device that is already there counts when DeckHost starts.")
+            {
+                ShowWhen = new(WorkflowKeys.On, WorkflowTriggers.DeviceConnected, WorkflowTriggers.DeviceDisconnected),
+            },
+            new(WorkflowKeys.Active, "Works", ActionSettingKind.Choice, WorkflowKeys.ActiveAlways, Options:
+            [
+                new(WorkflowKeys.ActiveAlways, "always, whichever profile is shown"),
+                new(WorkflowKeys.ActiveShown, "only while this profile, page or folder is shown"),
+            ])
+            {
+                ShowWhen = new(WorkflowKeys.On, WorkflowTriggers.Hotkey, WorkflowTriggers.Webhook, WorkflowTriggers.DeviceConnected, WorkflowTriggers.DeviceDisconnected),
             },
         ]);
 
@@ -342,6 +370,10 @@ public static class WorkflowNodeTypes
                 ? $"When {Or(settings.Get(WorkflowKeys.Name), "…")} changes"
                 : $"When {Or(settings.Get(WorkflowKeys.Name), "…")} becomes {settings.Get(WorkflowKeys.Value).Trim()}",
             WorkflowTriggers.Timer => $"Every {WorkflowEngine.FormatDuration(Math.Clamp(settings.GetInt(WorkflowKeys.Every, 60), WorkflowKeys.MinEverySeconds, WorkflowKeys.MaxEverySeconds) * 1000)}",
+            WorkflowTriggers.Hotkey => $"When {Or(settings.Get(WorkflowKeys.Hotkey), "a hotkey")} is pressed",
+            WorkflowTriggers.Webhook => $"When webhook {Or(settings.Get(WorkflowKeys.Hook), "…")} is called",
+            WorkflowTriggers.DeviceConnected => $"When {Or(settings.Get(WorkflowKeys.Device), "a device")} connects",
+            WorkflowTriggers.DeviceDisconnected => $"When {Or(settings.Get(WorkflowKeys.Device), "a device")} disconnects",
             _ => $"When {WorkflowTriggers.Describe(on).ToLowerInvariant()}",
         };
     }
