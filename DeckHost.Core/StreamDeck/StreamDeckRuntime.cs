@@ -1088,6 +1088,9 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     public void SetControlSettings(Plugins.ControlSlot control, string actionUuid, JsonObject settings, string? step = null) =>
         SaveInstanceSettings(ContextId(control.DeviceId, control.ProfileId, Plugins.StepInstance.Slot(control.ControlId, step), actionUuid), settings);
 
+    public JsonObject? GetControlSettings(Plugins.ControlSlot control, string actionUuid, string? step = null) =>
+        LoadInstanceSettings(ContextId(control.DeviceId, control.ProfileId, Plugins.StepInstance.Slot(control.ControlId, step), actionUuid)) is JsonObject { Count: > 0 } settings ? settings : null;
+
     /// <summary>The plugin's default image (PNG/JPG/GIF, or SVG rendered to PNG), cached.</summary>
     /// <summary>Pictures at least this many times wider than high are drawn in a knob's strip (see <see cref="IsWidePicture"/>).</summary>
     internal const double WidePictureAspect = 3;

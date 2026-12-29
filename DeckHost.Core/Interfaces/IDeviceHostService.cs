@@ -106,6 +106,12 @@ public interface IDeviceHostService : IAsyncDisposable
     /// <summary>Every variable the app knows: DeckHost's own (<c>system.*</c>) and the ones workflows set, with scope, type and value.</summary>
     IReadOnlyList<State.VariableInfo> Variables() => [];
 
+    /// <summary>What the store holds under a prefix, such as a control's own values (<see cref="Contracts.VariableKeys.Control"/>).</summary>
+    IReadOnlyList<KeyValuePair<string, object?>> VariablesUnder(string prefix) => [];
+
+    /// <summary>The last steps of all workflow runs, oldest first.</summary>
+    IReadOnlyList<WorkflowTrace> RecentWorkflowTraces() => [];
+
     /// <summary>One of the <see cref="Variables"/> changed, came or went (on any thread, once per change).</summary>
     event Action? VariablesChanged
     {

@@ -35,6 +35,7 @@ Goes on: keys, knobs. Not available as a Multi Action step.
 | Setting | Kind | |
 |---|---|---|
 | Step | number 1–100 | Added per press or knob step. Default: 1. |
+| Keep the count in | variable | Other keys and workflows can then read the count, and set it. |
 
 ### Folder
 

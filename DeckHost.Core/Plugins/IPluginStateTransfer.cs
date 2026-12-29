@@ -22,6 +22,10 @@ public interface IPluginStateTransfer
     /// </summary>
     /// <param name="step">The step's name when the action is a Multi Action step (<see cref="StepInstance"/>).</param>
     void SetControlSettings(ControlSlot control, string actionUuid, System.Text.Json.Nodes.JsonObject settings, string? step = null);
+
+    /// <summary>What a plugin's action keeps for a control; null when it keeps nothing.</summary>
+    /// <param name="step">The step's name when the action is a step (<see cref="StepInstance"/>).</param>
+    System.Text.Json.Nodes.JsonObject? GetControlSettings(ControlSlot control, string actionUuid, string? step = null) => null;
 }
 
 /// <summary>A control on one layout (profile, page or folder) of a device.</summary>

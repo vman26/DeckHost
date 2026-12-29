@@ -16,7 +16,10 @@ Ordinary chats (claude.ai, ChatGPT, the Gemini app) and sessions that run in the
 
 1. Put **Connect AI Apps** on a key. Its page shows in the editor; pressing the key opens it in your browser.
 2. Click **Connect** next to an app. **What is added** shows the hooks and the file they go in.
-3. Restart sessions that are already open. Codex asks you to review the new hooks when it starts: choose to trust them.
+3. Put **AI Session** on another key.
+4. Start a new session in the app and ask it something: the key shows **Working** and then **Finished**. Restart sessions that were already open. Codex asks you to review the new hooks when it starts: choose to trust them.
+
+This only shows sessions. To let an AI app change your deck, connect it in DeckHost settings → **Local API and AI**.
 
 **Disconnect** takes the hooks out again and leaves the rest of the file as it was. Do that before you uninstall the plugin.
 

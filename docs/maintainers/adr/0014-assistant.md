@@ -18,6 +18,10 @@ that exist ([0013](0013-local-api.md)). DeckHost has no server or account of its
 - Plans (ChatGPT Plus, Claude Pro, …) don't come with an API, and Anthropic for one
   [doesn't allow](https://code.claude.com/docs/en/legal-and-compliance) them in other apps. `AiAppConnection` instead connects
   the company's own, unchanged app over MCP (`AiApp.All`: Codex, Claude Code, Copilot CLI, Antigravity CLI) and opens it.
+  Claude Desktop (Windows, macOS) gets a desktop extension (`ClaudeExtension`, an `.mcpb` file) that the user installs from
+  Claude's settings: its configuration file needs a restart, is in one of several folders on Windows, and Claude has removed servers from it;
+  opening the extension with Claude attached it to a chat on Windows. Cursor gets an entry in its MCP servers file; for other
+  apps DeckHost shows the steps. All of them count as connected once they start DeckHost.
   DeckHost doesn't run it hidden to show its answers.
 - The panel uses the same tools as the MCP server (`Mcp/DeckTools`), through `IDeckApi`. The MCP server makes HTTP
   requests; the panel calls `LocalApi.HandleAsync(request, app)` directly, so it works while the local API is off.

@@ -49,11 +49,14 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   see when it last used DeckHost, and remove it again; every app has its own key.
 - **AI control:** connect ChatGPT's Codex, Claude, GitHub Copilot, Cursor or another assistant that supports MCP and ask it to set up a page, build a workflow or explain what
   a key does. The settings page has the text to paste. It can only change keys if you allow that app to, and Ctrl+Z takes changes back.
+  It can say what a key would do without running it, change one step of a workflow, move or swap keys, tidy up profiles, pages and variables,
+  and make or restore a backup.
+- **Counter:** keep the count in a variable, so other keys and workflows can read and set it.
 - **Ask DeckHost:** click the chat button at the top right and say what you want on your keys, pages and workflows. You see each change
   as it is made and can take all of them back with one click. It asks you first before it presses a key or adds something that runs a program.
   You choose which AI answers: Claude, DeepSeek, Gemini, Grok, Mistral, OpenAI, OpenRouter or another service with your own
-  API key, or a model on your computer (Ollama, LM Studio). With a ChatGPT, Claude, GitHub Copilot or Google AI plan, one
-  click connects that company's own app to DeckHost and opens it, so you can ask there.
+  API key, or a model on your computer (Ollama, LM Studio). With a ChatGPT, Claude, GitHub Copilot or Google AI plan,
+  DeckHost connects that company's own app, shows the steps that are left and says when it works, so you can ask there.
 
 ### Changed
 

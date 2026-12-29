@@ -18,18 +18,18 @@ This page was made through the AI tools: seven keys and a workflow that starts f
 
 ## Give an app access
 
-It is **off** until you turn it on: ☰ → DeckHost settings → **Local API and AI** → **Let other apps on this computer control DeckHost**. After that, still no app has access until you add it:
+It is **off** until you turn it on in ☰ → DeckHost settings → **Local API and AI**. After that, still no app has access until you add it.
 
-1. Type the app's name, choose what it may do, and click **Add and make a key**. The key shows in the app's row; **Copy key** copies it.
-2. Give the key to the app. For an AI app or a webhook, **Connect ▾** copies the text you need.
+- **An AI app:** choose it under **Connect an AI app** and click **Connect**. That also turns the API on. DeckHost does its part and shows what is left to do, see [AI control](#ai-control).
+- **A script or a webhook:** turn on **Let other apps on this computer control DeckHost**. Under **Add a script or a webhook**, type a name, choose what it may do and click **Add and make a key**. You see its key, and an example you can copy and try right away.
 
-![The list of apps with access, each with its key, what it may do and when it was last used](images/api-apps.png)
+![Local API and AI: a connected AI app, and a script with its key and an example to try](images/api-apps.png)
 
 | It may | What that allows |
 |---|---|
 | **Only call webhooks** | Starting workflows that wait for a [webhook](#webhooks). For other services and devices. |
 | **Use the deck** | Looking, pressing keys, switching profiles, variables and webhooks. Pressing a key runs its action for real. |
-| **Use it and change keys** | That, and putting actions and workflows on keys, clearing keys, new profiles and pages. This includes actions that start programs, so choose it only for apps you trust. |
+| **Use it and change keys** | That, and putting actions and workflows on keys, moving and clearing keys, making, changing and deleting profiles and pages, undo and backups. This includes actions that start programs, so choose it only for apps you trust. |
 
 The list shows every app with access and when it last used it. You can change what an app may do at any time, give it a **New key**, or **Remove** it; both work at once and don't affect the others. DeckHost's log names the app for everything it changed or pressed. Treat a key like a password.
 
@@ -39,25 +39,39 @@ To ask without leaving DeckHost, use the [Ask DeckHost](ask-deckhost.md) panel. 
 
 DeckHost has an MCP server (Model Context Protocol), which Codex, Claude, GitHub Copilot, Google Antigravity, Cursor, LM Studio and other assistants can use.
 
-For Codex, Claude Code, Copilot CLI and Antigravity CLI, the Ask DeckHost panel [does these steps for you](ask-deckhost.md#with-a-plan-instead-of-a-key).
+Choose your app under **Connect an AI app** in DeckHost settings → **Local API and AI**, or in the Ask DeckHost panel, and click **Connect**. DeckHost says **It works** once the app has connected. [What happens per app](ask-deckhost.md#with-a-plan-instead-of-a-key).
 
-1. Add the assistant to the list, with **Use it and change keys** if it should set up your deck.
-2. For **those four**: **Connect ▾** → **Copy the command for …**, and run it in a terminal. The ChatGPT desktop app uses the same configuration as Codex.
-   For **Claude Desktop, Cursor, LM Studio** and others: **Connect ▾** → **Copy the MCP configuration**, and paste it into the app's MCP configuration (in Claude Desktop: Settings → Developer → Edit Config), then restart the app. If the file already has `mcpServers`, add only the `deckhost` part to it.
-3. Ask for something.
+### Other AI apps
 
-DeckHost has to be running. The assistant must say it wants to replace a key that already does something, and changes to the device you are editing can be undone with Ctrl+Z. Some limits: it can't fill in passwords for you unless you type them to it, set up Stream Deck plugin actions that have a settings page of their own (it can place them; you finish them in the editor), or change folders.
+Choose **Another AI app** and click **Show me how**. DeckHost shows the text for the app's MCP configuration, and the command with its arguments for an app that asks for those. This text belongs in the app's settings; pasting it in a chat does nothing. If the file already has `mcpServers`, add only the `deckhost` part to it. Then close the app completely, start it again and ask for something.
+
+| App | Where it goes |
+|---|---|
+| ChatGPT desktop app | Settings → MCP servers → Add server, with the command and arguments |
+| GitHub Copilot desktop app | Customize → MCP, with the command and arguments |
+| Google Antigravity desktop app | The file `~/.gemini/config/mcp_config.json` |
+| Claude Desktop on Linux | Settings → Desktop app → Manage next to Extensions → Local MCP servers → Edit config (older layout: Settings → Developer → Edit Config) |
+
+If you also have the terminal app of ChatGPT, GitHub Copilot or Antigravity, connect that one instead: the desktop app uses the same settings.
+
+The command has the id of the app in DeckHost's list (`--mcp 2005f3a2`), not its key. It stays the same until you remove the app from the list.
+
+### Good to know
+
+DeckHost has to be running. The assistant must say it wants to replace a key that already does something, and changes to the device you are editing can be undone with Ctrl+Z. Some limits: it can't fill in passwords for you unless you type them to it, set up Stream Deck plugin actions that have a settings page of their own (it can place them and read their settings; you finish them in the editor), or make folders. It makes a backup of all profiles before it deletes a profile, page or folder.
 
 What the assistant reads (names, settings, pictures of keys, variables) goes to the company behind it. Passwords and other secret settings are never given out.
 
 If the tools stop working after a DeckHost update, restart the AI app: the update closed DeckHost's side of the connection.
+
+When you build DeckHost yourself: an AI app that uses it keeps `DeckHost.App.exe` running, also after you close DeckHost, and then a build can't replace the file. Close the AI app completely first, on Windows also in the system tray.
 
 ## Webhooks
 
 A workflow can start when another program opens an address.
 
 1. In the [workflow editor](workflows.md#workflows-that-start-by-themselves), set the When node to **A webhook is called** and give it a name, such as `doorbell`.
-2. In DeckHost settings → Local API and AI, add the app that will call it with **Only call webhooks**, click **Connect ▾** → **Copy a webhook address with this key**, and change `my-hook` in the address to that name.
+2. In DeckHost settings → Local API and AI, add the app that will call it with **Only call webhooks**, click **Copy example**, and change `my-hook` in the address to that name.
 3. Open the address from the other program, with POST or GET.
 
 ```sh
@@ -83,12 +97,20 @@ curl -H "Authorization: Bearer $KEY" -d '{"layout":"Streaming"}' http://127.0.0.
 | `POST /devices/{device}/show` `{"layout"}` | Shows a layout, by id or a profile by name |
 | `POST /devices/{device}/controls/{control}/input` `{"input","times"}` | `press` (default), `hold`, `turn-left`, `turn-right`, `swipe-left`, `swipe-right` |
 | `GET /devices/{device}/controls/{control}/picture` | What the control shows now, as a PNG |
+| `GET /devices/{device}/controls/{control}/values` | What the control keeps now, such as a Counter's number, and its last error |
 | `GET /layouts?device=` | Profiles, pages and folders |
 | `GET /layouts/{layout}` | What each control does |
 | `GET /actions?search=` | Actions with their settings |
-| `GET /workflow-nodes` | The kinds of workflow nodes, with their settings and outputs |
-| `GET /variables` | Variables with their values |
-| `PUT /variables/{name}` `{"value"}`, `DELETE /variables/{name}` | Sets or removes a variable of yours |
+| `POST /layouts/{layout}/controls/{control}/test` `{"input"}` | What the control would do, [without doing it](#trying-a-control-without-running-it) |
+| `GET /workflow-nodes` | The kinds of workflow nodes, with their settings and outputs, and how to write expressions |
+| `GET /workflow-runs?device=&control=&limit=` | The last steps workflows took, with the reason when something failed |
+| `GET /shared-workflows` | Workflows that others call, and what uses them |
+| `GET /icons?search=` | Icons for a control's look: installed ones and those of Iconify |
+| `GET /variables` | Variables with their values and [scope](#variables) |
+| `GET /variables/{name}/uses` | The nodes, actions and backgrounds that read or set a variable |
+| `PUT /variables/{name}` `{"value"}` | Sets a variable of yours |
+| `DELETE /variables/{name}` | Removes one; refused while something uses it, unless you add `?force=true` |
+| `GET /backups` | Backups of all profiles |
 | `POST /webhooks/{name}?key=` | Starts the workflows that wait for this webhook |
 
 These need an app with **Use it and change keys**:
@@ -96,9 +118,17 @@ These need an app with **Use it and change keys**:
 | Request | What it does |
 |---|---|
 | `PUT /layouts/{layout}/controls/{control}` | Puts an action or a workflow on a control, or changes its settings or look |
+| `PATCH /layouts/{layout}/controls/{control}/workflow` | Changes [parts of a workflow](#changing-part-of-a-workflow) |
+| `POST /layouts/{layout}/controls/{control}/move` `{"control","layout","copy","replace"}` | Moves a control's binding, or copies it. Two controls that both do something swap places |
 | `DELETE /layouts/{layout}/controls/{control}` | Clears a control |
 | `POST /layouts` `{"device","name"}` | Adds a profile |
 | `POST /layouts/{layout}/pages` `{"name"}` | Adds a page to a profile |
+| `PATCH /layouts/{layout}` `{"name","position"}` | Renames a profile, page or folder, or gives a profile or page another place (from 1) |
+| `POST /layouts/{layout}/copy` `{"name"}` | Copies a profile with its pages and folders, or a page |
+| `DELETE /layouts/{layout}` | Deletes a profile, page or folder, after making a backup |
+| `POST /undo` `{"redo"}` | Takes the last change to a control back, on the device open in the editor |
+| `POST /backups` | Makes a backup of all profiles |
+| `POST /backups/{name}/restore` | Replaces all profiles with a backup, after backing up what is there now |
 
 Show the result of a build on a key that has the **Show Variable** action with the variable `build`:
 
@@ -117,6 +147,16 @@ An action on a key:
 }
 ```
 
+Icons, pictures and text layout go in `look`; what you leave out there stays too:
+
+```json
+{
+  "look": { "icon": "mdi:microphone-off", "textSize": 18, "bold": true, "textPosition": "bottom" }
+}
+```
+
+The other fields are `image` (the full path of a picture on this computer), `imageFit`, `font`, `italic`, `textAlign`, `wrap`, `tileFrom`, `tileTo` and `tileCorners`.
+
 What you leave out stays as it is while the action stays the same. A control that has a different action is only changed with `"replace": true`. Secret settings read as `(hidden)`; sending that back keeps them.
 
 A workflow that counts when a webhook is called:
@@ -134,3 +174,29 @@ A workflow that counts when a webhook is called:
 ```
 
 The answer's `note` says so when a link was left out because it can't be.
+
+### Changing part of a workflow
+
+`PATCH …/workflow` leaves everything you don't name as it is. A node with an id the workflow has is changed, and only in the settings you give; a new id adds a node:
+
+```json
+{
+  "nodes": [ { "id": "reset", "kind": "set-variable", "settings": { "name": "taps", "op": "set", "value": "0" } } ],
+  "links": [ { "from": "count", "to": "reset" } ],
+  "removeNodes": [ "old" ],
+  "removeLinks": [ { "from": "when", "to": "count" } ]
+}
+```
+
+### Trying a control without running it
+
+`POST …/test` works out what an input would do and lists the actions that would run, the steps of a workflow and the variables it would change. Nothing happens for real, so it is safe for a key that shuts the computer down. Actions aren't run, so what they would bring back isn't known.
+
+### Variables
+
+A variable is `global`, or belongs to one `profile` (the workflows of one layout) or one `control`. The names of DeckHost's own, such as the app in front, have the scope `system` and can't be changed. For `PUT`, `DELETE` and `uses`, say which one you mean in the address; global is the default:
+
+- `?scope=profile&layout={layout}`
+- `?scope=control&device={device}&control={control}`
+
+Other keys can use a **Counter**'s number when you fill in a variable at its setting **Keep the count in**.

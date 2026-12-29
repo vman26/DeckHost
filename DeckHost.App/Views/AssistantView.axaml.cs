@@ -68,8 +68,6 @@ public partial class AssistantView : UserControl
 
     private void GetKey_OnClick(object? sender, RoutedEventArgs e) => OpenPage(_shown?.KeyPage);
 
-    private void GetApp_OnClick(object? sender, RoutedEventArgs e) => OpenPage(_shown?.AppPage);
-
     private void OpenPage(string? address)
     {
         if (address is not null)

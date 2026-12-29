@@ -26,7 +26,8 @@
 <body>
 <main>
   <h1>Connect AI apps to DeckHost</h1>
-  <p>Connecting adds hooks to the app's own settings, so it tells DeckHost on this computer when a session starts, works, needs you or finishes. DeckHost keeps a copy of the file first. Sessions that are already open may need a restart.</p>
+  <p>See on your keys what your AI coding sessions are doing. Click <b>Connect</b> next to an app you use, start a new session there, and put the <b>AI Session</b> action on a key.</p>
+  <p>Connecting adds hooks to the app's own settings, so it tells DeckHost on this computer when a session starts, works, needs you or finishes. DeckHost keeps a copy of the file first. Sessions that are already open may need a restart. To let an AI app change your deck, use DeckHost settings, Local API and AI, instead.</p>
   <div id="apps"></div>
 </main>
 <script>
@@ -58,6 +59,7 @@
       };
       row.append(make('h2', app.name), make('span', app.connected ? 'Connected' : 'Not connected', app.connected ? 'on' : 'state'), button);
       card.append(row, make('p', app.note));
+      if (app.connected) card.append(make('p', app.next, 'on'));
       if (failed === app.id && message) {
         const error = make('p', message, 'error');
         error.setAttribute('role', 'alert');

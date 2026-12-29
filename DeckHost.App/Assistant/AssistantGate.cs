@@ -21,7 +21,7 @@ internal sealed record AssistantQuestion(string Text, string Details = "");
 /// Asked first are the things that can't (pressing a control, setting a variable) and putting on something that runs a
 /// program, opens a file or address, types, or starts by itself, since text the model read could have asked for it.
 /// </summary>
-internal sealed class AssistantGate(IDeckApi api, Func<string, string, string> controlName)
+internal sealed class AssistantGate(IDeckApi api, Func<string, string, string> controlName, Func<string, string> layoutName)
 {
     private static readonly HashSet<string> ActsOutside = new(
         new[] { "system.command", "system.launch", "system.open", "system.http", "system.hotkey", "system.type-text" }.Select(static id => $"{SystemPluginSet.SystemControlsPluginId}:{id}"),
@@ -35,6 +35,16 @@ internal sealed class AssistantGate(IDeckApi api, Func<string, string, string> c
                 return new AssistantQuestion($"Use {Text(input, "control")} on the device for real? ({Text(input, "input") ?? ApiInputs.Press}{(Text(input, "times") is { } times and not "1" ? $", {times} times" : string.Empty)})");
             case "set_variable":
                 return new AssistantQuestion($"Set the variable {Text(input, "name")}? Workflows that wait for it start.", Text(input, "value") ?? string.Empty);
+            case "delete_variable":
+                return new AssistantQuestion($"Delete the variable {Text(input, "name")}?", Text(input, "force") == "true" ? "Also when something still uses it." : string.Empty);
+            case "delete_layout":
+                return new AssistantQuestion($"Delete {layoutName(Text(input, "layout") ?? string.Empty)} with everything on it?", "DeckHost makes a backup first.");
+            case "restore_backup":
+                return new AssistantQuestion($"Replace all your profiles with the backup {Text(input, "name")}?", "This is for every device. DeckHost backs up what you have now first.");
+            case "undo":
+                return new AssistantQuestion(Text(input, "redo") == "true" ? "Redo what was undone last?" : "Undo the last change to a control?", "It can be a change of your own.");
+            case "edit_workflow":
+                return await QuestionForWorkflowAsync(input);
             case "set_control":
                 return await QuestionForControlAsync(input);
             default:
@@ -62,26 +72,62 @@ internal sealed class AssistantGate(IDeckApi api, Func<string, string, string> c
         if (HasValue(input, "workflow") && input["workflow"] is { ValueKind: JsonValueKind.Object } workflow &&
             Property(workflow, "nodes") is { ValueKind: JsonValueKind.Array } nodes)
         {
-            foreach (var node in nodes.EnumerateArray().Where(static node => node.ValueKind == JsonValueKind.Object))
-            {
-                if (Property(node, "action") is { ValueKind: JsonValueKind.String } reference && ActsOutside.Contains(reference.GetString()!.Trim()))
-                {
-                    details.Add(Describe(reference.GetString()!, Property(node, "actionSettings")));
-                }
-
-                if (Property(node, "kind") is { ValueKind: JsonValueKind.String } kind && kind.GetString() == WorkflowNodeKinds.Trigger &&
-                    Property(node, "settings") is { ValueKind: JsonValueKind.Object } settings &&
-                    Property(settings, WorkflowKeys.On) is { ValueKind: JsonValueKind.String } on && WorkflowTriggers.IsEvent(on.GetString()!))
-                {
-                    details.Add($"Starts by itself: {WorkflowTriggers.Describe(on.GetString()!)}");
-                }
-            }
+            AddNodes(details, nodes, before: null);
         }
 
         return details.Count == 0 ? null : new AssistantQuestion($"Put this on {controlName(layout, control)}?", string.Join(Environment.NewLine, details));
     }
 
-    private async Task<string?> ActionOnAsync(string layout, string control)
+    /// <summary>
+    /// A node that is there already keeps what isn't given, so its action and trigger count too: new settings for a
+    /// Run Command node change what runs.
+    /// </summary>
+    private async Task<AssistantQuestion?> QuestionForWorkflowAsync(IReadOnlyDictionary<string, JsonElement> input)
+    {
+        var layout = Text(input, "layout") ?? string.Empty;
+        var control = Text(input, "control") ?? string.Empty;
+        var details = new List<string>();
+        if (HasValue(input, "nodes") && input["nodes"] is { ValueKind: JsonValueKind.Array } nodes)
+        {
+            AddNodes(details, nodes, (await OnAsync(layout, control))?.Workflow);
+        }
+
+        return details.Count == 0 ? null : new AssistantQuestion($"Change the workflow on {controlName(layout, control)}?", string.Join(Environment.NewLine, details));
+    }
+
+    /// <summary>What nodes would do outside DeckHost or start by themselves.</summary>
+    private static void AddNodes(List<string> details, JsonElement nodes, ApiWorkflow? before)
+    {
+        foreach (var node in nodes.EnumerateArray().Where(static node => node.ValueKind == JsonValueKind.Object))
+        {
+            var id = Property(node, "id") is { ValueKind: JsonValueKind.String } given ? given.GetString()!.Trim() : null;
+            var old = before?.Nodes?.FirstOrDefault(known => known.Id == id);
+            var action = Property(node, "action") is { ValueKind: JsonValueKind.String } reference ? reference.GetString()!.Trim() : null;
+            if (action is null && Property(node, "actionSettings") is { ValueKind: JsonValueKind.Object })
+            {
+                action = old?.Action;
+            }
+
+            if (action is not null && ActsOutside.Contains(action))
+            {
+                details.Add(Describe(action, Property(node, "actionSettings")));
+            }
+
+            if (Property(node, "settings") is { ValueKind: JsonValueKind.Object } settings &&
+                ((Property(node, "kind") is { ValueKind: JsonValueKind.String } kind ? kind.GetString()!.Trim() : null) ?? old?.Kind) == WorkflowNodeKinds.Trigger)
+            {
+                var on = Property(settings, WorkflowKeys.On) is { ValueKind: JsonValueKind.String } chosen ? chosen.GetString()! : old?.Settings?.GetValueOrDefault(WorkflowKeys.On);
+                if (on is not null && WorkflowTriggers.IsEvent(on))
+                {
+                    details.Add($"Starts by itself: {WorkflowTriggers.Describe(on)}");
+                }
+            }
+        }
+    }
+
+    private async Task<string?> ActionOnAsync(string layout, string control) => (await OnAsync(layout, control))?.Action;
+
+    private async Task<ApiAssignment?> OnAsync(string layout, string control)
     {
         var answer = await api.CallAsync(System.Net.Http.HttpMethod.Get, $"layouts/{Uri.EscapeDataString(layout)}");
         if (answer.IsError == true || answer.Content.FirstOrDefault() is not TextContentBlock { Text: var text })
@@ -90,7 +136,7 @@ internal sealed class AssistantGate(IDeckApi api, Func<string, string, string> c
         }
 
         return JsonSerializer.Deserialize<ApiLayout>(text, JsonSerializerOptions.Web)?.Controls?
-            .FirstOrDefault(assignment => string.Equals(assignment.Control, control, StringComparison.OrdinalIgnoreCase))?.Action;
+            .FirstOrDefault(assignment => string.Equals(assignment.Control, control, StringComparison.OrdinalIgnoreCase));
     }
 
     private static string Describe(string action, JsonElement? settings)

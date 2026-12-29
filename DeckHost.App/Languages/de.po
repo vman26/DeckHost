@@ -341,8 +341,12 @@ msgid "A part of the plugin store couldn't be reached ({0})."
 msgstr "Ein Teil des Plugin-Stores ist nicht erreichbar ({0})."
 
 #: DeckHost.App/Views/AssistantView.axaml
-msgid "A plan works in the AI company's own app: ask there, and your deck changes here. This turns on DeckHost's local API and lets that app use your deck and change keys. You can take that back in DeckHost settings → Local API and AI."
-msgstr "Ein Abo funktioniert in der eigenen App des KI-Anbieters: Frage dort, und dein Deck ändert sich hier. Das schaltet die lokale API von DeckHost ein und lässt diese App dein Deck benutzen und Tasten ändern. Du kannst das in DeckHost-Einstellungen → Lokale API und KI zurücknehmen."
+msgid "A plan works in the AI company's own app: ask there, and your deck changes here. Choose the app; DeckHost connects it and says what is left to do. The app may then use your deck and change keys, until you remove it in DeckHost settings → Local API and AI."
+msgstr "Ein Abo funktioniert in der eigenen App des KI-Anbieters: Frag dort, und dein Deck ändert sich hier. Wähle die App; DeckHost verbindet sie und sagt, was noch zu tun ist. Die App darf dann dein Deck benutzen und Tasten ändern, bis du sie unter DeckHost-Einstellungen → Lokale API und KI entfernst."
+
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "A port is a number from 1024 to 65535."
+msgstr "Ein Port ist eine Zahl von 1024 bis 65535."
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "A red layer that gets stronger as the CPU gets busier"
@@ -499,6 +503,10 @@ msgstr "Füge einen Auslöser-Knoten hinzu: Er bestimmt, was den Workflow starte
 msgid "Add a page to this profile (or hold a dragged control on it to add a page and drop it there)"
 msgstr "Diesem Profil eine Seite hinzufügen (oder halte ein gezogenes Bedienelement darauf, um eine Seite hinzuzufügen und es dort abzulegen)"
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Add a script or a webhook"
+msgstr "Ein Skript oder einen Webhook hinzufügen"
+
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Add a window title after a bar to switch on it: chrome | *YouTube* (only YouTube tabs), * | *Zoom Meeting* (any app). * matches any text and ? one character, also in app names: steam_app_* for every Steam game. A rule with a title wins over one without. Window titles are read on Windows and Linux (X11)."
 msgstr "Setze einen Fenstertitel hinter einen senkrechten Strich, um danach zu wechseln: chrome | *YouTube* (nur YouTube-Tabs), * | *Zoom Meeting* (jede App). * steht für beliebigen Text und ? für ein Zeichen, auch in App-Namen: steam_app_* für jedes Steam-Spiel. Eine Regel mit Titel geht vor einer ohne. Fenstertitel werden unter Windows und Linux (X11) gelesen."
@@ -538,6 +546,10 @@ msgstr "Neue Geräte beim Anschließen von selbst hinzufügen"
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Add step"
 msgstr "Schritt hinzufügen"
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Add this there and save. If the file already has mcpServers, add only the deckhost part to it:"
+msgstr "Füge das dort ein und speichere. Steht in der Datei schon mcpServers, ergänze dort nur den Teil deckhost:"
 
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.Cases.cs
 msgid "Added a case"
@@ -683,10 +695,6 @@ msgstr "Ein Aktions-Plugin: fügt Aktionen hinzu"
 msgid "An app comes to the front"
 msgstr "Eine App kommt in den Vordergrund"
 
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "An app that may change keys can put any action on a key, also one that starts a program. An assistant that sets up your deck needs that."
-msgstr "Eine App, die Tasten ändern darf, kann jede Aktion auf eine Taste legen, auch eine, die ein Programm startet. Ein Assistent, der dein Deck einrichtet, braucht das."
-
 #: workflow nodes
 msgid "An expression"
 msgstr "Ein Ausdruck"
@@ -699,6 +707,10 @@ msgstr "Ein Update für {0} ist verfügbar."
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Animations on the device"
 msgstr "Animationen auf dem Gerät"
+
+#: DeckHost.App/Platform/AiApps.cs
+msgid "Another AI app"
+msgstr "Eine andere KI-App"
 
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Another USB device?"
@@ -771,6 +783,10 @@ msgstr "Angeordnet"
 msgid "Ask"
 msgstr "Fragen"
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Ask ChatGPT, Claude or another assistant to look at your deck and set up keys. Choose the app; DeckHost connects it and says what is left to do."
+msgstr "Lass ChatGPT, Claude oder einen anderen Assistenten dein Deck ansehen und Tasten einrichten. Wähle die App; DeckHost verbindet sie und sagt, was noch zu tun ist."
+
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Ask DeckHost"
 msgstr "DeckHost fragen"
@@ -782,6 +798,10 @@ msgstr "DeckHost fragen: Sag, was du auf deinem Deck möchtest"
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Ask or tell DeckHost something"
 msgstr "Frage DeckHost etwas oder sag, was es tun soll"
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Ask this in a new chat:"
+msgstr "Frag das in einem neuen Chat:"
 
 #: devices
 msgid "Asked once on each phone or browser, next to the pairing code. Use it when the code could be seen by others (a shared link, a screenshot). Changing it disconnects every phone."
@@ -1139,6 +1159,10 @@ msgstr "Wird zu"
 msgid "Chase"
 msgstr "Lauflicht"
 
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "Chat here"
+msgstr "Hier chatten"
+
 #: workflow nodes
 msgid "Check"
 msgstr "Prüfen"
@@ -1228,13 +1252,21 @@ msgstr "Wähle oben das Web Deck als Gerät, öffne die Geräteeinstellungen und
 msgid "Choose which AI answers"
 msgstr "Wähle, welche KI antwortet"
 
-#: DeckHost.App/Views/AssistantView.axaml
-msgid "Choose your plan"
-msgstr "Wähle dein Abo"
+#: DeckHost.App/Views/AiAppSetupView.axaml
+msgid "Choose your AI app"
+msgstr "Wähle deine KI-App"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Choose…"
 msgstr "Wählen…"
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Claude asks for a file. Paste (Ctrl+V) in the box File name and press Enter. DeckHost has already copied where the file is:"
+msgstr "Claude fragt nach einer Datei. Füge (Strg+V) im Feld Dateiname ein und drücke Enter. DeckHost hat schon kopiert, wo die Datei liegt:"
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Claude asks for a file. Press ⌘⇧G, paste (⌘V) and press Enter twice. DeckHost has already copied where the file is:"
+msgstr "Claude fragt nach einer Datei. Drücke ⌘⇧G, füge ein (⌘V) und drücke zweimal Enter. DeckHost hat schon kopiert, wo die Datei liegt:"
 
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Claude model"
@@ -1252,6 +1284,14 @@ msgstr "Leeren"
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
 msgid "Clear {0}"
 msgstr "{0} leeren"
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Click Advanced settings, then Install Extension…."
+msgstr "Klicke auf Advanced settings und dann auf Install Extension…."
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Click Install, and confirm. DeckHost made this extension on your computer, so Claude may say that it isn't verified."
+msgstr "Klicke auf Install und bestätige. DeckHost hat diese Erweiterung auf deinem Computer erstellt, darum kann Claude sagen, dass sie nicht überprüft ist."
 
 #: built-in actions
 msgid "Click Record and press the combination, or type it: Ctrl, Alt, Shift, Win plus one key (A-Z, 0-9, F1-F24, Enter, Tab, Esc, Space, arrows, Home, End, PageUp, PageDown, Delete, PrintScreen, Plus, Minus, Comma, Period, Semicolon, Slash, Backquote, Quote, Backslash, LeftBracket, RightBracket, media keys)."
@@ -1356,13 +1396,18 @@ msgstr "Verbinden"
 msgid "Connect a device (or start the simulator) to preview the background."
 msgstr "Schließe ein Gerät an (oder starte den Simulator), um den Hintergrund zu sehen."
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Connect an AI app"
+msgstr "Eine KI-App verbinden"
+
 #: DeckHost.Core/Firmware/FirmwareService.cs
 msgid "Connect the device first."
 msgstr "Schließe zuerst das Gerät an."
 
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "Connect ▾"
-msgstr "Verbinden ▾"
+#. {0} = app.Name
+#: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
+msgid "Connect {0}"
+msgstr "{0} verbinden"
 
 #: DeckHost.App/ViewModels/DeviceManagerViewModel.cs
 #: DeckHost.App/ViewModels/PluginViewModels.cs
@@ -1386,6 +1431,11 @@ msgstr "Verbunden."
 #: DeckHost.App/ViewModels/DeviceSettingsViewModel.cs
 msgid "Connected. Saving applies the settings right away."
 msgstr "Verbunden. Beim Speichern gelten die Einstellungen sofort."
+
+#. {0} = app.Name
+#: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
+msgid "Connecting {0}…"
+msgstr "{0} wird verbunden…"
 
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Connection"
@@ -1415,6 +1465,23 @@ msgstr "Bedienelemente, die schon eine Aktion haben, behalten sie."
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Converted {0} into a Multi Action."
 msgstr "{0} in eine Multi-Aktion umgewandelt."
+
+#: DeckHost.App/Views/AiAppSetupView.axaml.cs
+msgid "Copied"
+msgstr "Kopiert"
+
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "Copied the address."
+msgstr "Die Adresse ist kopiert."
+
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "Copied the command."
+msgstr "Der Befehl ist kopiert."
+
+#. {0} = Name
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "Copied the key of {0}. Treat it like a password."
+msgstr "Der Schlüssel von {0} ist kopiert. Behandle ihn wie ein Passwort."
 
 #. {0} = root.Name
 #. {1} = DeviceChoiceViewModel.LabelOf(target)
@@ -1450,6 +1517,7 @@ msgstr "Kopiert. Füge sie in ein Terminal ein."
 msgid "Copies it with its settings, to paste it on another control (on any page or in a folder)"
 msgstr "Kopiert es mit seinen Einstellungen, um es auf einem anderen Bedienelement einzufügen (auf jeder Seite oder in einem Ordner)"
 
+#: DeckHost.App/Assistant/AiAppConnection.cs
 #: DeckHost.App/ViewModels/StarterLayouts.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
@@ -1459,12 +1527,16 @@ msgid "Copy"
 msgstr "Kopieren"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
-msgid "Copy a webhook address with this key"
-msgstr "Eine Webhook-Adresse mit diesem Schlüssel kopieren"
-
-#: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Copy address"
 msgstr "Adresse kopieren"
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Copy again"
+msgstr "Noch einmal kopieren"
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Copy example"
+msgstr "Beispiel kopieren"
 
 #. {0} = license
 #: DeckHost.Core/Plugins/PluginStore.cs
@@ -1475,29 +1547,14 @@ msgstr "Kopie aus dem Plugin-Repository von DeckHost, unter der Lizenz {0}."
 msgid "Copy key"
 msgstr "Schlüssel kopieren"
 
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "Copy the MCP configuration (Claude Desktop, Cursor, LM Studio, …)"
-msgstr "Die MCP-Konfiguration kopieren (Claude Desktop, Cursor, LM Studio, …)"
-
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "Copy the command for Claude Code"
-msgstr "Den Befehl für Claude Code kopieren"
-
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "Copy the command for Codex (ChatGPT)"
-msgstr "Den Befehl für Codex (ChatGPT) kopieren"
-
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "Copy the command for GitHub Copilot CLI"
-msgstr "Den Befehl für GitHub Copilot CLI kopieren"
-
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "Copy the command for Google Antigravity"
-msgstr "Den Befehl für Google Antigravity kopieren"
-
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Copy the commands"
 msgstr "Befehle kopieren"
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+#: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
+msgid "Copy the question"
+msgstr "Frage kopieren"
 
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Copy them, to paste them on another place, page or folder (Ctrl+C)"
@@ -1855,6 +1912,11 @@ msgstr "DeckHost behält immer ein Gerät in der Liste."
 msgid "DeckHost backs up all profiles once a day (the last 14 days are kept). Restoring replaces all profiles; the current ones are backed up first."
 msgstr "DeckHost sichert einmal am Tag alle Profile (die letzten 14 Tage bleiben erhalten). Wiederherstellen ersetzt alle Profile; die jetzigen werden vorher gesichert."
 
+#. {0} = file
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "DeckHost can't change {0} safely, so add this part yourself."
+msgstr "DeckHost kann {0} nicht sicher ändern, also füge diesen Teil selbst hinzu."
+
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "DeckHost can't update it."
 msgstr "DeckHost kann es nicht aktualisieren."
@@ -1904,9 +1966,24 @@ msgstr "DeckHost hat ein Gerät gefunden, das noch nicht in der Liste ist"
 msgid "DeckHost hit an unexpected error and carried on. A report was saved; you can send it from Help and support."
 msgstr "DeckHost ist auf einen unerwarteten Fehler gestoßen und lief weiter. Ein Bericht wurde gespeichert; du kannst ihn über Hilfe und Support senden."
 
+#. {0} = app.Name
+#. {1} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "DeckHost is added to {0}, and {1} opens in a terminal window."
+msgstr "DeckHost ist zu {0} hinzugefügt, und {1} öffnet sich in einem Terminalfenster."
+
+#. {0} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "DeckHost is added to {0}."
+msgstr "DeckHost ist zu {0} hinzugefügt."
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "DeckHost is free and open source. If it saves you time, you can buy its developer a coffee; it helps keep new devices and features coming."
 msgstr "DeckHost ist kostenlos und Open Source. Wenn es dir Zeit spart, kannst du dem Entwickler einen Kaffee ausgeben; das hilft, dass neue Geräte und Funktionen dazukommen."
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "DeckHost is ready for it. Now add DeckHost to the app:"
+msgstr "DeckHost ist bereit. Füge DeckHost jetzt der App hinzu:"
 
 #: DeckHost.App/Views/UpdateView.axaml
 msgid "DeckHost is up to date"
@@ -2743,9 +2820,9 @@ msgstr "Für einen Drehregler, der sich drücken lässt: nach dem Klicken drück
 msgid "For a phone or a smart home hub, with the key of an app that may only call webhooks. Everything else stays on this computer."
 msgstr "Für ein Handy oder eine Smart-Home-Zentrale, mit dem Schlüssel einer App, die nur Webhooks aufrufen darf. Alles andere bleibt auf diesem Computer."
 
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "For scripts, webhooks that start a workflow, and AI assistants such as ChatGPT, Claude or Gemini. Only the apps you add below get in, each with its own key. Off by default."
-msgstr "Für Skripte, Webhooks, die einen Workflow starten, und KI-Assistenten wie ChatGPT, Claude oder Gemini. Nur die Apps, die du unten hinzufügst, bekommen Zugriff, jede mit eigenem Schlüssel. Standardmäßig aus."
+#: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
+msgid "For example, ask:"
+msgstr "Frag zum Beispiel:"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "For the Sound App action (Media Controls), whose keys fill themselves with the apps that have sound. Tap an app to pick it, hold it to hide it."
@@ -2822,6 +2899,11 @@ msgstr "Gaming"
 msgid "Get more plugins"
 msgstr "Mehr Plugins"
 
+#. {0} = Picked?.Name ?? string.Empty
+#: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
+msgid "Get {0}"
+msgstr "{0} holen"
+
 #: DeckHost.App/Views/SupportView.axaml
 msgid "Getting started, devices, profiles, pages and folders, workflows, plugins and troubleshooting."
 msgstr "Erste Schritte, Geräte, Profile, Seiten und Ordner, Workflows, Plugins und Problemlösung."
@@ -2870,6 +2952,10 @@ msgstr "Zurück zur Version vor dem letzten Update (diese bleibt ihrerseits erha
 #: built-in actions
 msgid "Go to"
 msgstr "Gehe zu"
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Go to that window. The first time, sign in there with your account."
+msgstr "Geh zu diesem Fenster. Melde dich dort beim ersten Mal mit deinem Konto an."
 
 #: workflow nodes
 msgid "Goes on at the output of the first case that equals the value, else at Else."
@@ -2944,6 +3030,10 @@ msgstr "Beim Übersetzen helfen"
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Hidden apps"
 msgstr "Ausgeblendete Apps"
+
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "Hide key"
+msgstr "Schlüssel verbergen"
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Hide the actions the selected control can't use, and plugin actions made for another kind of control (a dial action on a key). Without this you can still place those; ⚠ says what won't work."
@@ -3022,15 +3112,38 @@ msgstr "Wenn"
 msgid "If between {0} and {1}"
 msgstr "Wenn zwischen {0} und {1}"
 
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "If it asks for a command and arguments instead, use these:"
+msgstr "Fragt sie stattdessen nach einem Befehl und Argumenten, nimm diese:"
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "If it opens a file, add this there, not in a chat. If the file already has mcpServers, add only the deckhost part to it:"
+msgstr "Öffnet sich eine Datei, füge das dort ein, nicht in einem Chat. Steht in der Datei schon mcpServers, ergänze dort nur den Teil deckhost:"
+
 #. {0} = Or(settings.Get(WorkflowKeys.Expression), "…")
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
 msgid "If {0}"
 msgstr "Wenn {0}"
 
+#. {0} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "If {0} asks whether it may use DeckHost, allow it."
+msgstr "Fragt {0}, ob es DeckHost benutzen darf, erlaube es."
+
+#. {0} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "If {0} asks whether to use the new MCP server deckhost, turn it on. You also find it in its settings, under MCP."
+msgstr "Fragt {0}, ob der neue MCP-Server deckhost benutzt werden soll, schalte ihn ein. Du findest ihn auch in den Einstellungen unter MCP."
+
 #. {0} = Or(settings.Get(WorkflowKeys.App), "…")
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
 msgid "If {0} is in front"
 msgstr "Wenn {0} im Vordergrund ist"
+
+#. {0} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "If {0} is open, close it completely. Then start it."
+msgstr "Ist {0} offen, beende es ganz. Starte es dann."
 
 #. {0} = Or(settings.Get(WorkflowKeys.Name), "…")
 #. {1} = DescribeComparison(settings)
@@ -3098,6 +3211,18 @@ msgstr "{0} importiert: {1}"
 msgid "Import…"
 msgstr "Importieren…"
 
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "In Claude, open Settings → Desktop app and click Manage next to Extensions. If your Settings has no Desktop app, open Extensions there."
+msgstr "Öffne in Claude Settings → Desktop app und klicke neben Extensions auf Manage. Wenn es in deinen Settings kein Desktop app gibt, öffne dort Extensions."
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "In the AI app's settings, look for “MCP servers”. Often there is a button that opens a file such as mcp.json."
+msgstr "Suche in den Einstellungen der KI-App nach „MCP servers“. Oft gibt es eine Schaltfläche, die eine Datei wie mcp.json öffnet."
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "In the same tab, under Integrations, turn on mcp/deckhost."
+msgstr "Schalte im selben Tab unter Integrations mcp/deckhost ein."
+
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
 msgid "In the store, but DeckHost is in safe mode and installs no plugins. Restart it normally first."
 msgstr "Im Store, aber DeckHost läuft im abgesicherten Modus und installiert keine Plugins. Starte es zuerst normal neu."
@@ -3111,6 +3236,11 @@ msgstr "Im Store, läuft unter {0}."
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
 msgid "In the store, which doesn't say whether it runs on {0}."
 msgstr "Im Store, der nicht angibt, ob es unter {0} läuft."
+
+#. {0} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "In {0}, open the Program tab of the right sidebar and click Install → Edit mcp.json."
+msgstr "Öffne in {0} den Tab Program in der rechten Seitenleiste und klicke auf Install → Edit mcp.json."
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Include pre-releases"
@@ -3335,6 +3465,10 @@ msgstr "Es endete mit Code {0}."
 msgid "It fills {0} while that has no action of its own, and tapping it then works like pressing this control. When {1} has its own action, this one gets a strip along the edge."
 msgstr "Es füllt {0}, solange dort keine eigene Aktion liegt; Tippen wirkt dann wie ein Druck auf dieses Bedienelement. Hat {1} eine eigene Aktion, bekommt dieses einen Streifen am Rand."
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "It gets a key of its own and an example to try. An app that may change keys can put any action on a key, also one that starts a program."
+msgstr "Du bekommst einen eigenen Schlüssel und ein Beispiel zum Ausprobieren. Eine App, die Tasten ändern darf, kann jede Aktion auf eine Taste legen, auch eine, die ein Programm startet."
+
 #. {0} = string.Join(", ", callers.Take(3))
 #. {1} = (callers.Count > 3 ? ", …" : string.Empty)
 #: DeckHost.App/ViewModels/MainViewModel.cs
@@ -3356,6 +3490,15 @@ msgstr "Es geht aus, bevor es dimmen würde: Wähle eine kürzere Zeit, um es zu
 #: DeckHost.App/Platform/StartupGuard.cs
 msgid "It was started in safe mode."
 msgstr "Es wurde im abgesicherten Modus gestartet."
+
+#: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
+msgid "It works: the app has connected to DeckHost. Ask there from now on; your deck changes here."
+msgstr "Es funktioniert: Die App ist mit DeckHost verbunden. Frag ab jetzt dort; dein Deck ändert sich hier."
+
+#. {0} = app.Name
+#: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
+msgid "It works: {0} has connected to DeckHost. Ask there from now on; your deck changes here."
+msgstr "Es funktioniert: {0} ist mit DeckHost verbunden. Frag ab jetzt dort; dein Deck ändert sich hier."
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
@@ -3401,6 +3544,10 @@ msgstr "Eingeschaltet lassen"
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Keep running in the tray"
 msgstr "Im Infobereich weiterlaufen"
+
+#: built-in actions
+msgid "Keep the count in"
+msgstr "Zählerstand speichern in"
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Keep this workflow (it needs a name) so other workflows can run it with a Call workflow node"
@@ -3483,6 +3630,10 @@ msgstr "Zuletzt geprüft: {0:g}."
 #: DeckHost.App/Views/UpdateView.axaml
 msgid "Later"
 msgstr "Später"
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Later, after each DeckHost update: quit Claude completely, also from the tray or menu bar, and open it again. Then it gets DeckHost's new tools."
+msgstr "Später, nach jedem DeckHost-Update: Claude vollständig beenden, auch über den Infobereich oder die Menüleiste, und wieder öffnen. Dann bekommt es die neuen Funktionen von DeckHost."
 
 #: built-in actions
 msgid "Launch App"
@@ -3627,6 +3778,10 @@ msgstr "DeckHost hört zu. Drücke eine Taste am Gerät, um seine Meldungen zu s
 #: DeckHost.App/SystemPlugins/SoundActions.cs
 msgid "Live"
 msgstr "Live"
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Load a model that can use tools, and ask:"
+msgstr "Lade ein Modell, das Tools benutzen kann, und frag:"
 
 #: DeckHost.App/ViewModels/PluginDocsViewModel.cs
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
@@ -3978,10 +4133,6 @@ msgstr "Name"
 msgid "Name of the app to add"
 msgstr "Name der App, die du hinzufügst"
 
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "Name of the app, e.g. Cursor or Home Assistant"
-msgstr "Name der App, z. B. Cursor oder Home Assistant"
-
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Name on the canvas"
 msgstr "Name auf der Fläche"
@@ -3989,6 +4140,10 @@ msgstr "Name auf der Fläche"
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Name this workflow"
 msgstr "Diesen Workflow benennen"
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Name, e.g. Build script or Home Assistant"
+msgstr "Name, z. B. Build-Skript oder Home Assistant"
 
 #. {0} = name
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
@@ -4111,8 +4266,8 @@ msgid "No"
 msgstr "Nein"
 
 #: DeckHost.App/Views/AssistantView.axaml
-msgid "No API key, but a plan?"
-msgstr "Kein API-Schlüssel, aber ein Abo?"
+msgid "No API key, but a plan such as ChatGPT or Claude?"
+msgstr "Kein API-Schlüssel, aber ein Abo wie ChatGPT oder Claude?"
 
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
 msgid "No USB HID devices found. Plug the device in and click Refresh."
@@ -4139,8 +4294,8 @@ msgid "No active mappings"
 msgstr "Keine aktiven Zuweisungen"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
-msgid "No app has access yet. Add one to get its key."
-msgstr "Noch hat keine App Zugriff. Füge eine hinzu, um ihren Schlüssel zu bekommen."
+msgid "No app has access yet."
+msgstr "Noch keine App hat Zugriff."
 
 #: DeckHost.App/Views/ColorField.axaml
 msgid "No background of its own: the profile background shows through"
@@ -4383,6 +4538,10 @@ msgstr "Ozean"
 msgid "Off"
 msgstr "Aus"
 
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "Off. Connecting an AI app below turns it on; for a script or a webhook, turn it on yourself."
+msgstr "Aus. Wenn du unten eine KI-App verbindest, geht es an; für ein Skript oder einen Webhook schaltest du es selbst ein."
+
 #: devices
 msgid "On"
 msgstr "An"
@@ -4410,6 +4569,10 @@ msgstr "Auf der Kachel der Aktion, mit Beschriftung; einfarbige Symbole werden w
 #: DeckHost.App/Views/DesktopDeckWindow.cs
 msgid "On top"
 msgstr "Immer oben"
+
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "On. DeckHost has to be open for the apps to reach it."
+msgstr "An. DeckHost muss laufen, damit die Apps es erreichen."
 
 #: built-in actions
 msgid "One app"
@@ -4518,6 +4681,10 @@ msgstr "Protokollordner öffnen"
 msgid "Open logs folder"
 msgstr "Protokollordner öffnen"
 
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Open that file and add this. If it already has mcpServers, add only the deckhost part to it:"
+msgstr "Öffne die Datei und füge das ein. Steht dort schon mcpServers, ergänze nur den Teil deckhost:"
+
 #: DeckHost.App/Views/SupportView.axaml
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Open the documentation"
@@ -4534,6 +4701,11 @@ msgstr "Workflow öffnen"
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Open workflow editor"
 msgstr "Workflow-Editor öffnen"
+
+#. {0} = app.Name
+#: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
+msgid "Open {0}"
+msgstr "{0} öffnen"
 
 #: DeckHost.App/Views/SupportView.axaml
 msgid "Opens a new GitHub issue with DeckHost's version, your system and your devices filled in. Describe what happened; attaching a support bundle helps."
@@ -4584,6 +4756,10 @@ msgstr "Oder tippe einen Prozessnamen oder eine Regel: obs64, chrome | *YouTube*
 #: lists
 msgid "Other"
 msgstr "Andere"
+
+#: built-in actions
+msgid "Other keys and workflows can then read the count, and set it."
+msgstr "Andere Tasten und Workflows können den Zählerstand dann lesen und setzen."
 
 #: built-in actions
 msgid "Output device (Linux, optional)"
@@ -5603,6 +5779,11 @@ msgstr "Teilen"
 msgid "Save device"
 msgstr "Gerät speichern"
 
+#. {0} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Save it and restart {0}."
+msgstr "Speichere sie und starte {0} neu."
+
 #. {0} = HidDeviceDescription.MakeId(Name)
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
 msgid "Save it as /etc/udev/rules.d/70-deckhost-{0}.rules, run: sudo udevadm control --reload && sudo udevadm trigger, then plug the device in again."
@@ -5627,6 +5808,10 @@ msgstr "Ausgabe speichern in"
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Save this workflow as a file to share or keep"
 msgstr "Diesen Workflow als Datei speichern, zum Teilen oder Aufheben"
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Save, close the app completely and start it again."
+msgstr "Speichere, beende die App ganz und starte sie wieder."
 
 #: DeckHost.App/ViewModels/DeviceSettingsViewModel.cs
 msgid "Saved and applied."
@@ -5727,6 +5912,10 @@ msgstr "Zweiter Druck"
 msgid "Seconds"
 msgstr "Sekunden"
 
+#: DeckHost.App/Assistant/ClaudeExtension.cs
+msgid "See and change the keys, knobs and workflows of your deck."
+msgstr "Die Tasten, Regler und Workflows deines Decks ansehen und ändern."
+
 #: lists
 msgid "SegmentLed"
 msgstr "Segment-LED"
@@ -5782,6 +5971,10 @@ msgstr "Ausgewähltes Bedienelement"
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Selected controls:"
 msgstr "Ausgewählte Bedienelemente:"
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Send this question there:"
+msgstr "Sende dort diese Frage:"
 
 #: built-in actions
 msgid "Sends a GET, POST, PUT or DELETE to an address (webhooks, Home Assistant, local APIs) and can save the answer in a variable."
@@ -5842,6 +6035,10 @@ msgstr "Setze die Variable, um den Workflow damit auszuprobieren; ein leerer Wer
 #: workflow nodes
 msgid "Set to"
 msgstr "Setzen auf"
+
+#: DeckHost.App/Views/AiAppSetupView.axaml
+msgid "Set up again"
+msgstr "Neu einrichten"
 
 #: workflow nodes
 msgid "Set variable"
@@ -5905,6 +6102,14 @@ msgstr "Desktop anzeigen"
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Show every node (Ctrl + wheel zooms, drag the background to pan)"
 msgstr "Alle Knoten zeigen (Strg + Mausrad zoomt, Hintergrund ziehen verschiebt)"
+
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "Show key and example"
+msgstr "Schlüssel und Beispiel anzeigen"
+
+#: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
+msgid "Show me how"
+msgstr "Zeig mir, wie"
 
 #. {0} = MatchCount - Items.Count
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
@@ -7096,8 +7301,8 @@ msgid "This node continues on several branches. What should the nodes before it 
 msgstr "Dieser Knoten geht auf mehreren Zweigen weiter. Was sollen die Knoten davor tun?"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "This plugin has its own settings, shown on the right. They are saved straight to the plugin."
-msgstr "Dieses Plugin hat eigene Einstellungen, rechts zu sehen. Sie werden direkt im Plugin gespeichert."
+msgid "This plugin has its own settings, shown below. They are saved straight to the plugin."
+msgstr "Dieses Plugin hat eigene Einstellungen, unten zu sehen. Sie werden direkt im Plugin gespeichert."
 
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 msgid "This plugin has no GitHub repository with a README; the page may have more."
@@ -7157,6 +7362,14 @@ msgstr "Titel vor dem ersten Druck"
 #: built-in actions
 msgid "Title before the second press"
 msgstr "Titel vor dem zweiten Druck"
+
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "To try it: paste this in a terminal. It answers with your devices and their keys."
+msgstr "Zum Ausprobieren: Füge das in einem Terminal ein. Die Antwort sind deine Geräte und ihre Tasten."
+
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "To try it: put the Workflow action on a key, click Open workflow editor, and set the When node to “A webhook is called” with the name my-hook. Then open this address in a browser: the workflow starts."
+msgstr "Zum Ausprobieren: Lege die Aktion Workflow auf eine Taste, klicke auf Workflow-Editor öffnen und stelle den Auslöser-Knoten auf „Ein Webhook wird aufgerufen“ mit dem Namen my-hook. Öffne dann diese Adresse in einem Browser: Der Workflow startet."
 
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
 #: workflow nodes
@@ -7311,6 +7524,10 @@ msgstr "Zwei Gruppen von Aktionen: Der erste Druck führt die erste Gruppe aus, 
 #: built-in actions
 msgid "Type Text"
 msgstr "Text tippen"
+
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "Type a name first, so you know later which app has this key."
+msgstr "Gib zuerst einen Namen ein, damit du später weißt, welche App diesen Schlüssel hat."
 
 #: DeckHost.App/ViewModels/VariablesViewModel.cs
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
@@ -7506,6 +7723,10 @@ msgstr "Nutze #RRGGBB (oder #AARRGGBB mit Deckkraft), zum Beispiel #1D4ED8."
 msgid "Use #RRGGBB, for example #0F172A."
 msgstr "Nutze #RRGGBB, zum Beispiel #0F172A."
 
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Use DeckHost to tell me what is on my deck."
+msgstr "Benutze DeckHost und sag mir, was auf meinem Deck ist."
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Use Exit in the tray menu to quit. When off, closing the window stops DeckHost and blanks the device."
 msgstr "Zum Beenden nimm Beenden im Menü des Infobereichs. Ist das aus, beendet das Schließen des Fensters DeckHost und schaltet das Gerät dunkel."
@@ -7695,6 +7916,10 @@ msgstr "Warte auf DeckHost. Starte es und schalte DeckHost-Einstellungen → Ent
 #: DeckHost.App/Simulator/SimulatorViewModel.cs
 msgid "Waiting for DeckHost. Start it; this window connects by itself."
 msgstr "Warte auf DeckHost. Starte es; dieses Fenster verbindet sich von selbst."
+
+#: DeckHost.App/Views/AiAppSetupView.axaml
+msgid "Waiting for the app. This page says so as soon as it has connected."
+msgstr "Warten auf die App. Sobald sie verbunden ist, siehst du es hier."
 
 #. {0} = FormatDuration(ms)
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
@@ -7912,10 +8137,6 @@ msgstr "Wo DeckHost die App im Vordergrund sehen kann (Windows, macOS, Linux mit
 msgid "Where this color starts along the gradient (%)"
 msgstr "Wo diese Farbe im Verlauf beginnt (%)"
 
-#: DeckHost.App/Views/AssistantView.axaml
-msgid "Which AI should answer?"
-msgstr "Welche KI soll antworten?"
-
 #: built-in actions
 msgid "Which input on this control runs the action."
 msgstr "Welche Eingabe an diesem Bedienelement die Aktion ausführt."
@@ -7932,6 +8153,10 @@ msgstr "Während er läuft: {0}"
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
 msgid "Windows keeps keyboards and mice to itself, so DeckHost can't read this interface. Many macro pads have a second, vendor-defined interface in the list: try that one."
 msgstr "Windows behält Tastaturen und Mäuse für sich, daher kann DeckHost diese Schnittstelle nicht lesen. Viele Makropads haben eine zweite, herstellereigene Schnittstelle in der Liste: Versuche diese."
+
+#: DeckHost.App/Views/AssistantView.axaml
+msgid "With an API key of an AI service, or a model on your own computer. Which one should answer?"
+msgstr "Mit einem API-Schlüssel eines KI-Dienstes oder einem Modell auf deinem eigenen Computer. Wer soll antworten?"
 
 #: DeckHost.App/ViewModels/StarterLayouts.cs
 msgid "Work"
@@ -8006,6 +8231,10 @@ msgstr "Du hast DeckHost {0}."
 msgid "You have {0}."
 msgstr "Du hast {0}."
 
+#: DeckHost.App/Views/AiAppSetupView.axaml
+msgid "Your AI app"
+msgstr "Deine KI-App"
+
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Your USB devices"
 msgstr "Deine USB-Geräte"
@@ -8033,10 +8262,6 @@ msgstr "Deine Geräte"
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Your devices: what they are and can do, their firmware and their settings"
 msgstr "Deine Geräte: was sie sind und können, ihre Firmware und ihre Einstellungen"
-
-#: DeckHost.App/Views/AssistantView.axaml
-msgid "Your plan"
-msgstr "Dein Abo"
 
 #: DeckHost.App/ViewModels/PluginUpdatesViewModel.cs
 msgid "Your plugins are up to date."
@@ -8461,6 +8686,7 @@ msgstr "die Änderung an {0}"
 msgid "the control's workflow"
 msgstr "der Workflow des Bedienelements"
 
+#: DeckHost.App/ViewModels/MainViewModel.ApiLayouts.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "the copy"
 msgstr "das Kopieren"
@@ -8469,6 +8695,7 @@ msgstr "das Kopieren"
 msgid "the id of a shared workflow"
 msgstr "die ID eines geteilten Workflows"
 
+#: DeckHost.App/ViewModels/MainViewModel.ApiLayouts.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "the move"
 msgstr "das Verschieben"
@@ -8683,6 +8910,12 @@ msgstr[1] "{0} Bedienelemente platziert"
 msgid "{0} copy"
 msgstr "{0} Kopie"
 
+#. {0} = app.Name
+#. {1} = ex.Message
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "{0} couldn't be connected: {1}"
+msgstr "{0} konnte nicht verbunden werden: {1}"
+
 #. {0} = count
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "{0} device…"
@@ -8775,6 +9008,11 @@ msgstr "{0} fehlgeschlagen, zuletzt: {1} ({2:T})"
 msgid "{0} failed: {1}"
 msgstr "{0} ist fehlgeschlagen: {1}"
 
+#. {0} = name
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "{0} has access. Above you see its key and an example to try."
+msgstr "{0} hat Zugriff. Oben siehst du den Schlüssel und ein Beispiel zum Ausprobieren."
+
 #. {0} = entry.Name
 #: DeckHost.Core/Plugins/PluginStore.cs
 msgid "{0} has no downloadable release."
@@ -8822,6 +9060,11 @@ msgstr "{0} ist ein kostenpflichtiges Plugin: Hol es dir bei {1} und installiere
 #: DeckHost.Core/Plugins/PluginCatalog.cs
 msgid "{0} is a system plugin and can't be uninstalled. You can disable it instead."
 msgstr "{0} ist ein System-Plugin und lässt sich nicht deinstallieren. Du kannst es stattdessen deaktivieren."
+
+#. {0} = name
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "{0} is already in the list."
+msgstr "{0} steht schon in der Liste."
 
 #. {0} = entry.Name
 #. {1} = entry.Version
@@ -8877,6 +9120,26 @@ msgstr "{0} ist kein DeckHost-Profil (keine {1})."
 msgid "{0} isn't a DeckHost profile."
 msgstr "{0} ist kein DeckHost-Profil."
 
+#. {0} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "{0} isn't installed on this computer. Get it first, then try again."
+msgstr "{0} ist auf diesem Computer nicht installiert. Hole es dir zuerst und versuche es dann noch einmal."
+
+#. {0} = app.Name
+#. {1} = app.DesktopName
+#. {2} = AiApp.Other.Title
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "{0} isn't installed on this computer. It is a different program from the {1} desktop app. Get it first, or choose “{2}” in the list to add DeckHost to the desktop app yourself."
+msgstr "{0} ist auf diesem Computer nicht installiert. Es ist ein anderes Programm als die Desktop-App von {1}. Hole es dir zuerst, oder wähle „{2}“ in der Liste, um DeckHost selbst zur Desktop-App hinzuzufügen."
+
+#. {0} = app.Name
+#. {1} = app.DesktopName
+#. {2} = AiApp.ClaudeDesktop.Title
+#. {3} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "{0} isn't installed on this computer. It is a different program from {1}. If you have that one, choose “{2}” in the list. Otherwise get {3} first."
+msgstr "{0} ist auf diesem Computer nicht installiert. Es ist ein anderes Programm als {1}. Wenn du das hast, wähle „{2}“ in der Liste. Hole dir sonst zuerst {3}."
+
 #. {0} = result.Imported
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "{0} key or dial imported"
@@ -8897,6 +9160,11 @@ msgid "{0} matching"
 msgid_plural "{0} matching"
 msgstr[0] "{0} Treffer"
 msgstr[1] "{0} Treffer"
+
+#. {0} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "{0} may only call webhooks. Change that in DeckHost settings → Local API and AI."
+msgstr "{0} darf nur Webhooks aufrufen. Ändere das unter DeckHost-Einstellungen → Lokale API und KI."
 
 #. {0} = _discoveredDevices
 #: DeckHost.App/ViewModels/MainViewModel.cs
@@ -8924,6 +9192,16 @@ msgstr[1] "{0} Knoten."
 #: DeckHost.App/ViewModels/CoachMarksViewModel.cs
 msgid "{0} of {1}"
 msgstr "{0} von {1}"
+
+#. {0} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "{0} opens with a question filled in. Send it, and ask there from now on; your deck changes here."
+msgstr "{0} öffnet sich mit einer ausgefüllten Frage. Sende sie ab und frage ab jetzt dort; dein Deck ändert sich hier."
+
+#. {0} = app.Name
+#: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "{0} opens. Add DeckHost there once:"
+msgstr "{0} öffnet sich. Füge DeckHost dort einmal hinzu:"
 
 #. {0} = _all.Count
 #. {1} = deckHostCount

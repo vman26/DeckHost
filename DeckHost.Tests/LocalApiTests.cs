@@ -81,6 +81,28 @@ public sealed class LocalApiTests : IAsyncDisposable
         public Task<ApiLayout> CreateProfileAsync(string deviceId, string name) => Task.FromResult(new ApiLayout("new", name, deviceId, "profile", null, false));
 
         public Task<ApiLayout> AddPageAsync(string layoutId, string? name) => Task.FromResult(new ApiLayout("page", name ?? "Page 2", Device, "page", layoutId, false));
+
+        public List<ApiSharedWorkflow> Shared { get; } = [];
+
+        public Task<ApiLayout> ChangeLayoutAsync(string layoutId, ApiLayoutChange change) => Task.FromResult(new ApiLayout(layoutId, change.Name ?? "Layout", Device, "profile", null, false));
+
+        public Task<ApiLayout> CopyLayoutAsync(string layoutId, string? name) => Task.FromResult(new ApiLayout("copy", name ?? "Layout 2", Device, "profile", null, false));
+
+        public Task<ApiLayout> DeleteLayoutAsync(string layoutId) => Task.FromResult(new ApiLayout(layoutId, "Layout", Device, "profile", null, false));
+
+        public Task<ApiMoveResult> MoveControlAsync(string layoutId, string controlId, ApiMove move) => Task.FromResult(new ApiMoveResult(null, null, false));
+
+        public Task<ApiChangeResult> EditWorkflowAsync(string layoutId, string controlId, ApiWorkflowEdit edit) => Task.FromResult(new ApiChangeResult(null, null));
+
+        public Task<IReadOnlyList<ApiSharedWorkflow>> GetSharedWorkflowsAsync() => Task.FromResult<IReadOnlyList<ApiSharedWorkflow>>(Shared);
+
+        public Task<ApiUndoResult> UndoAsync(bool redo) => Task.FromResult(new ApiUndoResult(redo ? "redo" : "undo", false));
+
+        public Task<IReadOnlyList<ApiBackup>> GetBackupsAsync() => Task.FromResult<IReadOnlyList<ApiBackup>>([]);
+
+        public Task<ApiBackup> BackUpAsync() => Task.FromResult(new ApiBackup("now", DateTimeOffset.UtcNow));
+
+        public Task<ApiBackup> RestoreBackupAsync(string name) => Task.FromResult(new ApiBackup(name, DateTimeOffset.UtcNow));
     }
 
     private LocalApi Api => new(_host, _editor, () => _settings, Version);
@@ -459,6 +481,20 @@ public sealed class LocalApiTests : IAsyncDisposable
         Assert.That(row.ShownKey, Does.Not.Contain(service.Settings.Apps.Single().Key));
     }
 
+    [TestCase(ApiAccess.Use, "/api/v1/devices")]
+    [TestCase(ApiAccess.Webhooks, "/api/v1/webhooks/my-hook?key=")]
+    public async Task SettingsCard_AppAdded_GivesAnExampleForWhatItMayDo(string access, string expected)
+    {
+        // Arrange
+        await using var service = Service();
+
+        // Act
+        var row = await Add(new LocalApiSettingsViewModel(service), "Doorbell", access);
+
+        // Assert
+        Assert.That(row.Example, Does.Contain(expected).And.Contain(service.Settings.Apps.Single().Key));
+    }
+
     [Test]
     public async Task SettingsCard_NameAlreadyInTheList_AddsNothing()
     {
@@ -525,7 +561,7 @@ public sealed class LocalApiTests : IAsyncDisposable
         const string Program = @"C:\Users\me\AppData\Local\DeckHost\current\DeckHost.App.exe";
 
         // Act
-        var server = JsonDocument.Parse(LocalApiSettingsViewModel.McpConfig(Program, _changer.Id)).RootElement.GetProperty("mcpServers").GetProperty("deckhost");
+        var server = JsonDocument.Parse(DeckHost.App.Assistant.McpServersFile.Example(Program, _changer.Id)).RootElement.GetProperty("mcpServers").GetProperty("deckhost");
 
         // Assert
         Assert.That(server.GetProperty("command").GetString(), Is.EqualTo(Program));

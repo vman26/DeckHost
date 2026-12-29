@@ -1204,7 +1204,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// <summary>Who still calls a shared workflow: the layouts' controls and other shared workflows (names).</summary>
     public IReadOnlyList<string> CallersOf(string id) =>
     [
-        .. AllLayouts.SelectMany(layout => layout.ToModels().SelectMany(model => model.Bindings)
+        .. EveryLayout.SelectMany(layout => layout.ToModel().Bindings
             .Where(binding => binding.Workflow is { } workflow && Calls(workflow, id))
             .Select(binding => $"{layout.Name}: {binding.ControlId}")),
         .. _sharedWorkflows.Where(other => other.Id != id && Calls(other, id)).Select(static other => other.Name ?? other.Id ?? T("a shared workflow")),

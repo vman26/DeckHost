@@ -156,7 +156,7 @@ public sealed class ProfileStore
             }
 
             File.Copy(FilePath, today, overwrite: true);
-            foreach (var old in ListBackups().Skip(BackupsKept))
+            foreach (var old in ListBackups().Where(static file => !IsExtra(file)).Skip(BackupsKept))
             {
                 old.Delete();
             }
@@ -164,6 +164,47 @@ public sealed class ProfileStore
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
         }
+    }
+
+    /// <summary>How many extra backups are kept (<see cref="BackUpNow"/>), next to the daily ones.</summary>
+    public const int ExtraBackupsKept = 20;
+
+    private const string ExtraFormat = "yyyy-MM-dd-HHmmssfff";
+
+    /// <summary>
+    /// Copies the current file to a backup of its own, so today's backup and earlier ones stay: before an app deletes a
+    /// profile or puts a backup back.
+    /// </summary>
+    /// <returns>The backup; null when nothing has been saved yet.</returns>
+    /// <exception cref="IOException">It couldn't be written.</exception>
+    public FileInfo? BackUpNow()
+    {
+        if (!File.Exists(FilePath))
+        {
+            return null;
+        }
+
+        Directory.CreateDirectory(BackupDirectory);
+        var path = Path.Combine(BackupDirectory, $"profiles-{DateTime.Now.ToString(ExtraFormat, System.Globalization.CultureInfo.InvariantCulture)}.json");
+        File.Copy(FilePath, path, overwrite: true);
+        foreach (var old in ListBackups().Where(IsExtra).Skip(ExtraBackupsKept))
+        {
+            old.Delete();
+        }
+
+        return new FileInfo(path);
+    }
+
+    private static bool IsExtra(FileInfo file) => TimeOfExtra(file) is not null;
+
+    /// <summary>When an extra backup was made; null for another one.</summary>
+    public static DateTime? TimeOfExtra(FileInfo file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        const string prefix = "profiles-";
+        var name = Path.GetFileNameWithoutExtension(file.Name);
+        return name.StartsWith(prefix, StringComparison.Ordinal) &&
+               DateTime.TryParseExact(name[prefix.Length..], ExtraFormat, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var at) ? at : null;
     }
 
     public void Save(ProfileDocument document)

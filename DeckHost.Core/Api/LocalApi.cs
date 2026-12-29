@@ -17,7 +17,8 @@ namespace DeckHost.Core.Api;
 /// actions, press controls, switch profiles, set variables, call webhooks and, when the user allows it, change what
 /// controls do. Every request needs the key of an app in <see cref="LocalApiSettings.Apps"/>. Documented in docs/api.md.
 /// </summary>
-public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<LocalApiSettings> settings, string version)
+/// <param name="icons">Where icons come from; null leaves them out.</param>
+public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<LocalApiSettings> settings, string version, ApiIcons? icons = null)
 {
     /// <summary>The most text a webhook stores.</summary>
     public const int MaxWebhookText = 64 * 1024;
@@ -126,10 +127,46 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
                 return Ok(await editor.GetLayoutAsync(layout).ConfigureAwait(false));
             case ("PUT", ["layouts", var layout, "controls", var control]):
                 MustAllowChanges(app);
-                return Ok(await editor.SetControlAsync(layout, control, Body<ApiControlChange>(request)).ConfigureAwait(false));
+                return Ok(await editor.SetControlAsync(layout, control, await WithIconAsync(Body<ApiControlChange>(request)).ConfigureAwait(false)).ConfigureAwait(false));
             case ("DELETE", ["layouts", var layout, "controls", var control]):
                 MustAllowChanges(app);
                 return Ok(await editor.ClearControlAsync(layout, control).ConfigureAwait(false));
+            case ("PATCH", ["layouts", var layout, "controls", var control, "workflow"]):
+                MustAllowChanges(app);
+                return Ok(await editor.EditWorkflowAsync(layout, control, Body<ApiWorkflowEdit>(request)).ConfigureAwait(false));
+            case ("POST", ["layouts", var layout, "controls", var control, "move"]):
+                MustAllowChanges(app);
+                return Ok(await editor.MoveControlAsync(layout, control, Body<ApiMove>(request)).ConfigureAwait(false));
+            case ("POST", ["layouts", var layout, "controls", var control, "test"]):
+                return Ok(await TestAsync(layout, control, request.Body.Length == 0 ? null : Body<ApiTest>(request).Input).ConfigureAwait(false));
+            case ("GET", ["devices", var device, "controls", var control, "values"]):
+                return Ok(ValuesOf(device, control));
+            case ("PATCH", ["layouts", var layout]):
+                MustAllowChanges(app);
+                return Ok(await editor.ChangeLayoutAsync(layout, Body<ApiLayoutChange>(request)).ConfigureAwait(false));
+            case ("POST", ["layouts", var layout, "copy"]):
+                MustAllowChanges(app);
+                return Ok(await editor.CopyLayoutAsync(layout, request.Body.Length == 0 ? null : Body<ApiCopyLayout>(request).Name).ConfigureAwait(false));
+            case ("DELETE", ["layouts", var layout]):
+                MustAllowChanges(app);
+                return Ok(await editor.DeleteLayoutAsync(layout).ConfigureAwait(false));
+            case ("POST", ["undo"]):
+                MustAllowChanges(app);
+                return Ok(await editor.UndoAsync(request.Body.Length > 0 && Body<ApiUndo>(request).Redo).ConfigureAwait(false));
+            case ("GET", ["backups"]):
+                return Ok(await editor.GetBackupsAsync().ConfigureAwait(false));
+            case ("POST", ["backups"]):
+                MustAllowChanges(app);
+                return Ok(await editor.BackUpAsync().ConfigureAwait(false));
+            case ("POST", ["backups", var backup, "restore"]):
+                MustAllowChanges(app);
+                return Ok(await editor.RestoreBackupAsync(backup).ConfigureAwait(false));
+            case ("GET", ["shared-workflows"]):
+                return Ok(await editor.GetSharedWorkflowsAsync().ConfigureAwait(false));
+            case ("GET", ["workflow-runs"]):
+                return Ok(Runs(request));
+            case ("GET", ["icons"]):
+                return Ok(await (icons ?? throw new ApiException(404, "There are no icons here.")).SearchAsync(Needed(request.Query.GetValueOrDefault("search"), "search")).ConfigureAwait(false));
             case ("POST", ["layouts"]):
                 MustAllowChanges(app);
                 var profile = Body<ApiNewProfile>(request);
@@ -142,16 +179,16 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
             case ("GET", ["workflow-nodes"]):
                 return Ok(WorkflowNodes());
             case ("GET", ["variables"]):
-                return Ok(host.Variables().Select(Describe).ToList());
+                return Ok(host.Variables().Select(ApiVariables.Describe).ToList());
+            case ("GET", ["variables", var name, "uses"]):
+                return Ok(await UsesOfAsync(VariableKey(name, request)).ConfigureAwait(false));
             case ("PUT", ["variables", var name]):
-                CheckVariableName(name);
-                host.SetVariable(VariableKeys.UserVariable(name), Body<ApiVariableValue>(request).Value ?? string.Empty);
+                var changed = VariableKey(name, request);
+                host.SetVariable(changed, Body<ApiVariableValue>(request).Value ?? string.Empty);
                 await host.WhenIdleAsync().ConfigureAwait(false);
-                return Ok(host.Variables().Where(info => info.Key == VariableKeys.UserVariable(name)).Select(Describe).FirstOrDefault());
+                return Ok(host.Variables().Where(info => info.Key == changed).Select(ApiVariables.Describe).FirstOrDefault());
             case ("DELETE", ["variables", var name]):
-                CheckVariableName(name);
-                host.RemoveVariable(VariableKeys.UserVariable(name));
-                return Ok(new { removed = name });
+                return Ok(await RemoveVariableAsync(name, VariableKey(name, request), force: request.Query.GetValueOrDefault("force") == "true").ConfigureAwait(false));
             default:
                 throw new ApiException(404, $"The local API has no {request.Method} /{string.Join('/', request.Path)}.");
         }
@@ -402,8 +439,21 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
         }).ToList(),
         whileRunning = WorkflowConcurrency.All,
         notes = "Links go from a node's output port to another node; 'next' is the usual port. Every flow starts at a trigger node, nothing links into a trigger, and links can't form a loop. " +
-                "An action node has the action's id in 'action' and its settings in 'actionSettings'. A switch node's cases are lines 'id=text' in its 'cases' setting, and its ports are 'case:id' and 'default'.",
+                "An action node has the action's id in 'action' and its settings in 'actionSettings'. A switch node's cases are lines 'id=text' in its 'cases' setting, and its ports are 'case:id' and 'default'. " +
+                "A call node runs a shared workflow by its id (GET /shared-workflows).",
+        expressions = Expressions,
     };
+
+    /// <summary>What an expression can say (docs/workflows.md, Expressions and types).</summary>
+    private static readonly string[] Expressions =
+    [
+        "An If node with check=expression, a Set variable node with op=calculate and a Switch node take an expression, e.g. [count] > 3 && hour() < 18.",
+        "Variables are in brackets: [count] is global, [profile:count] belongs to this profile and [control:count] to this control. One that isn't set is empty text.",
+        "Operators: + - * / % **, == != < <= > >=, && || ! (or: and, or, not), condition ? a : b. Text is in 'single quotes'; a number next to text joins as text ([count] + ' taps').",
+        "Functions: len(x) upper(x) lower(x) trim(x) contains(text, part) startswith(text, part) endswith(text, part) replace(text, old, new) substr(text, start, length) number(x) text(x) bool(x) clamp(x, low, high) round(x) round(x, digits) hour() minute() weekday() (1 = Monday) min(a, b) max(a, b) abs(x) floor(x) ceiling(x) sqrt(x) pow(x, y) if(condition, a, b) in(x, a, b, …).",
+        "Values are text that reads as what it looks like: true and false, numbers with a dot, anything else text. If counts true, a number other than 0, and text that isn't empty, 'false' or '0' as yes.",
+        "A broken expression changes nothing: Set variable keeps the value, If goes on at no, Switch at default, and the run log (GET /workflow-runs) says why.",
+    ];
 
     /// <summary>A setting as the API describes it.</summary>
     public static ApiSetting Describe(ActionSettingDefinition setting)
@@ -424,8 +474,6 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
 
     // ---------------------------------------------------------------- variables
 
-    private static ApiVariable Describe(VariableInfo info) => new(info.Name, info.Value, info.Type.ToLowerInvariant(), info.Scope == VariableScope.Global);
-
     private static void CheckVariableName(string name)
     {
         if (string.IsNullOrWhiteSpace(name) || name.Contains('|') || name.Length > 100)
@@ -433,6 +481,125 @@ public sealed class LocalApi(IDeviceHostService host, IDeckEditor editor, Func<L
             throw new ApiException(400, "A variable's name is 1 to 100 characters, without '|'.");
         }
     }
+
+    /// <summary>The variable a request means: <c>?scope=profile&amp;layout=…</c>, <c>?scope=control&amp;device=…&amp;control=…</c>, else the global one.</summary>
+    private string VariableKey(string name, ApiRequest request)
+    {
+        CheckVariableName(name);
+        switch (request.Query.GetValueOrDefault("scope") is { Length: > 0 } scope ? scope : WorkflowKeys.ScopeGlobal)
+        {
+            case WorkflowKeys.ScopeGlobal:
+                return VariableKeys.UserVariable(name);
+            case WorkflowKeys.ScopeProfile:
+                return VariableKeys.ProfileVariable(LayoutOf(Needed(request.Query.GetValueOrDefault("layout"), "layout")).Id, name);
+            case WorkflowKeys.ScopeControl:
+                var device = Device(Needed(request.Query.GetValueOrDefault("device"), "device"));
+                return VariableKeys.ControlVariable(device.Id, Control(device, Needed(request.Query.GetValueOrDefault("control"), "control")).Id, name);
+            case var other:
+                throw new ApiException(400, $"'{other}' isn't a scope you can change. It is global, profile or control.");
+        }
+    }
+
+    private async Task<IReadOnlyList<ApiVariableUse>> UsesOfAsync(string key)
+    {
+        var actions = await editor.GetActionsAsync().ConfigureAwait(false);
+        var variableSettings = actions.ToDictionary(
+            static action => action.Id,
+            static action => (IReadOnlyCollection<string>)[.. action.Settings.Where(static setting => setting.Kind == nameof(ActionSettingKind.Variable).ToLowerInvariant()).Select(static setting => setting.Key)],
+            StringComparer.OrdinalIgnoreCase);
+        var shared = await SharedAsync().ConfigureAwait(false);
+        return VariableUses.Find(key, host.Profiles, shared, action => variableSettings.GetValueOrDefault($"{action.PluginId}:{action.ActionId}") ?? []);
+    }
+
+    private async Task<object> RemoveVariableAsync(string name, string key, bool force)
+    {
+        if (host.Variables().All(info => info.Key != key))
+        {
+            throw new ApiException(404, $"There is no variable '{name}' in that scope. GET /api/v1/variables lists them with their scope.");
+        }
+
+        var uses = await UsesOfAsync(key).ConfigureAwait(false);
+        if (uses.Count > 0 && !force)
+        {
+            throw new ApiException(409, $"'{name}' is still used: {string.Join("; ", uses.Take(5).Select(Say))}{(uses.Count > 5 ? $"; and {uses.Count - 5} more" : string.Empty)}. Send force=true to remove it anyway; what sets it makes it again.");
+        }
+
+        host.RemoveVariable(key);
+        await host.WhenIdleAsync().ConfigureAwait(false);
+        return new { removed = name, uses };
+
+        static string Say(ApiVariableUse use) => use.SharedWorkflow is { } workflow ? $"shared workflow {workflow}" : use.Control is { } control ? $"{control} on {use.LayoutName} ({use.Where})" : $"{use.LayoutName} ({use.Where})";
+    }
+
+    // ---------------------------------------------------------------- looking into controls and workflows
+
+    private DeviceProfile LayoutOf(string id) =>
+        host.Profiles.FirstOrDefault(profile => string.Equals(profile.Id, id, StringComparison.OrdinalIgnoreCase))
+        ?? throw new ApiException(404, $"There is no layout '{id}'. List them with GET /api/v1/layouts.");
+
+    private object ValuesOf(string deviceId, string controlId)
+    {
+        var device = Device(deviceId);
+        var control = Control(device, controlId);
+        var prefix = VariableKeys.Control(device.Id, control.Id);
+        return new
+        {
+            device = device.Id,
+            control = control.Id,
+            values = ApiVariables.ValuesOf(prefix, host.VariablesUnder(prefix)),
+            variables = host.Variables().Select(ApiVariables.Describe)
+                .Where(variable => variable.Device == device.Id && string.Equals(variable.Control, control.Id, StringComparison.OrdinalIgnoreCase)).ToList(),
+        };
+    }
+
+    private async Task<ApiTestResult> TestAsync(string layoutId, string controlId, string? input)
+    {
+        var layout = LayoutOf(layoutId);
+        var binding = layout.Bindings.FirstOrDefault(binding => string.Equals(binding.ControlId, controlId, StringComparison.OrdinalIgnoreCase))
+            ?? throw new ApiException(404, $"'{controlId}' on '{layout.Name}' does nothing.");
+        var shared = (await editor.GetSharedWorkflowsAsync().ConfigureAwait(false)).ToDictionary(static one => one.Id, static one => ToWorkflow(one), StringComparer.Ordinal);
+        var known = host.Variables().Select(static info => new KeyValuePair<string, object?>(info.Key, info.Value))
+            .Concat(host.VariablesUnder(VariableKeys.Control(layout.DeviceId, binding.ControlId)));
+        return DryRun.Run(layout, binding, string.IsNullOrWhiteSpace(input) ? ApiInputs.Press : input.Trim().ToLowerInvariant(), known, shared.GetValueOrDefault);
+    }
+
+    private async Task<IReadOnlyList<ApiSharedWorkflowSource>> SharedAsync() =>
+        [.. (await editor.GetSharedWorkflowsAsync().ConfigureAwait(false)).Select(static one => new ApiSharedWorkflowSource(one.Name, ToWorkflow(one)))];
+
+    /// <summary>A described shared workflow as one that can be looked through or tried. Hidden settings stay hidden: nothing runs.</summary>
+    private static Workflow ToWorkflow(ApiSharedWorkflow shared) => new()
+    {
+        Id = shared.Id,
+        Name = shared.Name,
+        Nodes = [.. (shared.Workflow.Nodes ?? []).Select(static node => new WorkflowNode(node.Id!, node.Kind!)
+        {
+            Settings = node.Settings is { } settings ? new ActionSettings(settings) : null,
+            Action = node.Action is { } id && id.IndexOf(':') is > 0 and var at
+                ? new ActionReference(id[..at], id[..at], id[(at + 1)..], node.Title ?? id[(at + 1)..], InputCapabilities.None, OutputCapabilities.None, node.ActionSettings is { } action ? new ActionSettings(action) : null)
+                : null,
+        })],
+        Links = [.. (shared.Workflow.Links ?? []).Select(static link => new WorkflowLink(link.From!, link.Port!, link.To!))],
+    };
+
+    private const int DefaultRunSteps = 100;
+
+    private IReadOnlyList<ApiRunStep> Runs(ApiRequest request)
+    {
+        var device = request.Query.GetValueOrDefault("device");
+        var control = request.Query.GetValueOrDefault("control");
+        var limit = int.TryParse(request.Query.GetValueOrDefault("limit"), out var given) ? Math.Max(1, given) : DefaultRunSteps;
+        return [.. host.RecentWorkflowTraces()
+            .Where(trace => string.IsNullOrEmpty(device) || string.Equals(trace.DeviceId, device, StringComparison.OrdinalIgnoreCase))
+            .Where(trace => string.IsNullOrEmpty(control) || string.Equals(trace.ControlId, control, StringComparison.OrdinalIgnoreCase))
+            .TakeLast(limit)
+            .Select(static trace => new ApiRunStep(trace.Time, trace.RunId, trace.DeviceId, trace.ProfileId, trace.ControlId, trace.NodeId, DryRun.NameOf(trace.Kind), trace.Detail, trace.WorkflowId))];
+    }
+
+    /// <summary>The change with its icon's file instead of the icon's name.</summary>
+    private async Task<ApiControlChange> WithIconAsync(ApiControlChange change) =>
+        change.Look is { Icon: { Length: > 0 } icon } look
+            ? change with { Look = look with { Icon = await (icons ?? throw new ApiException(404, "There are no icons here.")).FileOfAsync(icon).ConfigureAwait(false) } }
+            : change;
 
     // ---------------------------------------------------------------- requests and answers
 

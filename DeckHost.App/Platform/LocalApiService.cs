@@ -33,7 +33,7 @@ public sealed class LocalApiService : IAsyncDisposable
     private volatile LocalApiSettings _settings;
     private LocalApiServer? _server;
 
-    public LocalApiService(IDeviceHostService host, IDeckEditor editor, string path, string version)
+    public LocalApiService(IDeviceHostService host, IDeckEditor editor, string path, string version, ApiIcons? icons = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         _host = host;
@@ -41,14 +41,20 @@ public sealed class LocalApiService : IAsyncDisposable
         _settings = LocalApiSettings.Load(path);
         _activityPath = Path.Combine(Path.GetDirectoryName(path)!, ActivityFileName);
         _lastUsed = new(LoadActivity(_activityPath));
-        _api = new LocalApi(host, editor, () => _settings, version);
+        _api = new LocalApi(host, editor, () => _settings, version, icons);
         _api.Used += OnUsed;
     }
 
     public LocalApiSettings Settings => _settings;
 
+    /// <summary>Where the settings are.</summary>
+    public string Folder => Path.GetDirectoryName(_path)!;
+
     /// <summary>An app used the API (on any thread).</summary>
     public event Action? Used;
+
+    /// <summary>The settings changed, or it started or stopped (on any thread).</summary>
+    public event Action? Changed;
 
     /// <summary>When an app last used the API; null for never.</summary>
     public DateTimeOffset? LastUsed(string appId) => _lastUsed.TryGetValue(appId, out var at) ? at : null;
@@ -153,6 +159,8 @@ public sealed class LocalApiService : IAsyncDisposable
         {
             _changing.Release();
         }
+
+        Changed?.Invoke();
     }
 
     public async ValueTask DisposeAsync()

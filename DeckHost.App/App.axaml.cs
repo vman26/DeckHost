@@ -261,6 +261,7 @@ public partial class App : Application
             // The local API, when the user turned it on.
             var localApi = services.GetRequiredService<Platform.LocalApiService>();
             _ = localApi.StartAsync();
+            Assistant.ClaudeExtension.NoteProgram(localApi.Folder, LocalApiSettingsViewModel.ProgramPath);
 
             // Locked: the devices go dark (or show the lock background, or stay on). Awake again: Stream Deck plugins reconnect.
             var lockedDeck = new Platform.LockedDeck(deviceHostService.SetLockScreen, settings);
@@ -510,8 +511,10 @@ public partial class App : Application
             provider.GetRequiredService<IDeviceHostService>(),
             provider.GetRequiredService<MainViewModel>(),
             Core.Api.LocalApiSettings.DefaultPath,
-            AppInfo.Version));
-        services.AddSingleton(provider => new AssistantViewModel(provider.GetRequiredService<IDeviceHostService>(), provider.GetRequiredService<MainViewModel>(), provider.GetRequiredService<Platform.LocalApiService>()));
+            AppInfo.Version,
+            provider.GetRequiredService<Core.Api.ApiIcons>()));
+        services.AddSingleton(provider => new Core.Api.ApiIcons(provider.GetRequiredService<IconLibrary>(), provider.GetRequiredService<IconifyClient>()));
+        services.AddSingleton(provider => new AssistantViewModel(provider.GetRequiredService<IDeviceHostService>(), provider.GetRequiredService<MainViewModel>(), provider.GetRequiredService<Platform.LocalApiService>(), provider.GetRequiredService<Core.Api.ApiIcons>()));
         services.AddSingleton(provider => new Core.Firmware.FirmwareService(provider.GetRequiredService<Core.Devices.LiveDevicePlugins>(), provider.GetRequiredService<IDeviceHostService>()));
         services.AddSingleton(provider => new PluginDocsService(provider.GetRequiredService<PluginCatalog>()));
         services.AddSingleton(provider => new DeviceSettingsService(provider.GetRequiredService<Core.Devices.LiveDevicePlugins>(), () => provider.GetRequiredService<MainViewModel>(), provider.GetRequiredService<Core.Firmware.FirmwareService>()));

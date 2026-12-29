@@ -21,7 +21,14 @@ internal sealed class DeckChangeLog
     /// <summary>The profiles and pages it made.</summary>
     public IReadOnlyList<string> Layouts => _layouts;
 
-    public bool IsEmpty => _changes.Count == 0 && _layouts.Count == 0;
+    private readonly List<Func<bool>> _others = [];
+
+    /// <summary>How to take back what isn't a change to a control; each says whether it could.</summary>
+    public IReadOnlyList<Func<bool>> Others => _others;
+
+    public bool IsEmpty => _changes.Count == 0 && _layouts.Count == 0 && _others.Count == 0;
+
+    public void AddOther(Func<bool> takeBack) => _others.Add(takeBack);
 
     public void Add(DeckChange change)
     {
@@ -66,6 +73,14 @@ public partial class MainViewModel
         return layout is null || ReferenceEquals(layout, SelectedProfile) ? name : $"{name} on {layout.Name}";
     }
 
+    /// <summary>A layout as the user knows it: "the page Games of Work".</summary>
+    internal string LayoutTitle(string layoutId) => EveryLayout.FirstOrDefault(candidate => SameId(candidate.Id, layoutId)) switch
+    {
+        null => layoutId,
+        { IsRoot: true } profile => $"the profile {profile.Name}",
+        var layout => $"the {layout.Kind} {layout.Name} of {layout.RootProfile.Name}",
+    };
+
     /// <summary>
     /// Takes the changes in a log back, last one first. A control that was changed again since then is left alone, and
     /// so is a page or profile that has something on it.
@@ -90,6 +105,20 @@ public partial class MainViewModel
                 ChangeFromApi(layout, control, change.Before);
             }
         });
+
+        foreach (var takeBack in log.Others.Reverse())
+        {
+            if (!takeBack())
+            {
+                left.Add($"other {left.Count}");
+            }
+        }
+
+        if (log.Others.Count > 0)
+        {
+            RefreshPageTabs();
+            NotifyProfilesEdited();
+        }
 
         foreach (var id in log.Layouts.Reverse())
         {
@@ -148,6 +177,26 @@ public partial class MainViewModel
         public Task<ApiLayout> CreateProfileAsync(string deviceId, string name) => Logged(() => main.CreateProfileAsync(deviceId, name));
 
         public Task<ApiLayout> AddPageAsync(string layoutId, string? name) => Logged(() => main.AddPageAsync(layoutId, name));
+
+        public Task<ApiLayout> ChangeLayoutAsync(string layoutId, ApiLayoutChange change) => Logged(() => main.ChangeLayoutAsync(layoutId, change));
+
+        public Task<ApiLayout> CopyLayoutAsync(string layoutId, string? name) => Logged(() => main.CopyLayoutAsync(layoutId, name));
+
+        public Task<ApiLayout> DeleteLayoutAsync(string layoutId) => Logged(() => main.DeleteLayoutAsync(layoutId));
+
+        public Task<ApiMoveResult> MoveControlAsync(string layoutId, string controlId, ApiMove move) => Logged(() => main.MoveControlAsync(layoutId, controlId, move));
+
+        public Task<ApiChangeResult> EditWorkflowAsync(string layoutId, string controlId, ApiWorkflowEdit edit) => Logged(() => main.EditWorkflowAsync(layoutId, controlId, edit));
+
+        public Task<IReadOnlyList<ApiSharedWorkflow>> GetSharedWorkflowsAsync() => main.GetSharedWorkflowsAsync();
+
+        public Task<ApiUndoResult> UndoAsync(bool redo) => Logged(() => main.UndoAsync(redo));
+
+        public Task<IReadOnlyList<ApiBackup>> GetBackupsAsync() => main.GetBackupsAsync();
+
+        public Task<ApiBackup> BackUpAsync() => Logged(main.BackUpAsync);
+
+        public Task<ApiBackup> RestoreBackupAsync(string name) => Logged(() => main.RestoreBackupAsync(name));
 
         /// <summary>On the UI thread the editor makes the change before it returns, so nobody else's change gets into the log.</summary>
         private async Task<T> Logged<T>(Func<Task<T>> change) => await await OnUi(() =>
