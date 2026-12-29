@@ -76,11 +76,19 @@
 		<Border Classes="card">
 			<StackPanel Spacing="10">
 				<TextBlock Text="When you don't use the device" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
-				<StackPanel Orientation="Horizontal" Spacing="10">
-					<TextBlock Text="Turn it off" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
-					<ComboBox ItemsSource="{Binding SleepAfterOptions}" SelectedItem="{Binding SleepAfter}" MinWidth="240" AutomationProperties.Name="When an unused device turns off" />
-				</StackPanel>
-				<TextBlock Classes="hint" Margin="0" Text="The keys and lights go dark when nobody touched the device for this long. Touch any key or knob to wake it: that first press does nothing else. Each device has its own clock." />
+				<Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+					<TextBlock Text="Dim it" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<ComboBox Grid.Column="1" ItemsSource="{Binding IdleOptions}" SelectedItem="{Binding DimAfter}" MinWidth="240" AutomationProperties.Name="When an unused device dims" />
+					<TextBlock Grid.Row="1" Text="Turn it off" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding IdleOptions}" SelectedItem="{Binding SleepAfter}" MinWidth="240" AutomationProperties.Name="When an unused device turns off" />
+				</Grid>
+				<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" IsVisible="{Binding Dims}">
+					<TextBlock Text="Dimmed brightness" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<Slider Grid.Column="1" Minimum="{Binding MinimumBacklight}" Maximum="100" SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True"
+							Value="{Binding DimPercent, Mode=TwoWay}" MaxWidth="320" AutomationProperties.Name="Dimmed brightness, in percent" />
+					<TextBlock Grid.Column="2" Text="{Binding DimPercentText}" MinWidth="44" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+				</Grid>
+				<TextBlock Classes="hint" Margin="0" Text="{Binding IdleHint}" />
 			</StackPanel>
 		</Border>
 
@@ -103,6 +111,12 @@
 						<Button Grid.Column="2" Content="Clear" Command="{Binding ClearLockBackgroundCommand}" />
 					</Grid>
 					<local:BackgroundLayersEditor DataContext="{Binding LockLayers}" />
+					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+						<TextBlock Text="Brightness" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+						<Slider Grid.Column="1" Minimum="{Binding MinimumBacklight}" Maximum="100" SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True"
+								Value="{Binding LockBacklight, Mode=TwoWay}" MaxWidth="320" AutomationProperties.Name="Lock background brightness, in percent" />
+						<TextBlock Grid.Column="2" Text="{Binding LockBacklightText}" MinWidth="44" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					</Grid>
 				</StackPanel>
 			</StackPanel>
 		</Border>

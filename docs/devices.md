@@ -64,20 +64,26 @@ What people have checked on real hardware, from [device reports](https://github.
 
 By default your devices turn off while the PC is locked: black keys, dark lights, and the keys and knobs do nothing until you sign in again. **DeckHost settings → When the PC locks** has the choices:
 
-- **Turn off** (the default). The screens show black; their backlight stays on.
-- **Show a lock background**: a color, a picture or GIF, and layers, spread over all keys like a [profile background](backgrounds.md). The lights show the device's own effect. The keys do nothing here either.
+- **Turn off** (the default). The screens, their backlight and the lights go off.
+- **Show a lock background**: a color, a picture or GIF, and layers, spread over all keys like a [profile background](backgrounds.md). The lights show the device's own effect. The keys do nothing here either. **Brightness** makes it dimmer than the device normally is.
 - **Keep on**: nothing changes and the keys keep working, so anyone near the device can use them while the PC is locked.
 
 It applies to every device, the Web Deck on your phone included. On Linux it follows lock screens that tell the system about it (GNOME and KDE do).
 
 ## When you don't use the device
 
-**DeckHost settings → When you don't use the device** turns a device off after 1 minute to 1 hour without a touch: black keys and dark lights. It is **Never** by default. The screens show black; their backlight stays on.
+**DeckHost settings → When you don't use the device** has two steps, each after 1 minute to 1 hour without a touch and each **Never** by default:
 
-- **To wake it**, press any key, turn a knob or swipe. That first press only wakes the device, so you don't start something you couldn't see. The next one works as usual.
+- **Dim it**: the screen and lights go down to **Dimmed brightness**, a share of the brightness you set for the device (30% unless you change it). Everything keeps working, and the first touch makes it bright again.
+- **Turn it off**: black keys, dark lights, and the backlight off. Choose a longer time than for dimming to get both, one after the other.
+
+How it works:
+
+- **To wake a device that is off**, press any key, turn a knob or swipe. That first press only wakes the device, so you don't start something you couldn't see. The next one works as usual.
 - Each device has its own clock: using one doesn't keep another awake.
-- It also wakes when you change a layout, unlock or wake up the PC, or plug the device in again. Working with your mouse and keyboard in other apps doesn't count as using it.
+- It also wakes when you change a layout, unlock or wake up the PC, or plug the device in again. Closing DeckHost brings the brightness back. Working with your mouse and keyboard in other apps doesn't count as using it.
 - DeckHost keeps running everything meanwhile: timers, workflows and profile switching go on, and the editor and the desktop deck keep showing the keys.
+- The Web Deck in a browser has no backlight to dim: it only goes black.
 
 ## Devices you no longer use
 

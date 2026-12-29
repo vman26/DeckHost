@@ -16,6 +16,10 @@ public sealed class SleepTests : IAsyncDisposable
     private const string Key = "key.0";
     private const string OtherKey = "key.1";
     private const string Knob = "encoder.0";
+    private const int DimPercent = 20;
+    private const int Full = 100;
+    private const byte DimmedBlue = 0xFF * DimPercent / Full;
+    private static readonly TimeSpan DimAfter = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan SleepAfter = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan Longer = SleepAfter + TimeSpan.FromMinutes(1);
     private static readonly TimeSpan Shorter = SleepAfter - TimeSpan.FromMinutes(1);
@@ -32,7 +36,7 @@ public sealed class SleepTests : IAsyncDisposable
     {
         _host = new DeviceHostService([_device], [new TestApplicationPlugin(PluginId, _action)], _store);
         _host.SetProfiles([_profile]);
-        _host.SetSleepAfter(SleepAfter);
+        _host.SetIdleBehavior(new IdleBehavior(DimAfter, DimPercent, SleepAfter));
     }
 
     public async ValueTask DisposeAsync()
@@ -101,7 +105,7 @@ public sealed class SleepTests : IAsyncDisposable
     {
         // Arrange
         await StartAsync();
-        _host.SetSleepAfter(null);
+        _host.SetIdleBehavior(IdleBehavior.AlwaysOn);
 
         // Act
         await PassAsync(Longer);
@@ -279,21 +283,151 @@ public sealed class SleepTests : IAsyncDisposable
         Assert.That(_action.Executions, Has.Count.EqualTo(1));
     }
 
+    // ---------------------------------------------------------------- dimming and the backlight
+
+    [TestCase(1, new int[0])]
+    [TestCase(3, new[] { DimPercent })]
+    [TestCase(6, new[] { 0 })]
+    public async Task RefreshLiveControls_UnusedForAWhile_DimsThenTurnsTheBacklightOff(int minutes, int[] expected)
+    {
+        // Arrange
+        await StartAsync();
+
+        // Act
+        await PassAsync(TimeSpan.FromMinutes(minutes));
+
+        // Assert
+        Assert.That(_device.Backlights, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public async Task RefreshLiveControls_LongEnoughToDim_DimsTheLightsAndKeepsTheKeys()
+    {
+        // Arrange
+        await StartAsync();
+
+        // Act
+        await PassAsync(Shorter);
+
+        // Assert
+        Assert.That(_device.Lights, Is.EqualTo(new[] { (Knob, (byte)0, (byte)0, DimmedBlue) }));
+        Assert.That(_device.PushedImages, Is.Empty);
+    }
+
+    [Test]
+    public async Task ReportInput_WhileDimmed_BrightensAndRunsTheAction()
+    {
+        // Arrange
+        await StartAsync();
+        await PassAsync(Shorter);
+
+        // Act
+        await InputAsync(InputCapabilities.Press);
+
+        // Assert
+        Assert.That(_device.Backlights, Is.EqualTo(new[] { DimPercent, Full }));
+        Assert.That(_action.Executions, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task ReportInput_WhileAsleep_TurnsTheBacklightOn()
+    {
+        // Arrange
+        await StartAsleepAsync();
+
+        // Act
+        await InputAsync(InputCapabilities.Press);
+
+        // Assert
+        Assert.That(_device.Backlights, Is.EqualTo(new[] { 0, Full }));
+    }
+
+    [Test]
+    public async Task SetLockScreen_Off_TurnsTheBacklightOffUntilUnlocked()
+    {
+        // Arrange
+        await StartAsync();
+
+        // Act
+        _host.SetLockScreen(DeviceLockScreen.Off);
+        _host.SetLockScreen(null);
+        await _host.WhenIdleAsync();
+
+        // Assert
+        Assert.That(_device.Backlights, Is.EqualTo(new[] { 0, Full }));
+    }
+
+    [Test]
+    public async Task SetLockScreen_ABackgroundWithABrightness_SetsTheBacklight()
+    {
+        // Arrange
+        const int LockBacklight = 40;
+        await StartAsync();
+
+        // Act
+        _host.SetLockScreen(new DeviceLockScreen(new ProfileBackground(), LightsOff: false, LockBacklight));
+        await _host.WhenIdleAsync();
+
+        // Assert
+        Assert.That(_device.Backlights, Is.EqualTo(new[] { LockBacklight }));
+    }
+
+    [Test]
+    public async Task SetConnected_PluggedInAgainAfterSleeping_GetsItsBacklightBack()
+    {
+        // Arrange
+        await StartAsleepAsync();
+        _device.SetConnected(false);
+        await _host.WhenIdleAsync();
+
+        // Act
+        _device.SetConnected(true);
+        await _host.WhenIdleAsync();
+
+        // Assert
+        Assert.That(_device.Backlights, Is.EqualTo(new[] { 0, Full }));
+    }
+
+    [Test]
+    public async Task DisposeAsync_WhileAsleep_LeavesTheBacklightOn()
+    {
+        // Arrange
+        await StartAsleepAsync();
+
+        // Act
+        await _host.DisposeAsync();
+
+        // Assert
+        Assert.That(_device.Backlights, Is.EqualTo(new[] { 0, Full }));
+    }
+
     // ---------------------------------------------------------------- the setting
 
     [TestCase(0, null)]
     [TestCase(-1, null)]
     [TestCase(10, 10)]
-    public void SleepAfter_FromTheSavedMinutes_IsATimeOrNever(int minutes, int? expected)
+    public void IdleBehavior_FromTheSavedMinutes_IsATimeOrNever(int minutes, int? expected)
     {
         // Arrange
-        var settings = new AppSettingsData(SleepAfterMinutes: minutes);
+        var settings = new AppSettingsData(SleepAfterMinutes: minutes, DimAfterMinutes: minutes);
 
         // Act
-        var after = settings.SleepAfter;
+        var idle = settings.IdleBehavior;
 
         // Assert
-        Assert.That(after?.TotalMinutes, Is.EqualTo((double?)expected));
+        Assert.That((idle.DimAfter?.TotalMinutes, idle.SleepAfter?.TotalMinutes), Is.EqualTo(((double?)expected, (double?)expected)));
+    }
+
+    [TestCase(10, 5, true)]
+    [TestCase(5, 5, true)]
+    [TestCase(5, 10, false)]
+    public void IdleHintFor_TurningOffBeforeDimming_SaysSo(int dimAfter, int sleepAfter, bool expected)
+    {
+        // Act
+        var hint = AppSettingsViewModel.IdleHintFor(dimAfter, sleepAfter);
+
+        // Assert
+        Assert.That(hint.StartsWith("It turns off before it would dim", StringComparison.Ordinal), Is.EqualTo(expected));
     }
 
     [TestCase(0, "Never")]

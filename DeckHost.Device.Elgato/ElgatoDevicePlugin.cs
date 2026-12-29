@@ -13,7 +13,7 @@ namespace DeckHost.Device.Elgato;
 /// app, which otherwise holds the device). Devices are found and followed as they are plugged in
 /// and out; each one seen before stays listed while unplugged, so its profiles can be edited.
 /// </summary>
-public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IConfigurableDevicePlugin, IDeviceFirmware, IDeviceModelCatalog, IDeviceSettingActions, IDeviceRelease
+public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceBacklightOutput, IConfigurableDevicePlugin, IDeviceFirmware, IDeviceModelCatalog, IDeviceSettingActions, IDeviceRelease
 {
     /// <summary>Lets go of a deck (it shows its own logo again) so another app can open it, or takes it back.</summary>
     public void SetDeviceReleased(string deviceId, bool released)
@@ -241,6 +241,31 @@ public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IConfigur
                 return false;
             }
         }
+    }
+
+    /// <summary>The brightness setting, scaled down.</summary>
+    public bool TrySetBacklight(string deviceId, int percent, out string? error)
+    {
+        error = null;
+        if (Find(deviceId) is not { } session || !session.Model.HasDisplays)
+        {
+            return true;
+        }
+
+        session.Backlight = Math.Clamp(percent, 0, 100);
+        if (session.Stream is null)
+        {
+            error = "The Stream Deck is not connected.";
+            return false;
+        }
+
+        if (!ApplySettings(session, GetDeviceSettings(deviceId)))
+        {
+            error = "The device did not accept the brightness.";
+            return false;
+        }
+
+        return true;
     }
 
     public void Clear(string deviceId)
@@ -489,7 +514,7 @@ public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IConfigur
 
     private bool ApplySettings(Session session, ActionSettings settings)
     {
-        var percent = settings.GetInt(Brightness, 70);
+        var percent = settings.GetInt(Brightness, 70) * session.Backlight / 100;
         lock (session.WriteLock)
         {
             try
@@ -638,6 +663,9 @@ public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IConfigur
 
         /// <summary>Let go for other apps: not opened while plugged in.</summary>
         public bool Released { get; set; }
+
+        /// <summary>The share of the brightness setting the host asked for.</summary>
+        public int Backlight { get; set; } = 100;
 
         /// <summary>The firmware version the deck reported when it connected.</summary>
         public string? Firmware { get; set; }

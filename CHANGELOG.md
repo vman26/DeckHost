@@ -12,8 +12,13 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Added
 
-- Your device can turn off when you don't use it: DeckHost settings → **When you don't use the device**, from 1 minute to 1 hour
-  (off by default). Touch any key or knob to wake it; that first press does nothing else.
+- Your device can dim and then turn off when you don't use it: DeckHost settings → **When you don't use the device**, each from
+  1 minute to 1 hour (both off by default). A dimmed device works as usual; on one that is off, the first press only wakes it.
+- **When the PC locks**: the lock background has its own brightness.
+
+### Changed
+
+- While the PC is locked and the device is turned off, the screen's backlight goes off too, not only the picture.
 
 ## [0.1.1] - 2026-12-29
 
