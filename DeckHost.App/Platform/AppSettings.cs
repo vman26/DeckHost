@@ -32,6 +32,7 @@ namespace DeckHost.App.Platform;
 /// <param name="LastSeenVersion">The DeckHost version (without build metadata) last started: a newer one opens What's new once (null: none yet, a fresh install).</param>
 /// <param name="WhenLocked">What the devices do while the computer is locked (<see cref="LockedDeckModes"/>).</param>
 /// <param name="LockBackground">What the keys show while the computer is locked, with <see cref="LockedDeckModes.Background"/>.</param>
+/// <param name="SleepAfterMinutes">A device nobody used for this many minutes goes dark until it is used again (0: never).</param>
 public sealed record AppSettingsData(
     bool StartMinimized = true,
     bool? CloseToTray = null,
@@ -56,8 +57,13 @@ public sealed record AppSettingsData(
     string? LastSeenVersion = null,
     double HoverOpenSeconds = 3,
     string WhenLocked = LockedDeckModes.Off,
-    ProfileBackground? LockBackground = null)
+    ProfileBackground? LockBackground = null,
+    int SleepAfterMinutes = 0)
 {
+    /// <summary><see cref="SleepAfterMinutes"/> as a time; null when devices never sleep.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public TimeSpan? SleepAfter => SleepAfterMinutes > 0 ? TimeSpan.FromMinutes(SleepAfterMinutes) : null;
+
     public bool KeepsRunningInTray => CloseToTray ?? !OperatingSystem.IsLinux();
 }
 

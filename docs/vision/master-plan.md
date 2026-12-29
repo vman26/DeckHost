@@ -2448,6 +2448,8 @@ product and are kept as it grows.
 - **Lock screen:** while the computer is locked, every device turns dark (the default), shows a lock
   background (color, image, layers) or stays on; input is ignored unless it stays on
   (`IDeviceHostService.SetLockScreen`, `Platform/SessionWatcher`).
+- **Sleep when unused:** a device nobody touched for a chosen time (off by default) goes dark, each on
+  its own clock; the press that wakes it runs nothing (`IDeviceHostService.SetSleepAfter`).
 - **Screen backdrop:** devices with one screen behind all keys get the profile's background color
   there.
 - **Firmware API:** device plugins can report firmware and, with the maker's protocol, install it;

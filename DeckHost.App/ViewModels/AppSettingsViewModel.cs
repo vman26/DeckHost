@@ -23,6 +23,8 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     private readonly MainViewModel? _main;
     private readonly Core.State.VariableStore? _variables;
     private string _whenLocked;
+    private int _sleepAfterMinutes;
+    private readonly int[] _sleepChoices;
     private string _lockBackgroundColor;
     private string _lockBackgroundImage;
     private IReadOnlyList<BackgroundLayer> _lockBackgroundLayers;
@@ -37,6 +39,9 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
         _variables = variables;
         var settings = AppSettings.Load();
         _whenLocked = settings.WhenLocked;
+        _sleepAfterMinutes = Math.Max(0, settings.SleepAfterMinutes);
+        _sleepChoices = [.. SleepMinutes.Append(_sleepAfterMinutes).Distinct().Order()];
+        SleepAfterOptions = [.. _sleepChoices.Select(SleepText)];
         _lockBackgroundColor = settings.LockBackground?.Color ?? string.Empty;
         _lockBackgroundImage = settings.LockBackground?.ImagePath ?? string.Empty;
         _lockBackgroundLayers = settings.LockBackground?.Layers ?? [];
@@ -134,6 +139,38 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
             OnPropertyChanged();
         }
     }
+
+    // ---------------------------------------------------------------- when a device isn't used
+
+    private static readonly int[] SleepMinutes = [0, 1, 2, 5, 10, 15, 30, 60];
+
+    /// <summary>When an unused device goes dark, in the order of <see cref="_sleepChoices"/>.</summary>
+    public IReadOnlyList<string> SleepAfterOptions { get; }
+
+    public string SleepAfter
+    {
+        get => SleepText(_sleepAfterMinutes);
+        set
+        {
+            var index = SleepAfterOptions.ToList().IndexOf(value);
+            if (index < 0 || _sleepChoices[index] == _sleepAfterMinutes)
+            {
+                return;
+            }
+
+            _sleepAfterMinutes = _sleepChoices[index];
+            OnPropertyChanged();
+            Save();
+        }
+    }
+
+    internal static string SleepText(int minutes) => minutes switch
+    {
+        <= 0 => "Never",
+        1 => "After 1 minute",
+        60 => "After 1 hour",
+        _ => $"After {minutes} minutes",
+    };
 
     // ---------------------------------------------------------------- when the computer locks
 
@@ -341,7 +378,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     private void Save()
     {
         // The update fields are the update view model's; keep what's stored.
-        var settings = AppSettings.Load() with { StartMinimized = StartMinimized, CloseToTray = CloseToTray, ShowDebugPanel = ShowDebugPanel, DeviceSimulator = DeviceSimulator, WhenLocked = _whenLocked, LockBackground = LockBackground };
+        var settings = AppSettings.Load() with { StartMinimized = StartMinimized, CloseToTray = CloseToTray, ShowDebugPanel = ShowDebugPanel, DeviceSimulator = DeviceSimulator, WhenLocked = _whenLocked, LockBackground = LockBackground, SleepAfterMinutes = _sleepAfterMinutes };
         try
         {
             AppSettings.Save(settings);

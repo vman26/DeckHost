@@ -10,6 +10,11 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
+### Added
+
+- Your device can turn off when you don't use it: DeckHost settings → **When you don't use the device**, from 1 minute to 1 hour
+  (off by default). Touch any key or knob to wake it; that first press does nothing else.
+
 ## [0.1.1] - 2026-12-29
 
 ### Added

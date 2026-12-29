@@ -248,11 +248,14 @@ public partial class App : Application
             var session = new Platform.SessionWatcher { WatchesLock = settings.WhenLocked != Platform.LockedDeckModes.KeepOn };
             session.LockedChanged += lockedDeck.SetLocked;
             session.Woke += services.GetRequiredService<StreamDeckRuntime>().NotifySystemWake;
+            session.Woke += deviceHostService.WakeDevices;
+            deviceHostService.SetSleepAfter(settings.SleepAfter);
             mainViewModel.LockBackground = settings.LockBackground;
             AppSettingsViewModel.Changed += changed =>
             {
                 session.WatchesLock = changed.WhenLocked != Platform.LockedDeckModes.KeepOn;
                 lockedDeck.SetSettings(changed);
+                deviceHostService.SetSleepAfter(changed.SleepAfter);
                 mainViewModel.LockBackground = changed.LockBackground;
             };
             session.Start();

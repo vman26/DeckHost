@@ -70,6 +70,15 @@ By default your devices turn off while the PC is locked: black keys, dark lights
 
 It applies to every device, the Web Deck on your phone included. On Linux it follows lock screens that tell the system about it (GNOME and KDE do).
 
+## When you don't use the device
+
+**DeckHost settings → When you don't use the device** turns a device off after 1 minute to 1 hour without a touch: black keys and dark lights. It is **Never** by default. The screens show black; their backlight stays on.
+
+- **To wake it**, press any key, turn a knob or swipe. That first press only wakes the device, so you don't start something you couldn't see. The next one works as usual.
+- Each device has its own clock: using one doesn't keep another awake.
+- It also wakes when you change a layout, unlock or wake up the PC, or plug the device in again. Working with your mouse and keyboard in other apps doesn't count as using it.
+- DeckHost keeps running everything meanwhile: timers, workflows and profile switching go on, and the editor and the desktop deck keep showing the keys.
+
 ## Devices you no longer use
 
 **☰ → Devices** (also **N devices…** on the Plugins page) lists every device DeckHost knows, plugged in or not: what each one is and can do, the plugin that connects it, its firmware, and **Settings…** for its own settings. It's also where you take one out of the list.

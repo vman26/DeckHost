@@ -264,7 +264,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
     public void ReportInput(DeviceInputEvent inputEvent)
     {
         ArgumentNullException.ThrowIfNull(inputEvent);
-        Enqueue(() => HandleInput(inputEvent));
+        Enqueue(() => HandleInput(inputEvent, simulated: false));
     }
 
     public void SetDeviceLight(string deviceId, LightStyle? style) => Enqueue(() =>
@@ -281,7 +281,11 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         ApplyIdleLights(deviceId);
     });
 
-    public void SimulateInput(DeviceInputEvent inputEvent) => ReportInput(inputEvent);
+    public void SimulateInput(DeviceInputEvent inputEvent)
+    {
+        ArgumentNullException.ThrowIfNull(inputEvent);
+        Enqueue(() => HandleInput(inputEvent, simulated: true));
+    }
 
     private readonly HashSet<string> _pausedDevices = new(StringComparer.OrdinalIgnoreCase);
 
@@ -292,6 +296,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             Log("Information", paused ? $"Paused '{deviceId}' (firmware update)." : $"Resumed '{deviceId}'.");
             if (!paused)
             {
+                NoteUse(deviceId);
                 ForgetFrames(deviceId);
                 _dirty.MarkDevice(deviceId);
                 ApplyIdleLights(deviceId);
@@ -320,6 +325,12 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         UpdateBackgroundKeys();
         foreach (var deviceId in _devicesById.Keys)
         {
+            if (screen is null)
+            {
+                // Somebody signed in again: a device that went to sleep meanwhile comes back too.
+                NoteUse(deviceId);
+            }
+
             _dirty.MarkDevice(deviceId);
             ApplyIdleLights(deviceId);
         }
@@ -710,6 +721,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             ForgetFrames(deviceId);
             _dirty.MarkDevice(deviceId);
             ApplyIdleLights(deviceId);
+            BlankAgainIfAsleep(deviceId);
         }),
         () => _devicePlugins);
         try
@@ -828,9 +840,15 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
     }
 
 
-    private void HandleInput(DeviceInputEvent inputEvent)
+    private void HandleInput(DeviceInputEvent inputEvent, bool simulated)
     {
         if (_pausedDevices.Contains(inputEvent.DeviceId))
+        {
+            return;
+        }
+
+        var woke = NoteUse(inputEvent.DeviceId);
+        if (!simulated && OnlyWakes(inputEvent, woke))
         {
             return;
         }
@@ -1089,6 +1107,13 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
 
     private void ApplyProfiles(IReadOnlyList<DeviceProfile> profiles)
     {
+        // Somebody edited a layout: its device shows it, also when it slept. The same layouts come again when
+        // another profile is picked (or follows the app in front), which isn't use of the device.
+        var edited = profiles.Where(profile => !_profilesById.TryGetValue(profile.Id, out var before) || !LooksTheSame(before, profile))
+            .Select(static profile => profile.DeviceId)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
         _hiddenPlacesChanged = true;
         _profilesById.Clear();
         foreach (var profile in profiles)
@@ -1114,7 +1139,17 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
 
         _profilesSnapshot = [.. profiles];
         OnActiveProfilesChanged();
+        foreach (var deviceId in edited.Where(_devicesById.ContainsKey))
+        {
+            NoteUse(deviceId);
+        }
     }
+
+    private static bool LooksTheSame(DeviceProfile before, DeviceProfile after) =>
+        before.Bindings.SequenceEqual(after.Bindings) &&
+        before.Background?.Color == after.Background?.Color &&
+        before.Background?.ImagePath == after.Background?.ImagePath &&
+        (before.Background?.Layers ?? []).SequenceEqual(after.Background?.Layers ?? []);
 
     private void ActivateProfile(string profileId)
     {
@@ -1515,11 +1550,16 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 _devicesById[device.Id] = new DeviceEntry(device, plugin);
                 ForgetFrames(device.Id);
                 PublishHardwareIds(device);
+                if (existing?.Device.IsConnected != device.IsConnected)
+                {
+                    NoteUse(device.Id);
+                }
 
                 if (_pluginsInitialized && device.IsConnected)
                 {
                     _dirty.MarkDevice(device.Id);
                     ApplyIdleLights(device.Id);
+                    BlankAgainIfAsleep(device.Id);
                 }
             }
         }
@@ -1538,6 +1578,8 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         {
             changed = true;
             _devicesById.Remove(removed);
+            _asleep.Remove(removed);
+            _lastUse.Remove(removed);
             ForgetFrames(removed);
         }
 
@@ -1953,7 +1995,8 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         }
 
         // Rendered even while the device is unplugged: the editor shows the same frames as a preview.
-        var connected = entry.Device.IsConnected && !_pausedDevices.Contains(deviceId);
+        // The same goes for a device that sleeps: its own screen stays black.
+        var connected = entry.Device.IsConnected && !_pausedDevices.Contains(deviceId) && !_asleep.Contains(deviceId);
         var profile = ShownProfile(deviceId);
         var layoutBounds = ControlRenderer.LayoutBounds(entry.Device);
         var clock = _clock.Elapsed;
@@ -2199,6 +2242,11 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         var animating = false;
         foreach (var (deviceId, entry) in _devicesById)
         {
+            if (refreshSteady && _asleep.Contains(deviceId))
+            {
+                SendDarkLights(deviceId, entry);
+            }
+
             List<(string, (byte, byte, byte))>? lights = null;
             foreach (var control in entry.Device.Controls)
             {
@@ -2313,6 +2361,14 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             }
         }
 
+        if (!_asleep.Contains(deviceId))
+        {
+            SendLights(deviceId, entry, changed);
+        }
+    }
+
+    private void SendLights(string deviceId, DeviceEntry entry, IReadOnlyList<LightColor> changed)
+    {
         if (changed.Count == 0 || !entry.Device.IsConnected || _pausedDevices.Contains(deviceId))
         {
             return;
@@ -2338,6 +2394,163 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             }
         }
     }
+
+    // ---------------------------------------------------------------- sleep when unused
+
+    /// <summary>How long a device may go unused before it sleeps; null: never.</summary>
+    private TimeSpan? _sleepAfter;
+
+    /// <summary>The devices that sleep: black screen, dark lights. They are still drawn for the editor.</summary>
+    private readonly HashSet<string> _asleep = new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly Dictionary<string, DateTimeOffset> _lastUse = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The controls whose press woke their device: the rest of that press does nothing either.</summary>
+    private readonly HashSet<(string DeviceId, string ControlId)> _wokenBy = [];
+
+    public void SetSleepAfter(TimeSpan? unused) => Enqueue(() =>
+    {
+        var after = unused > TimeSpan.Zero ? unused : null;
+        if (_sleepAfter != after)
+        {
+            _sleepAfter = after;
+            NoteUseOfEveryDevice();
+        }
+    });
+
+    public void WakeDevices() => Enqueue(NoteUseOfEveryDevice);
+
+    private void NoteUseOfEveryDevice()
+    {
+        foreach (var deviceId in _devicesById.Keys)
+        {
+            NoteUse(deviceId);
+        }
+    }
+
+    /// <summary>The device is used now. True when that woke it.</summary>
+    private bool NoteUse(string deviceId)
+    {
+        _lastUse[deviceId] = DateTimeOffset.UtcNow;
+        if (!_asleep.Remove(deviceId))
+        {
+            return false;
+        }
+
+        Log("Information", $"'{deviceId}' is awake again.");
+        ForgetFrames(deviceId);
+        _dirty.MarkDevice(deviceId);
+        ApplyIdleLights(deviceId);
+        return true;
+    }
+
+    /// <summary>
+    /// Whether an input from the device only wakes it: nobody can see what a dark key does, so the press that
+    /// wakes the device (up to its release) runs nothing. A key held since before it slept still ends its press.
+    /// </summary>
+    private bool OnlyWakes(DeviceInputEvent inputEvent, bool woke)
+    {
+        var key = (inputEvent.DeviceId, inputEvent.ControlId);
+        if (woke)
+        {
+            if (inputEvent.EventType == InputCapabilities.Release && _pressedOn.ContainsKey(key))
+            {
+                return false;
+            }
+
+            if (inputEvent.EventType == InputCapabilities.Press)
+            {
+                _wokenBy.Add(key);
+            }
+
+            return true;
+        }
+
+        switch (inputEvent.EventType)
+        {
+            case InputCapabilities.LongPress:
+                return _wokenBy.Contains(key);
+            case InputCapabilities.Release:
+                return _wokenBy.Remove(key);
+            case InputCapabilities.Press:
+                // A new press: this control never reported the release of the one before.
+                _wokenBy.Remove(key);
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>Puts the devices to sleep that weren't used for <see cref="_sleepAfter"/>.</summary>
+    private void SleepUnusedDevices(DateTimeOffset now)
+    {
+        if (_sleepAfter is not { } after)
+        {
+            return;
+        }
+
+        foreach (var (deviceId, entry) in _devicesById)
+        {
+            if (!entry.Device.IsConnected || _asleep.Contains(deviceId) || _pausedDevices.Contains(deviceId))
+            {
+                continue;
+            }
+
+            if (_lastUse.TryAdd(deviceId, now) || now - _lastUse[deviceId] < after)
+            {
+                continue;
+            }
+
+            _asleep.Add(deviceId);
+            Log("Information", $"'{deviceId}' wasn't used for {after.TotalMinutes:0.#} min and sleeps until it is.");
+            Blank(deviceId, entry);
+        }
+    }
+
+    /// <summary>The device's screen or lights were overwritten or may have changed while it sleeps.</summary>
+    private void BlankAgainIfAsleep(string deviceId)
+    {
+        if (_asleep.Contains(deviceId) && _devicesById.TryGetValue(deviceId, out var entry) && entry.Device.IsConnected)
+        {
+            Blank(deviceId, entry);
+        }
+    }
+
+    /// <summary>
+    /// Black images and dark lights, on the device only. Not <see cref="IDeviceOutput.Clear"/>: that brings
+    /// back a picture the device stores itself (the N4 Pro's idle screen).
+    /// </summary>
+    private void Blank(string deviceId, DeviceEntry entry)
+    {
+        if (_pausedDevices.Contains(deviceId))
+        {
+            return;
+        }
+
+        if (entry.Plugin.Output is IDeviceBackdropOutput backdrop && !backdrop.TrySetBackdrop(deviceId, 0, 0, 0, out var backdropError))
+        {
+            Log("Warning", $"Could not turn the background of '{deviceId}' off: {backdropError}");
+        }
+
+        foreach (var control in entry.Device.Controls.Where(static control => control.HasImageOutput))
+        {
+            var black = new byte[control.RenderWidth * control.RenderHeight * 4];
+            for (var alpha = 3; alpha < black.Length; alpha += 4)
+            {
+                black[alpha] = byte.MaxValue;
+            }
+
+            if (!entry.Plugin.Output.TryPushImage(deviceId, control.Id, black, control.RenderWidth, control.RenderHeight, out var error))
+            {
+                Log("Warning", $"Could not turn '{deviceId}/{control.Id}' off: {error}");
+            }
+        }
+
+        SendDarkLights(deviceId, entry);
+    }
+
+    private void SendDarkLights(string deviceId, DeviceEntry entry) =>
+        SendLights(deviceId, entry, [.. entry.Device.Controls.Where(static control => control.HasLight).Select(static control => new LightColor(control.Id, 0, 0, 0))]);
 
     // ---------------------------------------------------------------- variables, status, log
 
@@ -2483,6 +2696,8 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
     /// <summary>Marks the live controls that are due and notes when the next one is (<see cref="LiveRefreshDelay"/>).</summary>
     private void MarkDueLiveControlsDirty(DateTimeOffset now)
     {
+        SleepUnusedDevices(now);
+
         DateTimeOffset? next = null;
         void Due(DateTimeOffset at) => next = next is { } earlier && earlier <= at ? earlier : at;
 

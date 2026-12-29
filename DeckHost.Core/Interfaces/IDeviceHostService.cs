@@ -49,6 +49,19 @@ public interface IDeviceHostService : IAsyncDisposable
     {
     }
 
+    /// <summary>
+    /// A device nobody used for this long goes dark (black screen, lights off) until it is used again;
+    /// null: never. The press that wakes it does nothing else.
+    /// </summary>
+    void SetSleepAfter(TimeSpan? unused)
+    {
+    }
+
+    /// <summary>Wakes every device that sleeps (the computer woke up).</summary>
+    void WakeDevices()
+    {
+    }
+
     /// <summary>Per device: inputs, images and lights sent, failures and the last error since start.</summary>
     IReadOnlyList<DeviceStatistics> DeviceStatistics => [];
 
