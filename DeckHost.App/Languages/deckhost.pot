@@ -1937,6 +1937,11 @@ msgstr ""
 msgid "DeckHost closed unexpectedly the last times it started."
 msgstr ""
 
+#. {0} = PageAddress
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "DeckHost couldn't start your browser. The page's address is copied, so you can paste it there: {0}"
+msgstr ""
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "DeckHost dark blue"
@@ -7006,8 +7011,14 @@ msgstr ""
 msgid "The package does not contain {0}."
 msgstr ""
 
+#. {0} = PageAddress
 #: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
-msgid "The page asks for a key: click Copy key at a script in the list."
+msgid "The page can't open while the local API isn't running. Turn it on above, then try again. Its address is {0}"
+msgstr ""
+
+#. {0} = PageAddress
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "The page opens in your browser and asks for a key: click Copy key at a script in the list. If you don't see the page, open {0} yourself."
 msgstr ""
 
 #. {0} = ex.Message

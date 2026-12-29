@@ -1937,6 +1937,11 @@ msgstr "DeckHost s'est fermé de façon inattendue juste après son démarrage."
 msgid "DeckHost closed unexpectedly the last times it started."
 msgstr "DeckHost s'est fermé de façon inattendue lors des derniers démarrages."
 
+#. {0} = PageAddress
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "DeckHost couldn't start your browser. The page's address is copied, so you can paste it there: {0}"
+msgstr "DeckHost n’a pas pu démarrer votre navigateur. L’adresse de la page est copiée, vous pouvez l’y coller : {0}"
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "DeckHost dark blue"
@@ -7006,9 +7011,15 @@ msgstr "Le pack n'a pas d'icônes."
 msgid "The package does not contain {0}."
 msgstr "Le paquet ne contient pas {0}."
 
+#. {0} = PageAddress
 #: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
-msgid "The page asks for a key: click Copy key at a script in the list."
-msgstr "La page demande une clé : cliquez sur Copier la clé à côté d’un script de la liste."
+msgid "The page can't open while the local API isn't running. Turn it on above, then try again. Its address is {0}"
+msgstr "La page ne peut pas s’ouvrir tant que l’API locale ne fonctionne pas. Activez-la ci-dessus, puis réessayez. Son adresse est {0}"
+
+#. {0} = PageAddress
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "The page opens in your browser and asks for a key: click Copy key at a script in the list. If you don't see the page, open {0} yourself."
+msgstr "La page s’ouvre dans votre navigateur et demande une clé : cliquez sur Copier la clé à côté d’un script de la liste. Si vous ne voyez pas la page, ouvrez vous-même {0}."
 
 #. {0} = ex.Message
 #: DeckHost.Core/Plugins/PluginCatalog.cs

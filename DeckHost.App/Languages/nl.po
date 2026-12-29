@@ -1937,6 +1937,11 @@ msgstr "DeckHost sloot onverwacht vlak na het starten."
 msgid "DeckHost closed unexpectedly the last times it started."
 msgstr "DeckHost sloot de laatste keren na het starten onverwacht."
 
+#. {0} = PageAddress
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "DeckHost couldn't start your browser. The page's address is copied, so you can paste it there: {0}"
+msgstr "DeckHost kon je browser niet starten. Het adres van de pagina is gekopieerd, zodat je het daar kunt plakken: {0}"
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "DeckHost dark blue"
@@ -7006,9 +7011,15 @@ msgstr "Het pakket heeft geen pictogrammen."
 msgid "The package does not contain {0}."
 msgstr "Het pakket bevat geen {0}."
 
+#. {0} = PageAddress
 #: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
-msgid "The page asks for a key: click Copy key at a script in the list."
-msgstr "De pagina vraagt om een sleutel: klik op Sleutel kopiëren bij een script in de lijst."
+msgid "The page can't open while the local API isn't running. Turn it on above, then try again. Its address is {0}"
+msgstr "De pagina kan niet openen zolang de lokale API niet draait. Zet die hierboven aan en probeer het opnieuw. Het adres is {0}"
+
+#. {0} = PageAddress
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "The page opens in your browser and asks for a key: click Copy key at a script in the list. If you don't see the page, open {0} yourself."
+msgstr "De pagina opent in je browser en vraagt om een sleutel: klik op Sleutel kopiëren bij een script in de lijst. Zie je de pagina niet, open dan zelf {0}."
 
 #. {0} = ex.Message
 #: DeckHost.Core/Plugins/PluginCatalog.cs

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Net.NetworkInformation;
@@ -99,11 +100,36 @@ public sealed partial class LocalApiSettingsViewModel : ViewModelBase
     /// <summary>The page with every request (Swagger UI). It asks for a key, so none goes into the browser's history.</summary>
     internal string PageAddress => $"http://127.0.0.1:{Settings.Port}/docs";
 
+    /// <summary>Opens an address in the user's browser; false when that failed. Tests put their own here.</summary>
+    internal Func<string, bool> OpenInBrowser { get; init; } = static address =>
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose();
+            return true;
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or System.IO.IOException)
+        {
+            return false;
+        }
+    };
+
+    /// <summary>Says what happened in every case, with the address: a browser can also fail to show it without telling.</summary>
     [RelayCommand]
     private void OpenPage()
     {
-        MissingPluginsViewModel.OpenUrl(PageAddress);
-        Say(T("The page asks for a key: click Copy key at a script in the list."));
+        if (!_service.IsRunning)
+        {
+            Say(T($"The page can't open while the local API isn't running. Turn it on above, then try again. Its address is {PageAddress}"));
+        }
+        else if (OpenInBrowser(PageAddress))
+        {
+            Say(T($"The page opens in your browser and asks for a key: click Copy key at a script in the list. If you don't see the page, open {PageAddress} yourself."));
+        }
+        else
+        {
+            Copy(PageAddress, T($"DeckHost couldn't start your browser. The page's address is copied, so you can paste it there: {PageAddress}"));
+        }
     }
 
     /// <summary>Gives a new app access; its key is shown at once.</summary>
