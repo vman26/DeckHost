@@ -40,7 +40,7 @@ public static class SystemPluginSet
         new SystemPlugin(
             MediaPluginId,
             "Media Controls",
-            "Play/pause, track skipping, volume, microphone mute and a soundboard.",
+            "Play/pause, track skipping, volume (also per app), microphone mute and a soundboard.",
             new MediaKeyAction("media.playpause", "Play / Pause", Platform.MediaKey.PlayPause),
             new MediaKeyAction("media.next", "Next Track", Platform.MediaKey.Next),
             new MediaKeyAction("media.previous", "Previous Track", Platform.MediaKey.Previous),
@@ -52,6 +52,7 @@ public static class SystemPluginSet
             new PlaySoundAction(),
             new StopSoundsAction(),
             new VolumeKnobAction(),
+            new AppVolumeAction(),
             new TrackSwipeAction()),
         new SystemPlugin(
             SystemControlsPluginId,

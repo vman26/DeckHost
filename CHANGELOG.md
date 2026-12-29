@@ -12,6 +12,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Added
 
+- **App Volume** (Media Controls): the volume of one app, or of the app in front, on a knob or a key.
+  Turn to change it, press to mute; a key can also turn it up, down or to a level. It shows the app's icon and volume. Windows and Linux.
 - When you lock the PC, your device turns off: the keys and lights go dark and pressing them does nothing until you sign in again.
   DeckHost settings → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
 - **Restart plugin**: when a plugin keeps crashing and DeckHost stops restarting it, its keys are dimmed with a red mark.

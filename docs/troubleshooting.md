@@ -13,7 +13,7 @@
 
 ## An action doesn't work
 
-The key shows the reason in small red text when an action fails. On Linux, actions use common tools: media keys need `playerctl`, volume `wpctl`, `pactl` or `amixer`, hotkeys and typing `xdotool` (X11) or `wtype` (Wayland). Install the one the key names.
+The key shows the reason in small red text when an action fails. On Linux, actions use common tools: media keys need `playerctl`, volume `wpctl`, `pactl` or `amixer`, App Volume `pactl`, hotkeys and typing `xdotool` (X11) or `wtype` (Wayland). Install the one the key names.
 
 ## A Stream Deck plugin's picture doesn't change
 

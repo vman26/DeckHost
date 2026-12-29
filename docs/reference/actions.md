@@ -130,6 +130,20 @@ Goes on: keys, knobs. Not available as a Multi Action step.
 
 ## Media Controls
 
+### App Volume
+
+Changes the volume of one app, or of the app in front: turn a knob, or press a key to mute it, turn it up or down, or set a level. Windows and Linux; macOS has no volume per app.
+
+Goes on: keys, knobs. Redraws every 1 s.
+
+| Setting | Kind | |
+|---|---|---|
+| Change the volume of | choice | Options: One app, The app in front. Default: One app. |
+| App | app | Pick an app that is open, or type its name. |
+| Press | choice | Options: Mutes or unmutes, Turns it up, Turns it down, Sets a level. Default: Mutes or unmutes. |
+| Step | number 1–25 % | How much one click of a knob, or one press that turns it up or down, changes. Default: 5. |
+| Level | number 0–100 % | Default: 50. |
+
 ### Microphone Mute
 
 Mutes or unmutes the default microphone, or unmutes it only while you hold the key (push to talk).
