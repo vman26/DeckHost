@@ -27,6 +27,9 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Fixed
 
+- The action list's checkbox to show only fitting actions works for plugin actions again: it hides those made for another kind
+  of control, such as dial actions while a key is selected. It is now called **Only actions made for the selected control**;
+  turn it off to put any action anywhere.
 - A Stream Deck plugin now gets a key press only after the keys that were still loading have appeared.
   In Audio Mixer, an app you picked while a folder was still loading no longer disappears again a moment later.
 - Stream Deck plugins whose package was zipped with Windows-style paths can now be installed on Linux and macOS.

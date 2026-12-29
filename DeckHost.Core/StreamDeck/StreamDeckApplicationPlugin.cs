@@ -32,6 +32,8 @@ internal sealed class StreamDeckAction(StreamDeckRuntime runtime, StreamDeckMani
 {
     public string? AdviceFor(PhysicalControl control) => action.AdviceFor(control);
 
+    public bool IsMadeFor(PhysicalControl control) => action.IsMadeFor(control);
+
     /// <summary>The action's icon from its manifest (Icon, without extension, @2x preferred).</summary>
     public string? ListIcon => manifest.ResolveImage(action.Icon);
 

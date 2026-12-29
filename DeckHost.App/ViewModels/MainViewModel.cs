@@ -172,7 +172,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     private bool _onlyCompatibleActions;
 
-    /// <summary>The action list shows only the actions that fit the selected control (a checkbox in the action bar).</summary>
+    /// <summary>The action list shows only the actions made for the selected control (a checkbox in the action bar).</summary>
     public bool OnlyCompatibleActions
     {
         get => _onlyCompatibleActions;
@@ -2354,7 +2354,8 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     private void RefreshActionGroups()
     {
-        // Actions that don't fit the selected control are dimmed (and hidden when the filter is on).
+        // Actions that don't fit the selected control are dimmed. The filter hides them, and
+        // plugin actions made for another kind of control, which can still be placed without it.
         var selected = SelectedControl?.Control;
         foreach (var action in _actionsByKey.Values)
         {
@@ -2363,7 +2364,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
         var filteredActions = _actionsByKey.Values
             .Where(action => action.ShowInPalette)
-            .Where(action => !_onlyCompatibleActions || action.IsCompatible)
+            .Where(action => !_onlyCompatibleActions || action.IsMadeForSelection)
             .Where(action => string.IsNullOrWhiteSpace(SearchText)
                 || action.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
                 || action.PluginName.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
