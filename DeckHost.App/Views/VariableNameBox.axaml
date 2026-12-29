@@ -12,6 +12,6 @@
 						 ItemsSource="{Binding Items, RelativeSource={RelativeSource AncestorType=local:VariableNameBox}}"
 						 PlaceholderText="{Binding Watermark, RelativeSource={RelativeSource AncestorType=local:VariableNameBox}}"
 						 GotFocus="Box_OnGotFocus" />
-		<Button Grid.Column="1" Content="▾" Padding="10,4" ToolTip.Tip="Pick one of the variables DeckHost knows (or type a new name)" Click="List_OnClick" />
+		<Button Grid.Column="1" Content="▾" Padding="10,4" ToolTip.Tip="{Binding PickToolTip, RelativeSource={RelativeSource AncestorType=local:VariableNameBox}}" Click="List_OnClick" />
 	</Grid>
 </UserControl>

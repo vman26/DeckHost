@@ -13,7 +13,7 @@
 
 ## An action doesn't work
 
-The key shows the reason in small red text when an action fails. On Linux, actions use common tools: media keys need `playerctl`, volume `wpctl`, `pactl` or `amixer`, hotkeys and typing `xdotool` (X11) or `wtype` (Wayland). Install the one the key names.
+The key shows the reason in small red text when an action fails. On Linux, actions use common tools: media keys need `playerctl`, volume `wpctl`, `pactl` or `amixer`, App Volume `pactl`, hotkeys and typing `xdotool` (X11) or `wtype` (Wayland). Install the one the key names.
 
 ## A Stream Deck plugin's picture doesn't change
 
@@ -32,6 +32,22 @@ every second or so.
   `%AppData%\DeckHost\plugins\streamdeck\<plugin id>.sdPlugin\`. A log line with `os error 10013`
   ("access permissions") when it connects means a firewall blocked it. In Bitdefender: **Protection →
   Firewall → Settings → Rules**. Antivirus and web-protection exceptions don't change firewall rules.
+
+## A plugin is locked by the Elgato Marketplace
+
+Elgato encrypts some of the plugins on its Marketplace
+([copy protection, DRM](https://docs.elgato.com/streamdeck/sdk/introduction/distribution/)), so only
+Elgato's Stream Deck app can open them. DeckHost can't read such a file, says that the plugin is
+locked when you install it, and doesn't try to get around the protection. A version you
+installed before stays as it is.
+
+The protection is added by the Marketplace, so the same plugin from somewhere else often works:
+
+1. Look for the plugin in DeckHost's **Store** tab.
+2. Else look for the author's own download, on their website or GitHub (the plugin's Marketplace
+   page names the author). For a GitHub repository, use **Install from GitHub** in the store; install
+   any other file with **Install plugin…**.
+3. If there is none, ask the author for a version without Elgato's protection.
 
 ## The Discord plugin keeps asking for access
 

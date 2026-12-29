@@ -66,6 +66,7 @@ I'm saying this up front because you should know how the software you run is mad
 | Media keys, volume | ✓ | playerctl; wpctl, pactl or amixer | ✓ (volume HUD) |
 | Hotkey, Type Text | ✓ | xdotool (X11) or wtype (Wayland) | ✓ (Accessibility permission) |
 | Lock computer | ✓ | loginctl or xdg-screensaver | ✓ (Accessibility permission) |
+| App Volume, Sound App (volume per app) | ✓ | pactl (PulseAudio, or PipeWire with its PulseAudio service) | – (macOS has no volume per app) |
 | Volume Knob level on the touch strip | ✓ | wpctl, pactl or amixer | ✓ |
 | Automatic profile switching | ✓ | X11 / XWayland apps, needs xprop | ✓ |
 | Start at sign-in, tray | ✓ | XDG autostart; tray needs a StatusNotifier host (KDE, most desktops; GNOME with the AppIndicator extension) | ✓ (LaunchAgent) |
@@ -170,7 +171,7 @@ DeckHost ships with three **system plugins**. You can switch them off in the Plu
 | Plugin | Actions |
 |---|---|
 | DeckHost Built-ins (always on) | Multi Action, Multi Action Switch, Key Logic, Pages, Folder, Back, Switch Profile, Clock, Counter, Key ID (Diagnostic) |
-| Media Controls | Play / Pause, Next, Previous, Stop, Volume Up / Down, Mute, Volume Knob, Track Swipe |
+| Media Controls | Play / Pause, Next, Previous, Stop, Volume Up / Down, Mute, Volume Knob, App Volume, Sound App, Track Swipe |
 | System Controls | Launch App, Open Website or File, Hotkey, Type Text, Lock Computer, System Info (CPU, memory, disk, uptime) |
 
 On the device the actions are drawn as an icon in the action's color on the profile background, with a short caption only where the icon needs one (the app to launch, the site, the hotkey). In the editor a control can get the action's colored tile (like a Stream Deck key) or a color of its own instead; your own text becomes the caption and your own image or icon replaces the action's icon. Stream Deck plugin images lose their black background (black that touches the edge of the picture), so the backgrounds show around them; black inside a picture stays. On the touch strip, readouts (volume, CPU, a counter, Stream Deck dials) are laid out like a Stream Deck +: the name small at the top left, the icon on the left, the value on the right with a thin level bar under it.

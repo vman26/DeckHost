@@ -404,6 +404,7 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `FilePath` |  |
 | `Hotkey` | A key combination such as "Ctrl+Shift+M"; the editor can record it from a key press. |
 | `Variable` | The name of a variable (the ones workflows set, `vars.{name}`): typed freely, or picked from the variables DeckHost knows. The stored value is the name as typed. |
+| `AudioApp` | The name of an app whose volume is meant: typed freely, or picked from the apps that play sound and the open ones. The stored value is the name as typed or picked. |
 
 ### ActionSettingOption
 

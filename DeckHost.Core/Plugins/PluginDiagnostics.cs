@@ -182,6 +182,11 @@ public static class PluginDiagnostics
         {
             manifest = StreamDeckManifest.Load(sdPlugin);
         }
+        catch (ProtectedPluginException ex)
+        {
+            problems.Add(new(true, ex.Message));
+            return problems;
+        }
         catch (Exception ex) when (ex is InvalidDataException or JsonException or IOException)
         {
             problems.Add(new(true, $"The Stream Deck plugin's manifest.json can't be read: {ex.Message}"));

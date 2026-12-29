@@ -17,6 +17,9 @@ public static class SystemPluginSet
     /// <summary>Plugins that can't be disabled.</summary>
     public static IReadOnlyList<string> RequiredPluginIds { get; } = [BuiltInPluginId];
 
+    /// <summary>Which app is on which Sound App key: App Volume can follow the picked one.</summary>
+    internal static SoundAppDeck SoundApps { get; } = new();
+
     public static IReadOnlyList<IApplicationPlugin> Create() =>
     [
         new SystemPlugin(
@@ -40,7 +43,7 @@ public static class SystemPluginSet
         new SystemPlugin(
             MediaPluginId,
             "Media Controls",
-            "Play/pause, track skipping, volume, microphone mute and a soundboard.",
+            "Play/pause, track skipping, volume (also per app), microphone mute and a soundboard.",
             new MediaKeyAction("media.playpause", "Play / Pause", Platform.MediaKey.PlayPause),
             new MediaKeyAction("media.next", "Next Track", Platform.MediaKey.Next),
             new MediaKeyAction("media.previous", "Previous Track", Platform.MediaKey.Previous),
@@ -52,6 +55,8 @@ public static class SystemPluginSet
             new PlaySoundAction(),
             new StopSoundsAction(),
             new VolumeKnobAction(),
+            new AppVolumeAction(SoundApps),
+            new SoundAppAction(SoundApps, Platform.SoundAppOptionsStore.Shared),
             new TrackSwipeAction()),
         new SystemPlugin(
             SystemControlsPluginId,

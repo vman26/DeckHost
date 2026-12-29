@@ -55,7 +55,7 @@ public class ActionItemViewModel : ViewModelBase
 
     public string OutputsLabel { get; }
 
-    public bool ShowInPalette => Action.ShowInPalette;
+    public bool ShowInPalette => Action.ShowInPalette && Action is not SystemPlugins.DeckActionBase { WorksHere: false };
 
     /// <summary>The kind of binding this action makes (Multi Action, Multi Action Switch, Key Logic), or null for a plain action.</summary>
     public ProfileActionKind? ScaffoldKind => PluginId != EditorActionIds.BuiltInPluginId ? null : Id switch
