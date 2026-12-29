@@ -74,6 +74,14 @@ public interface IDeviceHostService : IAsyncDisposable
     /// <summary>Renders every control of the device again and raises their frames (e.g. when the editor switches to it).</summary>
     void Redraw(string deviceId);
 
+    /// <summary>
+    /// Sends every image, background and light to all devices again, also those that didn't change: a device
+    /// that lost power while the computer slept shows something else than the host thinks.
+    /// </summary>
+    void RedrawDevices()
+    {
+    }
+
     /// <summary>Sets a variable in the host's variable store (e.g. the app in the foreground).</summary>
     void SetVariable(string key, string value)
     {
@@ -84,6 +92,13 @@ public interface IDeviceHostService : IAsyncDisposable
 
     /// <summary>Every variable the app knows: DeckHost's own (<c>system.*</c>) and the ones workflows set, with scope, type and value.</summary>
     IReadOnlyList<State.VariableInfo> Variables() => [];
+
+    /// <summary>One of the <see cref="Variables"/> changed, came or went (on any thread, once per change).</summary>
+    event Action? VariablesChanged
+    {
+        add { }
+        remove { }
+    }
 
     /// <summary>Removes a user variable (<c>vars.*</c>) from the store.</summary>
     void RemoveVariable(string key)

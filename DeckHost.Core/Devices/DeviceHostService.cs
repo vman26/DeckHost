@@ -108,7 +108,10 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
     private int _changedKeysScheduled;
     private int _renderingThreadId;
     private readonly Dictionary<string, string> _eventValues = new(StringComparer.Ordinal);
-    private readonly Dictionary<(string DeviceId, string ControlId, string NodeId), DateTime> _timerLastStart = [];
+    private readonly Dictionary<(string DeviceId, string ControlId, string NodeId), DateTimeOffset> _timerLastStart = [];
+
+    /// <summary>Goes off when the next timer trigger is due; null until the host started.</summary>
+    private ITimer? _nextTimer;
     private IDisposable? _variableChanges;
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
     private Dictionary<string, (IDeckAction Action, ActionContext Context)> _appeared = new(StringComparer.Ordinal);
@@ -185,10 +188,15 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         if (variableStore is State.VariableStore observable)
         {
             _variableChanges = observable.Changes
-                .Where(change => IsEventVariable(change.Key) || IsControlVariable(change.Key) || _backgroundKeys.Contains(change.Key))
+                .Where(change => IsListedVariable(change.Key) || IsControlVariable(change.Key) || _backgroundKeys.Contains(change.Key))
                 .Subscribe(change =>
                 {
                     var key = change.Key;
+                    if (IsListedVariable(key))
+                    {
+                        SafeInvoke(() => VariablesChanged?.Invoke());
+                    }
+
                     if (_backgroundKeys.Contains(key))
                     {
                         RequestBackgroundRedraw();
@@ -345,6 +353,16 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         _dirty.MarkDevice(deviceId);
     });
 
+    public void RedrawDevices() => Enqueue(() =>
+    {
+        foreach (var deviceId in _devicesById.Keys)
+        {
+            ForgetFrames(deviceId);
+            _dirty.MarkDevice(deviceId);
+            ApplyIdleLights(deviceId);
+        }
+    });
+
     public void AppendLog(string level, string message) => Log(level, message);
 
     public void SetVariable(string key, string value) => Enqueue(() => _variableStore.Publish(key, value));
@@ -355,6 +373,8 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 .Select(static pair => new KeyValuePair<string, string>(WorkflowScopes.Describe(pair.Key), pair.Value?.ToString() ?? string.Empty))
                 .OrderBy(static pair => pair.Key, StringComparer.Ordinal)]
             : [];
+
+    public event Action? VariablesChanged;
 
     public IReadOnlyList<State.VariableInfo> Variables()
     {
@@ -545,7 +565,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 await InitializePluginsAsync(cancellationToken).ConfigureAwait(false);
                 _ = RunLiveRefreshAsync(_refreshCancellation.Token);
                 _ = RunLightLoopAsync(_refreshCancellation.Token);
-                _ = RunTimerLoopAsync(_refreshCancellation.Token);
+                StartTimers();
                 FireEvent(WorkflowTriggers.ProfileShown, null);
                 completion.TrySetResult();
             }
@@ -602,6 +622,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             return ValueTask.CompletedTask;
         });
         _refreshCancellation.Cancel();
+        _nextTimer?.Dispose();
         _variableChanges?.Dispose();
         _work.Writer.TryComplete();
 
@@ -1114,6 +1135,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
 
         _profilesSnapshot = [.. profiles];
         OnActiveProfilesChanged();
+        TickTimers();
     }
 
     private void ActivateProfile(string profileId)
@@ -1141,6 +1163,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             _timerLastStart.Remove(key);
         }
 
+        TickTimers();
         FireEvent(WorkflowTriggers.ProfileShown, null, profile.DeviceId);
     }
 
@@ -1254,13 +1277,20 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         }
     }
 
-    /// <summary>Starts every timer trigger that is due (a timer counts from when its profile was shown).</summary>
-    internal void TickTimers(DateTime now)
+    /// <summary>
+    /// Starts every timer trigger that is due (a timer counts from when its profile was shown) and sets
+    /// <see cref="_nextTimer"/> for the next one. Runs again when the profiles or devices change; without a timer trigger nothing wakes.
+    /// </summary>
+    private void TickTimers()
     {
-        if (_actionRouter is not ActionRouter router)
+        if (_nextTimer is null || _actionRouter is not ActionRouter router)
         {
             return;
         }
+
+        var now = TimerClock.GetUtcNow();
+        TimeSpan? next = null;
+        void Due(TimeSpan delay) => next = next is { } earlier && earlier <= delay ? earlier : delay;
 
         foreach (var deviceId in _devicesById.Keys.ToList())
         {
@@ -1280,18 +1310,22 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                              node.EffectiveSettings.Get(WorkflowKeys.On, WorkflowTriggers.Down) == WorkflowTriggers.Timer))
                 {
                     var key = (deviceId, binding.ControlId, node.Id);
+                    var every = WorkflowEvents.EveryOf(node);
                     if (!_timerLastStart.TryGetValue(key, out var last))
                     {
                         _timerLastStart[key] = now;
+                        Due(every);
                         continue;
                     }
 
-                    if (now - last < WorkflowEvents.EveryOf(node))
+                    if (now - last < every)
                     {
+                        Due(last + every - now);
                         continue;
                     }
 
                     _timerLastStart[key] = now;
+                    Due(every);
                     if (router.Workflows.Fire(profile, binding, WorkflowTriggers.Timer, new DeviceInputEvent(deviceId, binding.ControlId, InputCapabilities.Press, 1), _actionHost, candidate => candidate.Id == node.Id))
                     {
                         MarkControlDirty(deviceId, binding.ControlId);
@@ -1299,28 +1333,17 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 }
             }
         }
+
+        _nextTimer.Change(next is { } delay ? TimeSpan.FromTicks(Math.Max(0, delay.Ticks)) : Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
-    /// <summary>Runs <see cref="TickTimers"/> on the worker at a given time (tests).</summary>
-    internal Task TickTimersAsync(DateTime now)
-    {
-        Enqueue(() => TickTimers(now));
-        return WhenIdleAsync();
-    }
+    /// <summary>What the timer triggers go by (tests).</summary>
+    internal TimeProvider TimerClock { get; init; } = TimeProvider.System;
 
-    private async Task RunTimerLoopAsync(CancellationToken cancellationToken)
+    private void StartTimers()
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
-        try
-        {
-            while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
-            {
-                Enqueue(() => TickTimers(DateTime.UtcNow));
-            }
-        }
-        catch (OperationCanceledException)
-        {
-        }
+        _nextTimer = TimerClock.CreateTimer(_ => Enqueue(TickTimers), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        TickTimers();
     }
 
     private void ActivateProfileByIdOrName(string deviceId, string profileIdOrName)
@@ -1554,6 +1577,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         }
 
         _devicesSnapshot = [.. _devicesById.Values.Select(static entry => entry.Device)];
+        TickTimers();
         if (raiseEvent)
         {
             SafeInvoke(() => DevicesChanged?.Invoke());
@@ -1842,6 +1866,9 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
     }
 
     // ---------------------------------------------------------------- what to draw again
+
+    /// <summary>One that <see cref="Variables"/> lists.</summary>
+    private static bool IsListedVariable(string key) => key.StartsWith("system.", StringComparison.Ordinal) || key.StartsWith("vars.", StringComparison.Ordinal);
 
     private static bool IsControlVariable(string key) => key.StartsWith("devices.", StringComparison.Ordinal);
 

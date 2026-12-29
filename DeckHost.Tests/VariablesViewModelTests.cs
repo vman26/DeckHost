@@ -52,6 +52,22 @@ public sealed class VariablesViewModelTests : IAsyncDisposable
         Assert.That(row.Value, Is.EqualTo("5"));
     }
 
+    [TestCase("vars.score", true)]
+    [TestCase("system.cpu", true)]
+    [TestCase("devices.fake.device.key.0.text", false)]
+    public void VariablesChanged_AVariableGetsAValue_IsRaisedForThoseThePageLists(string key, bool expected)
+    {
+        // Arrange
+        var raised = false;
+        _host.VariablesChanged += () => raised = true;
+
+        // Act
+        _store.Publish(key, "5");
+
+        // Assert
+        Assert.That(raised, Is.EqualTo(expected));
+    }
+
     [Test]
     public void Create_WithAValueThatIsNotOfTheChosenType_ExplainsAndAddsNothing()
     {

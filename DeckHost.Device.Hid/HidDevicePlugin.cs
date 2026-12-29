@@ -400,9 +400,15 @@ public sealed class HidDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceFirmw
 
                 _context?.ReportConnectionStatus(session.DeviceId, "Disconnected", $"{session.Description.Name} stopped: {ex.Message}");
                 DevicesChanged?.Invoke(this, EventArgs.Empty);
+
+                // It may be back already (as after sleep), with its "plugged in" before this read failed.
+                _ = Task.Delay(ReopenDelay).ContinueWith(_ => Refresh(), TaskScheduler.Default);
             }
         }
     }
+
+    /// <summary>How long after a device stopped answering it is looked for again.</summary>
+    private static readonly TimeSpan ReopenDelay = TimeSpan.FromMilliseconds(300);
 
     private void TrackLongPress(string deviceId, string controlId, InputCapabilities inputEvent)
     {
