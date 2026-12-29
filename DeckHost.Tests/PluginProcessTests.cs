@@ -466,20 +466,21 @@ public sealed class PluginProcessTests : IDisposable
     {
         // Arrange
         var launcher = new InProcessLauncher();
-        var (catalog, scene, host, _) = InstalledScene(launcher);
+        var (catalog, scene, _, _) = InstalledScene(launcher);
         using var _ = catalog;
         launcher.Started.Last().Kill();
         await Until(() => ObsProcessStatus(catalog).Contains("restarted 1", StringComparison.Ordinal));
-        DrainRenderRequests(host);
-        scene.Render(Surface());
-        await host.Renders.WaitAsync(PatienceMilliseconds);
-        var surface = Surface();
 
-        // Act
-        scene.Render(surface);
+        // Act (drawn again until the picture is there: the restart asks for a redraw of its own, before the picture arrives)
+        var drawn = await Until(() =>
+        {
+            var surface = Surface();
+            scene.Render(surface);
+            return surface.Commands.Any(command => command.Text == ObsLabel);
+        });
 
         // Assert
-        Assert.That(surface.Commands.Any(command => command.Text == ObsLabel), Is.True);
+        Assert.That(drawn, Is.True);
     }
 
     [Test]
