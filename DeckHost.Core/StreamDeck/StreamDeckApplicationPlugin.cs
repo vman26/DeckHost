@@ -28,9 +28,11 @@ public sealed class StreamDeckApplicationPlugin : IApplicationPlugin
     public IReadOnlyCollection<IDeckAction> Actions { get; }
 }
 
-internal sealed class StreamDeckAction(StreamDeckRuntime runtime, StreamDeckManifest manifest, StreamDeckActionManifest action) : IDeckAction, Plugins.IPlacementAdvice
+internal sealed class StreamDeckAction(StreamDeckRuntime runtime, StreamDeckManifest manifest, StreamDeckActionManifest action) : IDeckAction, Plugins.IPlacementAdvice, Plugins.IStaysAliveWhenHidden
 {
     public string? AdviceFor(PhysicalControl control) => action.AdviceFor(control);
+
+    public bool IsMadeFor(PhysicalControl control) => action.IsMadeFor(control);
 
     /// <summary>The action's icon from its manifest (Icon, without extension, @2x preferred).</summary>
     public string? ListIcon => manifest.ResolveImage(action.Icon);
@@ -58,6 +60,10 @@ internal sealed class StreamDeckAction(StreamDeckRuntime runtime, StreamDeckMani
     public void OnAppear(ActionContext context) => runtime.Appear(manifest, action, context);
 
     public void OnDisappear(ActionContext context) => runtime.Disappear(manifest, action, context);
+
+    public void OnLayoutHidden(ActionContext context) => runtime.Hide(manifest, action, context);
+
+    public void OnHiddenPlacesChanged(IReadOnlyList<ActionContext> places) => runtime.SetHiddenPlaces(manifest, action, places);
 
     public void Execute(ActionContext context) => runtime.Execute(manifest, action, context);
 

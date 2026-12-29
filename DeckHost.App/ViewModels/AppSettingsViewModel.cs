@@ -3,8 +3,10 @@ using System.Globalization;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using CommunityToolkit.Mvvm.Input;
 using DeckHost.App.Platform;
+using DeckHost.Contracts.Models;
 
 namespace DeckHost.App.ViewModels;
 
@@ -18,10 +20,31 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     private bool _deviceSimulator;
     private string _status = string.Empty;
 
-    public AppSettingsViewModel(UpdateViewModel? updates = null)
+    private readonly MainViewModel? _main;
+    private readonly Core.State.VariableStore? _variables;
+    private string _whenLocked;
+    private string _lockBackgroundColor;
+    private string _lockBackgroundImage;
+    private IReadOnlyList<BackgroundLayer> _lockBackgroundLayers;
+    private BackgroundPreviewViewModel? _lockPreview;
+
+    /// <param name="main">For the lock background's preview: the device being edited (none in tests).</param>
+    /// <param name="variables">For the preview's layers that follow a variable.</param>
+    public AppSettingsViewModel(UpdateViewModel? updates = null, MainViewModel? main = null, Core.State.VariableStore? variables = null)
     {
         Updates = updates;
+        _main = main;
+        _variables = variables;
         var settings = AppSettings.Load();
+        _whenLocked = settings.WhenLocked;
+        _lockBackgroundColor = settings.LockBackground?.Color ?? string.Empty;
+        _lockBackgroundImage = settings.LockBackground?.ImagePath ?? string.Empty;
+        _lockBackgroundLayers = settings.LockBackground?.Layers ?? [];
+        LockLayers = new BackgroundLayersViewModel(_lockBackgroundLayers, layers =>
+        {
+            _lockBackgroundLayers = layers;
+            LockBackgroundChanged();
+        });
         _startMinimized = settings.StartMinimized;
         _closeToTray = settings.KeepsRunningInTray;
         _startAtLogin = AppSettings.IsStartAtLoginEnabled();
@@ -110,6 +133,107 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
             App.ApplyTheme(theme);
             OnPropertyChanged();
         }
+    }
+
+    // ---------------------------------------------------------------- when the computer locks
+
+    /// <summary>What the devices do while the computer is locked, in the order of <see cref="LockedModes"/>.</summary>
+    public IReadOnlyList<string> WhenLockedOptions { get; } = ["Turn off", "Show a lock background", "Keep on"];
+
+    private static readonly string[] LockedModes = [LockedDeckModes.Off, LockedDeckModes.Background, LockedDeckModes.KeepOn];
+
+    public string WhenLocked
+    {
+        get => WhenLockedOptions[Math.Max(0, Array.IndexOf(LockedModes, _whenLocked))];
+        set
+        {
+            var index = Math.Max(0, WhenLockedOptions.ToList().IndexOf(value));
+            if (LockedModes[index] == _whenLocked)
+            {
+                return;
+            }
+
+            _whenLocked = LockedModes[index];
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(ShowsLockBackground));
+            OnPropertyChanged(nameof(WhenLockedHint));
+            OnPropertyChanged(nameof(LockPreview));
+            Save();
+        }
+    }
+
+    public string WhenLockedHint => _whenLocked switch
+    {
+        LockedDeckModes.Background => "The background covers all keys while the PC is locked. The keys and knobs do nothing until you sign in again.",
+        LockedDeckModes.KeepOn => "The device stays as it is, and its keys keep working: anyone near it can use them while the PC is locked.",
+        _ => "The keys and lights go dark while the PC is locked, and the keys and knobs do nothing until you sign in again.",
+    } + (OperatingSystem.IsLinux() ? " On Linux this follows the lock screens that tell the system about it (GNOME and KDE do)." : string.Empty);
+
+    public bool ShowsLockBackground => _whenLocked == LockedDeckModes.Background;
+
+    /// <summary>More layers over the lock background's color and image (as in the Background Studio).</summary>
+    public BackgroundLayersViewModel LockLayers { get; }
+
+    /// <summary>The lock background on the device being edited; only while it is chosen.</summary>
+    public BackgroundPreviewViewModel? LockPreview => ShowsLockBackground
+        ? _lockPreview ??= new BackgroundPreviewViewModel(_variables, () => _main?.SelectedDevice, () => LockBackground)
+        : null;
+
+    public string LockBackgroundColor
+    {
+        get => _lockBackgroundColor;
+        set
+        {
+            if (SetProperty(ref _lockBackgroundColor, value ?? string.Empty))
+            {
+                LockBackgroundChanged();
+            }
+        }
+    }
+
+    public string LockBackgroundImage
+    {
+        get => _lockBackgroundImage;
+        set
+        {
+            if (SetProperty(ref _lockBackgroundImage, value ?? string.Empty))
+            {
+                LockBackgroundChanged();
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void ClearLockBackground()
+    {
+        LockBackgroundColor = string.Empty;
+        LockBackgroundImage = string.Empty;
+    }
+
+    /// <summary>The lock background as set here; null when nothing is.</summary>
+    internal ProfileBackground? LockBackground
+    {
+        get
+        {
+            var color = System.Text.RegularExpressions.Regex.IsMatch(_lockBackgroundColor.Trim(), "^#?[0-9A-Fa-f]{6}$") ? _lockBackgroundColor.Trim() : null;
+            var image = string.IsNullOrWhiteSpace(_lockBackgroundImage) ? null : _lockBackgroundImage.Trim();
+            return color is null && image is null && _lockBackgroundLayers.Count == 0
+                ? null
+                : new ProfileBackground(color, image) { Layers = _lockBackgroundLayers.Count == 0 ? null : [.. _lockBackgroundLayers] };
+        }
+    }
+
+    private void LockBackgroundChanged()
+    {
+        Save();
+        _lockPreview?.Invalidate();
+    }
+
+    /// <summary>The page closed: the preview stops following variables.</summary>
+    public void Detach()
+    {
+        _lockPreview?.Dispose();
+        _lockPreview = null;
     }
 
     /// <summary>
@@ -217,7 +341,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     private void Save()
     {
         // The update fields are the update view model's; keep what's stored.
-        var settings = AppSettings.Load() with { StartMinimized = StartMinimized, CloseToTray = CloseToTray, ShowDebugPanel = ShowDebugPanel, DeviceSimulator = DeviceSimulator };
+        var settings = AppSettings.Load() with { StartMinimized = StartMinimized, CloseToTray = CloseToTray, ShowDebugPanel = ShowDebugPanel, DeviceSimulator = DeviceSimulator, WhenLocked = _whenLocked, LockBackground = LockBackground };
         try
         {
             AppSettings.Save(settings);

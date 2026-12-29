@@ -6,6 +6,7 @@ using DeckHost.Contracts.Interfaces;
 using DeckHost.Contracts.Models;
 using DeckHost.Core.Plugins;
 using DeckHost.Core.Plugins.Isolation;
+using DeckHost.Core.Rendering;
 using DeckHost.Core.State;
 
 namespace DeckHost.Tests;
@@ -384,6 +385,64 @@ public sealed class PluginProcessTests : IDisposable
         Assert.That(restarted, Is.True);
     }
 
+    /// <summary>The OBS plugin with a process that DeckHost doesn't restart: one crash and it stays stopped.</summary>
+    private async Task<(PluginCatalog Catalog, IDeckAction Scene)> StoppedScene(InProcessLauncher launcher)
+    {
+        var catalog = new PluginCatalog(_root, [new FakeDevicePlugin()], [], []) { ProcessLauncher = launcher, ProcessRestartDelays = [] };
+        catalog.Load();
+        catalog.Install(ObsPackagePath);
+        var scene = catalog.EnabledApplicationPlugins.Single(static plugin => plugin.Id == ObsId).Actions.Single(static action => action.Id == SceneAction);
+        launcher.Started.Last().Kill();
+        await Until(() => catalog.StoppedPlugins.Count > 0);
+        return (catalog, scene);
+    }
+
+    [Test]
+    public async Task Render_AProcessThatStayedStopped_MarksTheKey()
+    {
+        // Arrange
+        var (catalog, scene) = await StoppedScene(new InProcessLauncher());
+        using var _ = catalog;
+
+        // Act
+        var marked = DrawsAnythingIn(scene, KeyStatus.StoppedMark);
+
+        // Assert
+        Assert.That(marked, Is.True);
+    }
+
+    [Test]
+    public async Task RestartStopped_AStoppedProcess_RunsAgain()
+    {
+        // Arrange
+        var (catalog, scene) = await StoppedScene(new InProcessLauncher());
+        using var _ = catalog;
+
+        // Act
+        catalog.RestartStopped(ObsId);
+        var drawn = await Until(() => !DrawsAnythingIn(scene, KeyStatus.StoppedMark) && ObsProcessStatus(catalog).StartsWith("Runs in", StringComparison.Ordinal));
+
+        // Assert
+        Assert.That(drawn, Is.True);
+        Assert.That(catalog.StoppedPlugins, Is.Empty);
+    }
+
+    [Test]
+    public async Task Render_TheFirstPictureTakesLong_ShowsTheKeyLoading()
+    {
+        // Arrange (a process that ended and isn't back yet can't draw)
+        var launcher = new InProcessLauncher();
+        var (catalog, scene, _, _) = InstalledScene(launcher);
+        using var _ = catalog;
+        launcher.Started.Last().Kill();
+
+        // Act
+        var loading = await Until(() => DrawsAnythingIn(scene, KeyStatus.LoadingDot));
+
+        // Assert
+        Assert.That(loading, Is.True);
+    }
+
     [Test]
     public async Task Changed_PluginProcessThatCrashed_ArrivesForTheStatusChange()
     {
@@ -407,20 +466,21 @@ public sealed class PluginProcessTests : IDisposable
     {
         // Arrange
         var launcher = new InProcessLauncher();
-        var (catalog, scene, host, _) = InstalledScene(launcher);
+        var (catalog, scene, _, _) = InstalledScene(launcher);
         using var _ = catalog;
         launcher.Started.Last().Kill();
         await Until(() => ObsProcessStatus(catalog).Contains("restarted 1", StringComparison.Ordinal));
-        DrainRenderRequests(host);
-        scene.Render(Surface());
-        await host.Renders.WaitAsync(PatienceMilliseconds);
-        var surface = Surface();
 
-        // Act
-        scene.Render(surface);
+        // Act (drawn again until the picture is there: the restart asks for a redraw of its own, before the picture arrives)
+        var drawn = await Until(() =>
+        {
+            var surface = Surface();
+            scene.Render(surface);
+            return surface.Commands.Any(command => command.Text == ObsLabel);
+        });
 
         // Assert
-        Assert.That(surface.Commands.Any(command => command.Text == ObsLabel), Is.True);
+        Assert.That(drawn, Is.True);
     }
 
     [Test]

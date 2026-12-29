@@ -342,7 +342,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     /// <summary>Opens DeckHost's settings (also from the tray, which shows this window first).</summary>
     public void OpenAppSettings() =>
-        OpenSingle("DeckHost settings", () => new AppSettingsView { DataContext = new AppSettingsViewModel(TryResolve<UpdateViewModel>()) });
+        OpenSingle("DeckHost settings", () => new AppSettingsView { DataContext = new AppSettingsViewModel(TryResolve<UpdateViewModel>(), DataContext as MainViewModel, TryResolve<Core.State.VariableStore>()) });
 
     /// <summary>Opens the update page (the banner's What's new, the tray's update item).</summary>
     public void OpenUpdates()

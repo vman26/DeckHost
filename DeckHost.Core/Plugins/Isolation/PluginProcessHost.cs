@@ -8,6 +8,7 @@ using DeckHost.Contracts;
 using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Interfaces;
 using DeckHost.Contracts.Models;
+using DeckHost.Core.Rendering;
 using DeckHost.Core.State;
 
 namespace DeckHost.Core.Plugins.Isolation;
@@ -95,7 +96,14 @@ public sealed class SelfPluginLauncher(string executable) : IPluginProcessLaunch
 public sealed class PluginProcessHost : IDisposable
 {
     public static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(20);
-    public static readonly TimeSpan[] RestartDelays = [TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(10)];
+    /// <summary>A process that ran this long starts the count of restarts again.</summary>
+    public static readonly TimeSpan StableRunTime = TimeSpan.FromMinutes(5);
+
+    /// <summary>How long an action may take for its first picture before the key shows as loading (a quick one would only flicker).</summary>
+    internal static readonly TimeSpan LoadingDelay = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>Waits before restarting a process that ended unexpectedly, in order; after the last one the plugin stays stopped.</summary>
+    public IReadOnlyList<TimeSpan> RestartDelays { get; init; } = [TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(10)];
     public static readonly TimeSpan PingInterval = TimeSpan.FromSeconds(5);
     public static readonly TimeSpan PingTimeout = TimeSpan.FromSeconds(10);
 
@@ -118,6 +126,7 @@ public sealed class PluginProcessHost : IDisposable
     private bool _disposed;
     private Timer? _pingTimer;
     private long _lastPong;
+    private long _connectedAt;
 
     public PluginProcessHost(PluginManifest manifest, string directory, IPluginProcessLauncher launcher, Action<string, string>? log = null)
     {
@@ -193,6 +202,7 @@ public sealed class PluginProcessHost : IDisposable
             }
 
             Interlocked.Exchange(ref _lastPong, Environment.TickCount64);
+            _connectedAt = Environment.TickCount64;
             Status = process.ProcessId is { } pid ? $"Runs in its own process (pid {pid})" : "Runs in its own process";
             _ = Task.Run(() => ReadLoopAsync(connection));
             return descriptor;
@@ -251,7 +261,7 @@ public sealed class PluginProcessHost : IDisposable
                 {
                     if (_pictures.TryGetValue(request.Key, out var picture) && picture.Pending == id)
                     {
-                        _pictures[request.Key] = picture with { Commands = message.Commands ?? [], Pending = null };
+                        _pictures[request.Key] = picture with { Commands = message.Commands ?? [], Pending = null, Drawn = true };
                     }
 
                     host = _actionHost;
@@ -409,10 +419,16 @@ public sealed class PluginProcessHost : IDisposable
         var now = Environment.TickCount64;
         IReadOnlyList<DrawCommand> commands;
         int? request = null;
+        bool stopped, loading;
         lock (_sync)
         {
             _pictures.TryGetValue(key, out var picture);
-            picture ??= new Picture(null, [], null, 0, Stale: true);
+            if (picture is null)
+            {
+                picture = new Picture(null, [], null, 0, Stale: true) { FirstAskedAt = now };
+                ShowLoadingLater(key);
+            }
+
             var refresh = action.RefreshIntervalMs is { } interval && now - picture.AskedAt >= interval * 0.9;
             var pendingTooLong = picture.Pending is not null && now - picture.AskedAt > 2000;
             if ((picture.Pending is null || pendingTooLong) && (picture.Stale || refresh || picture.Fingerprint != fingerprint) && _connection is not null)
@@ -423,6 +439,8 @@ public sealed class PluginProcessHost : IDisposable
 
             _pictures[key] = picture;
             commands = picture.Commands;
+            stopped = Problem is not null;
+            loading = _connection is null || (!picture.Drawn && now - picture.FirstAskedAt >= LoadingDelay.TotalMilliseconds);
         }
 
         if (request is { } id)
@@ -432,6 +450,42 @@ public sealed class PluginProcessHost : IDisposable
         }
 
         DisplayList.Replay(context, commands);
+        if (stopped)
+        {
+            KeyStatus.DrawStopped(context);
+        }
+        else if (loading)
+        {
+            KeyStatus.DrawLoading(context);
+        }
+    }
+
+    /// <summary>Draws the control again when its first picture takes longer than <see cref="LoadingDelay"/>.</summary>
+    private void ShowLoadingLater((string DeviceId, string ControlId, string ProfileId, string ActionId) key) =>
+        _ = Task.Delay(LoadingDelay).ContinueWith(_ =>
+        {
+            IActionHost? host;
+            lock (_sync)
+            {
+                host = _pictures.TryGetValue(key, out var picture) && !picture.Drawn ? _actionHost : null;
+            }
+
+            host?.RequestRender(key.DeviceId, key.ControlId);
+        }, TaskScheduler.Default);
+
+    /// <summary>Draws every control with one of the plugin's actions again (its process stopped or is back).</summary>
+    private void Redraw()
+    {
+        List<(string DeviceId, string ControlId)> controls;
+        lock (_sync)
+        {
+            controls = [.. _appeared.Keys.Select(static key => (key.DeviceId, key.ControlId)).Distinct()];
+        }
+
+        foreach (var (deviceId, controlId) in controls)
+        {
+            _actionHost?.RequestRender(deviceId, controlId);
+        }
     }
 
     private static WireContext Describe(ActionContext context) =>
@@ -500,7 +554,32 @@ public sealed class PluginProcessHost : IDisposable
             answer.TrySetResult(null);
         }
 
+        if (Environment.TickCount64 - _connectedAt >= StableRunTime.TotalMilliseconds)
+        {
+            _restarts = 0;
+        }
+
         ScheduleRestart();
+    }
+
+    /// <summary>
+    /// Starts the process again after DeckHost gave up on it (<see cref="Problem"/>), in the background and
+    /// with a fresh count of restarts. False when it hasn't given up.
+    /// </summary>
+    public bool RestartStopped()
+    {
+        if (_disposed || Problem is null)
+        {
+            return false;
+        }
+
+        Problem = null;
+        _restarts = 0;
+        Status = "Starting…";
+        StatusChanged?.Invoke(this, EventArgs.Empty);
+        Redraw();
+        _ = Task.Run(Restart);
+        return true;
     }
 
     private void ScheduleRestart()
@@ -510,19 +589,21 @@ public sealed class PluginProcessHost : IDisposable
             return;
         }
 
-        if (_restarts >= RestartDelays.Length)
+        if (_restarts >= RestartDelays.Count)
         {
-            Problem = $"{_manifest.Name} stopped {_restarts + 1} times, so DeckHost stopped restarting it. Disable and enable it to try again; the log has the details.";
+            Problem = $"{_manifest.Name} stopped {_restarts + 1} times, so DeckHost stopped restarting it. Use Restart plugin to try again; the log has the details.";
             Status = "Stopped";
             _log("Error", Problem);
             StatusChanged?.Invoke(this, EventArgs.Empty);
+            Redraw();
             return;
         }
 
         var delay = RestartDelays[_restarts++];
-        Status = $"Stopped unexpectedly; restarting ({_restarts} of {RestartDelays.Length})…";
+        Status = $"Stopped unexpectedly; restarting ({_restarts} of {RestartDelays.Count})…";
         _log("Warning", $"{_manifest.Name}'s process ended unexpectedly; restarting in {delay.TotalSeconds:0} s.");
         StatusChanged?.Invoke(this, EventArgs.Empty);
+        Redraw();
         _ = Task.Delay(delay).ContinueWith(_ => Restart(), TaskScheduler.Default);
     }
 
@@ -536,7 +617,11 @@ public sealed class PluginProcessHost : IDisposable
         try
         {
             Connect();
-            Status += $", restarted {_restarts}×";
+            if (_restarts > 0)
+            {
+                Status += $", restarted {_restarts}×";
+            }
+
             List<(string ActionId, WireContext Context)> appeared;
             lock (_sync)
             {
@@ -586,7 +671,13 @@ public sealed class PluginProcessHost : IDisposable
     private sealed record RenderRequest((string DeviceId, string ControlId, string ProfileId, string ActionId) Key);
 
     /// <summary>An action's last picture on a control and what it was drawn from.</summary>
-    private sealed record Picture(string? Fingerprint, IReadOnlyList<DrawCommand> Commands, int? Pending, long AskedAt, bool Stale);
+    private sealed record Picture(string? Fingerprint, IReadOnlyList<DrawCommand> Commands, int? Pending, long AskedAt, bool Stale)
+    {
+        /// <summary>The plugin drew it at least once.</summary>
+        public bool Drawn { get; init; }
+
+        public long FirstAskedAt { get; init; }
+    }
 
     private sealed class Connection(IPluginProcess process, TcpClient client, StreamReader reader, StreamWriter writer) : IDisposable
     {

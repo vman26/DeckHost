@@ -1,0 +1,67 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.Input;
+using DeckHost.Contracts.Models;
+using DeckHost.Core.Plugins;
+
+namespace DeckHost.App.ViewModels;
+
+/// <summary>
+/// The card above the editor for a control whose plugin crashed so often that DeckHost stopped restarting it:
+/// says so and starts it again.
+/// </summary>
+public sealed partial class StoppedPluginViewModel(StoppedPlugin plugin, PluginCatalog? catalog) : ViewModelBase
+{
+    private string _status = string.Empty;
+
+    public StoppedPlugin Plugin { get; } = plugin;
+
+    public string Title => $"{Plugin.Name} stopped working";
+
+    public string Message => Plugin.Problem;
+
+    public string Status
+    {
+        get => _status;
+        private set
+        {
+            if (SetProperty(ref _status, value))
+            {
+                OnPropertyChanged(nameof(HasStatus));
+            }
+        }
+    }
+
+    public bool HasStatus => Status.Length > 0;
+
+    /// <summary>The first plugin a control uses (its action, else a step's or a workflow node's) that DeckHost gave up on.</summary>
+    public static StoppedPlugin? Find(ControlBinding? binding, IReadOnlyList<StoppedPlugin> stopped)
+    {
+        return binding is null || stopped.Count == 0 ? null : PluginsOf(binding)
+            .Select(id => stopped.FirstOrDefault(entry => string.Equals(entry.Id, id, StringComparison.OrdinalIgnoreCase)))
+            .FirstOrDefault(static entry => entry is not null);
+    }
+
+    private static IEnumerable<string> PluginsOf(ControlBinding binding) =>
+        new[] { binding.Action.PluginId }
+            .Concat((binding.Steps ?? []).Select(static step => step.Action.PluginId))
+            .Concat((binding.Workflow?.Nodes ?? []).Select(static node => node.Action?.PluginId).OfType<string>());
+
+    private bool CanRestart() => catalog is not null;
+
+    [RelayCommand(CanExecute = nameof(CanRestart))]
+    private async Task RestartAsync()
+    {
+        Status = $"Restarting {Plugin.Name}…";
+        try
+        {
+            await Task.Run(() => catalog!.RestartStopped(Plugin.Id));
+        }
+        catch (Exception ex) when (ex is PluginException or InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
+        {
+            Status = $"Couldn't restart it: {ex.Message}";
+        }
+    }
+}
