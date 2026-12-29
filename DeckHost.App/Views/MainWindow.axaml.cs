@@ -32,6 +32,8 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     private Control? _hoverElement;
     private Action? _hoverOpen;
     private ControlItemViewModel? _simulatedPress;
+    private ControlItemViewModel? _pendingSelection;
+    private (Point Start, bool Add, bool Active)? _rubberBand;
 
     public MainWindow()
     {
@@ -104,7 +106,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private void OnMainViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainViewModel.Editor))
+        if (e.PropertyName is nameof(MainViewModel.Editor) or nameof(MainViewModel.MultiEditor))
         {
             ShowEditor();
         }
@@ -116,7 +118,12 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     /// (selecting a tile key after a transparent one turned its tile off).
     /// </summary>
     private void ShowEditor() =>
-        EditorHost.Content = _workflowSource?.Editor is { } editor ? new ControlCustomizationView { DataContext = editor } : null;
+        EditorHost.Content = _workflowSource switch
+        {
+            { Editor: { } editor } => new ControlCustomizationView { DataContext = editor },
+            { MultiEditor: { } several } => new MultiSelectionView { DataContext = several },
+            _ => null,
+        };
 
     /// <summary>The workflow editor as a page (one at a time: a second one replaces the first).</summary>
     private void OpenWorkflowEditor(WorkflowEditorViewModel editor)
@@ -275,6 +282,13 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
+        // Then it goes back to one selected control.
+        if (e.Key == Key.Escape && !e.Handled && _pages.Count == 0 && DataContext is ViewModels.MainViewModel selecting && selecting.ClearMultiSelection())
+        {
+            e.Handled = true;
+            return;
+        }
+
         // Ctrl+Home (Cmd+Home) goes back to the layout from any number of pages.
         var homeModifier = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
         if (e.Key == Key.Home && e.KeyModifiers.HasFlag(homeModifier) && !e.Handled && _pages.Count > 0)
@@ -295,11 +309,12 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
         // The clipboard keys belong to the device, not to a field of the editor below it.
         var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
-        var onDevice = focused?.FindAncestorOfType<ControlCustomizationView>(includeSelf: true) is null;
-        if (onDevice && e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None && main.SelectedControl is { HasAssignment: true } doomed)
+        var onDevice = focused?.FindAncestorOfType<ControlCustomizationView>(includeSelf: true) is null &&
+            focused?.FindAncestorOfType<MultiSelectionView>(includeSelf: true) is null;
+        if (onDevice && e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None && main.SelectedInUseCount > 0)
         {
             e.Handled = true;
-            main.DeleteControl(doomed.Id);
+            main.DeleteSelection();
             return;
         }
 
@@ -309,21 +324,26 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         var redo = e.Key == Key.Y || (e.Key == Key.Z && e.KeyModifiers.HasFlag(KeyModifiers.Shift));
-        if (onDevice && main.SelectedControl is { } selected && e.Key is Key.C or Key.X or Key.V)
+        if (onDevice && e.Key == Key.A)
         {
-            // Ctrl+C / Ctrl+X / Ctrl+V on the selected control (any page or folder).
+            e.Handled = true;
+            main.SelectAllControls();
+        }
+        else if (onDevice && main.SelectedControl is not null && e.Key is Key.C or Key.X or Key.V)
+        {
+            // Ctrl+C / Ctrl+X / Ctrl+V on the selected controls (any page or folder).
             e.Handled = true;
             if (e.Key == Key.C)
             {
-                main.CopyControl(selected.Id);
+                main.CopySelection();
             }
             else if (e.Key == Key.X)
             {
-                main.CutControl(selected.Id);
+                main.CutSelection();
             }
             else
             {
-                main.PasteToControl(selected.Id);
+                main.PasteToSelection();
             }
         }
         else if (redo)
@@ -695,7 +715,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     // ---------------------------------------------------------------- hover to open while dragging
 
     /// <summary>What the drag rests on: a page button, a Folder or Back key, the Back button or + (and what opening it does).</summary>
-    private static (string Key, Control Element, Action Open)? FindHoverTarget(DragEventArgs e, MainViewModel vm, string sourceId, bool sameLayout)
+    private static (string Key, Control Element, Action Open)? FindHoverTarget(DragEventArgs e, MainViewModel vm, IReadOnlyList<string> sourceIds, bool sameLayout)
     {
         if (e.Source is not Visual visual)
         {
@@ -713,7 +733,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
                 case Button { Name: "AddPageButton" } add:
                     return ("add", add, vm.AddPage);
                 case Control { Tag: "ControlCard", DataContext: ControlItemViewModel controlItem } card:
-                    if (sameLayout && string.Equals(controlItem.Id, sourceId, StringComparison.OrdinalIgnoreCase))
+                    if (sameLayout && sourceIds.Contains(controlItem.Id, StringComparer.OrdinalIgnoreCase))
                     {
                         return null;
                     }
@@ -725,9 +745,9 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         return null;
     }
 
-    private void UpdateHover(DragEventArgs e, MainViewModel vm, string sourceId, bool sameLayout)
+    private void UpdateHover(DragEventArgs e, MainViewModel vm, IReadOnlyList<string> sourceIds, bool sameLayout)
     {
-        var target = FindHoverTarget(e, vm, sourceId, sameLayout);
+        var target = FindHoverTarget(e, vm, sourceIds, sameLayout);
         if (target?.Key != _hover.Target)
         {
             if (_hover.Target is null && target is not null)
@@ -845,6 +865,9 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             case Key.Enter:
                 vm.SelectControl(controlItem.Control);
                 break;
+            case Key.Space when e.KeyModifiers.HasFlag(CommandModifier):
+                vm.ToggleSelection(controlItem);
+                break;
             case Key.Space when inputs.HasFlag(InputCapabilities.Press):
                 vm.SelectControl(controlItem.Control);
                 vm.Simulate(controlItem, InputCapabilities.Press, 1);
@@ -859,6 +882,9 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
                 break;
             case Key.OemPlus or Key.Add or Key.OemMinus or Key.Subtract when inputs.HasFlag(InputCapabilities.Rotate):
                 vm.Simulate(controlItem, InputCapabilities.Rotate, e.Key is Key.OemPlus or Key.Add ? 1 : -1);
+                break;
+            case Key.Delete or Key.Back when vm.IsInMultiSelection(controlItem):
+                vm.DeleteSelection();
                 break;
             case Key.Delete or Key.Back when controlItem.AssignedBinding is not null:
                 vm.RemoveAssignment(controlItem.Control);
@@ -875,6 +901,12 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
                 };
                 if (CanvasNavigation.Next(rects, items.IndexOf(controlItem), direction) is { } next)
                 {
+                    if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+                    {
+                        // Shift+arrow selects on the way.
+                        vm.SelectControls([controlItem, items[next]], add: vm.IsInMultiSelection(controlItem));
+                    }
+
                     FocusControlCard(control, items[next]);
                 }
 
@@ -915,13 +947,35 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
+        _pendingSelection = null;
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
-            vm.SelectControl(controlItem.Control);
+            // Right-click on one of several selected controls keeps them: its menu works on all of them.
+            if (!vm.IsInMultiSelection(controlItem))
+            {
+                vm.SelectControl(controlItem.Control);
+            }
+
             return;
         }
 
         e.Handled = true;
+
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+        {
+            _pendingControlDrag = null;
+            vm.ExtendSelectionTo(controlItem);
+            return;
+        }
+
+        if (e.KeyModifiers.HasFlag(CommandModifier) || (vm.IsInMultiSelection(controlItem) && e.ClickCount < 2))
+        {
+            // Ctrl+click adds or removes it, a click selects only this one: when the button comes up,
+            // because a drag that starts here takes the whole selection (with Ctrl as a copy).
+            _pendingSelection = controlItem;
+            _pendingControlDrag = controlItem.AssignedBinding is null ? null : (controlItem, e.GetPosition(control), e);
+            return;
+        }
 
         // Selecting a control opens its editor below the device; a double-click presses it
         // (it runs the real action, as the device would).
@@ -954,6 +1008,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         _pendingControlDrag = null;
+        _pendingSelection = null;
         var controlItem = pending.Control;
         if (controlItem.AssignedBinding is not { } binding)
         {
@@ -962,6 +1017,17 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
         var dataTransfer = new DataTransfer();
         dataTransfer.Add(DataTransferItem.Create(DragFormats.Control, controlItem.Id));
+        var ghost = binding.DisplayName;
+        if (DataContext is MainViewModel main && main.IsInMultiSelection(controlItem))
+        {
+            var together = main.SelectedControls.Where(item => main.SelectedProfile?.GetModel(item.Id) is not null).Select(static item => item.Id).ToArray();
+            if (together.Length > 1)
+            {
+                dataTransfer.Add(DataTransferItem.Create(DragFormats.Controls, together));
+                ghost = $"{together.Length} controls";
+            }
+        }
+
         if ((DataContext as MainViewModel)?.SelectedProfile is { } sourceLayout)
         {
             // Hovering can open another page or folder before the drop: the drop needs to know where the control came from.
@@ -971,7 +1037,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
         // The drop handler moves (or with Ctrl copies/swaps) the binding, or removes it when it's
         // dropped where there is no control. A cancelled drag (Esc, outside the window) changes nothing.
-        ShowGhost(binding.DisplayName, binding.PrimaryAction.Action);
+        ShowGhost(ghost, binding.PrimaryAction.Action);
         MoveGhost(e.GetPosition(this));
         try
         {
@@ -986,12 +1052,103 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     private void ControlCard_OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
         _pendingControlDrag = null;
+        if (_pendingSelection is { } clicked && e.InitialPressMouseButton == MouseButton.Left && DataContext is MainViewModel selecting)
+        {
+            if (e.KeyModifiers.HasFlag(CommandModifier))
+            {
+                selecting.ToggleSelection(clicked);
+            }
+            else
+            {
+                selecting.SelectControl(clicked.Control);
+            }
+        }
 
+        _pendingSelection = null;
         if (_simulatedPress is { } pressed && DataContext is MainViewModel vm)
         {
             _simulatedPress = null;
             vm.Simulate(pressed, InputCapabilities.Release, 0);
         }
+    }
+
+    // ---------------------------------------------------------------- a rectangle around controls
+
+    /// <summary>Dragging beside the controls draws a rectangle that selects what it touches (with Ctrl or Shift: adds it).</summary>
+    private void DeviceBackground_OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.Handled || !e.GetCurrentPoint(DeviceBackground).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        _rubberBand = (e.GetPosition(DeviceBackground), e.KeyModifiers.HasFlag(CommandModifier) || e.KeyModifiers.HasFlag(KeyModifiers.Shift), false);
+        e.Pointer.Capture(DeviceBackground);
+        e.Handled = true;
+    }
+
+    private void DeviceBackground_OnPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_rubberBand is not { } band)
+        {
+            return;
+        }
+
+        var position = e.GetPosition(DeviceBackground);
+        var offset = position - band.Start;
+        if (!band.Active && Math.Abs(offset.X) < DragThreshold && Math.Abs(offset.Y) < DragThreshold)
+        {
+            return;
+        }
+
+        _rubberBand = band with { Active = true };
+        var area = new Avalonia.Rect(band.Start, position).Normalize().Intersect(new Avalonia.Rect(DeviceBackground.Bounds.Size));
+        Canvas.SetLeft(SelectionBand, area.X);
+        Canvas.SetTop(SelectionBand, area.Y);
+        SelectionBand.Width = area.Width;
+        SelectionBand.Height = area.Height;
+        SelectionBand.IsVisible = true;
+    }
+
+    private void DeviceBackground_OnPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_rubberBand is not { } band)
+        {
+            return;
+        }
+
+        EndRubberBand();
+        e.Pointer.Capture(null);
+        if (DataContext is not MainViewModel vm)
+        {
+            return;
+        }
+
+        if (!band.Active)
+        {
+            // A click beside the controls: back to one.
+            if (!band.Add)
+            {
+                vm.ClearMultiSelection();
+            }
+
+            return;
+        }
+
+        // The device is drawn scaled to fit: compare in its own coordinates.
+        if (DeviceBackground.TransformToVisual(DevicePanel) is { } toDevice)
+        {
+            var area = new Avalonia.Rect(band.Start, e.GetPosition(DeviceBackground)).Normalize().TransformToAABB(toDevice);
+            vm.SelectControls([.. vm.ControlItems.Where(item => area.Intersects(new Avalonia.Rect(item.X, item.Y, item.Width, item.Height)))], band.Add);
+        }
+    }
+
+    private void DeviceBackground_OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => EndRubberBand();
+
+    private void EndRubberBand()
+    {
+        _rubberBand = null;
+        SelectionBand.IsVisible = false;
     }
 
     private void ControlCard_OnPointerWheelChanged(object? sender, PointerWheelEventArgs e)
@@ -1055,8 +1212,9 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         var fromControl = TryGetDraggedSourceControl(e, out var sourceId);
         var source = SourceLayout(e, vm);
         var sameLayout = source is null || source == vm.SelectedProfile;
-        UpdateHover(e, vm, sourceId, sameLayout);
-        if (fromControl && TryGetDropLayout(e, vm, sourceId, sameLayout, out var layout))
+        var sourceIds = DraggedControls(e, sourceId);
+        UpdateHover(e, vm, sourceIds, sameLayout);
+        if (fromControl && TryGetDropLayout(e, vm, sourceIds, sameLayout, out var layout))
         {
             // Onto a page button, a Folder key, a Back key or the Back button: to that page or folder.
             // Allowed even when it's full, so the drop arrives and says why it stays where it was.
@@ -1107,9 +1265,15 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         var fromControl = TryGetDraggedSourceControl(e, out var sourceId);
         var source = SourceLayout(e, vm) ?? vm.SelectedProfile;
         var sameLayout = source is null || source == vm.SelectedProfile;
-        if (fromControl && source is not null && TryGetDropLayout(e, vm, sourceId, sameLayout, out var layout))
+        var sourceIds = DraggedControls(e, sourceId);
+        var several = sourceIds.Count > 1;
+        if (fromControl && source is not null && TryGetDropLayout(e, vm, sourceIds, sameLayout, out var layout))
         {
-            if (layout is not null)
+            if (layout is not null && several)
+            {
+                vm.MoveToLayout(source, sourceIds, layout, copy: IsCopyRequested(e));
+            }
+            else if (layout is not null)
             {
                 // Refused (a full folder): the binding stays and a warning says why.
                 vm.MoveToLayout(source, sourceId, layout, copy: IsCopyRequested(e));
@@ -1122,7 +1286,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         {
             if (fromControl && source is not null && !IsOnAddPage(e))
             {
-                vm.RemoveFromLayout(source, sourceId);
+                vm.RemoveFromLayout(source, sourceIds);
             }
 
             return;
@@ -1130,7 +1294,14 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
         if (fromControl)
         {
-            if (!sameLayout)
+            if (several)
+            {
+                if (!sameLayout || !string.Equals(sourceId, targetControl.Id, StringComparison.OrdinalIgnoreCase))
+                {
+                    vm.MoveSeveral(source!, sourceIds, sourceId, targetControl.Id, copy: IsCopyRequested(e));
+                }
+            }
+            else if (!sameLayout)
             {
                 vm.MoveFromLayout(source!, sourceId, targetControl.Id, copy: IsCopyRequested(e));
             }
@@ -1150,7 +1321,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     /// button, or another control that is a Folder key or a Back key. <paramref name="layout"/> is
     /// that page or folder (null when there is none, e.g. a Back key outside a folder).
     /// </summary>
-    private static bool TryGetDropLayout(DragEventArgs e, MainViewModel vm, string sourceId, bool sameLayout, out ProfileItemViewModel? layout)
+    private static bool TryGetDropLayout(DragEventArgs e, MainViewModel vm, IReadOnlyList<string> sourceIds, bool sameLayout, out ProfileItemViewModel? layout)
     {
         layout = null;
         if (e.Source is not Visual visual)
@@ -1169,7 +1340,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
                     layout = vm.FolderParent;
                     return true;
                 case Control { DataContext: ControlItemViewModel controlItem }:
-                    if ((sameLayout && string.Equals(controlItem.Id, sourceId, StringComparison.OrdinalIgnoreCase)) || vm.LayoutBehind(controlItem.Id) is not { } behind)
+                    if ((sameLayout && sourceIds.Contains(controlItem.Id, StringComparer.OrdinalIgnoreCase)) || vm.LayoutBehind(controlItem.Id) is not { } behind)
                     {
                         return false;
                     }
@@ -1188,6 +1359,13 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private static bool IsOnAddPage(DragEventArgs e) =>
         e.Source is Visual visual && visual.GetSelfAndVisualAncestors().Any(static ancestor => ancestor is Button { Name: "AddPageButton" });
+
+    /// <summary>Every control of the drag: the grabbed one, and the ones selected with it.</summary>
+    private static IReadOnlyList<string> DraggedControls(DragEventArgs e, string sourceId) =>
+        e.DataTransfer.TryGetValue(DragFormats.Controls) is { Length: > 0 } together ? together : [sourceId];
+
+    /// <summary>Ctrl, or Cmd on macOS (where Ctrl+click is a right-click).</summary>
+    private static KeyModifiers CommandModifier => OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
 
     private static bool IsCopyRequested(DragEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Control);
 
@@ -1260,6 +1438,12 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
+        if (vm.IsInMultiSelection(controlItem))
+        {
+            vm.DeleteSelection();
+            return;
+        }
+
         vm.DeleteControl(controlItem.Id);
     }
 
@@ -1267,8 +1451,12 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     {
         if (DataContext is MainViewModel vm && TryGetMenuControl(sender, out var controlItem))
         {
-            vm.SelectControl(controlItem.Control);
-            vm.CutControl(controlItem.Id);
+            if (!vm.IsInMultiSelection(controlItem))
+            {
+                vm.SelectControl(controlItem.Control);
+            }
+
+            vm.CutSelection();
         }
     }
 
@@ -1276,8 +1464,12 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     {
         if (DataContext is MainViewModel vm && TryGetMenuControl(sender, out var controlItem))
         {
-            vm.SelectControl(controlItem.Control);
-            vm.CopyControl(controlItem.Id);
+            if (!vm.IsInMultiSelection(controlItem))
+            {
+                vm.SelectControl(controlItem.Control);
+            }
+
+            vm.CopySelection();
         }
     }
 
@@ -1285,11 +1477,17 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     {
         if (DataContext is MainViewModel vm && TryGetMenuControl(sender, out var controlItem))
         {
+            if (vm.IsInMultiSelection(controlItem))
+            {
+                vm.PasteToSelection();
+                return;
+            }
+
             vm.PasteToControl(controlItem.Id);
         }
     }
 
-    /// <summary>Paste is only offered when something was cut or copied, and names it.</summary>
+    /// <summary>Paste is only offered when something was cut or copied, and names it; the others say when they take several controls.</summary>
     private void ControlMenu_OnOpening(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         if (sender is not ContextMenu menu || DataContext is not MainViewModel vm)
@@ -1301,6 +1499,22 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         {
             item.IsEnabled = vm.CanPaste;
             item.Header = vm.CanPaste ? $"Paste {vm.ClipboardName}" : "Paste";
+        }
+
+        if (!TryGetMenuControl(menu, out var controlItem))
+        {
+            return;
+        }
+
+        var several = vm.IsInMultiSelection(controlItem);
+        var count = several ? vm.SelectedInUseCount : 0;
+        foreach (var item in menu.Items.OfType<MenuItem>())
+        {
+            if (item.Tag is "Cut" or "Copy" or "Delete")
+            {
+                item.IsEnabled = several ? count > 0 : controlItem.HasAssignment;
+                item.Header = several ? $"{item.Tag} {count} controls" : item.Tag;
+            }
         }
     }
 

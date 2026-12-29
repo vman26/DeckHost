@@ -3,6 +3,7 @@
     <Project Path="benchmarks/DeckHost.Benchmark/DeckHost.Benchmark.csproj" />
   </Folder>
   <Folder Name="/plugins/">
+    <Project Path="plugins/DeckHost.Plugin.AiSessions/DeckHost.Plugin.AiSessions.csproj" />
     <Project Path="plugins/DeckHost.Plugin.Obs/DeckHost.Plugin.Obs.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">

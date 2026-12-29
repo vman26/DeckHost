@@ -53,6 +53,43 @@ public class InlineEditorTests
     }
 
     [Test]
+    public void ToSettings_AStepWhoseActionHasNoFields_KeepsWhatWasStored()
+    {
+        // Arrange
+        const string StoredKey = "deckhost.step";
+        const string StoredValue = "2";
+        var action = Item(LockComputer);
+        var plain = ActionItemViewModel.Create("test", "Test", new NoSettingsAction());
+        var editor = MultiActionEditor(Mute);
+
+        // Act
+        var settings = new MultiActionStepEditorViewModel(editor, plain, ActionSettings.Empty.With(StoredKey, StoredValue)).ToSettings();
+        var withFields = new MultiActionStepEditorViewModel(editor, action, ActionSettings.Empty.With(StoredKey, StoredValue)).ToSettings();
+
+        // Assert
+        Assert.That((settings.Get(StoredKey), withFields.Get(StoredKey)), Is.EqualTo((StoredValue, StoredValue)));
+    }
+
+    private sealed class NoSettingsAction : DeckHost.Contracts.Interfaces.IDeckAction
+    {
+        public string Id => "plain";
+
+        public string Name => "Plain";
+
+        public InputCapabilities RequiredInputs => InputCapabilities.None;
+
+        public OutputCapabilities RequiredOutputs => OutputCapabilities.None;
+
+        public void Execute(ActionContext context)
+        {
+        }
+
+        public void Render(DeckHost.Contracts.Interfaces.IRenderContext context)
+        {
+        }
+    }
+
+    [Test]
     public void InsertStep_AnAction_RaisesChangedOnce()
     {
         // Arrange

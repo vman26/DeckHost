@@ -11,7 +11,7 @@ namespace DeckHost.App.Platform;
 /// the running apps, and CPU and memory readings.
 /// </summary>
 [SupportedOSPlatform("macos")]
-internal static partial class MacNative
+internal static unsafe partial class MacNative
 {
     private const string ObjC = "/usr/lib/libobjc.A.dylib";
     private const string LibSystem = "/usr/lib/libSystem.dylib";

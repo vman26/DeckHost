@@ -92,8 +92,19 @@
 				</WrapPanel>
 			</Grid>
 
+			<!-- A Stream Deck profile before it is imported -->
+			<ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasImportPreview}">
+				<Border Classes="card" VerticalAlignment="Top">
+					<ContentControl Content="{Binding ImportPreview}" HorizontalContentAlignment="Stretch">
+						<ContentControl.ContentTemplate>
+							<DataTemplate x:DataType="vm:StreamDeckImportPreviewViewModel"><local:StreamDeckImportPreviewView /></DataTemplate>
+						</ContentControl.ContentTemplate>
+					</ContentControl>
+				</Border>
+			</ScrollViewer>
+
 			<!-- Details -->
-			<ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasEditingProfile}">
+			<ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding ShowsDetails}">
 				<StackPanel Spacing="14">
 					<!-- After a Stream Deck import: the plugins it uses that aren't installed. -->
 					<Border Classes="card" IsVisible="{Binding MissingPlugins.HasItems}" BorderBrush="{DynamicResource C.1E3A8A}">
@@ -109,24 +120,35 @@
 								<TextBlock Classes="hint" Text="{Binding MissingPlugins.StoreStatus}" VerticalAlignment="Center" />
 								<Button Grid.Column="1" Content="Try again" Command="{Binding MissingPlugins.RetryCommand}" IsVisible="{Binding !MissingPlugins.IsLoadingStore}" />
 							</Grid>
+							<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" IsVisible="{Binding MissingPlugins.HasSummary}">
+								<StackPanel Spacing="2" VerticalAlignment="Center">
+									<TextBlock Text="{Binding MissingPlugins.Summary}" FontSize="13" Foreground="{DynamicResource C.E2E8F0}" TextWrapping="Wrap" />
+									<TextBlock Text="{Binding MissingPlugins.InstallSummary}" IsVisible="{Binding MissingPlugins.HasInstallSummary}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
+								</StackPanel>
+								<Button Grid.Column="1" Classes="accent" Content="{Binding MissingPlugins.InstallAllLabel}" Command="{Binding MissingPlugins.InstallAllCommand}"
+										IsVisible="{Binding MissingPlugins.ShowInstallAll}" VerticalAlignment="Top"
+										ToolTip.Tip="Downloads and installs them one after the other. Plugins run with your user's rights, so only install ones you trust." />
+							</Grid>
 							<ItemsControl ItemsSource="{Binding MissingPlugins.Items}">
 								<ItemsControl.ItemTemplate>
 									<DataTemplate x:DataType="vm:MissingPluginItemViewModel">
+										<StackPanel>
+										<TextBlock Classes="section" Text="{Binding Heading}" IsVisible="{Binding HasHeading}" Margin="0,8,0,2" />
 										<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,4">
 											<StackPanel Spacing="2">
 												<TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" TextTrimming="CharacterEllipsis" />
 												<TextBlock Text="{Binding Id}" FontSize="11" Foreground="{DynamicResource C.94A3B8}" TextTrimming="CharacterEllipsis" />
 												<TextBlock Text="{Binding Details}" FontSize="11" Foreground="{DynamicResource C.94A3B8}" />
-												<TextBlock Classes="hint" Text="{Binding SearchHint}" IsVisible="{Binding IsNotInStore}" />
-												<TextBlock Classes="hint" Text="{Binding ElsewhereText}" IsVisible="{Binding RunsElsewhere}" />
+												<TextBlock Classes="hint" Text="{Binding StatusText}" IsVisible="{Binding HasStatusText}" />
 												<TextBlock Text="{Binding Progress}" IsVisible="{Binding HasProgress}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
 											</StackPanel>
 											<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
 												<Button Content="Install" Classes="accent" Command="{Binding InstallCommand}" IsVisible="{Binding ShowInstall}" />
 												<Button Content="Buy…" Command="{Binding BuyCommand}" IsVisible="{Binding ShowBuy}" />
-												<Button Content="Search…" Command="{Binding SearchCommand}" IsVisible="{Binding IsNotInStore}" ToolTip.Tip="Search the Elgato Marketplace in the browser" />
+												<Button Content="Search…" Command="{Binding SearchCommand}" IsVisible="{Binding ShowSearch}" ToolTip.Tip="Search the Elgato Marketplace in the browser" />
 											</StackPanel>
 										</Grid>
+										</StackPanel>
 									</DataTemplate>
 								</ItemsControl.ItemTemplate>
 							</ItemsControl>

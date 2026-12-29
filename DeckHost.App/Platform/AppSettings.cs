@@ -32,6 +32,10 @@ namespace DeckHost.App.Platform;
 /// <param name="LastSeenVersion">The DeckHost version (without build metadata) last started: a newer one opens What's new once (null: none yet, a fresh install).</param>
 /// <param name="WhenLocked">What the devices do while the computer is locked (<see cref="LockedDeckModes"/>).</param>
 /// <param name="LockBackground">What the keys show while the computer is locked, with <see cref="LockedDeckModes.Background"/>.</param>
+/// <param name="SleepAfterMinutes">A device nobody used for this many minutes goes dark until it is used again (0: never).</param>
+/// <param name="DimAfterMinutes">A device nobody used for this many minutes dims (0: never).</param>
+/// <param name="DimPercent">How bright a dimmed device stays, as a share of its own brightness.</param>
+/// <param name="LockBacklight">How bright the lock background is, as a share of the device's own brightness.</param>
 public sealed record AppSettingsData(
     bool StartMinimized = true,
     bool? CloseToTray = null,
@@ -56,8 +60,22 @@ public sealed record AppSettingsData(
     string? LastSeenVersion = null,
     double HoverOpenSeconds = 3,
     string WhenLocked = LockedDeckModes.Off,
-    ProfileBackground? LockBackground = null)
+    ProfileBackground? LockBackground = null,
+    int SleepAfterMinutes = 0,
+    int DimAfterMinutes = 0,
+    int DimPercent = DeckHost.Core.Models.IdleBehavior.DefaultDimPercent,
+    int LockBacklight = 100)
 {
+    /// <summary>The lowest dimmed brightness offered: darker than this is what turning off is for.</summary>
+    public const int MinimumBacklight = 5;
+
+    /// <summary>What a device does while nobody uses it, as the host wants it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public DeckHost.Core.Models.IdleBehavior IdleBehavior =>
+        new(Minutes(DimAfterMinutes), Math.Clamp(DimPercent, MinimumBacklight, 100), Minutes(SleepAfterMinutes));
+
+    private static TimeSpan? Minutes(int minutes) => minutes > 0 ? TimeSpan.FromMinutes(minutes) : null;
+
     public bool KeepsRunningInTray => CloseToTray ?? !OperatingSystem.IsLinux();
 }
 

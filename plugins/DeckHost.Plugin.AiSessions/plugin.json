@@ -1,0 +1,11 @@
+{
+  "id": "deckhost.plugin.ai-sessions",
+  "name": "AI Sessions",
+  "version": "1.0.0",
+  "author": "DeckHost",
+  "description": "See what your AI coding agents are doing (Claude Code, Codex, Copilot CLI, Cursor, Antigravity), and allow or deny what Claude Code and Codex ask for.",
+  "assembly": "DeckHost.Plugin.AiSessions.dll",
+  "hostApiVersion": 1,
+  "permissions": ["network", "processes", "files"],
+  "url": "https://vman26.github.io/DeckHost/ai-sessions/"
+}

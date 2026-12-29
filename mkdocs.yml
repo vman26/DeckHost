@@ -47,6 +47,7 @@ nav:
       - Lights: lights.md
       - Ask DeckHost: ask-deckhost.md
       - Plugins and the store: plugins.md
+      - AI sessions: ai-sessions.md
   - Reference:
       - Built-in actions: reference/actions.md
       - Plugin API: reference/api.md

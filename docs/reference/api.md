@@ -210,6 +210,14 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 |---|---|
 | `bool TrySetBackdrop(string deviceId, byte red, byte green, byte blue, string error)` | Fills the screen behind the control images with one color. It stays until the next call or `Clear`. The host sends every control image again afterwards. |
 
+### IDeviceBacklightOutput
+
+*interface* — Optional addition to `IDeviceOutput` for devices whose screen has a backlight: the host dims it while nobody uses the device, and turns it off while the device sleeps or the computer is locked. The host calls it from the same worker thread as `IDeviceOutput`.
+
+| Member | |
+|---|---|
+| `bool TrySetBacklight(string deviceId, int percent, string error)` | Sets the backlight to a share of the brightness the user chose for the device: 100 is that brightness, 0 is off. It isn't a setting and isn't saved as one. Keep it until the next call, also when the user changes the brightness or the device reconnects. |
+
 ### IDeviceFirmware
 
 *interface* — Optional, on an `IDevicePlugin`: the device's firmware. A plugin that can only read the version implements `GetFirmwareInfo` (with `CanUpdate` false); one that knows the maker's update protocol also installs firmware.
