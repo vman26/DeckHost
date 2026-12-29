@@ -122,8 +122,8 @@ jobs:
           if [[ "$RUNNER_OS" == "Linux" ]]; then
             args+=("-p:MiraBoxCMakeArgs=-DOpenCV_DIR=$HOME/opencv-static/lib/cmake/opencv4")
           fi
-          dotnet test DeckHost.Tests/DeckHost.Tests.csproj -c Release $VERSION_ARGS "${args[@]}"
-          dotnet test DeckHost.UiTests/DeckHost.UiTests.csproj -c Release $VERSION_ARGS "${args[@]}"
+          dotnet test DeckHost.Tests/DeckHost.Tests.csproj -c Release $VERSION_ARGS "${args[@]}" --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none
+          dotnet test DeckHost.UiTests/DeckHost.UiTests.csproj -c Release $VERSION_ARGS "${args[@]}" --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none
 
       - name: Publish
         run: |
