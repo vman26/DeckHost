@@ -132,6 +132,8 @@ internal sealed class AiAppConnection(LocalApiService api, IAiApps apps)
     /// <summary>
     /// Only the user can install the extension. They choose the file in Claude's own settings: opening it with Claude (what
     /// a double click does) or dropping it on the window attaches it to a chat in some versions on Windows.
+    /// Its settings have two layouts (support.claude.com/en/articles/10949351), so the steps name both. DeckHost doesn't write
+    /// claude_desktop_config.json: its folder differs per install on Windows, and Claude has removed servers added to it.
     /// Once Claude has started DeckHost, this opens a chat.
     /// </summary>
     private AiAppSetup OpenDesktop(AiApp app, string program, string appId, bool again)
@@ -146,7 +148,8 @@ internal sealed class AiAppConnection(LocalApiService api, IAiApps apps)
 
         apps.Open(app, program, string.Empty);
         return new AiAppSetup(appId, T($"{app.Name} opens. Add DeckHost there once:"), Steps(
-            Do(T("In Claude, open Settings → Extensions → Advanced settings and click Install Extension….")),
+            Do(T("In Claude, open Settings → Desktop app and click Manage next to Extensions. If your Settings has no Desktop app, open Extensions there.")),
+            Do(T("Click Advanced settings, then Install Extension….")),
             (OperatingSystem.IsMacOS()
                 ? T("Claude asks for a file. Press ⌘⇧G, paste (⌘V) and press Enter twice. DeckHost has already copied where the file is:")
                 : T("Claude asks for a file. Paste (Ctrl+V) in the box File name and press Enter. DeckHost has already copied where the file is:"), extension, T("Copy again"), true),

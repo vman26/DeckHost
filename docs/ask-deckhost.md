@@ -43,12 +43,13 @@ The apps in a terminal are different programs from the desktop apps with nearly 
 Claude Desktop takes DeckHost as an extension, which only you can install. You need to be signed in there.
 
 1. Choose **Claude (Claude Desktop)** and click **Connect Claude Desktop**. Claude opens, and DeckHost copies where the extension is.
-2. In Claude, open **Settings → Extensions → Advanced settings** and click **Install Extension…**.
+2. In Claude, open **Settings → Desktop app** and click **Manage** next to **Extensions**. If your Settings has no
+   **Desktop app**, open **Extensions** there. Then click **Advanced settings** and **Install Extension…**.
 3. Claude asks for a file. On Windows, paste (Ctrl+V) in the box **File name** and press Enter. On a Mac, press ⌘⇧G, paste (⌘V) and press Enter twice.
 4. Click **Install** and confirm. Claude may say that the extension isn't verified: DeckHost made it on your computer, and it only starts DeckHost.
 5. DeckHost now says **It works**, and its button becomes **Open Claude Desktop**: that opens a new chat with a question filled in.
 
-Don't double-click the extension or drop it on Claude's window: some versions of Claude for Windows then attach it to a chat instead of installing it. Without **Extensions** in Claude's settings, your organization has turned them off. If you removed the extension from Claude and want it back, click **Set up again**.
+Don't double-click the extension or drop it on Claude's window: some versions of Claude for Windows then attach it to a chat instead of installing it. If you find **Extensions** in neither place, your organization may have turned them off. If you removed the extension from Claude and want it back, click **Set up again**.
 
 The list of changes and the **Undo** button below are only in the panel; Ctrl+Z in DeckHost works for both. To take the access back, remove the app in DeckHost settings → **Local API and AI**. Other AI apps work too, see [Other AI apps](api.md#other-ai-apps).
 

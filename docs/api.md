@@ -50,7 +50,7 @@ Choose **Another AI app** and click **Show me how**. DeckHost shows the text for
 | ChatGPT desktop app | Settings → MCP servers → Add server, with the command and arguments |
 | GitHub Copilot desktop app | Customize → MCP, with the command and arguments |
 | Google Antigravity desktop app | The file `~/.gemini/config/mcp_config.json` |
-| Claude Desktop on Linux | Settings → Developer → Edit Config |
+| Claude Desktop on Linux | Settings → Desktop app → Manage next to Extensions → Local MCP servers → Edit config (older layout: Settings → Developer → Edit Config) |
 
 If you also have the terminal app of ChatGPT, GitHub Copilot or Antigravity, connect that one instead: the desktop app uses the same settings.
 

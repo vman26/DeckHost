@@ -1286,6 +1286,10 @@ msgid "Clear {0}"
 msgstr "{0} wissen"
 
 #: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Click Advanced settings, then Install Extension…."
+msgstr "Klik op Advanced settings en daarna op Install Extension…."
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
 msgid "Click Install, and confirm. DeckHost made this extension on your computer, so Claude may say that it isn't verified."
 msgstr "Klik op Install en bevestig. DeckHost heeft deze extensie op je eigen computer gemaakt, dus Claude kan zeggen dat hij niet geverifieerd is."
 
@@ -3208,8 +3212,8 @@ msgid "Import…"
 msgstr "Importeren…"
 
 #: DeckHost.App/Assistant/AiAppConnection.cs
-msgid "In Claude, open Settings → Extensions → Advanced settings and click Install Extension…."
-msgstr "Open in Claude Settings → Extensions → Advanced settings en klik op Install Extension…."
+msgid "In Claude, open Settings → Desktop app and click Manage next to Extensions. If your Settings has no Desktop app, open Extensions there."
+msgstr "Open in Claude Settings → Desktop app en klik op Manage naast Extensions. Staat Desktop app niet in je Settings, open daar dan Extensions."
 
 #: DeckHost.App/Assistant/AiAppConnection.cs
 msgid "In the AI app's settings, look for “MCP servers”. Often there is a button that opens a file such as mcp.json."

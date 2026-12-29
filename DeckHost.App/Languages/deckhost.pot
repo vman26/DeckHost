@@ -1286,6 +1286,10 @@ msgid "Clear {0}"
 msgstr ""
 
 #: DeckHost.App/Assistant/AiAppConnection.cs
+msgid "Click Advanced settings, then Install Extension…."
+msgstr ""
+
+#: DeckHost.App/Assistant/AiAppConnection.cs
 msgid "Click Install, and confirm. DeckHost made this extension on your computer, so Claude may say that it isn't verified."
 msgstr ""
 
@@ -3208,7 +3212,7 @@ msgid "Import…"
 msgstr ""
 
 #: DeckHost.App/Assistant/AiAppConnection.cs
-msgid "In Claude, open Settings → Extensions → Advanced settings and click Install Extension…."
+msgid "In Claude, open Settings → Desktop app and click Manage next to Extensions. If your Settings has no Desktop app, open Extensions there."
 msgstr ""
 
 #: DeckHost.App/Assistant/AiAppConnection.cs
