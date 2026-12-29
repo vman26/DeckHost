@@ -734,6 +734,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
 
         _pluginsInitialized = true;
         RefreshDevices(raiseEvent: true);
+        FireDeviceEvents();
 
         foreach (var deviceId in _devicesById.Keys)
         {
@@ -1173,6 +1174,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         }
 
         _profilesSnapshot = [.. profiles];
+        UpdateHotkeys();
         OnActiveProfilesChanged();
         TickTimers();
 
@@ -1204,6 +1206,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
 
         _activeProfilesByDeviceId[profile.DeviceId] = profile.Id;
         Log("Info", $"Activated profile '{profile.Name}' for device '{profile.DeviceId}'.");
+        UpdateHotkeys();
         OnActiveProfilesChanged(profile.DeviceId);
         SafeInvoke(() => ActiveProfileChanged?.Invoke(profile.DeviceId, profile.Id));
 
@@ -1305,6 +1308,193 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                     MarkControlDirty(deviceId, binding.ControlId);
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Starts the workflows that wait for something outside the layout (a hotkey, a webhook, a device): also those of
+    /// layouts that aren't shown, unless the trigger node says otherwise.
+    /// </summary>
+    /// <param name="before">Called for each node about to start (a webhook stores what was sent).</param>
+    /// <returns>How many trigger nodes accept the event, and how many workflows started.</returns>
+    private (int Listening, int Started) FireOutsideEvent(string trigger, Func<WorkflowNode, bool> accept, Action<WorkflowNode>? before = null)
+    {
+        if (_actionRouter is not ActionRouter router)
+        {
+            return (0, 0);
+        }
+
+        var (listening, started) = (0, 0);
+        var now = DateTime.UtcNow;
+        foreach (var profile in _profilesSnapshot)
+        {
+            if (!_devicesById.ContainsKey(profile.DeviceId))
+            {
+                continue;
+            }
+
+            var shown = GetActiveProfile(profile.DeviceId) is { } active && string.Equals(active.Id, profile.Id, StringComparison.OrdinalIgnoreCase);
+            foreach (var binding in profile.Bindings.Where(static binding => binding.ActionKind == ProfileActionKind.Workflow))
+            {
+                var nodes = WorkflowEvents.TriggerNodes(binding.Workflow, trigger).Where(accept).ToList();
+                listening += nodes.Count;
+                nodes.RemoveAll(node => !WorkflowEvents.IsActive(node, shown));
+                if (nodes.Count == 0)
+                {
+                    continue;
+                }
+
+                if (!_eventThrottle.Allow($"{profile.Id}|{profile.DeviceId}|{binding.ControlId}|{trigger}", now, out var justPaused))
+                {
+                    if (justPaused)
+                    {
+                        Log("Warning", $"The workflow on '{binding.ControlId}' of '{profile.Name}' starts too often ({WorkflowTriggers.Describe(trigger).ToLowerInvariant()}); this trigger is paused for {WorkflowEventThrottle.Pause.TotalSeconds:0} seconds.");
+                    }
+
+                    continue;
+                }
+
+                foreach (var node in nodes)
+                {
+                    before?.Invoke(node);
+                }
+
+                var ids = nodes.Select(static node => node.Id).ToHashSet(StringComparer.Ordinal);
+                if (router.Workflows.Fire(profile, binding, trigger, new DeviceInputEvent(profile.DeviceId, binding.ControlId, InputCapabilities.Press, 1), _actionHost, node => ids.Contains(node.Id)))
+                {
+                    started++;
+                    MarkControlDirty(profile.DeviceId, binding.ControlId);
+                }
+            }
+        }
+
+        return (listening, started);
+    }
+
+    // ---------------------------------------------------------------- hotkeys and webhooks
+
+    private volatile string[] _workflowHotkeys = [];
+
+    public event Action? WorkflowHotkeysChanged;
+
+    public IReadOnlyList<string> WorkflowHotkeys => _workflowHotkeys;
+
+    /// <summary>Works out which key combinations the workflows wait for (the profiles or what is shown changed).</summary>
+    private void UpdateHotkeys()
+    {
+        var hotkeys = _profilesSnapshot
+            .Where(profile => _devicesById.ContainsKey(profile.DeviceId))
+            .SelectMany(profile =>
+            {
+                var shown = _activeProfilesByDeviceId.TryGetValue(profile.DeviceId, out var active) && string.Equals(active, profile.Id, StringComparison.OrdinalIgnoreCase);
+                return profile.Bindings
+                    .Where(static binding => binding.ActionKind == ProfileActionKind.Workflow)
+                    .SelectMany(static binding => WorkflowEvents.TriggerNodes(binding.Workflow, WorkflowTriggers.Hotkey))
+                    .Where(node => WorkflowEvents.IsActive(node, shown))
+                    .Select(static node => node.EffectiveSettings.Get(WorkflowKeys.Hotkey).Trim());
+            })
+            .Where(static keys => keys.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Order(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (hotkeys.SequenceEqual(_workflowHotkeys))
+        {
+            return;
+        }
+
+        _workflowHotkeys = hotkeys;
+        SafeInvoke(() => WorkflowHotkeysChanged?.Invoke());
+    }
+
+    public void FireHotkey(string keys)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        Enqueue(() => FireOutsideEvent(WorkflowTriggers.Hotkey, node => WorkflowEvents.MatchesHotkey(node, keys.Trim())));
+    }
+
+    public Task<(int Listening, int Started)> FireWebhookAsync(string name, string text)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return AskWorkerAsync(() => FireOutsideEvent(WorkflowTriggers.Webhook, node => WorkflowEvents.MatchesHook(node, name), node =>
+        {
+            if (node.EffectiveSettings.Get(WorkflowKeys.StoreIn).Trim() is { Length: > 0 } variable)
+            {
+                _variableStore.Publish(VariableKeys.UserVariable(variable), text ?? string.Empty);
+            }
+        }), (0, 0));
+    }
+
+    public Task<IReadOnlyDictionary<string, string>> GetShownLayoutsAsync() => AskWorkerAsync<IReadOnlyDictionary<string, string>>(
+        () => _devicesById.Keys
+            .Select(deviceId => (deviceId, Profile: GetActiveProfile(deviceId)))
+            .Where(static pair => pair.Profile is not null)
+            .ToDictionary(static pair => pair.deviceId, static pair => pair.Profile!.Id, StringComparer.OrdinalIgnoreCase),
+        new Dictionary<string, string>());
+
+    public Task<ControlFrame?> GetFrameAsync(string deviceId, string controlId) => AskWorkerAsync<ControlFrame?>(
+        () =>
+        {
+            var control = _devicesById.GetValueOrDefault(deviceId)?.Device.Controls.FirstOrDefault(candidate => string.Equals(candidate.Id, controlId, StringComparison.OrdinalIgnoreCase));
+            return control is not null && _lastFrames.TryGetValue((_devicesById[deviceId].Device.Id, control.Id), out var pixels)
+                ? new ControlFrame(deviceId, control.Id, control.RenderWidth, control.RenderHeight, [.. pixels])
+                : null;
+        },
+        null);
+
+    /// <summary>Reads something the worker owns; <paramref name="stopped"/> when the host has stopped.</summary>
+    private Task<T> AskWorkerAsync<T>(Func<T> read, T stopped)
+    {
+        var result = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!_work.Writer.TryWrite(() =>
+            {
+                try
+                {
+                    result.TrySetResult(read());
+                }
+                catch (Exception ex)
+                {
+                    result.TrySetException(ex);
+                }
+
+                return ValueTask.CompletedTask;
+            }))
+        {
+            result.TrySetResult(stopped);
+        }
+
+        return result.Task;
+    }
+
+    // ---------------------------------------------------------------- devices that come and go
+
+    /// <summary>The listed devices that were connected at the last look, with their names (worker).</summary>
+    private readonly Dictionary<string, string> _connectedDevices = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Starts the workflows that wait for a device to connect or disconnect (once the device plugins are up).</summary>
+    private void FireDeviceEvents()
+    {
+        if (!_pluginsInitialized)
+        {
+            return;
+        }
+
+        var connected = _devicesById.Values.Where(static entry => entry.Device.IsConnected).ToDictionary(static entry => entry.Device.Id, static entry => entry.Device.Name, StringComparer.OrdinalIgnoreCase);
+        var gone = _connectedDevices.Where(pair => !connected.ContainsKey(pair.Key)).ToList();
+        var came = connected.Where(pair => !_connectedDevices.ContainsKey(pair.Key)).ToList();
+        _connectedDevices.Clear();
+        foreach (var (id, name) in connected)
+        {
+            _connectedDevices[id] = name;
+        }
+
+        foreach (var (id, name) in gone)
+        {
+            FireOutsideEvent(WorkflowTriggers.DeviceDisconnected, node => WorkflowEvents.MatchesDevice(node, id, name));
+        }
+
+        foreach (var (id, name) in came)
+        {
+            FireOutsideEvent(WorkflowTriggers.DeviceConnected, node => WorkflowEvents.MatchesDevice(node, id, name));
         }
     }
 
@@ -1647,6 +1837,9 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         {
             SafeInvoke(() => DevicesChanged?.Invoke());
         }
+
+        UpdateHotkeys();
+        FireDeviceEvents();
     }
 
     /// <summary>A device that isn't in the list is let go, so other apps can use it (plugins with <see cref="IDeviceRelease"/>).</summary>

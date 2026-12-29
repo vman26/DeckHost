@@ -35,8 +35,13 @@ A When node can also start on an event, so a workflow can react without anyone p
 | **An app comes to the front** | Part of the app's name (`obs` matches `obs64.exe`). Needs DeckHost to see the app in front: Windows, macOS, Linux on X11. |
 | **A variable changes** | The variable's name, and optionally the value it has to change to. Variables set by a Set variable node, another workflow or the **Show Variable** action count. A value that is set again without changing doesn't start it. |
 | **Every so many seconds** | From 1 second to a day, counted from when the profile was shown. |
+| **A hotkey is pressed on the keyboard** | A key combination, such as `Ctrl+Alt+M`. It works in every app, and that app no longer gets the keys. Use Ctrl, Alt or Win, or a function or media key. If another app already has the combination, DeckHost says so in the status bar and the log. Windows, macOS and Linux on X11; on Wayland, let your desktop's own shortcut call a webhook. |
+| **A webhook is called** | A name, and optionally a variable that gets the text sent along. Another program opens the webhook's address; see [Webhooks](api.md#webhooks). Needs the local API to be on. |
+| **A device connects** or **disconnects** | Part of the device's name, or empty for any device. A device that is already plugged in counts when DeckHost starts. |
 
-Event triggers run on a workflow whose profile (page or folder) is shown on a device; put the workflow on a control that isn't used for anything else. An event never piles runs up: it waits until the workflow's previous run is done. A workflow that keeps starting itself, such as one that changes the variable it starts on, is paused for half a minute after 20 starts within 5 seconds, and the log says so.
+The hotkey, webhook and device triggers work whichever profile is shown; set **Works** to *only while this profile, page or folder is shown* to change that. The other events only start a workflow whose profile (page or folder) is shown on a device. A hotkey or webhook that comes while the workflow still runs follows the workflow's **While running** setting, like a press.
+
+Put the workflow on a control that isn't used for anything else. Any other event never piles runs up: it waits until the workflow's previous run is done. A workflow that keeps starting itself, such as one that changes the variable it starts on, is paused for half a minute after 20 starts within 5 seconds, and the log says so.
 
 ## When an action fails
 

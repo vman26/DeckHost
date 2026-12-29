@@ -24,6 +24,13 @@ sealed class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // "DeckHost --mcp <app id>": the MCP server an AI app starts and talks to over standard input and output. Before Velopack,
+        // which may apply a waiting update and end the process, and without the single-instance check.
+        if (args.Length > 0 && string.Equals(args[0], Mcp.McpHost.Argument, StringComparison.OrdinalIgnoreCase))
+        {
+            return Mcp.McpHost.RunAsync(args.Length > 1 ? args[1] : null).GetAwaiter().GetResult();
+        }
+
         // Velopack first: during install, update and uninstall it starts DeckHost with its own arguments,
         // runs the hook and ends the process here. Uninstalling removes the start-at-sign-in entry; only
         // Windows has an uninstaller that runs hooks (elsewhere the app is just removed).

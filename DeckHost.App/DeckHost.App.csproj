@@ -51,6 +51,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <!-- PrivateAssets: the tests reference this project; WebView2 (and its WPF wrapper) stays here. -->
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" PrivateAssets="all" />
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.5.0" />
     <PackageReference Include="NLog" Version="6.2.2" />
     <!-- logind's sleep and lock signals (Platform/LogindSessionEvents); the version Avalonia uses. -->
     <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />

@@ -140,10 +140,14 @@ public sealed class WorkflowEngine
                      (accept is null || accept(node))))
         {
             var key = (input.DeviceId, binding.ControlId, node.Id);
-            if (_running.TryGetValue(key, out var going) && going.Count > 0)
+
+            // Only this layout's runs: a hotkey or webhook also starts workflows of layouts that aren't shown, and another
+            // layout's workflow on the same control can have the same node ids.
+            var going = _running.TryGetValue(key, out var all) ? all.Where(run => Same(run.ProfileId, profile.Id)).ToList() : [];
+            if (going.Count > 0)
             {
                 // An event (a timer, a variable) never piles runs up or stops one: it waits for the run to end.
-                if (WorkflowTriggers.IsEvent(trigger))
+                if (WorkflowTriggers.IsEvent(trigger) && !WorkflowTriggers.IsRequest(trigger))
                 {
                     continue;
                 }
@@ -154,7 +158,7 @@ public sealed class WorkflowEngine
                         Trace(going[0], node.Id, WorkflowTraceKind.Ignored, "Still running: input ignored.");
                         continue;
                     case WorkflowConcurrency.Stop:
-                        foreach (var run in going.ToList())
+                        foreach (var run in going)
                         {
                             Cancel(run, "Stopped by pressing again.");
                         }
@@ -162,7 +166,7 @@ public sealed class WorkflowEngine
                         handled = true;
                         continue;
                     case WorkflowConcurrency.Restart:
-                        foreach (var run in going.ToList())
+                        foreach (var run in going)
                         {
                             Cancel(run, "Restarted.");
                         }

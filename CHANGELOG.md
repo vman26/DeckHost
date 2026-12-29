@@ -35,6 +35,13 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   knob's line below it now has the icon and the bar too.
 - **AI Sessions**, a new plugin: see on your keys what Claude Code, Codex, GitHub Copilot CLI, Cursor and Google Antigravity are doing,
   and allow or deny what Claude Code and Codex ask for. See [AI sessions](https://vman26.github.io/DeckHost/ai-sessions/).
+- **Workflows start on more things:** a hotkey on your keyboard, a webhook from another program, or a device being plugged in or
+  unplugged. They work whichever profile is shown, or only while their own is. Hotkeys work on Windows, macOS and Linux with X11.
+- **Local API:** scripts and other apps on your computer can press keys, switch profiles, set variables and, if you allow it, change
+  what keys do. It is off until you turn it on in DeckHost settings → **Local API and AI**. There you add each app, choose what it may do,
+  see when it last used DeckHost, and remove it again; every app has its own key.
+- **AI control:** connect Claude or another assistant that supports MCP and ask it to set up a page, build a workflow or explain what
+  a key does. The settings page has the text to paste. It can only change keys if you allow that app to, and Ctrl+Z takes changes back.
 
 ### Changed
 
