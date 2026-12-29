@@ -18,6 +18,9 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   Tap an app to pick it, and the keys next to it become volume down, mute and up; an **App Volume** knob can follow the picked app too.
   Hold a key to hide its app, or set one app to always keep its key. With more apps than keys, the last key shows the next ones.
   On a knob, turn and press change the app directly. DeckHost settings → **Sound apps** has the options and the hidden apps.
+- Stream Deck dial actions show their full Stream Deck + layout on the touch zone above the knob: icons, pictures, one or two bars,
+  gradients and layouts the plugin made itself, instead of only a title, a value and a bar. When the zone has its own action, the
+  knob's line below it now has the icon and the bar too.
 
 ### Changed
 
