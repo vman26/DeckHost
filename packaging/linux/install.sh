@@ -61,4 +61,4 @@ for library in libgif.so.7 libudev.so.1; do
 done
 
 echo "Done. Start DeckHost from your app menu, or run: deckhost"
-echo "Optional tools for the system actions: playerctl (media), wpctl/pactl (volume), xdotool or wtype (keys and text), xprop (profile auto-switching)."
+echo "Optional tools for the system actions: playerctl (media), wpctl/pactl (volume; pactl for App Volume), xdotool or wtype (keys and text), xprop (profile auto-switching)."

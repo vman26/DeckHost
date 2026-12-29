@@ -197,6 +197,7 @@
   DeckHost.Contracts.Models.ActionSettingDefinition.Range : DeckHost.Contracts.Models.NumberRange {set}
   DeckHost.Contracts.Models.ActionSettingDefinition.ShowWhen : DeckHost.Contracts.Models.SettingCondition {set}
   DeckHost.Contracts.Models.ActionSettingDefinition.ToString() : System.String
+  DeckHost.Contracts.Models.ActionSettingKind.AudioApp = 8
   DeckHost.Contracts.Models.ActionSettingKind.Choice = 4
   DeckHost.Contracts.Models.ActionSettingKind.FilePath = 5
   DeckHost.Contracts.Models.ActionSettingKind.Hotkey = 6

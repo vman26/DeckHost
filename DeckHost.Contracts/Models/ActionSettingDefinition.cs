@@ -20,6 +20,12 @@ public enum ActionSettingKind
     /// knows. The stored value is the name as typed.
     /// </summary>
     Variable,
+
+    /// <summary>
+    /// The name of an app whose volume is meant: typed freely, or picked from the apps that play sound and the
+    /// open ones. The stored value is the name as typed or picked.
+    /// </summary>
+    AudioApp,
 }
 
 public sealed record ActionSettingOption(string Value, string Label)
