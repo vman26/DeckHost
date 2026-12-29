@@ -10,29 +10,39 @@ Click the chat button at the top right of the window. The panel takes the place 
 
 DeckHost has no AI of its own. The first time, you choose one:
 
-| | What you need | Cost | Where your questions go |
-|---|---|---|---|
-| **Claude, with your API key** | A key from the [Claude Console](https://platform.claude.com/settings/keys) | You pay Anthropic for what you use | Anthropic |
-| **A model on your computer** | [Ollama](https://ollama.com), [LM Studio](https://lmstudio.ai) or llama.cpp, with a model that can use tools | Free | The server you fill in, normally your own computer |
-| **Your Claude plan** (Pro, Max), in Claude Code | [Claude Code](https://code.claude.com/docs/en/setup) on this computer | Counts toward your plan | Anthropic |
+| | What you need | Cost |
+|---|---|---|
+| **An AI service** | An API key of [Claude](https://platform.claude.com/settings/keys), [DeepSeek](https://platform.deepseek.com/api_keys), [Google Gemini](https://aistudio.google.com/apikey), [Grok](https://console.x.ai), [Mistral](https://console.mistral.ai/api-keys), [OpenAI](https://platform.openai.com/api-keys) or [OpenRouter](https://openrouter.ai/settings/keys) | You pay that company for what you use; some have a free part |
+| **A model on your computer** | [Ollama](https://ollama.com), [LM Studio](https://lmstudio.ai), llama.cpp or another server like them, with a model that can use tools | Free |
+| **Another service** | The address of any service or company server with the OpenAI Chat Completions API and tools | Up to that service |
+| **A plan you already have** (ChatGPT, Claude, GitHub Copilot, Google AI) | The company's own app, see [below](#with-a-plan-instead-of-a-key) | Counts toward your plan |
 
-### With Claude Pro or Max
+Your questions go to the service you choose, and nowhere else.
 
-Anthropic doesn't let other apps use those plans, so you ask in Claude Code instead, and your deck changes in DeckHost. Click **Open in Claude** in the panel. It:
+**For a service**, pick it in the list, paste the key and click **Connect**. DeckHost checks the key and suggests a model. **Find models** lists the others your key can use; larger ones give better results, smaller ones cost less. Claude Opus 5.6 needs an account that lets Anthropic keep requests for 30 days, which is the normal setting.
 
-1. turns on DeckHost's [local API](api.md) and adds **Claude Code** to the list of apps, allowed to use your deck and change keys;
-2. adds DeckHost to your Claude Code, for all your folders;
-3. opens Claude Code in a terminal. The first time, you sign in there with your Claude account. After that, a first question is already filled in; press Enter to send it.
+**For a local model**, start its server, fill in the address and click **Connect**. Set its context length to at least 16,000 tokens; Ollama's own default can be lower. Without a fast graphics card it can take minutes per answer, and small models make more mistakes.
 
-Claude Code asks you before it uses a DeckHost tool. The list of changes and the **Undo** button below are only in the panel; Ctrl+Z in DeckHost works for both. To take the access back, remove Claude Code in DeckHost settings → **Local API and AI**. For Claude Desktop and other AI apps, see [AI control](api.md#ai-control).
+**Connection** in the panel changes this later. DeckHost remembers the key of each service, so you can switch between them. **Remove connection** deletes all keys from your computer.
 
-### In the panel
+### With a plan instead of a key
 
-**For Claude**, paste the key, choose a model and click **Connect**. Opus gives the best results; Sonnet and Haiku cost less. Opus 5.6 needs an account that lets Anthropic keep requests for 30 days, which is the normal setting.
+AI companies keep an API key and a plan such as ChatGPT Plus or Claude Pro apart, and a plan works in their own apps. So you ask there, and your deck changes in DeckHost. Under **No API key, but a plan?**, choose yours and click **Open**:
 
-**For a local model**, start its server, fill in the address, click **Find models**, pick one and click **Connect**. Set its context length to at least 16,000 tokens; Ollama's own default can be lower. Without a fast graphics card it can take minutes per answer, and small models make more mistakes.
+| Plan | App |
+|---|---|
+| ChatGPT | [Codex](https://developers.openai.com/codex/cli/) |
+| Claude Pro or Max | [Claude Code](https://code.claude.com/docs/en/setup) |
+| GitHub Copilot | [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/install-copilot-cli) |
+| Google AI | [Antigravity CLI](https://antigravity.google/docs/cli/install) |
 
-**Connection** in the panel changes this later. **Remove connection** there deletes the key from your computer.
+DeckHost then:
+
+1. turns on its [local API](api.md) and adds the app to the list of apps, allowed to use your deck and change keys;
+2. adds DeckHost to the app, for all your folders;
+3. opens the app in a terminal. The first time, you sign in there with your account. Then ask for something, such as "Use DeckHost to tell me what is on my deck".
+
+The list of changes and the **Undo** button below are only in the panel; Ctrl+Z in DeckHost works for both. To take the access back, remove the app in DeckHost settings → **Local API and AI**. Other AI apps work too, see [AI control](api.md#ai-control).
 
 ## What it may do
 
@@ -48,16 +58,17 @@ An AI can be wrong. Look at the result before you rely on it.
 
 ## What it sees
 
-With a question go the profile and control you are looking at. While it answers, the AI can also read names, texts, settings, variables and, with Claude, key pictures. Passwords and other secret settings are never sent. The chat isn't saved: it is gone when you click **New chat** or close DeckHost.
+With a question go the profile and control you are looking at. While it answers, the AI can also read names, texts, settings, variables and, with Claude and OpenAI, key pictures. Passwords and other secret settings are never sent. The chat isn't saved: it is gone when you click **New chat** or close DeckHost.
 
-Your API key is in `assistant.json` in DeckHost's data folder. Only your user account can read it, and on Windows it is encrypted. It isn't part of support bundles or exported profiles.
+Your API keys are in `assistant.json` in DeckHost's data folder. Only your user account can read it, and on Windows the keys are encrypted. They aren't part of support bundles or exported profiles.
 
 ## If it doesn't work
 
 | It says | Do this |
 |---|---|
-| Claude doesn't accept this API key | Check the key under **Connection**, or make a new one |
-| Your Claude account reached a limit | Wait, or check your credit and limits in the Claude Console |
-| Claude Code isn't installed | [Install it](https://code.claude.com/docs/en/setup), then click **Open in Claude** again. An installation inside WSL isn't found |
+| … doesn't accept this API key | Check the key under **Connection**, or make a new one |
+| Your … account reached a limit or has no credit | Wait, or check your credit and limits on the service's website. A plan such as ChatGPT Plus gives no credit for the API |
+| This API key can't use this model | Click **Find models** under **Connection** and pick another |
+| … isn't installed | Get the app with the link next to the button, then try again. An installation inside WSL isn't found |
 | Nothing answers at the address | Start Ollama, LM Studio or your own server |
 | The local model couldn't take the request | Pick a model that can use tools, and set a longer context length |

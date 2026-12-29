@@ -9,16 +9,6 @@ using DeckHost.Core.Api;
 
 namespace DeckHost.App.Assistant;
 
-/// <summary>Where the assistant's answers come from.</summary>
-internal static class AssistantSource
-{
-    /// <summary>The Claude API with the user's own key.</summary>
-    public const string Claude = "claude";
-
-    /// <summary>A model on this computer or network, behind a server that speaks the same API (Ollama, LM Studio, llama.cpp).</summary>
-    public const string Local = "local";
-}
-
 /// <summary>A Claude model the user can pick.</summary>
 /// <param name="HasFallback">Whether the API can hand a declined question to another model.</param>
 internal sealed record ClaudeModel(string Id, string Name, bool HasFallback)
@@ -31,50 +21,65 @@ internal sealed record ClaudeModel(string Id, string Name, bool HasFallback)
     ];
 }
 
+/// <summary>What the user filled in for one service.</summary>
+/// <param name="StoredKey">The key as it stands in the file; <see cref="AssistantSettings.KeyOf"/> gives the readable one.</param>
+internal sealed record AiConnection(string? StoredKey = null, string? Model = null, string? Address = null);
+
 /// <summary>
 /// How the assistant connects, in <c>assistant.json</c> in DeckHost's data folder. Only this user can read the file,
-/// and on Windows the key in it is encrypted for them.
+/// and on Windows the keys in it are encrypted for them.
 /// </summary>
 internal sealed record AssistantSettings
 {
     public const string FileName = "assistant.json";
-    public const string DefaultLocalAddress = "http://localhost:11434";
 
     private const string Encrypted = "dpapi:";
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web) { WriteIndented = true, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
 
-    /// <summary>One of <see cref="AssistantSource"/>; null until the user set it up.</summary>
+    /// <summary>The <see cref="AiService.Id"/> that answers; null until the user set it up.</summary>
     public string? Source { get; init; }
 
-    public string ClaudeModel { get; init; } = Assistant.ClaudeModel.All[0].Id;
-
-    /// <summary>The key as it stands in the file; <see cref="ApiKey"/> is the readable one.</summary>
-    public string? StoredKey { get; init; }
-
-    public string LocalAddress { get; init; } = DefaultLocalAddress;
-
-    public string? LocalModel { get; init; }
+    /// <summary>What the user filled in for each service, so switching back needs no key again.</summary>
+    public IReadOnlyDictionary<string, AiConnection> Connections { get; init; } = new Dictionary<string, AiConnection>();
 
     public static string DefaultPath => Path.Combine(Path.GetDirectoryName(LocalApiSettings.DefaultPath)!, FileName);
 
     [JsonIgnore]
-    public string? ApiKey => Reveal(StoredKey);
+    public AiService? Service => AiService.Find(Source);
 
     [JsonIgnore]
-    public bool IsReady => Source switch
-    {
-        AssistantSource.Claude => !string.IsNullOrEmpty(ApiKey),
-        AssistantSource.Local => !string.IsNullOrEmpty(LocalModel) && IsAddress(LocalAddress),
-        _ => false,
-    };
+    public string? ApiKey => KeyOf(Source);
 
     /// <summary>The model the next question goes to.</summary>
     [JsonIgnore]
-    public string Model => Source == AssistantSource.Local ? LocalModel ?? string.Empty : ClaudeModel;
+    public string Model => ConnectionOf(Source).Model ?? string.Empty;
+
+    [JsonIgnore]
+    public string Address => Service is { HasAddress: false } service ? service.Address : ConnectionOf(Source).Address ?? Service?.Address ?? string.Empty;
+
+    [JsonIgnore]
+    public bool IsReady => HasAccess && Model.Length > 0;
+
+    /// <summary>Everything but the model is filled in.</summary>
+    [JsonIgnore]
+    public bool HasAccess => Service is { } service && IsAddress(Address) && (service.Key != AiKey.Needed || !string.IsNullOrEmpty(ApiKey));
 
     public static bool IsAddress(string? text) => Uri.TryCreate(text, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" && uri.Host.Length > 0;
 
-    public AssistantSettings WithApiKey(string? key) => this with { StoredKey = string.IsNullOrWhiteSpace(key) ? null : Protect(key.Trim()) };
+    public AiConnection ConnectionOf(string? service) => service is not null && Connections.TryGetValue(service, out var connection) ? connection : new AiConnection();
+
+    /// <summary>The readable key of a service.</summary>
+    public string? KeyOf(string? service) => Reveal(ConnectionOf(service).StoredKey);
+
+    /// <summary>With another service, or other values for it. An empty key keeps the one that is there, unless the address is another one: that server mustn't get it.</summary>
+    public AssistantSettings With(string service, string? key = null, string? model = null, string? address = null) => this with
+    {
+        Source = service,
+        Connections = new Dictionary<string, AiConnection>(Connections)
+        {
+            [service] = new(!string.IsNullOrWhiteSpace(key) ? Protect(key.Trim()) : ConnectionOf(service).Address == address ? ConnectionOf(service).StoredKey : null, model, address),
+        },
+    };
 
     private static string Protect(string key) => OperatingSystem.IsWindows()
         ? Encrypted + Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(key), null, DataProtectionScope.CurrentUser))

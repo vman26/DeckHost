@@ -28,7 +28,7 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
     private readonly LocalApi _api;
     private readonly string _path;
     private readonly HttpMessageHandler? _handler;
-    private readonly ClaudeCodeConnection? _claudeCode;
+    private readonly AiAppConnection? _apps;
     private AssistantSettings _settings;
     private DeckAssistant? _assistant;
     private DeckChangeLog? _changes;
@@ -50,8 +50,9 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
 
     // The setup form.
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(UsesLocal))]
-    private bool _usesClaude = true;
+    [NotifyPropertyChangedFor(nameof(HasService), nameof(HasAddress), nameof(TakesKey), nameof(HasKeyPage), nameof(KeyLabel), nameof(KeyHint), nameof(PicksModel), nameof(PicksClaudeModel), nameof(ServiceHint))]
+    [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(FindModelsCommand))]
+    private string? _serviceName;
 
     [ObservableProperty]
     private string _apiKey = string.Empty;
@@ -60,32 +61,38 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
     private string _claudeModelName = ClaudeModel.All[0].Name;
 
     [ObservableProperty]
-    private string _localAddress = AssistantSettings.DefaultLocalAddress;
+    private string _address = string.Empty;
 
+    /// <summary>Picked from the list or typed; null or empty for a suggestion.</summary>
     [ObservableProperty]
-    private string? _localModel;
+    private string? _model;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSetupProblem))]
     private string? _setupProblem;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(FindModelsCommand), nameof(OpenInClaudeCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(FindModelsCommand), nameof(OpenAppCommand))]
     private bool _isConnecting;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasClaudeCodeStatus))]
-    private string? _claudeCodeStatus;
+    [NotifyPropertyChangedFor(nameof(OpenAppText), nameof(GetAppText), nameof(HasApp))]
+    [NotifyCanExecuteChangedFor(nameof(OpenAppCommand))]
+    private string? _appTitle;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAppStatus))]
+    private string? _appStatus;
 
     public AssistantViewModel(IDeviceHostService host, MainViewModel main, LocalApiService api)
-        : this(host, main, AssistantSettings.DefaultPath, claudeCode: new ClaudeCodeConnection(api, new ClaudeCode()))
+        : this(host, main, AssistantSettings.DefaultPath, apps: new AiAppConnection(api, new AiApps()))
     {
     }
 
     /// <param name="handler">Tests answer the requests here; null for the network.</param>
-    internal AssistantViewModel(IDeviceHostService host, MainViewModel main, string path, HttpMessageHandler? handler = null, ClaudeCodeConnection? claudeCode = null)
+    internal AssistantViewModel(IDeviceHostService host, MainViewModel main, string path, HttpMessageHandler? handler = null, AiAppConnection? apps = null)
     {
-        _claudeCode = claudeCode;
+        _apps = apps;
         _main = main;
         _path = path;
         _handler = handler;
@@ -104,27 +111,71 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
 
     public bool IsChatting => !IsSettingUp;
 
-    public bool UsesLocal
-    {
-        get => !UsesClaude;
-        set => UsesClaude = !value;
-    }
-
     public bool HasSetupProblem => SetupProblem is not null;
+
+    /// <summary>The service picked in the form.</summary>
+    private AiService? Picked => AiService.All.FirstOrDefault(service => service.Name == ServiceName);
+
+    public IReadOnlyList<string> Services { get; } = [.. AiService.All.Select(static service => service.Name)];
+
+    public bool HasService => Picked is not null;
+
+    public bool HasAddress => Picked is { HasAddress: true };
+
+    public bool TakesKey => Picked is { Key: not AiKey.None };
+
+    public bool HasKeyPage => KeyPage is not null;
+
+    /// <summary>Where the user makes a key for the picked service.</summary>
+    public string? KeyPage => Picked?.KeyPage;
+
+    public string KeyLabel => Picked is { Key: AiKey.Optional } ? "API key (if it needs one)" : "API key";
+
+    /// <summary>Whether a key is stored: the form says so instead of showing it.</summary>
+    public string KeyHint => _settings.KeyOf(Picked?.Id) is null ? "Paste your key" : "Saved. Type a new one to replace it.";
+
+    public bool PicksClaudeModel => Picked is { Protocol: AiProtocol.Claude };
+
+    public bool PicksModel => Picked is { Protocol: not AiProtocol.Claude };
 
     public IReadOnlyList<string> ClaudeModels { get; } = [.. ClaudeModel.All.Select(static model => model.Name)];
 
     public ObservableCollection<string> FoundModels { get; } = [];
 
-    /// <summary>Whether a key is stored: the form says so instead of showing it.</summary>
-    public string KeyHint => _settings.ApiKey is null ? "sk-ant-…" : "Saved. Type a new one to replace it.";
+    public string ServiceHint => Picked switch
+    {
+        null => string.Empty,
+        { IsLocal: true } => "Free and private: questions go only to the server you fill in here. You need Ollama (http://localhost:11434), LM Studio (http://localhost:1234), llama.cpp or another server like them, with a model that can use tools and a context length of at least 16,000 tokens. Small models make more mistakes and can be slow.",
+        { HasAddress: true } => "For any service or company server with the OpenAI Chat Completions API and tools. Fill in its base address, such as https://example.com/v1. " + SentText("that server", pictures: false),
+        { } service => $"You pay {service.Company} for what you use, apart from any free use it offers. " + SentText(service.Company, service.SeesPictures),
+    };
+
+    private static string SentText(string company, bool pictures) => $"Your questions go to {company}, with what the AI reads about your deck: names, texts, settings{(pictures ? ", variables and key pictures" : " and variables")}. Passwords and other secret settings stay here.";
 
     public bool CanForget => _settings.Source is not null;
 
     /// <summary>Which model answers, under the question box.</summary>
-    public string ModelText => _settings.Source == AssistantSource.Local
-        ? $"{_settings.LocalModel} on {new Uri(_settings.LocalAddress).Host}"
-        : ClaudeModel.All.FirstOrDefault(model => model.Id == _settings.ClaudeModel)?.Name.Split(" (")[0] ?? _settings.ClaudeModel;
+    public string ModelText => _settings.Service switch
+    {
+        null => string.Empty,
+        { Protocol: AiProtocol.Claude } => ClaudeModel.All.FirstOrDefault(model => model.Id == _settings.Model)?.Name.Split(" (")[0] ?? _settings.Model,
+        { HasAddress: true } => $"{_settings.Model} on {new Uri(_settings.Address).Host}",
+        { } service => $"{_settings.Model}, {service.Company}",
+    };
+
+    // The apps that work with a plan.
+    private AiApp? PickedApp => AiApp.All.FirstOrDefault(app => app.Title == AppTitle);
+
+    public IReadOnlyList<string> AppTitles { get; } = [.. AiApp.All.Select(static app => app.Title)];
+
+    public bool HasApp => PickedApp is not null;
+
+    public string OpenAppText => PickedApp is { } app ? $"Open {app.Name}" : "Open";
+
+    public string GetAppText => $"Get {PickedApp?.Name}";
+
+    /// <summary>Where the user gets the picked app.</summary>
+    public string? AppPage => PickedApp?.InstallPage;
 
     /// <summary>Questions to start with.</summary>
     public IReadOnlyList<string> Examples { get; } =
@@ -280,21 +331,30 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
 
     private void FillForm()
     {
-        UsesClaude = _settings.Source != AssistantSource.Local;
-        ApiKey = string.Empty;
-        ClaudeModelName = (ClaudeModel.All.FirstOrDefault(model => model.Id == _settings.ClaudeModel) ?? ClaudeModel.All[0]).Name;
-        LocalAddress = _settings.LocalAddress;
-        FoundModels.Clear();
-        if (_settings.LocalModel is { } known)
-        {
-            FoundModels.Add(known);
-        }
-
-        LocalModel = _settings.LocalModel;
-        SetupProblem = null;
-        OnPropertyChanged(nameof(KeyHint));
+        ServiceName = _settings.Service?.Name;
+        FillService();
         OnPropertyChanged(nameof(CanForget));
         OnPropertyChanged(nameof(ModelText));
+    }
+
+    partial void OnServiceNameChanged(string? value) => FillService();
+
+    /// <summary>Shows what is known of the picked service.</summary>
+    private void FillService()
+    {
+        var known = _settings.ConnectionOf(Picked?.Id);
+        ApiKey = string.Empty;
+        ClaudeModelName = (ClaudeModel.All.FirstOrDefault(model => model.Id == known.Model) ?? ClaudeModel.All[0]).Name;
+        Address = known.Address ?? Picked?.Address ?? string.Empty;
+        FoundModels.Clear();
+        if (known.Model is { } model)
+        {
+            FoundModels.Add(model);
+        }
+
+        Model = known.Model;
+        SetupProblem = null;
+        OnPropertyChanged(nameof(KeyHint));
     }
 
     [RelayCommand(CanExecute = nameof(CanChange))]
@@ -313,29 +373,33 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
         }
     }
 
-    private bool CanConnect => !IsConnecting;
+    private bool CanConnect => !IsConnecting && HasService;
 
-    public bool HasClaudeCodeStatus => ClaudeCodeStatus is not null;
+    public bool HasAppStatus => AppStatus is not null;
 
-    /// <summary>For users with a Claude plan: opens their own Claude Code, connected to DeckHost.</summary>
-    [RelayCommand(CanExecute = nameof(CanConnect))]
-    private async Task OpenInClaudeAsync()
+    private bool CanOpenApp => !IsConnecting && HasApp;
+
+    partial void OnAppTitleChanged(string? value) => AppStatus = null;
+
+    /// <summary>For users with a plan: opens the plan's own app, connected to DeckHost.</summary>
+    [RelayCommand(CanExecute = nameof(CanOpenApp))]
+    private async Task OpenAppAsync()
     {
-        if (_claudeCode is null)
+        if (_apps is null || PickedApp is not { } app)
         {
             return;
         }
 
         IsConnecting = true;
-        ClaudeCodeStatus = "Connecting Claude Code to DeckHost…";
+        AppStatus = $"Connecting {app.Name} to DeckHost…";
         try
         {
-            await _claudeCode.OpenAsync();
-            ClaudeCodeStatus = "Claude Code opens in a terminal. Ask there; your deck changes here.";
+            await _apps.OpenAsync(app);
+            AppStatus = $"{app.Name} opens in a terminal. Ask there; your deck changes here.";
         }
         catch (AssistantException ex)
         {
-            ClaudeCodeStatus = ex.Message;
+            AppStatus = ex.Message;
         }
         finally
         {
@@ -343,79 +407,100 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
         }
     }
 
-    [RelayCommand(CanExecute = nameof(CanConnect))]
-    private async Task FindModelsAsync()
-    {
-        IsConnecting = true;
-        SetupProblem = null;
-        try
-        {
-            var found = await LocalModels.ListAsync(LocalAddress.Trim(), _handler);
-            var picked = LocalModel;
-            FoundModels.Clear();
-            foreach (var model in found)
-            {
-                FoundModels.Add(model);
-            }
+    /// <summary>What the form says, with the readable name of a Claude model as its id.</summary>
+    private AssistantSettings Wanted() => _settings.With(
+        Picked!.Id,
+        ApiKey,
+        PicksClaudeModel ? ClaudeModel.All.First(model => model.Name == ClaudeModelName).Id : Model?.Trim() is { Length: > 0 } model ? model : null,
+        HasAddress ? Address.Trim() : null);
 
-            LocalModel = picked is not null && found.Contains(picked) ? picked : found[0];
-        }
-        catch (AssistantException ex)
+    /// <summary>What is still missing, before anything is sent.</summary>
+    private static string? Missing(AssistantSettings wanted) => wanted switch
+    {
+        { Service.HasAddress: true } when !AssistantSettings.IsAddress(wanted.Address) => "Fill in the whole address, such as http://localhost:11434 for Ollama.",
+        { HasAccess: false } => "Paste your API key first.",
+        _ => null,
+    };
+
+    [RelayCommand(CanExecute = nameof(CanConnect))]
+    private Task FindModelsAsync() => WhileConnecting(async () =>
+    {
+        var wanted = Wanted();
+        SetupProblem = Missing(wanted);
+        if (!HasSetupProblem)
         {
-            SetupProblem = ex.Message;
+            await FindModelsAsync(wanted);
         }
-        finally
+    });
+
+    /// <summary>Lists the service's models, which also shows that the key works, and suggests one when none was picked.</summary>
+    private async Task<IReadOnlyList<string>> FindModelsAsync(AssistantSettings wanted)
+    {
+        using var http = new AiHttp(wanted, _handler);
+        var found = await http.ListModelsAsync(CancellationToken.None);
+        var picked = Model?.Trim();
+        FoundModels.Clear();
+        foreach (var model in found)
         {
-            IsConnecting = false;
+            FoundModels.Add(model);
         }
+
+        Model = picked is { Length: > 0 } ? picked : wanted.Service!.Suggest(found)!;
+        return found;
     }
 
     /// <summary>Checks the connection and keeps it. Another connection starts a new conversation.</summary>
     [RelayCommand(CanExecute = nameof(CanConnect))]
-    private async Task ConnectAsync()
+    private Task ConnectAsync() => WhileConnecting(async () =>
     {
-        if (UsesLocal && string.IsNullOrEmpty(LocalModel))
+        var wanted = Wanted();
+        SetupProblem = Missing(wanted) ?? await CheckAsync(wanted);
+        if (HasSetupProblem)
         {
-            await FindModelsAsync();
-            if (HasSetupProblem)
-            {
-                return;
-            }
-        }
-
-        var wanted = _settings with
-        {
-            Source = UsesClaude ? AssistantSource.Claude : AssistantSource.Local,
-            ClaudeModel = ClaudeModel.All.First(model => model.Name == ClaudeModelName).Id,
-            LocalAddress = LocalAddress.Trim(),
-            LocalModel = LocalModel,
-        };
-        if (UsesClaude && ApiKey.Trim().Length > 0)
-        {
-            wanted = wanted.WithApiKey(ApiKey);
-        }
-
-        if (!wanted.IsReady)
-        {
-            SetupProblem = UsesClaude ? "Paste your API key first." : "Pick a model first.";
             return;
         }
 
+        wanted = Wanted();
+        wanted.Save(_path);
+        _settings = wanted;
+        NewChat();
+        FillForm();
+        IsSettingUp = false;
+    });
+
+    private async Task<string?> CheckAsync(AssistantSettings wanted)
+    {
+        if (PicksClaudeModel)
+        {
+            return await ClaudeConversation.CheckAsync(wanted, _handler, CancellationToken.None);
+        }
+
+        IReadOnlyList<string> found;
+        try
+        {
+            found = await FindModelsAsync(wanted);
+        }
+        catch (AssistantException) when (wanted.Service!.Id == AiService.OtherId && wanted.IsReady)
+        {
+            // Not every server lists its models; the first question shows whether it works.
+            return null;
+        }
+
+        return found.Contains(Model!) || !wanted.Service!.IsLocal ? null : $"The server doesn't have {Model}. Pick one from the list.";
+    }
+
+    /// <summary>Runs a step of the form and shows what goes wrong.</summary>
+    private async Task WhileConnecting(Func<Task> work)
+    {
         IsConnecting = true;
         SetupProblem = null;
         try
         {
-            SetupProblem = UsesClaude ? await DeckAssistant.CheckAsync(wanted, _handler) : await CheckLocalAsync(wanted);
-            if (HasSetupProblem)
-            {
-                return;
-            }
-
-            wanted.Save(_path);
-            _settings = wanted;
-            NewChat();
-            FillForm();
-            IsSettingUp = false;
+            await work();
+        }
+        catch (AssistantException ex)
+        {
+            SetupProblem = ex.Message;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -427,19 +512,7 @@ public sealed partial class AssistantViewModel : ViewModelBase, IAssistantUser
         }
     }
 
-    private async Task<string?> CheckLocalAsync(AssistantSettings wanted)
-    {
-        try
-        {
-            return (await LocalModels.ListAsync(wanted.LocalAddress, _handler)).Contains(wanted.LocalModel!) ? null : $"The server doesn't have {wanted.LocalModel}. Click Find models and pick one.";
-        }
-        catch (AssistantException ex)
-        {
-            return ex.Message;
-        }
-    }
-
-    /// <summary>Takes the key and the connection off this computer.</summary>
+    /// <summary>Takes the keys and connections off this computer.</summary>
     [RelayCommand]
     private void Forget()
     {

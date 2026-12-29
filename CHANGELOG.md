@@ -17,12 +17,13 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - **Local API:** scripts and other apps on your computer can press keys, switch profiles, set variables and, if you allow it, change
   what keys do. It is off until you turn it on in DeckHost settings → **Local API and AI**. There you add each app, choose what it may do,
   see when it last used DeckHost, and remove it again; every app has its own key.
-- **AI control:** connect Claude or another assistant that supports MCP and ask it to set up a page, build a workflow or explain what
+- **AI control:** connect ChatGPT's Codex, Claude, GitHub Copilot, Cursor or another assistant that supports MCP and ask it to set up a page, build a workflow or explain what
   a key does. The settings page has the text to paste. It can only change keys if you allow that app to, and Ctrl+Z takes changes back.
 - **Ask DeckHost:** click the chat button at the top right and say what you want on your keys, pages and workflows. You see each change
   as it is made and can take all of them back with one click. It asks you first before it presses a key or adds something that runs a program.
-  It works with your own Claude API key or with a model on your computer (Ollama, LM Studio). With Claude Pro or Max,
-  **Open in Claude** connects Claude Code to DeckHost and opens it, so you can ask there.
+  You choose which AI answers: Claude, DeepSeek, Gemini, Grok, Mistral, OpenAI, OpenRouter or another service with your own
+  API key, or a model on your computer (Ollama, LM Studio). With a ChatGPT, Claude, GitHub Copilot or Google AI plan, one
+  click connects that company's own app to DeckHost and opens it, so you can ask there.
 - When you lock the PC, your device turns off: the keys and lights go dark and pressing them does nothing until you sign in again.
   DeckHost settings → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
 - **Restart plugin**: when a plugin keeps crashing and DeckHost stops restarting it, its keys are dimmed with a red mark.

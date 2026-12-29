@@ -2524,9 +2524,9 @@ product and are kept as it grows.
 - **Local API** (`/api/v1` on this computer, off by default, with a list of apps that have access, each with its own key and rights): look at devices and layouts, press controls,
   switch profiles, set variables and, when allowed, change what controls do. Webhooks start workflows.
 - **AI control:** `DeckHost --mcp`, a Model Context Protocol server on top of the local API, so an assistant such as
-  Claude can read and set up the deck.
-- **Ask DeckHost:** a chat panel in the window that uses the same tools, with the user's own Claude key or a local
-  model. Changes can be taken back per answer; what runs programs or can't be undone is asked first.
+  Codex, Claude or Copilot can read and set up the deck.
+- **Ask DeckHost:** a chat panel in the window that uses the same tools, with the AI service
+  the user picks and their own key, or a local model; for a plan without a key it connects that company's own app. Changes can be taken back per answer; what runs programs or can't be undone is asked first.
 
 **Application**
 

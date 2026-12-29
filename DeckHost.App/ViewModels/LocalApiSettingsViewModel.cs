@@ -131,10 +131,7 @@ public sealed partial class LocalApiSettingsViewModel : ViewModelBase
     /// <summary>What an AI app starts: the AppImage when DeckHost runs from one, since its unpacked files are gone after it closes.</summary>
     internal static string ProgramPath => AppImage.Path ?? Environment.ProcessPath ?? "DeckHost";
 
-    /// <summary>The command that adds DeckHost to Claude Code.</summary>
-    internal static string ClaudeCodeCommand(string program, string appId) => $"claude mcp add --scope user deckhost -- \"{program}\" {Mcp.McpHost.Argument} {appId}";
-
-    /// <summary>The entry most AI apps take (Claude Desktop, Cursor, …).</summary>
+    /// <summary>The entry most AI apps take (Claude Desktop, Cursor, LM Studio, …).</summary>
     internal static string McpConfig(string program, string appId) => JsonSerializer.Serialize(
         new { mcpServers = new { deckhost = new { command = program, args = new[] { Mcp.McpHost.Argument, appId } } } },
         new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
@@ -290,7 +287,7 @@ public sealed partial class ApiAppViewModel(LocalApiSettingsViewModel owner, Api
     private void CopyWebhook() => owner.Copy(owner.WebhookAddress(_app), "Copied. Change my-hook to the name in your workflow.");
 
     [RelayCommand]
-    private void CopyClaudeCode() => owner.Copy(LocalApiSettingsViewModel.ClaudeCodeCommand(LocalApiSettingsViewModel.ProgramPath, Id), "Copied. Run it in a terminal.");
+    private void CopyCommand(string command) => owner.Copy(AiApp.All.First(app => app.Command == command).AddCommand(LocalApiSettingsViewModel.ProgramPath, Id), "Copied. Run it in a terminal.");
 
     [RelayCommand]
     private void CopyConfig() => owner.Copy(LocalApiSettingsViewModel.McpConfig(LocalApiSettingsViewModel.ProgramPath, Id), "Copied. Paste it into the AI app's MCP configuration, then restart that app.");

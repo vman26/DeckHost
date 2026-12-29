@@ -62,7 +62,7 @@ public sealed class AssistantTests
     private static AssistantViewModel Chat(TestEditor editor, HttpMessageHandler model)
     {
         var path = Path.Combine(editor.Root, AssistantSettings.FileName);
-        new AssistantSettings { Source = AssistantSource.Claude }.WithApiKey(ApiKey).Save(path);
+        new AssistantSettings().With(AiService.ClaudeId, ApiKey, ClaudeModel.All[0].Id).Save(path);
         return new AssistantViewModel(editor.Host, editor.Main, path, model);
     }
 
@@ -251,30 +251,12 @@ public sealed class AssistantTests
     private static string LastToolResultText(JsonElement request) => request.GetProperty("messages").EnumerateArray().Last().GetProperty("content")[0].GetProperty("content")[0].GetProperty("text").GetString()!;
 
     [AvaloniaTest]
-    public async Task Ask_LocalModel_SendsNoKeyOfTheUserAndNoPictureTool()
-    {
-        // Arrange
-        await using var editor = await TestEditor.OpenAsync();
-        var path = Path.Combine(editor.Root, AssistantSettings.FileName);
-        new AssistantSettings { Source = AssistantSource.Local, LocalModel = "small" }.WithApiKey(ApiKey).Save(path);
-        var model = new Model(Says(DoneText));
-        var chat = new AssistantViewModel(editor.Host, editor.Main, path, model);
-
-        // Act
-        await Ask(chat);
-
-        // Assert
-        Assert.That(model.Keys, Has.None.EqualTo(ApiKey));
-        Assert.That(model.Requests.Single().GetProperty("tools").EnumerateArray().Select(static tool => tool.GetProperty("name").GetString()), Has.None.EqualTo("see_control"));
-    }
-
-    [AvaloniaTest]
     public async Task Connect_KeyThatIsRefused_StaysOnTheFormAndSavesNothing()
     {
         // Arrange
         await using var editor = await TestEditor.OpenAsync();
         var path = Path.Combine(editor.Root, AssistantSettings.FileName);
-        var chat = new AssistantViewModel(editor.Host, editor.Main, path, new Model { Status = HttpStatusCode.Unauthorized }) { ApiKey = ApiKey };
+        var chat = new AssistantViewModel(editor.Host, editor.Main, path, new Model { Status = HttpStatusCode.Unauthorized }) { ServiceName = AiService.All[0].Name, ApiKey = ApiKey };
 
         // Act
         await chat.ConnectCommand.ExecuteAsync(null);

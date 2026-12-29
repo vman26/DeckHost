@@ -27,7 +27,7 @@
 		<Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6" Margin="14,12,10,8">
 			<TextBlock Text="Ask DeckHost" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" VerticalAlignment="Center" />
 			<Button Grid.Column="1" Content="New chat" FontSize="12" Command="{Binding NewChatCommand}" IsVisible="{Binding IsChatting}" />
-			<Button Grid.Column="2" Content="Connection" FontSize="12" Command="{Binding SetUpCommand}" IsVisible="{Binding IsChatting}" ToolTip.Tip="Choose which AI answers: Claude with your key, or a model on your computer" />
+			<Button Grid.Column="2" Content="Connection" FontSize="12" Command="{Binding SetUpCommand}" IsVisible="{Binding IsChatting}" ToolTip.Tip="Choose which AI answers" />
 			<Button Grid.Column="3" Content="✕" FontSize="12" Click="Close_OnClick" ToolTip.Tip="Close and show the actions again" />
 		</Grid>
 
@@ -35,47 +35,50 @@
 		<ScrollViewer Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsSettingUp}" HorizontalScrollBarVisibility="Disabled">
 			<StackPanel Margin="14,4,14,16" Spacing="8">
 				<TextBlock Text="Say what you want, and your keys, pages and workflows are set up for you." TextWrapping="Wrap" Foreground="{DynamicResource C.E2E8F0}" />
-				<Border Background="{DynamicResource C.1E293B}" CornerRadius="8" Padding="12">
-					<StackPanel Spacing="8">
-						<TextBlock Text="Do you have Claude Pro or Max?" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource C.F8FAFC}" />
-						<TextBlock Classes="hint" Text="Use your plan in Claude Code, Anthropic's own app: ask there, and your deck changes here. The button turns on DeckHost's local API and lets Claude Code use your deck and change keys. You can take that back in DeckHost settings → Local API and AI." />
-						<StackPanel Orientation="Horizontal" Spacing="12">
-							<Button Content="Open in Claude" Command="{Binding OpenInClaudeCommand}" />
-							<Button Classes="link" Content="Get Claude Code" Click="GetClaudeCode_OnClick" VerticalAlignment="Center" />
-						</StackPanel>
-						<TextBlock Text="{Binding ClaudeCodeStatus}" IsVisible="{Binding HasClaudeCodeStatus}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource C.E2E8F0}" />
-					</StackPanel>
-				</Border>
-				<TextBlock Classes="label" Text="Or ask here in DeckHost, with:" />
-				<RadioButton GroupName="source" Content="Claude, with your API key" IsChecked="{Binding UsesClaude, Mode=TwoWay}" />
-				<RadioButton GroupName="source" Content="A model on your computer" IsChecked="{Binding UsesLocal, Mode=TwoWay}" />
+				<TextBlock Classes="label" Text="Which AI should answer?" />
+				<ComboBox ItemsSource="{Binding Services}" SelectedItem="{Binding ServiceName, Mode=TwoWay}" PlaceholderText="Choose a service" HorizontalAlignment="Stretch" MaxDropDownHeight="420" AutomationProperties.Name="AI service" />
 
-				<StackPanel Spacing="6" IsVisible="{Binding UsesClaude}">
-					<TextBlock Classes="label" Text="API key" />
+				<StackPanel Spacing="6" IsVisible="{Binding HasAddress}">
+					<TextBlock Classes="label" Text="Server address" />
+					<TextBox Text="{Binding Address, Mode=TwoWay}" AutomationProperties.Name="Server address" />
+				</StackPanel>
+				<StackPanel Spacing="6" IsVisible="{Binding TakesKey}">
+					<TextBlock Classes="label" Text="{Binding KeyLabel}" />
 					<TextBox PasswordChar="•" Text="{Binding ApiKey, Mode=TwoWay}" PlaceholderText="{Binding KeyHint}" AutomationProperties.Name="API key" />
-					<Button Classes="link" Content="Make a key in the Claude Console" Click="GetKey_OnClick" />
+					<Button Classes="link" Content="Make a key on its website" Click="GetKey_OnClick" IsVisible="{Binding HasKeyPage}" />
+				</StackPanel>
+				<StackPanel Spacing="6" IsVisible="{Binding PicksClaudeModel}">
 					<TextBlock Classes="label" Text="Model" />
 					<ComboBox ItemsSource="{Binding ClaudeModels}" SelectedItem="{Binding ClaudeModelName, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Claude model" />
-					<TextBlock Classes="hint" Text="You pay Anthropic for what you use. Your questions go to Anthropic, with what the AI reads about your deck: names, texts, settings, variables and key pictures. Passwords and other secret settings stay here." />
 				</StackPanel>
-
-				<StackPanel Spacing="6" IsVisible="{Binding UsesLocal}">
-					<TextBlock Classes="label" Text="Server address" />
-					<TextBox Text="{Binding LocalAddress, Mode=TwoWay}" AutomationProperties.Name="Server address" />
+				<StackPanel Spacing="6" IsVisible="{Binding PicksModel}">
 					<TextBlock Classes="label" Text="Model" />
 					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-						<ComboBox ItemsSource="{Binding FoundModels}" SelectedItem="{Binding LocalModel, Mode=TwoWay}" HorizontalAlignment="Stretch" PlaceholderText="None found yet" AutomationProperties.Name="Local model" />
+						<ComboBox ItemsSource="{Binding FoundModels}" IsEditable="True" Text="{Binding Model, Mode=TwoWay}" HorizontalAlignment="Stretch" PlaceholderText="Suggest one for me" AutomationProperties.Name="Model" />
 						<Button Grid.Column="1" Content="Find models" Command="{Binding FindModelsCommand}" />
 					</Grid>
-					<TextBlock Classes="hint" Text="Free and private: questions go only to the server you fill in here. You need Ollama (http://localhost:11434), LM Studio (http://localhost:1234) or llama.cpp, with a model that can use tools and a context length of at least 16,000 tokens. Small models make more mistakes and can be slow." />
 				</StackPanel>
+				<TextBlock Classes="hint" Text="{Binding ServiceHint}" IsVisible="{Binding HasService}" />
 
 				<TextBlock Text="{Binding SetupProblem}" IsVisible="{Binding HasSetupProblem}" TextWrapping="Wrap" Foreground="{DynamicResource C.FBBF24}" />
-				<StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+				<StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding HasService}">
 					<Button Content="Connect" Classes="accent" Command="{Binding ConnectCommand}" />
 					<Button Content="Cancel" Command="{Binding CancelSetUpCommand}" IsVisible="{Binding CanForget}" />
-					<Button Content="Remove connection" Command="{Binding ForgetCommand}" IsVisible="{Binding CanForget}" ToolTip.Tip="Deletes the key and the connection from this computer" />
+					<Button Content="Remove connection" Command="{Binding ForgetCommand}" IsVisible="{Binding CanForget}" ToolTip.Tip="Deletes the keys and connections from this computer" />
 				</StackPanel>
+
+				<Border Background="{DynamicResource C.1E293B}" CornerRadius="8" Padding="12" Margin="0,10,0,0">
+					<StackPanel Spacing="8">
+						<TextBlock Text="No API key, but a plan?" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource C.F8FAFC}" />
+						<TextBlock Classes="hint" Text="A plan works in the AI company's own app: ask there, and your deck changes here. This turns on DeckHost's local API and lets that app use your deck and change keys. You can take that back in DeckHost settings → Local API and AI." />
+						<ComboBox ItemsSource="{Binding AppTitles}" SelectedItem="{Binding AppTitle, Mode=TwoWay}" PlaceholderText="Choose your plan" HorizontalAlignment="Stretch" AutomationProperties.Name="Your plan" />
+						<StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasApp}">
+							<Button Content="{Binding OpenAppText}" Command="{Binding OpenAppCommand}" />
+							<Button Classes="link" Content="{Binding GetAppText}" Click="GetApp_OnClick" VerticalAlignment="Center" />
+						</StackPanel>
+						<TextBlock Text="{Binding AppStatus}" IsVisible="{Binding HasAppStatus}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource C.E2E8F0}" />
+					</StackPanel>
+				</Border>
 			</StackPanel>
 		</ScrollViewer>
 
