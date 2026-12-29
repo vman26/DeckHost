@@ -4715,6 +4715,10 @@ msgstr "Opent een nieuw GitHub-issue met de versie van DeckHost, je systeem en j
 msgid "Opens a page here with a QR code: scan it with the phone's camera to open the deck with the pairing code filled in."
 msgstr "Opent hier een pagina met een QR-code: scan hem met de camera van je telefoon om het deck te openen met de koppelcode ingevuld."
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Opens a page in your browser with every request, where you can try them with the key of an app"
+msgstr "Opent een pagina in je browser met alle verzoeken, waar je ze kunt proberen met de sleutel van een app"
+
 #: built-in actions
 msgid "Opens a web page, file or folder with its default app."
 msgstr "Opent een webpagina, bestand of map met de standaardapp."
@@ -5916,6 +5920,10 @@ msgstr "Seconden"
 msgid "See and change the keys, knobs and workflows of your deck."
 msgstr "De toetsen, knoppen en workflows van je deck bekijken en wijzigen."
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "See what the API can do"
+msgstr "Bekijk wat de API kan"
+
 #: lists
 msgid "SegmentLed"
 msgstr "Segment-led"
@@ -6997,6 +7005,10 @@ msgstr "Het pakket heeft geen pictogrammen."
 #: DeckHost.Core/Plugins/PluginCatalog.cs
 msgid "The package does not contain {0}."
 msgstr "Het pakket bevat geen {0}."
+
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "The page asks for a key: click Copy key at a script in the list."
+msgstr "De pagina vraagt om een sleutel: klik op Sleutel kopiëren bij een script in de lijst."
 
 #. {0} = ex.Message
 #: DeckHost.Core/Plugins/PluginCatalog.cs

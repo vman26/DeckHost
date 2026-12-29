@@ -4715,6 +4715,10 @@ msgstr ""
 msgid "Opens a page here with a QR code: scan it with the phone's camera to open the deck with the pairing code filled in."
 msgstr ""
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Opens a page in your browser with every request, where you can try them with the key of an app"
+msgstr ""
+
 #: built-in actions
 msgid "Opens a web page, file or folder with its default app."
 msgstr ""
@@ -5916,6 +5920,10 @@ msgstr ""
 msgid "See and change the keys, knobs and workflows of your deck."
 msgstr ""
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "See what the API can do"
+msgstr ""
+
 #: lists
 msgid "SegmentLed"
 msgstr ""
@@ -6996,6 +7004,10 @@ msgstr ""
 #. {0} = manifest.Assembly
 #: DeckHost.Core/Plugins/PluginCatalog.cs
 msgid "The package does not contain {0}."
+msgstr ""
+
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "The page asks for a key: click Copy key at a script in the list."
 msgstr ""
 
 #. {0} = ex.Message

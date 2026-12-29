@@ -96,6 +96,16 @@ public sealed partial class LocalApiSettingsViewModel : ViewModelBase
     [RelayCommand]
     private void CopyAddress() => Copy(Address, T("Copied the address."));
 
+    /// <summary>The page with every request (Swagger UI). It asks for a key, so none goes into the browser's history.</summary>
+    internal string PageAddress => $"http://127.0.0.1:{Settings.Port}/docs";
+
+    [RelayCommand]
+    private void OpenPage()
+    {
+        MissingPluginsViewModel.OpenUrl(PageAddress);
+        Say(T("The page asks for a key: click Copy key at a script in the list."));
+    }
+
     /// <summary>Gives a new app access; its key is shown at once.</summary>
     [RelayCommand]
     private async Task AddAsync()

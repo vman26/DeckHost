@@ -90,9 +90,22 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:9124/api/v1/devices
 curl -H "Authorization: Bearer $KEY" -d '{"layout":"Streaming"}' http://127.0.0.1:9124/api/v1/devices/web.deck/show
 ```
 
+### The page with every request
+
+**See what the API can do** in DeckHost settings → Local API and AI opens `http://127.0.0.1:9124/docs` in your browser: every request with its fields, made with [Swagger UI](https://github.com/swagger-api/swagger-ui). Paste the key of a script from the list to open it. **Try it out** then sends the request with that key, and shows the `curl` command for it.
+
+![The page: a warning that it works on your real deck, and the requests in groups](images/api-page.png)
+
+It works on your real deck: trying a request that presses, sets or changes something really does it. Give the script **Use the deck** if you don't want to change keys by accident.
+
+The page comes from DeckHost itself, so it works offline, and only this computer can open it. `GET /openapi.json` gives the same description as OpenAPI, for tools that make a client from it.
+
+### All requests
+
 | Request | What it does |
 |---|---|
 | `GET /api/v1` | DeckHost's version, and whether this app may change keys |
+| `GET /openapi.json` | This API as an OpenAPI description |
 | `GET /devices` | Devices with their controls, what each can do, and the layout shown |
 | `POST /devices/{device}/show` `{"layout"}` | Shows a layout, by id or a profile by name |
 | `POST /devices/{device}/controls/{control}/input` `{"input","times"}` | `press` (default), `hold`, `turn-left`, `turn-right`, `swipe-left`, `swipe-right` |

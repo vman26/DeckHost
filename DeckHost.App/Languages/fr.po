@@ -4715,6 +4715,10 @@ msgstr "Ouvre un nouveau ticket GitHub avec la version de DeckHost, votre systè
 msgid "Opens a page here with a QR code: scan it with the phone's camera to open the deck with the pairing code filled in."
 msgstr "Ouvre ici une page avec un code QR : scannez-le avec l'appareil photo du téléphone pour ouvrir le deck avec le code d'appairage déjà rempli."
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Opens a page in your browser with every request, where you can try them with the key of an app"
+msgstr "Ouvre dans votre navigateur une page avec toutes les requêtes, où vous pouvez les essayer avec la clé d’une application"
+
 #: built-in actions
 msgid "Opens a web page, file or folder with its default app."
 msgstr "Ouvre une page web, un fichier ou un dossier avec son application par défaut."
@@ -5916,6 +5920,10 @@ msgstr "Secondes"
 msgid "See and change the keys, knobs and workflows of your deck."
 msgstr "Voir et modifier les touches, les molettes et les workflows de votre deck."
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "See what the API can do"
+msgstr "Voir ce que l’API peut faire"
+
 #: lists
 msgid "SegmentLed"
 msgstr "LED à segments"
@@ -6997,6 +7005,10 @@ msgstr "Le pack n'a pas d'icônes."
 #: DeckHost.Core/Plugins/PluginCatalog.cs
 msgid "The package does not contain {0}."
 msgstr "Le paquet ne contient pas {0}."
+
+#: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
+msgid "The page asks for a key: click Copy key at a script in the list."
+msgstr "La page demande une clé : cliquez sur Copier la clé à côté d’un script de la liste."
 
 #. {0} = ex.Message
 #: DeckHost.Core/Plugins/PluginCatalog.cs

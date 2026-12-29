@@ -2532,7 +2532,8 @@ product and are kept as it grows.
   wrong tries, and a new code that disconnects every phone.
 - **Local API** (`/api/v1` on this computer, off by default, with a list of apps that have access, each with its own key and rights): look at devices and layouts, press controls,
   switch profiles, set variables, try a control without running it, find what uses a variable, read what workflows did and,
-  when allowed, change what controls do, layouts and backups. Webhooks start workflows.
+  when allowed, change what controls do, layouts and backups. Webhooks start workflows. A page from DeckHost itself (`/docs`,
+  Swagger UI, offline) shows every request and tries them; its OpenAPI description comes from the same table that answers.
 - **AI control:** `DeckHost --mcp`, a Model Context Protocol server on top of the local API, so an assistant such as
   Codex, Claude or Copilot can read and set up the deck.
 - **Ask DeckHost:** a chat panel in the window that uses the same tools, with the AI service

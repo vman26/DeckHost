@@ -52,6 +52,7 @@ The rules ([0001](adr/0001-dependency-rule.md)) are checked by `ArchitectureTest
 | NCalcSync (NCalc) | Workflow expressions, behind `WorkflowExpression` | MIT |
 | HidSharp | Elgato Stream Deck over USB | Apache-2.0 |
 | ModelContextProtocol.Core | The MCP server for AI assistants (`Mcp/McpHost`) | Apache-2.0 |
+| Swagger UI (`swagger-ui-dist` 5.36.0, unchanged files in `DeckHost.Core/Api/Page/swagger-ui`) | The page of the local API (`Api/ApiPage`) | Apache-2.0 |
 | Anthropic | The Claude API for Ask DeckHost (`Assistant/ClaudeConversation`); the other services need no package | Apache-2.0 |
 | System.Security.Cryptography.ProtectedData | Encrypting the API key on Windows | MIT |
 | Markdig | Plugin READMEs in the store | BSD-2-Clause |

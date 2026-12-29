@@ -16,7 +16,11 @@ public sealed record ApiRequest(
     bool FromThisComputer);
 
 /// <summary>An answer of the local API.</summary>
-public sealed record ApiResponse(int Status, string ContentType, byte[] Body);
+public sealed record ApiResponse(int Status, string ContentType, byte[] Body)
+{
+    /// <summary>For a page: its Content-Security-Policy.</summary>
+    public string? ContentPolicy { get; init; }
+}
 
 /// <summary>
 /// The small HTTP server under the local API (like the Web Deck's: a TcpListener, so it needs no administrator rights
@@ -192,7 +196,7 @@ public sealed class LocalApiServer : IAsyncDisposable
     private static async Task WriteAsync(Stream stream, ApiResponse response, CancellationToken stopping)
     {
         var reason = Enum.IsDefined((HttpStatusCode)response.Status) ? ((HttpStatusCode)response.Status).ToString() : "Status";
-        var head = $"HTTP/1.1 {response.Status} {reason}\r\nContent-Type: {response.ContentType}\r\nContent-Length: {response.Body.Length}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n";
+        var head = $"HTTP/1.1 {response.Status} {reason}\r\nContent-Type: {response.ContentType}\r\nContent-Length: {response.Body.Length}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n{(response.ContentPolicy is { } policy ? $"Content-Security-Policy: {policy}\r\nReferrer-Policy: no-referrer\r\n" : string.Empty)}Connection: close\r\n\r\n";
         await stream.WriteAsync(Encoding.ASCII.GetBytes(head), stopping).ConfigureAwait(false);
         await stream.WriteAsync(response.Body, stopping).ConfigureAwait(false);
     }

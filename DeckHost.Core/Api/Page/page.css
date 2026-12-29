@@ -1,0 +1,12 @@
+body { margin: 0; background: #fff; color: #1e293b; font-family: system-ui, sans-serif; line-height: 1.5; }
+header, footer { max-width: 1420px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; }
+h1 { font-size: 1.6rem; margin: 24px 0 12px; }
+.warning { background: #fef3c7; border: 1px solid #d97706; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px; }
+#key { font: inherit; width: min(28rem, 100%); padding: 6px 10px; margin: 0 8px; border: 1px solid #64748b; border-radius: 6px; box-sizing: border-box; }
+button { font: inherit; }
+#open button { padding: 6px 18px; border: 0; border-radius: 6px; background: #1d4ed8; color: #fff; cursor: pointer; }
+#hint { color: #475569; }
+#problem { color: #b91c1c; font-weight: 600; }
+footer { color: #475569; font-size: .85rem; padding-block: 24px; }
+/* The page's own title, warning and key form take the place of these. */
+.swagger-ui .information-container, .swagger-ui .scheme-container { display: none; }

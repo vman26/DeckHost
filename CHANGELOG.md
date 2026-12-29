@@ -46,7 +46,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   unplugged. They work whichever profile is shown, or only while their own is. Hotkeys work on Windows, macOS and Linux with X11.
 - **Local API:** scripts and other apps on your computer can press keys, switch profiles, set variables and, if you allow it, change
   what keys do. It is off until you turn it on in DeckHost settings → **Local API and AI**. There you add each app, choose what it may do,
-  see when it last used DeckHost, and remove it again; every app has its own key.
+  see when it last used DeckHost, and remove it again; every app has its own key. **See what the API can do** there opens a page with
+  every request, where you can try them.
 - **AI control:** connect ChatGPT's Codex, Claude, GitHub Copilot, Cursor or another assistant that supports MCP and ask it to set up a page, build a workflow or explain what
   a key does. The settings page has the text to paste. It can only change keys if you allow that app to, and Ctrl+Z takes changes back.
   It can say what a key would do without running it, change one step of a workflow, move or swap keys, tidy up profiles, pages and variables,
