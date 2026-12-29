@@ -788,7 +788,14 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                 return;
             }
 
-            await Task.Delay(TimeSpan.FromMilliseconds(waitingForAnswer ? Math.Min(wait, AnswerPollMilliseconds) : wait)).ConfigureAwait(false);
+            if (waitingForAnswer)
+            {
+                await running.Heard.WaitAsync(TimeSpan.FromMilliseconds(wait)).ConfigureAwait(false);
+            }
+            else
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(wait)).ConfigureAwait(false);
+            }
         }
     }
 
@@ -807,19 +814,18 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             var now = Environment.TickCount64;
             var heard = Volatile.Read(ref running.LastMessageAt);
             firstHeard ??= heard > sentAt ? heard : null;
-            if (now >= deadline || now >= firstHeard + (long)AppearMaxWait.TotalMilliseconds)
+            var until = firstHeard is { } first ? Math.Min(deadline, first + (long)AppearMaxWait.TotalMilliseconds) : deadline;
+            if (now >= until)
             {
                 break;
             }
 
-            await Task.Delay(TimeSpan.FromMilliseconds(AnswerPollMilliseconds)).ConfigureAwait(false);
+            await running.Heard.WaitAsync(TimeSpan.FromMilliseconds(until - now)).ConfigureAwait(false);
         }
 
         running.WarmedUp = connection;
         return firstHeard is null && instance is not { AnsweredThisTime: true } ? sentAt : Volatile.Read(ref running.LastMessageAt) - 1;
     }
-
-    private const long AnswerPollMilliseconds = 10;
 
     /// <summary>
     /// How long a key that went out to its plugin still shows as loading when the plugin sends
@@ -1183,6 +1189,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                     }
 
                     HandlePluginMessage(pluginUuid, eventName, message);
+                    sender?.SignalHeard();
                 }
                 else if (inspectorContext is not null)
                 {
@@ -1821,7 +1828,15 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         /// <summary>The hidden browser page of an HTML plugin.</summary>
         public IDisposable? Html { get; set; }
 
-        public Connection? Connection { get; set; }
+        public Connection? Connection
+        {
+            get;
+            set
+            {
+                field = value;
+                SignalHeard();
+            }
+        }
 
         public bool Stopping { get; set; }
 
@@ -1841,6 +1856,21 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
         /// <summary>When the plugin last sent a message (<see cref="Environment.TickCount64"/>).</summary>
         public long LastMessageAt;
+
+        /// <summary>Released when the plugin sent something or its connection changed, for the turn that waits for an answer.</summary>
+        public SemaphoreSlim Heard { get; } = new(0, 1);
+
+        public void SignalHeard()
+        {
+            try
+            {
+                Heard.Release();
+            }
+            catch (SemaphoreFullException)
+            {
+                // Signalled already.
+            }
+        }
 
         /// <summary>The willAppear / willDisappear messages and inputs, sent one after another (<see cref="SendInTurn"/>).</summary>
         public Task Turns = Task.CompletedTask;

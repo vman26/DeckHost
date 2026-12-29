@@ -386,6 +386,12 @@ public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceBa
                     changed |= session.Released;
                 }
 
+                if (session.Lost)
+                {
+                    // Plugged in again before anybody saw it was gone (as after sleep): open it afresh.
+                    session.Close();
+                }
+
                 if (session.Stream is not null || session.Released)
                 {
                     continue;
@@ -481,6 +487,7 @@ public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceBa
             // Unplugged or closed: the device list change follows.
             if (!_disposed && ReferenceEquals(session.Stream, stream))
             {
+                session.Lost = true;
                 OnDeviceListChanged(this, null!);
             }
         }
@@ -670,12 +677,16 @@ public sealed class ElgatoDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceBa
         /// <summary>The firmware version the deck reported when it connected.</summary>
         public string? Firmware { get; set; }
 
+        /// <summary>Reading from the open stream failed: the deck was unplugged, or lost power and came back.</summary>
+        public bool Lost { get; set; }
+
         public void Open(HidStream stream) => Stream = stream;
 
         public void Close()
         {
             var stream = Stream;
             Stream = null;
+            Lost = false;
             try
             {
                 stream?.Dispose();

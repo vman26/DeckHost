@@ -37,6 +37,15 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   (also of plugins you install later), the steps and waits of Multi Actions (each step with its own plugin settings), the page of Go to Page keys,
   and the arguments of programs. A step whose plugin isn't installed is kept and skipped until you install the plugin or remove the step.
 - While the PC is locked and the device is turned off, the screen's backlight goes off too, not only the picture.
+- DeckHost notices that you lock the PC, wake it up or switch to another app from the system's own events instead of checking
+  every second or half second: it reacts sooner and does less while you don't use it.
+- Workflows on a timer start on time instead of up to a second late.
+
+### Fixed
+
+- After the PC wakes from sleep, every device gets its keys, background and lights again, also when its USB connection only comes
+  back a moment later. Keys could stay blank or show an old picture.
+- An Elgato Stream Deck or USB device that briefly lost its connection works again by itself instead of only after plugging it in again.
 
 ## [0.1.1] - 2026-12-29
 

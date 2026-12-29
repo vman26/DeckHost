@@ -181,6 +181,9 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
     private readonly List<DeviceSession> _sessions = [new DeviceSession(PrimaryDeviceId, MiraBoxModels.N4Pro)];
     private readonly string _directory;
     private readonly HashSet<string> _reportedUnsupported = new(StringComparer.Ordinal);
+
+    /// <summary>The keys of the devices that were plugged in since the last refresh (under <see cref="_sync"/>).</summary>
+    private readonly HashSet<string> _arrived = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<(string DeviceId, string ControlId), Timer> _longPressTimers = new();
     private IReadOnlyCollection<DeviceDefinition> _devices;
     private IDevicePluginContext? _context;
@@ -468,6 +471,12 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
 
         if (eventType == MiraBoxEventType.DevicesChanged)
         {
+            lock (_sync)
+            {
+                // Sent for a device that was just plugged in, possibly one whose unplugging nobody noticed.
+                _arrived.Add(deviceKey);
+            }
+
             QueueRefresh();
             return;
         }
@@ -611,7 +620,8 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
         lock (_sync)
         {
             var before = _sessions.Count;
-            changed = AssignSessions(connected, statusChanges);
+            changed = AssignSessions(connected, _arrived, statusChanges);
+            _arrived.Clear();
             added = _sessions.Count != before;
             if (changed)
             {
@@ -640,8 +650,12 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
         }
     }
 
-    /// <summary>Matches connected devices to sessions (by device key, then serial, then a free slot).</summary>
-    private bool AssignSessions(IReadOnlyList<MiraBoxDeviceInfo> connected, List<(string, string, string)> statusChanges)
+    /// <summary>
+    /// Matches connected devices to sessions (by device key, then serial, then a free slot). A device that
+    /// <paramref name="arrived"/> counts as newly connected even when it looks the same as before: after the
+    /// computer slept it comes back under the same key, without its images, lights and settings.
+    /// </summary>
+    internal bool AssignSessions(IReadOnlyList<MiraBoxDeviceInfo> connected, IReadOnlySet<string> arrived, List<(string DeviceId, string State, string Message)> statusChanges)
     {
         var changed = false;
         var matched = new HashSet<DeviceSession>();
@@ -661,7 +675,7 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
             }
 
             matched.Add(session);
-            if (session.DeviceKey == info.DeviceKey && session.Info == info)
+            if (session.DeviceKey == info.DeviceKey && session.Info == info && !arrived.Contains(info.DeviceKey))
             {
                 continue;
             }

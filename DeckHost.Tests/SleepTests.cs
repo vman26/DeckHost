@@ -252,6 +252,21 @@ public sealed class SleepTests : IAsyncDisposable
     }
 
     [Test]
+    public async Task RedrawDevices_WhileAsleep_TurnsTheScreenOffAgain()
+    {
+        // Arrange
+        await StartAsleepAsync();
+
+        // Act
+        _host.RedrawDevices();
+        await _host.WhenIdleAsync();
+
+        // Assert
+        Assert.That(_device.PushedImages, Is.EquivalentTo(new[] { Key, OtherKey }));
+        Assert.That(_device.Lights, Is.EqualTo(new[] { DarkKnob }));
+    }
+
+    [Test]
     public async Task RequestRedraw_WhileAsleep_TurnsTheScreenOffAgain()
     {
         // Arrange (the N4 Pro shows its idle screen over the keys while it saves it)
