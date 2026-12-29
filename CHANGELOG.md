@@ -12,6 +12,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Added
 
+- **AI Sessions**, a new plugin: see on your keys what Claude Code, Codex, GitHub Copilot CLI, Cursor and Google Antigravity are doing,
+  and allow or deny what Claude Code and Codex ask for. See [AI sessions](https://vman26.github.io/DeckHost/ai-sessions/).
 - When you lock the PC, your device turns off: the keys and lights go dark and pressing them does nothing until you sign in again.
   DeckHost settings → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
 - **Restart plugin**: when a plugin keeps crashing and DeckHost stops restarting it, its keys are dimmed with a red mark.

@@ -2512,6 +2512,9 @@ product and are kept as it grows.
 - **Install from GitHub:** a repository's newest release, checked against GitHub's checksum.
 - **Plugin catalog repository:** pull-request based, with checks, an Add a plugin issue form and
   weekly discovery of plugins on GitHub.
+- **AI sessions** (`plugins/DeckHost.Plugin.AiSessions`): the state of Claude Code, Codex, Copilot CLI, Cursor
+  and Antigravity sessions on keys, through the hooks each app documents, and Allow/Deny keys for Claude Code
+  and Codex that only work once the whole request was shown.
 - **Plugin template** (`dotnet new deckhost-plugin`) and the plugin checker
   (`DeckHost --check-plugin`).
 - **Stream Deck plugin images:** their black backgrounds become transparent, so DeckHost's
