@@ -1456,6 +1456,8 @@ public sealed class StreamDeckTests : IDisposable
 
         // Act
         await using var second = await StartNodePluginAsync(AppearLogScript, runtime, NewCatalog(runtime));
+        // The key has to appear first: before that there is no old picture to drop.
+        await second.Host.WhenIdleAsync();
         await WaitUntilAsync(() => !Draw(second.Action).Texts.Contains(HelloTitle));
 
         // Assert
