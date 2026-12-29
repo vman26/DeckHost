@@ -1413,6 +1413,7 @@ public sealed class StreamDeckTests : IDisposable
 
         // Act
         await using var second = await StartNodePluginAsync(AppearLogScript, runtime, NewCatalog(runtime));
+        await second.Host.WhenIdleAsync(); // before that the key hasn't appeared, so it shows no title yet
         await WaitUntilAsync(() => !Draw(second.Action).Texts.Contains(HelloTitle));
 
         // Assert
