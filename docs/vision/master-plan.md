@@ -2448,6 +2448,9 @@ product and are kept as it grows.
 - **Lock screen:** while the computer is locked, every device turns dark (the default), shows a lock
   background (color, image, layers) or stays on; input is ignored unless it stays on
   (`IDeviceHostService.SetLockScreen`, `Platform/SessionWatcher`).
+- **Dim and sleep when unused:** a device nobody touched for a chosen time (off by default) dims, and
+  later goes dark with its backlight off, each on its own clock; the press that wakes a dark one runs
+  nothing (`IDeviceHostService.SetIdleBehavior`, `IDeviceBacklightOutput`).
 - **Screen backdrop:** devices with one screen behind all keys get the profile's background color
   there.
 - **Firmware API:** device plugins can report firmware and, with the maker's protocol, install it;
@@ -2497,7 +2500,8 @@ product and are kept as it grows.
 
 **Profiles**
 
-- **Automatic daily backups** and restore; **Stream Deck profile import** (`.streamDeckProfile`);
+- **Automatic daily backups** and restore; **Stream Deck profile import** (`.streamDeckProfile`) with a
+  preview, hotkeys and the plugins' own settings;
   **copy a profile to another device** with the layout mapped by rows, columns and dial numbers.
 
 **Plugins**

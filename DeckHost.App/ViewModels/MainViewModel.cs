@@ -681,7 +681,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
                 return;
             }
 
-            var step = new MultiActionStep(existing.Model.Steps.Count, actionItem.ToActionReference(actionItem.DefaultSettings))
+            var step = new MultiActionStep(existing.Model.Steps.Count, actionItem.ToActionReference(actionItem.NewStepSettings()))
             {
                 Group = StepGroups.For(existing.Model.ActionKind).FirstOrDefault(),
             };
@@ -934,21 +934,38 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             return;
         }
 
-        if (SelectedUnavailable is { } shown && Equals(shown.Binding, model))
+        // The next missing step once the first one's plugin is there.
+        var action = UnavailableAction.Find(model, IsLoaded);
+        if (SelectedUnavailable is { } shown && Equals(shown.Binding, model) && Equals(shown.Action, action))
         {
             return;
         }
 
         // One store lookup per plugin while its plugin stays missing (selecting its other keys reuses it).
-        var reason = UnavailableAction.ReasonFor(model, _pluginCatalog.Entries);
-        var store = reason == UnavailableReason.NotInstalled && _storeLookups.TryGetValue(model.Action.PluginId, out var known) ? known : null;
-        var card = new UnavailableActionViewModel(model, _pluginCatalog, store);
-        card.RemoveRequested += (_, _) => RemoveAssignment(card.ControlId);
+        var reason = UnavailableAction.ReasonFor(action, _pluginCatalog.Entries);
+        var store = reason == UnavailableReason.NotInstalled && _storeLookups.TryGetValue(action.PluginId, out var known) ? known : null;
+        var card = new UnavailableActionViewModel(model, _pluginCatalog, store, action);
+        card.RemoveRequested += (_, _) => RemoveUnavailable(card);
         SelectedUnavailable = card;
         if (store is null && card.IsNotInstalled)
         {
-            _storeLookups[model.Action.PluginId] = card.Store;
+            _storeLookups[action.PluginId] = card.Store;
             _ = card.LookUpAsync();
+        }
+    }
+
+    private bool IsLoaded(ActionReference action) => _actionsByKey.ContainsKey(EditorActionIds.Key(action.PluginId, action.ActionId));
+
+    private void RemoveUnavailable(UnavailableActionViewModel card)
+    {
+        if (card.IsStep)
+        {
+            ApplyBinding(card.ControlId, UnavailableAction.WithoutSteps(card.Binding, card.Action));
+            StatusMessage = $"Removed the step {card.ActionName}.";
+        }
+        else
+        {
+            RemoveAssignment(card.ControlId);
         }
     }
 
@@ -964,6 +981,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             old.OpenFolderRequested -= OnEditorOpenFolder;
             old.OpenWorkflowRequested -= OnEditorOpenWorkflow;
             old.ConvertToWorkflowRequested -= OnEditorConvertToWorkflow;
+            old.StepSettingsPageRequested -= OnEditorStepSettingsPage;
         }
 
         if (SelectedControl is null || SelectedProfile is null)
@@ -979,6 +997,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         editor.OpenFolderRequested += OnEditorOpenFolder;
         editor.OpenWorkflowRequested += OnEditorOpenWorkflow;
         editor.ConvertToWorkflowRequested += OnEditorConvertToWorkflow;
+        editor.StepSettingsPageRequested += OnEditorStepSettingsPage;
         Editor = editor;
         if (editor.HasSettingsPage && SelectedDevice is { } device)
         {
@@ -993,6 +1012,19 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         if (ReferenceEquals(Editor, editor))
         {
             editor.SettingsPageUri = uri;
+        }
+    }
+
+    private async void OnEditorStepSettingsPage(object? sender, MultiActionStepEditorViewModel step)
+    {
+        if (sender is ControlCustomizationViewModel editor && SelectedDevice is { } device)
+        {
+            var reference = step.Action.ToActionReference(step.ToSettings());
+            var uri = await _deviceHostService.GetActionSettingsPageAsync(device.Id, editor.ControlId, reference);
+            if (ReferenceEquals(Editor, editor))
+            {
+                editor.ShowStepSettingsPage(step, uri);
+            }
         }
     }
 
@@ -1592,6 +1624,33 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// <summary>The Stream Deck actions the last <see cref="ImportProfile"/> couldn't map (empty after a DeckHost profile).</summary>
     public IReadOnlyList<DeckHost.App.Profiles.StreamDeckActionUse> LastImportUnavailableActions { get; private set; } = [];
 
+    private DeckHost.App.Profiles.StreamDeckImportResult ReadStreamDeckProfile(string path, string assetDirectory) =>
+        DeckHost.App.Profiles.StreamDeckProfileImporter.Import(path, SelectedDevice!.Id, [.. ControlItems.Select(static item => item.Control)], [.. _actionsByKey.Values], assetDirectory);
+
+    /// <summary>
+    /// What importing a <c>.streamDeckProfile</c> onto the edited device would bring, without changing anything.
+    /// </summary>
+    public StreamDeckImportPreviewViewModel PreviewStreamDeckProfile(string path)
+    {
+        // The pictures are only needed until the preview has read them.
+        var assets = Directory.CreateTempSubdirectory("deckhost-import-preview");
+        try
+        {
+            return new StreamDeckImportPreviewViewModel(path, ReadStreamDeckProfile(path, assets.FullName), SelectedDevice!);
+        }
+        finally
+        {
+            try
+            {
+                assets.Delete(recursive: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A virus scanner may still hold a file; the system cleans its temporary folder.
+            }
+        }
+    }
+
     /// <summary>
     /// Imports a DeckHost profile (<c>.deckhostprofile</c>) or a Stream Deck profile
     /// (<c>.streamDeckProfile</c>) as a new profile and shows it. Returns what happened.
@@ -1603,13 +1662,24 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         IReadOnlyList<DeviceProfile> layouts;
         if (path.EndsWith(DeckHost.App.Profiles.StreamDeckProfileImporter.Extension, StringComparison.OrdinalIgnoreCase))
         {
-            var result = DeckHost.App.Profiles.StreamDeckProfileImporter.Import(path, SelectedDevice!.Id, [.. ControlItems.Select(static item => item.Control)], [.. _actionsByKey.Values], ImportedAssetsDirectory);
+            var result = ReadStreamDeckProfile(path, ImportedAssetsDirectory);
+            foreach (var kept in result.PluginSettings)
+            {
+                // Before the keys appear, so the plugins get them with the first willAppear.
+                _pluginState?.SetControlSettings(new ControlSlot(SelectedDevice!.Id, kept.LayoutId, kept.ControlId), kept.ActionUuid, kept.Settings, kept.Step);
+            }
+
             layouts = result.Layouts;
             LastImportUnavailableActions = result.UnavailableActions;
             summary = $"{result.Imported} key(s) and dial(s) imported"
                 + (result.NotPlaced > 0 ? $", {result.NotPlaced} had no place on this device" : string.Empty)
                 + (result.Unavailable.Count > 0 ? $"; not in DeckHost (kept their look): {string.Join(", ", result.Unavailable.Take(6))}{(result.Unavailable.Count > 6 ? ", …" : string.Empty)}" : string.Empty)
-                + ". Stream Deck plugin actions need their settings again.";
+                + ".";
+            var toCheck = result.Keys.Where(static key => key.State == DeckHost.App.Profiles.StreamDeckKeyState.NeedsAttention).Select(static key => key.Name).ToList();
+            if (toCheck.Count > 0)
+            {
+                summary += $" Check: {string.Join(", ", toCheck.Take(6))}{(toCheck.Count > 6 ? ", …" : string.Empty)}.";
+            }
         }
         else
         {
@@ -2428,7 +2498,9 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     private void AttachBinding(ControlItemViewModel controlItem, ControlBindingViewModel? binding)
     {
         controlItem.AssignedBinding = binding;
-        controlItem.UnavailableBinding = binding is null ? SelectedProfile?.GetModel(controlItem.Id) : null;
+        var unavailable = binding is null ? SelectedProfile?.GetModel(controlItem.Id) : null;
+        controlItem.UnavailableStep = unavailable is null ? null : UnavailableAction.Find(unavailable, IsLoaded);
+        controlItem.UnavailableBinding = unavailable;
         controlItem.StoppedPlugin = StoppedPluginViewModel.Find(binding?.Model, _pluginCatalog.StoppedPlugins)?.Name;
         controlItem.IsCut = IsCutSource(SelectedProfile, controlItem.Id);
         OnPropertyChanged(nameof(ShowEmptyDeckHint));

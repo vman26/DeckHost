@@ -247,14 +247,18 @@ public partial class App : Application
 
             // Locked: the devices go dark (or show the lock background, or stay on). Awake again: Stream Deck plugins reconnect.
             var lockedDeck = new Platform.LockedDeck(deviceHostService.SetLockScreen, settings);
-            var session = new Platform.SessionWatcher { WatchesLock = settings.WhenLocked != Platform.LockedDeckModes.KeepOn };
+            // Every device is drawn again too: one that lost power while the computer slept may show nothing, or old keys.
+            var session = new Platform.SessionWatcher(message => logger.LogWarning("{Message}", message));
             session.LockedChanged += lockedDeck.SetLocked;
             session.Woke += services.GetRequiredService<StreamDeckRuntime>().NotifySystemWake;
+            session.Woke += deviceHostService.WakeDevices;
+            session.Woke += deviceHostService.RedrawDevices;
+            deviceHostService.SetIdleBehavior(settings.IdleBehavior);
             mainViewModel.LockBackground = settings.LockBackground;
             AppSettingsViewModel.Changed += changed =>
             {
-                session.WatchesLock = changed.WhenLocked != Platform.LockedDeckModes.KeepOn;
                 lockedDeck.SetSettings(changed);
+                deviceHostService.SetIdleBehavior(changed.IdleBehavior);
                 mainViewModel.LockBackground = changed.LockBackground;
             };
             session.Start();

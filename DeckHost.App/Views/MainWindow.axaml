@@ -493,7 +493,7 @@
 												</StackPanel>
 												<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
 													<Button Content="Turn it on" Classes="accent" Command="{Binding TurnOnCommand}" IsVisible="{Binding IsTurnedOff}" />
-													<Button Content="Remove" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove this action from the control" />
+													<Button Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" ToolTip.Tip="{Binding RemoveToolTip}" />
 												</StackPanel>
 											</Grid>
 											<TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
@@ -509,14 +509,13 @@
 																<StackPanel Spacing="2">
 																	<TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" TextTrimming="CharacterEllipsis" />
 																	<TextBlock Text="{Binding Details}" FontSize="11" Foreground="{DynamicResource C.94A3B8}" />
-																	<TextBlock Text="{Binding SearchHint}" IsVisible="{Binding IsNotInStore}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap" />
-																	<TextBlock Text="{Binding ElsewhereText}" IsVisible="{Binding RunsElsewhere}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap" />
+																	<TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatusText}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap" />
 																	<TextBlock Text="{Binding Progress}" IsVisible="{Binding HasProgress}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
 																</StackPanel>
 																<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
 																	<Button Content="Install" Classes="accent" Command="{Binding InstallCommand}" IsVisible="{Binding ShowInstall}" />
 																	<Button Content="Buy…" Command="{Binding BuyCommand}" IsVisible="{Binding ShowBuy}" />
-																	<Button Content="Search…" Command="{Binding SearchCommand}" IsVisible="{Binding IsNotInStore}" ToolTip.Tip="Search the Elgato Marketplace in the browser" />
+																	<Button Content="Search…" Command="{Binding SearchCommand}" IsVisible="{Binding ShowSearch}" ToolTip.Tip="Search the Elgato Marketplace in the browser" />
 																</StackPanel>
 															</Grid>
 														</DataTemplate>

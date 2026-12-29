@@ -319,6 +319,47 @@ public sealed class RenderingAndStoreTests : IDisposable
     }
 
     [Test]
+    public void MoveControlSettings_AMultiActionsStep_MovesWithItsControlOnly()
+    {
+        // Arrange
+        var (instances, data) = WriteStreamDeckInstances();
+        const string action = "com.test.action";
+        const string step = "2";
+
+        // Act
+        using (var runtime = new StreamDeckRuntime(data, Path.Combine(_root, "logs"), (_, _) => { }))
+        {
+            IPluginStateTransfer transfer = runtime;
+            transfer.SetControlSettings(new ControlSlot("dev", "p1", "key.1"), action, new JsonObject { ["channel"] = "music" }, step);
+            transfer.SetControlSettings(new ControlSlot("dev", "p1", "key.10"), action, new JsonObject { ["channel"] = "news" }, step);
+            transfer.MoveControlSettings("dev", "p1", "key.1", "key.5", copy: false);
+        }
+
+        // Assert
+        var saved = JsonNode.Parse(File.ReadAllText(instances))!.AsObject();
+        Assert.That(saved[$"dev|p1|key.5#{step}|{action}"]?["channel"]?.GetValue<string>(), Is.EqualTo("music"));
+        Assert.That(saved[$"dev|p1|key.10#{step}|{action}"]?["channel"]?.GetValue<string>(), Is.EqualTo("news"));
+        Assert.That(saved.ContainsKey($"dev|p1|key.1#{step}|{action}"), Is.False);
+    }
+
+    [Test]
+    public void SetControlSettings_AnImportedKey_WritesTheSettingsForItsAction()
+    {
+        // Arrange
+        var (instances, data) = WriteStreamDeckInstances();
+
+        // Act
+        using (var runtime = new StreamDeckRuntime(data, Path.Combine(_root, "logs"), (_, _) => { }))
+        {
+            ((IPluginStateTransfer)runtime).SetControlSettings(new ControlSlot("dev", "imported", "key.1"), "com.test.action", new JsonObject { ["channel"] = "music" });
+        }
+
+        // Assert
+        var saved = JsonNode.Parse(File.ReadAllText(instances))!.AsObject();
+        Assert.That(saved["dev|imported|key.1|com.test.action"]?["channel"]?.GetValue<string>(), Is.EqualTo("music"));
+    }
+
+    [Test]
     public void TransferControlSettings_CopyToAnotherPage_GivesTheCopyTheSameStreamDeckSettings()
     {
         // Arrange

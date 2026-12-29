@@ -129,6 +129,8 @@ Report connection changes with `context.ReportConnectionStatus(deviceId, "Connec
   the device can set all lights in one go: DeckHost animates lights at about 30 frames a second.
 - `IDeviceBackdropOutput.TrySetBackdrop`: devices with one screen behind all keys get the profile's
   background color there.
+- `IDeviceBacklightOutput.TrySetBacklight`: scale the screen's brightness down (a percentage of the
+  user's brightness setting, 0 = off) while the device isn't used or the PC is locked.
 - If the device draws over your images by itself (a stored idle screen), call
   `context.RequestRedraw(deviceId)` and DeckHost sends every image again.
 

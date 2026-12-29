@@ -116,6 +116,7 @@ public class PlatformTests
         "Enter", "Tab", "Esc", "Space", "Backspace", "Delete", "Insert", "Home", "End", "PageUp", "PageDown",
         "Left", "Up", "Right", "Down", "PrintScreen", "Pause", "CapsLock", "PlayPause", "NextTrack", "PrevTrack",
         "Stop", "VolumeUp", "VolumeDown", "Mute", "Plus", "Minus", "Comma", "Period",
+        "Semicolon", "Slash", "Backquote", "LeftBracket", "Backslash", "RightBracket", "Quote",
     ];
 
     public static IEnumerable<string> AllKeys() => AllKeyNames;

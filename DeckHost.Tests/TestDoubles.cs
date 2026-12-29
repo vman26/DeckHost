@@ -47,7 +47,7 @@ internal sealed class TestApplicationPlugin(string id, params IDeckAction[] acti
     public IReadOnlyCollection<IDeckAction> Actions { get; } = actions;
 }
 
-internal sealed class FakeDevicePlugin : IDeviceWithContext, IDeviceOutput
+internal sealed class FakeDevicePlugin : IDeviceWithContext, IDeviceOutput, IDeviceBacklightOutput
 {
     public const string DeviceId = "fake.device";
 
@@ -76,6 +76,8 @@ internal sealed class FakeDevicePlugin : IDeviceWithContext, IDeviceOutput
 
     public ConcurrentQueue<(string ControlId, byte R, byte G, byte B)> Lights { get; } = new();
 
+    public ConcurrentQueue<int> Backlights { get; } = new();
+
     public int ClearCount;
 
     public bool Disposed { get; private set; }
@@ -84,6 +86,13 @@ internal sealed class FakeDevicePlugin : IDeviceWithContext, IDeviceOutput
     {
         Context = context;
         return Task.CompletedTask;
+    }
+
+    public bool TrySetBacklight(string deviceId, int percent, out string? error)
+    {
+        Backlights.Enqueue(percent);
+        error = null;
+        return true;
     }
 
     public bool TryPushImage(string deviceId, string controlId, ReadOnlySpan<byte> rgba, int width, int height, out string? error)
