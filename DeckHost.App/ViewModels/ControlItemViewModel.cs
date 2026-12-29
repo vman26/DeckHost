@@ -238,6 +238,24 @@ public class ControlItemViewModel : ViewModelBase
 
     public bool IsUnavailable => UnavailableBinding is not null;
 
+    private string? _stoppedPlugin;
+
+    /// <summary>The name of the control's plugin when it crashed and DeckHost stopped restarting it (null otherwise).</summary>
+    public string? StoppedPlugin
+    {
+        get => _stoppedPlugin;
+        set
+        {
+            if (SetProperty(ref _stoppedPlugin, value))
+            {
+                OnPropertyChanged(nameof(HasStoppedPlugin));
+                RefreshComputedState();
+            }
+        }
+    }
+
+    public bool HasStoppedPlugin => StoppedPlugin is not null;
+
     /// <summary>Cut and waiting for a paste: the card shows faded (<see cref="CardOpacity"/>) until then.</summary>
     public bool IsCut
     {
@@ -295,7 +313,7 @@ public class ControlItemViewModel : ViewModelBase
     /// <summary>What a screen reader says for this control: its name and what it does.</summary>
     public string AccessibleName => AssignedBinding is null
         ? IsUnavailable ? $"{DisplayName}, {UnavailableText}" : $"{DisplayName}, empty"
-        : $"{DisplayName}, {AssignedBinding.DisplayName}";
+        : $"{DisplayName}, {AssignedBinding.DisplayName}{(HasStoppedPlugin ? $", {StoppedPlugin} stopped working" : string.Empty)}";
 
     /// <summary>The keys that work on a control that has the keyboard focus.</summary>
     public string AccessibleHelp =>
@@ -304,6 +322,7 @@ public class ControlItemViewModel : ViewModelBase
 
     public string ToolTipText => AssignedBinding is null
         ? IsUnavailable ? $"{DisplayName}: {UnavailableText}. Select it to install the plugin, or drop another action here." : $"{DisplayName}: drop an action here."
+        : HasStoppedPlugin ? $"{DisplayName}: {AssignedBinding.DisplayName}. {StoppedPlugin} stopped working; select the control to restart it."
         : $"{DisplayName}: {AssignedBinding.DisplayName}. Double-click to press it{(IsKnob ? ", scroll to turn it" : string.Empty)}; drag to move, Ctrl+drag to copy.";
 
     /// <summary>Knobs are round, keys and zones rounded rectangles (a CornerRadius, so the binding takes it).</summary>

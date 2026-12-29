@@ -52,11 +52,17 @@ else the one in its GitHub repository.
 
 ## Plugins in their own process
 
-DeckHost plugins run in their own process: if one crashes or hangs, DeckHost and your devices keep working, and DeckHost restarts it (up to three times; then the Plugins page says it stopped). The Plugins page shows this as **Run in its own process**, with the process it runs in.
+DeckHost plugins run in their own process: if one crashes or hangs, DeckHost and your devices keep working, and DeckHost restarts it (up to three times; then it stays stopped, see below). The Plugins page shows this as **Run in its own process**, with the process it runs in.
 
 You can turn it off for a plugin, after a warning: it then runs inside DeckHost, which is a little faster but means a crash or hang takes DeckHost and your devices with it. Only do that for a plugin you trust, or when its author asks you to. Stream Deck and OpenAction plugins always run as programs of their own, so they don't have the setting; the plugins that come with DeckHost always run inside it.
 
-Stream Deck and OpenAction plugins are restarted the same way when their program ends unexpectedly, and get back what they had on your devices; the Plugins page shows their process too. One that keeps stopping (three times in a row) is left stopped with a message: disable and enable it to try again. A plugin that runs for a few minutes between crashes starts the count again.
+Stream Deck and OpenAction plugins are restarted the same way when their program ends unexpectedly, and get back what they had on your devices; the Plugins page shows their process too. A plugin that runs for a few minutes between crashes starts the count again.
+
+**When a plugin stays stopped:** after several crashes in a row DeckHost stops restarting a plugin. Its keys are then dimmed with a red mark, on the device and in the editor. Select one of them and click **Restart plugin** above its settings, or use the same button on the Plugins page.
+
+## Loading keys
+
+A key that waits for its plugin is dimmed with three dots; blue dots mean your press was seen and is waiting. DeckHost remembers the last picture of every Stream Deck key (in its data folder on this computer), so after a restart the keys look as you left them, dimmed until the plugin sends a new picture.
 
 ## Updating plugins
 

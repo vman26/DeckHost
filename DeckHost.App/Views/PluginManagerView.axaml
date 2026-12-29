@@ -98,6 +98,13 @@
 						<Border Classes="badge" Background="{DynamicResource C.1E293B}" IsVisible="{Binding IsLocked}" HorizontalAlignment="Right">
 							<TextBlock Text="{Binding LockedReason}" FontSize="11" Foreground="{DynamicResource C.94A3B8}" />
 						</Border>
+						<Button Content="Restart plugin"
+								Classes="accent"
+								IsVisible="{Binding HasStopped}"
+								IsEnabled="{Binding IsIdle}"
+								HorizontalAlignment="Right"
+								ToolTip.Tip="It crashed several times in a row, so DeckHost stopped restarting it: try again"
+								Command="{Binding RestartStoppedCommand}" />
 						<Button Content="{Binding UpdateLabel}"
 								Classes="accent"
 								IsVisible="{Binding HasUpdate}"

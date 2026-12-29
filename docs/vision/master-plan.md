@@ -2439,11 +2439,15 @@ product and are kept as it grows.
   touch zone): the knob's action fills the zone or shares it as a strip, and a tap on the zone
   presses the knob.
 - **Plugin actions on any control:** an installed Stream Deck or StreamDock action goes on any
-  key, touch zone or knob, whichever device it was made for (a Stream Deck + dial action, a Neo or
+  key, touch zone or knob (the action list can hide those made for another kind of control),
+  whichever device it was made for (a Stream Deck + dial action, a Neo or
   StreamDock information-display action); the plugin is told the controller that fits, and its
   pictures are fitted to the control's shape (Customize → Picture fit: automatic, fill, whole,
   stretch). Where the action was made for another kind of control, the action list and Customize
   say what doesn't work there.
+- **Lock screen:** while the computer is locked, every device turns dark (the default), shows a lock
+  background (color, image, layers) or stays on; input is ignored unless it stays on
+  (`IDeviceHostService.SetLockScreen`, `Platform/SessionWatcher`).
 - **Screen backdrop:** devices with one screen behind all keys get the profile's background color
   there.
 - **Firmware API:** device plugins can report firmware and, with the maker's protocol, install it;
@@ -2498,6 +2502,9 @@ product and are kept as it grows.
 
 **Plugins**
 
+- **Key status:** a key says what its plugin is doing: loading dots until it is set up, blue dots for a
+  waiting press, its last picture (dimmed) after a restart, and a red mark with **Restart plugin** once a
+  crashing plugin stays stopped. Stream Deck plugins are told when the computer wakes (`systemDidWakeUp`).
 - **Plugin documentation pages:** each plugin's actions, links and README, from the Plugins page
   and right-click menus.
 - **Plugin updates:** checked against the store; update one, all, or automatically; **roll back** to

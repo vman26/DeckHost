@@ -1,3 +1,9 @@
+using DeckHost.Contracts;
+using DeckHost.Contracts.Enums;
+using DeckHost.Contracts.Interfaces;
+using DeckHost.Contracts.Models;
+using DeckHost.Core.Plugins.Isolation;
+using DeckHost.Core.State;
 using DeckHost.App.Platform;
 using DeckHost.App.SystemPlugins;
 
@@ -93,6 +99,39 @@ public sealed class NewBuiltInActionTests
 
         // Assert
         Assert.That(invalid, Is.Empty);
+    }
+
+    [Test]
+    public async Task Render_AWebRequestWaitingForItsAnswer_SaysRunning()
+    {
+        // Arrange (a server that accepts and doesn't answer until told to)
+        using var server = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        server.Start();
+        var url = $"http://127.0.0.1:{((System.Net.IPEndPoint)server.LocalEndpoint).Port}/hook";
+        using var variables = new VariableStore();
+        var action = new HttpRequestAction();
+        var settings = new ActionSettings([new("method", "GET"), new("url", url)]);
+
+        // Act
+        action.Execute(new ActionContext("dev", "key.0", variables) { EventType = InputCapabilities.Press, Settings = settings });
+        using var client = await server.AcceptTcpClientAsync();
+        var waiting = CaptionOf(action, settings, variables);
+        await client.GetStream().WriteAsync("HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"u8.ToArray());
+        for (var attempt = 0; attempt < 200 && !CaptionOf(action, settings, variables).Contains("200"); attempt++)
+        {
+            await Task.Delay(25);
+        }
+
+        // Assert
+        Assert.That(waiting, Does.Contain("Running…"));
+        Assert.That(CaptionOf(action, settings, variables), Does.Contain("200"));
+    }
+
+    private static IReadOnlyList<string> CaptionOf(IDeckAction action, ActionSettings settings, VariableStore variables)
+    {
+        var surface = new RecordingRenderContext(new WireContext("dev", "key.0", "profile", settings) { Width = 72, Height = 72 }, variables);
+        action.Render(surface);
+        return [.. surface.Commands.Select(static command => command.Text).OfType<string>()];
     }
 
     [Test]

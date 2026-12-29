@@ -1,3 +1,4 @@
+using DeckHost.Contracts.Models;
 using Microsoft.Win32;
 using System;
 using System.IO;
@@ -20,7 +21,7 @@ namespace DeckHost.App.Platform;
 /// <param name="WelcomeShown">The welcome tour was shown (it opens by itself on the first start only).</param>
 /// <param name="AutoUpdatePlugins">Install plugin updates from the store catalogs by themselves.</param>
 /// <param name="InstallUpdatesAutomatically">Download a new DeckHost in the background and install it when DeckHost closes.</param>
-/// <param name="OnlyCompatibleActions">The action list shows only the actions that fit the selected control.</param>
+/// <param name="OnlyCompatibleActions">The action list shows only the actions made for the selected control.</param>
 /// <param name="DeviceSimulator">Developer option: let device simulator windows connect (☰ → Device simulator).</param>
 /// <param name="CollapsedPluginSections">The sections of the Plugins page the user folded up (<c>PluginManagerViewModel</c> section ids).</param>
 /// <param name="DesktopDeckOnTop">The desktop deck window stays on top of other windows.</param>
@@ -29,6 +30,8 @@ namespace DeckHost.App.Platform;
 /// <param name="CoachMarksShown">The tips over the main window (action list, device, pickers) were shown after the welcome tour.</param>
 /// <param name="HoverOpenSeconds">How long a dragged control rests on a page button, Folder key, Back or + before it opens (<c>HoverToOpen</c>; 0.5–10 s).</param>
 /// <param name="LastSeenVersion">The DeckHost version (without build metadata) last started: a newer one opens What's new once (null: none yet, a fresh install).</param>
+/// <param name="WhenLocked">What the devices do while the computer is locked (<see cref="LockedDeckModes"/>).</param>
+/// <param name="LockBackground">What the keys show while the computer is locked, with <see cref="LockedDeckModes.Background"/>.</param>
 public sealed record AppSettingsData(
     bool StartMinimized = true,
     bool? CloseToTray = null,
@@ -51,7 +54,9 @@ public sealed record AppSettingsData(
     bool TrayNoticeShown = false,
     bool CoachMarksShown = false,
     string? LastSeenVersion = null,
-    double HoverOpenSeconds = 3)
+    double HoverOpenSeconds = 3,
+    string WhenLocked = LockedDeckModes.Off,
+    ProfileBackground? LockBackground = null)
 {
     public bool KeepsRunningInTray => CloseToTray ?? !OperatingSystem.IsLinux();
 }

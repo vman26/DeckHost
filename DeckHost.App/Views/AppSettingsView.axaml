@@ -2,6 +2,7 @@
 		xmlns="https://github.com/avaloniaui"
 		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 		xmlns:vm="using:DeckHost.App.ViewModels"
+		xmlns:local="using:DeckHost.App.Views"
 		x:Class="DeckHost.App.Views.AppSettingsView"
 		x:DataType="vm:AppSettingsViewModel">
 
@@ -68,6 +69,29 @@
 				<StackPanel Orientation="Horizontal" Spacing="10">
 					<TextBlock Text="Theme" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
 					<ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" MinWidth="200" />
+				</StackPanel>
+			</StackPanel>
+		</Border>
+
+		<Border Classes="card">
+			<StackPanel Spacing="10">
+				<TextBlock Text="When the PC locks" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+				<StackPanel Orientation="Horizontal" Spacing="10">
+					<TextBlock Text="The device" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<ComboBox ItemsSource="{Binding WhenLockedOptions}" SelectedItem="{Binding WhenLocked}" MinWidth="240" AutomationProperties.Name="What the device does when the PC locks" />
+				</StackPanel>
+				<TextBlock Classes="hint" Margin="0" Text="{Binding WhenLockedHint}" />
+				<StackPanel Spacing="10" IsVisible="{Binding ShowsLockBackground}">
+					<local:BackgroundPreviewView DataContext="{Binding LockPreview}" />
+					<TextBlock Text="Color" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
+					<local:ColorField Hex="{Binding LockBackgroundColor, Mode=TwoWay}" DefaultHex="#0B1220" Placeholder="DeckHost dark blue" Width="280" HorizontalAlignment="Left" />
+					<TextBlock Text="Image (PNG, JPG, SVG or animated GIF)" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
+					<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+						<TextBox Text="{Binding LockBackgroundImage, Mode=TwoWay}" PlaceholderText="Optional image file" AutomationProperties.Name="Lock background image" />
+						<Button Grid.Column="1" Content="Browse…" Click="BrowseLockBackground_OnClick" />
+						<Button Grid.Column="2" Content="Clear" Command="{Binding ClearLockBackgroundCommand}" />
+					</Grid>
+					<local:BackgroundLayersEditor DataContext="{Binding LockLayers}" />
 				</StackPanel>
 			</StackPanel>
 		</Border>

@@ -402,7 +402,23 @@ internal sealed class HttpRequestAction() : DeckActionBase(
         var headers = ParseHeaders(context.Settings.Get(HeadersKey));
         var variable = context.Settings.Get(VariableKey).Trim();
         var id = StateKey(context.DeviceId, context.ControlId);
+
+        // Shown while it waits, so a slow answer doesn't look like a press that did nothing.
+        _results[id] = ("Running…", long.MaxValue);
         RunInBackground(context, () =>
+        {
+            try
+            {
+                Send();
+            }
+            catch
+            {
+                _results.TryRemove(id, out _);
+                throw;
+            }
+        });
+
+        void Send()
         {
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
             {
@@ -433,7 +449,7 @@ internal sealed class HttpRequestAction() : DeckActionBase(
             {
                 throw new InvalidOperationException($"{status} {response.ReasonPhrase}");
             }
-        });
+        }
     }
 
     /// <summary>"Name: value" lines (or ";;"-separated); lines without a colon are skipped (pure, for the tests).</summary>

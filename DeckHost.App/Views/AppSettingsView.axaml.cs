@@ -1,5 +1,8 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using DeckHost.App.ViewModels;
 
 namespace DeckHost.App.Views;
 
@@ -8,6 +11,32 @@ public partial class AppSettingsView : UserControl
     public AppSettingsView()
     {
         InitializeComponent();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        (DataContext as AppSettingsViewModel)?.Detach();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private async void BrowseLockBackground_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not AppSettingsViewModel vm)
+        {
+            return;
+        }
+
+        var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Select the lock background",
+            AllowMultiple = false,
+            FileTypeFilter = [FilePickerFileTypes.ImageAll],
+        });
+
+        if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
+        {
+            vm.LockBackgroundImage = path;
+        }
     }
 
     private void OpenSupport_OnClick(object? sender, RoutedEventArgs e)
@@ -21,5 +50,4 @@ public partial class AppSettingsView : UserControl
             Pages.Open(this, "Help and support", new SupportView { DataContext = new ViewModels.SupportViewModel() });
         }
     }
-
 }
