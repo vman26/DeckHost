@@ -16,6 +16,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   aren't ready yet with the reason. Nothing is added until you click **Import**.
 - Steps of a Multi Action that run a Stream Deck plugin have a **Plugin settings…** button, so you can set up each step's plugin
   in DeckHost. The same action twice in a Multi Action has its own settings each time.
+- **Install all** on the list of plugins an imported profile is missing. The list now says which ones DeckHost can install and which
+  it can't, with the reason: paid, made for another system, not in the store, or the store couldn't be read.
 - Hotkeys can use the punctuation keys: semicolon, slash, backquote, quote, backslash and the square brackets.
 - When you lock the PC, your device turns off: the keys and lights go dark and pressing them does nothing until you sign in again.
   DeckHost settings → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
