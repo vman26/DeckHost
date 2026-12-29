@@ -99,6 +99,7 @@
   DeckHost.Contracts.Interfaces.IDeckAction.ShowInPalette : System.Boolean
   DeckHost.Contracts.Interfaces.IDeckAction.ShowsAppearanceOnly : System.Boolean
   DeckHost.Contracts.Interfaces.IDeviceBackdropOutput.TrySetBackdrop(System.String deviceId, System.Byte red, System.Byte green, System.Byte blue, System.String& error) : System.Boolean abstract
+  DeckHost.Contracts.Interfaces.IDeviceBacklightOutput.TrySetBacklight(System.String deviceId, System.Int32 percent, System.String& error) : System.Boolean abstract
   DeckHost.Contracts.Interfaces.IDeviceFirmware.CheckForFirmwareAsync(System.String deviceId, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<DeckHost.Contracts.Models.FirmwareRelease>
   DeckHost.Contracts.Interfaces.IDeviceFirmware.GetFirmwareInfo(System.String deviceId) : DeckHost.Contracts.Models.DeviceFirmwareInfo abstract
   DeckHost.Contracts.Interfaces.IDeviceFirmware.InstallFirmwareAsync(System.String deviceId, DeckHost.Contracts.Models.FirmwareImage image, System.IProgress<DeckHost.Contracts.Models.FirmwareProgress> progress, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<DeckHost.Contracts.Models.FirmwareUpdateResult>
@@ -966,6 +967,7 @@ interface DeckHost.Contracts.Interfaces.IApplicationPlugin
 interface DeckHost.Contracts.Interfaces.IConfigurableDevicePlugin
 interface DeckHost.Contracts.Interfaces.IDeckAction
 interface DeckHost.Contracts.Interfaces.IDeviceBackdropOutput
+interface DeckHost.Contracts.Interfaces.IDeviceBacklightOutput
 interface DeckHost.Contracts.Interfaces.IDeviceFirmware
 interface DeckHost.Contracts.Interfaces.IDeviceLightBatchOutput
 interface DeckHost.Contracts.Interfaces.IDeviceModelCatalog

@@ -93,7 +93,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 |---|---|---|
 | 8.1 Native actions, integrations, settings | ✅ | |
 | 8.1 Triggers, data providers, custom UI components, device drivers, background sources | ⬜ | Settings pages via URL only; device plugins are built in |
-| 8.2 Elgato: manifests, lifecycle, WebSocket, contexts, property inspectors, images, dials | ✅ | `StreamDeckRuntime`; HTML plugins on Windows only |
+| 8.2 Elgato: manifests, lifecycle, WebSocket, contexts, property inspectors, images, dials | ✅ | `StreamDeckRuntime`; dial and Neo info bar layouts, built-in and from the plugin (`DialLayout`, `DialRenderer`); HTML plugins on Windows only |
 | 8.3 OpenAction runtime of its own | ⬜ | OpenAction plugins run on the Stream Deck runtime; OpenAction-only events aren't supported |
 | 8.4 MiraBox compatibility | 🟡 | Format, knobs, older argument order; no LED or device-specific extensions |
 | 8.5 Plugins outside the UI process | ✅ | Own process by default (ADR 0007); Stream Deck plugins always |
@@ -138,7 +138,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 | Versioned format, migrations, backups | ✅ | `ProfileDocument.CurrentVersion`, `ProfileMigrations`, daily backups |
 | Export/import with assets | ✅ | `.deckhostprofile` |
 | Unavailable plugins don't destroy content | ✅ | Unresolved bindings are kept |
-| Declared dependencies, import preview | ⬜ | |
+| Declared dependencies, import preview | 🟡 | Stream Deck profiles: preview with missing plugins and what to check; not for `.deckhostprofile` |
 | Runtime state apart from configuration | ✅ | Variables aren't saved in profiles |
 
 ## 12. Marketplace and remote

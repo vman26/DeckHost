@@ -25,6 +25,24 @@ internal sealed record Hotkey(IReadOnlyList<ushort> Modifiers, ushort Key)
         ["playpause"] = 0xB3, ["nexttrack"] = 0xB0, ["prevtrack"] = 0xB1, ["stop"] = 0xB2,
         ["volumeup"] = 0xAF, ["volumedown"] = 0xAE, ["mute"] = 0xAD,
         ["plus"] = 0xBB, ["minus"] = 0xBD, ["comma"] = 0xBC, ["period"] = 0xBE,
+        ["semicolon"] = 0xBA, ["slash"] = 0xBF, ["backquote"] = 0xC0, ["leftbracket"] = 0xDB, ["backslash"] = 0xDC, ["rightbracket"] = 0xDD, ["quote"] = 0xDE,
+    };
+
+    /// <summary>The names <see cref="NameOf"/> gives, where the lower-case key above isn't how it is written.</summary>
+    private static readonly string[] WrittenNames =
+    [
+        "Enter", "Tab", "Esc", "Space", "Backspace", "Delete", "Insert", "Home", "End", "PageUp", "PageDown", "Left", "Up", "Right", "Down",
+        "PrintScreen", "Pause", "CapsLock", "PlayPause", "NextTrack", "PrevTrack", "Stop", "VolumeUp", "VolumeDown", "Mute",
+        "Plus", "Minus", "Comma", "Period", "Semicolon", "Slash", "Backquote", "LeftBracket", "Backslash", "RightBracket", "Quote",
+    ];
+
+    /// <summary>How <see cref="TryParse"/> names a Windows virtual key (number pad digits as digits); null for one it doesn't know.</summary>
+    public static string? NameOf(ushort virtualKey) => virtualKey switch
+    {
+        (>= 0x41 and <= 0x5A) or (>= 0x30 and <= 0x39) => ((char)virtualKey).ToString(),
+        >= 0x60 and <= 0x69 => ((char)('0' + virtualKey - 0x60)).ToString(),
+        >= 0x70 and <= 0x87 => $"F{virtualKey - 0x6F}",
+        _ => Array.Find(WrittenNames, name => NamedKeys[name] == virtualKey),
     };
 
     public static bool TryParse(string text, out Hotkey hotkey, out string error)

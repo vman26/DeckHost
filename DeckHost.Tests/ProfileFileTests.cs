@@ -515,4 +515,230 @@ public sealed class ProfileFileTests : IDisposable
         Assert.That((multi.ActionKind, multi.Steps.Count), Is.EqualTo((ProfileActionKind.MultiAction, 2)));
         Assert.That(result.Imported, Is.EqualTo(2));
     }
+
+    private const string HotkeyAction = "system.hotkey";
+    private const string PluginAction = "com.example.lights.toggle";
+    private const string FirstKey = "key.0";
+
+    /// <summary>One of the app's four combination slots; the unused ones have key code -1.</summary>
+    private static string HotkeySlot(int virtualKey, int qtKey, bool control = false, bool shift = false, bool option = false, bool command = false) =>
+        $$"""{ "KeyCmd": {{Json(command)}}, "KeyCtrl": {{Json(control)}}, "KeyModifiers": 0, "KeyOption": {{Json(option)}}, "KeyShift": {{Json(shift)}}, "NativeCode": {{virtualKey}}, "QTKeyCode": {{qtKey}}, "VKeyCode": {{virtualKey}} }""";
+
+    private static string Json(bool value) => value ? "true" : "false";
+
+    private static readonly string EmptySlot = HotkeySlot(-1, 33554431);
+
+    private StreamDeckImportResult ImportKey(string action) =>
+        StreamDeckProfileImporter.Import(
+            StreamDeckProfile(("P.sdProfile/manifest.json", $$"""{ "Name": "One key", "Actions": { "0,0": {{action}} } }""")),
+            Dev, Controls, Actions, AssetsPath);
+
+    private StreamDeckImportResult ImportHotkey(string action, params string[] slots) =>
+        ImportKey($$"""{ "UUID": "com.elgato.streamdeck.system.{{action}}", "Name": "Hotkey", "Settings": { "Coalesce": true, "Hotkeys": [ {{string.Join(", ", slots)}} ] }, "States": [ {} ] }""");
+
+    private static IEnumerable<TestCaseData> Hotkeys()
+    {
+        yield return new TestCaseData(HotkeySlot(83, 83, control: true, shift: true), "Ctrl+Shift+S");
+        yield return new TestCaseData(HotkeySlot(115, 16777267, option: true), "Alt+F4");
+        yield return new TestCaseData(HotkeySlot(49, '!', shift: true), "Shift+1");
+        yield return new TestCaseData(HotkeySlot(192, '`', control: true), "Ctrl+Backquote");
+        yield return new TestCaseData(HotkeySlot(0, 'C', command: true), "Win+C");
+        yield return new TestCaseData(HotkeySlot(37, 16777234), "Left");
+        yield return new TestCaseData("""{ "KeyModifiers": 6, "QTKeyCode": 77, "VKeyCode": 77 }""", "Ctrl+Alt+M");
+    }
+
+    [TestCaseSource(nameof(Hotkeys))]
+    public void Import_AHotkey_KeepsItsKeyCombination(string slot, string expected)
+    {
+        // Act
+        var result = ImportHotkey("hotkey", slot, EmptySlot, EmptySlot, EmptySlot);
+
+        // Assert
+        var action = Expect.Single(result.Layouts[0].Bindings).Action;
+        Assert.That((action.ActionId, action.Settings.Get("preset"), action.Settings.Get("keys")), Is.EqualTo((HotkeyAction, "custom", expected)));
+        Assert.That(DeckHost.App.Platform.Hotkey.TryParse(expected, out _, out var error), Is.True, error);
+        Assert.That(Expect.Single(result.Keys).State, Is.EqualTo(StreamDeckKeyState.Ready));
+    }
+
+    [Test]
+    public void Import_AHotkeyWithSeveralCombinations_BecomesAMultiActionInTheirOrder()
+    {
+        // Act
+        var result = ImportHotkey("hotkey", HotkeySlot(75, 75, control: true), HotkeySlot(67, 67, control: true), EmptySlot);
+
+        // Assert
+        var binding = Expect.Single(result.Layouts[0].Bindings);
+        Assert.That(binding.ActionKind, Is.EqualTo(ProfileActionKind.MultiAction));
+        Assert.That(binding.Steps.Select(step => step.Action.Settings.Get("keys")), Is.EqualTo(new[] { "Ctrl+K", "Ctrl+C" }));
+    }
+
+    [Test]
+    public void Import_AHotkeySwitch_BecomesAMultiActionSwitchWithBothCombinations()
+    {
+        // Act
+        var result = ImportHotkey("hotkeyswitch", HotkeySlot(112, 16777264), HotkeySlot(113, 16777265));
+
+        // Assert
+        var binding = Expect.Single(result.Layouts[0].Bindings);
+        Assert.That(binding.ActionKind, Is.EqualTo(ProfileActionKind.MultiActionSwitch));
+        Assert.That(binding.Steps.Select(step => (step.Group, step.Action.Settings.Get("keys"))), Is.EqualTo(new[] { (StepGroups.First, "F1"), (StepGroups.Second, "F2") }));
+    }
+
+    [TestCase(17, 16777249, "can't send")]
+    [TestCase(-1, 33554431, "no key combination")]
+    public void Import_AHotkeyWithoutAUsableCombination_AsksToRecordIt(int virtualKey, int qtKey, string expected)
+    {
+        // Act
+        var key = Expect.Single(ImportHotkey("hotkey", HotkeySlot(virtualKey, qtKey)).Keys);
+
+        // Assert
+        Assert.That(key.State, Is.EqualTo(StreamDeckKeyState.NeedsAttention));
+        Assert.That(key.Note, Does.Contain(expected));
+    }
+
+    [Test]
+    public void Import_AnActionOfAPluginThatIsntInstalled_KeepsItsSettingsForLater()
+    {
+        // Act
+        var result = ImportKey($$"""{ "UUID": "{{PluginAction}}", "Name": "Toggle", "Settings": { "room": "Office", "scene": { "level": 40 } }, "States": [ {} ] }""");
+
+        // Assert
+        var kept = Expect.Single(result.PluginSettings);
+        Assert.That((kept.LayoutId, kept.ControlId, kept.ActionUuid), Is.EqualTo((result.Layouts[0].Id, FirstKey, PluginAction)));
+        Assert.That(kept.Settings["room"]?.GetValue<string>(), Is.EqualTo("Office"));
+        Assert.That(kept.Settings["scene"]?["level"]?.GetValue<int>(), Is.EqualTo(40));
+        Assert.That(Expect.Single(result.Keys).State, Is.EqualTo(StreamDeckKeyState.MissingPlugin));
+    }
+
+    [Test]
+    public void Import_AMultiActionWithItsStepsOnTheAction_KeepsStepsAndWaits()
+    {
+        // Act
+        var result = ImportKey($$"""
+            { "UUID": "com.elgato.streamdeck.multiactions.routine", "States": [ {} ], "Settings": {}, "Actions": [ { "Actions": [
+                { "UUID": "com.elgato.streamdeck.system.hotkey", "Settings": { "Hotkeys": [ {{HotkeySlot(65, 65, control: true)}} ] } },
+                { "UUID": "com.elgato.streamdeck.multiactions.delay", "Settings": { "delay": 750 } },
+                { "UUID": "com.elgato.streamdeck.system.text", "Settings": { "pastedText": "hi", "isSendingEnter": true } } ] }, { "Actions": [] } ] }
+            """);
+
+        // Assert
+        var steps = Expect.Single(result.Layouts[0].Bindings).Steps;
+        Assert.That(steps.Select(step => (step.Action.ActionId, step.DelayMs)), Is.EqualTo(new[] { (HotkeyAction, 0), ("system.type-text", 750) }));
+        Assert.That(steps[0].Action.Settings.Get("keys"), Is.EqualTo("Ctrl+A"));
+        Assert.That(steps[1].Action.Settings.Get("text"), Is.EqualTo("hi\n"));
+    }
+
+    [Test]
+    public void Import_AMultiActionWithAMissingPluginsStep_KeepsItWithItsSettings()
+    {
+        // Act
+        var result = ImportKey($$"""
+            { "UUID": "com.elgato.streamdeck.multiactions.routine", "States": [ {} ], "Actions": [ { "Actions": [
+                { "UUID": "{{PluginAction}}", "Name": "Toggle lights", "Settings": { "room": "Office" } } ] } ] }
+            """);
+
+        // Assert
+        var step = Expect.Single(Expect.Single(result.Layouts[0].Bindings).Steps).Action;
+        var kept = Expect.Single(result.PluginSettings);
+        var key = Expect.Single(result.Keys);
+        Assert.That((step.ActionId, step.Settings.Get(DeckHost.Core.Plugins.StepInstance.Key)), Is.EqualTo((PluginAction, kept.Step)));
+        Assert.That(kept.Settings["room"]?.GetValue<string>(), Is.EqualTo("Office"));
+        Assert.That(key.State, Is.EqualTo(StreamDeckKeyState.MissingPlugin));
+        Assert.That(key.Note, Does.Contain("Toggle lights").And.Contain("plugin"));
+    }
+
+    [Test]
+    public void Import_AMultiActionWithAStreamDeckStepDeckHostLacks_SaysWhichStepIsLeftOut()
+    {
+        // Act
+        var result = ImportKey("""
+            { "UUID": "com.elgato.streamdeck.multiactions.routine", "States": [ {} ], "Actions": [ { "Actions": [
+                { "UUID": "com.elgato.streamdeck.system.unknown", "Name": "Screen saver" } ] } ] }
+            """);
+
+        // Assert
+        var key = Expect.Single(result.Keys);
+        Assert.That(Expect.Single(result.Layouts[0].Bindings).Steps, Is.Empty);
+        Assert.That(key.State, Is.EqualTo(StreamDeckKeyState.NeedsAttention));
+        Assert.That(key.Note, Does.Contain("Screen saver").And.Contain("left out"));
+    }
+
+    [Test]
+    public void Import_AProgramWithArguments_KeepsThemApart()
+    {
+        // Act
+        var result = ImportKey("""{ "UUID": "com.elgato.streamdeck.system.open", "Settings": { "path": "\"C:\\Tools\\app.exe\" --fast" }, "States": [ {} ] }""");
+
+        // Assert
+        var settings = Expect.Single(result.Layouts[0].Bindings).Action.Settings;
+        Assert.That((settings.Get("path"), settings.Get("arguments")), Is.EqualTo((@"C:\Tools\app.exe", "--fast")));
+    }
+
+    [Test]
+    public void Import_APagedProfile_ReportsEveryKeyOnce()
+    {
+        // Act
+        var result = ImportPaged();
+
+        // Assert
+        Assert.That(result.Keys, Has.Count.EqualTo(result.Imported + result.NotPlaced));
+        Assert.That(result.Keys.Single(key => key.ControlId is null).State, Is.EqualTo(StreamDeckKeyState.NotPlaced));
+        Assert.That(result.Keys.Single(key => key.Name == "Tools").State, Is.EqualTo(StreamDeckKeyState.Ready), "the folder's own keys don't change its key");
+    }
+
+    /// <summary>An installed Stream Deck plugin's action, which can be a Multi Action step.</summary>
+    private sealed class LightsAction : DeckHost.Contracts.Interfaces.IDeckAction
+    {
+        public string Id => PluginAction;
+
+        public string Name => "Toggle";
+
+        public InputCapabilities RequiredInputs => InputCapabilities.None;
+
+        public OutputCapabilities RequiredOutputs => OutputCapabilities.None;
+
+        public bool CanBeMultiActionStep => true;
+
+        public void Execute(ActionContext context)
+        {
+        }
+
+        public void Render(DeckHost.Contracts.Interfaces.IRenderContext context)
+        {
+        }
+    }
+
+    [Test]
+    public void Import_TheSamePluginActionTwiceInAMultiAction_KeepsEachStepsSettings()
+    {
+        // Arrange
+        var file = StreamDeckProfile(("P.sdProfile/manifest.json", $$"""
+            { "Name": "Steps", "Actions": { "0,0": { "UUID": "com.elgato.streamdeck.multiactions.routine", "States": [ {} ], "Actions": [ { "Actions": [
+                { "UUID": "{{PluginAction}}", "Settings": { "room": "Office" } },
+                { "UUID": "{{PluginAction}}", "Settings": { "room": "Kitchen" } } ] } ] } } }
+            """));
+        ActionItemViewModel[] installed = [.. Actions, ActionItemViewModel.Create("com.example.lights", "Lights", new LightsAction())];
+
+        // Act
+        var result = StreamDeckProfileImporter.Import(file, Dev, Controls, installed, AssetsPath);
+
+        // Assert
+        var steps = Expect.Single(result.Layouts[0].Bindings).Steps;
+        var rooms = steps.Select(step => result.PluginSettings.Single(kept => kept.Step == step.Action.Settings.Get(DeckHost.Core.Plugins.StepInstance.Key)).Settings["room"]?.GetValue<string>());
+        Assert.That(rooms, Is.EqualTo(new[] { "Office", "Kitchen" }));
+        Assert.That(Expect.Single(result.Keys).State, Is.EqualTo(StreamDeckKeyState.Ready));
+    }
+
+    [TestCase("""{ "PageIndex": 2 }""", "specific", "3", StreamDeckKeyState.Ready)]
+    [TestCase("{}", "next", "1", StreamDeckKeyState.NeedsAttention)]
+    public void Import_AGoToPageKey_OpensItsPageOrAsksForIt(string settings, string mode, string page, StreamDeckKeyState state)
+    {
+        // Act
+        var result = ImportKey($$"""{ "UUID": "com.elgato.streamdeck.page.goto", "Settings": {{settings}}, "States": [ {} ] }""");
+
+        // Assert
+        var stored = Expect.Single(result.Layouts[0].Bindings).Action.Settings;
+        Assert.That((stored.Get("mode"), stored.Get("page", "1")), Is.EqualTo((mode, page)));
+        Assert.That(Expect.Single(result.Keys).State, Is.EqualTo(state));
+    }
 }

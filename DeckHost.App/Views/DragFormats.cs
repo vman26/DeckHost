@@ -12,6 +12,9 @@ internal static class DragFormats
     /// <summary>The id of a control whose binding is being dragged.</summary>
     public static readonly DataFormat<string> Control = DataFormat.CreateInProcessFormat<string>("AssignedControlPayload");
 
+    /// <summary>The ids of all controls being dragged together (several selected ones), including the one in <see cref="Control"/>.</summary>
+    public static readonly DataFormat<string[]> Controls = DataFormat.CreateInProcessFormat<string[]>("AssignedControlsPayload");
+
     /// <summary>The page or folder (layout id) a dragged control's binding comes from.</summary>
     public static readonly DataFormat<string> Layout = DataFormat.CreateInProcessFormat<string>("SourceLayoutPayload");
 

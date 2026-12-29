@@ -16,6 +16,7 @@ public sealed class WorkflowEventTests : IAsyncDisposable
     private readonly RecordingAction _a = new("a");
     private readonly RecordingAction _b = new("b");
     private readonly RecordingAction _scaffold = new("scaffold");
+    private readonly ManualClock _clock = new();
     private readonly DeviceHostService _host;
     private readonly List<string> _ran = [];
     private readonly List<WorkflowTrace> _traces = [];
@@ -36,7 +37,7 @@ public sealed class WorkflowEventTests : IAsyncDisposable
             };
         }
 
-        _host = new DeviceHostService([new FakeDevicePlugin()], [new TestApplicationPlugin("p", _a, _b, _scaffold)], _store);
+        _host = new DeviceHostService([new FakeDevicePlugin()], [new TestApplicationPlugin("p", _a, _b, _scaffold)], _store) { TimerClock = _clock };
         _host.WorkflowTraced += trace =>
         {
             lock (_traces)
@@ -320,10 +321,14 @@ public sealed class WorkflowEventTests : IAsyncDisposable
 
     // ---------------------------------------------------------------- timers
 
-    private static readonly DateTime TimerStart = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
-
     private async Task StartEveryThirtySeconds() =>
         await Start(Flow(Trigger(WorkflowTriggers.Timer, (WorkflowKeys.Every, TimerEverySeconds.ToString()))));
+
+    private Task PassAsync(int seconds)
+    {
+        _clock.Advance(TimeSpan.FromSeconds(seconds));
+        return _host.WhenIdleAsync();
+    }
 
     [Test]
     public async Task Timer_BeforeItsIntervalHasPassed_StartsNothing()
@@ -332,11 +337,10 @@ public sealed class WorkflowEventTests : IAsyncDisposable
         await StartEveryThirtySeconds();
 
         // Act
-        await _host.TickTimersAsync(TimerStart);
-        await _host.TickTimersAsync(TimerStart.AddSeconds(TimerEverySeconds - 1));
+        await PassAsync(TimerEverySeconds - 1);
 
         // Assert
-        Assert.That(Ran(), Is.Empty, "it counts from the first tick");
+        Assert.That(Ran(), Is.Empty, "it counts from when the profile was shown");
     }
 
     [Test]
@@ -344,10 +348,9 @@ public sealed class WorkflowEventTests : IAsyncDisposable
     {
         // Arrange
         await StartEveryThirtySeconds();
-        await _host.TickTimersAsync(TimerStart);
 
         // Act
-        await _host.TickTimersAsync(TimerStart.AddSeconds(TimerEverySeconds));
+        await PassAsync(TimerEverySeconds);
 
         // Assert
         Assert.That(Ran(), Is.EqualTo(OnlyA));
@@ -358,17 +361,40 @@ public sealed class WorkflowEventTests : IAsyncDisposable
     {
         // Arrange
         await StartEveryThirtySeconds();
-        await _host.TickTimersAsync(TimerStart);
-        await _host.TickTimersAsync(TimerStart.AddSeconds(TimerEverySeconds));
+        await PassAsync(TimerEverySeconds);
 
         // Act
-        await _host.TickTimersAsync(TimerStart.AddSeconds((2 * TimerEverySeconds) - 1));
+        await PassAsync(TimerEverySeconds - 1);
         var afterJustUnder = Ran().Count;
-        await _host.TickTimersAsync(TimerStart.AddSeconds(2 * TimerEverySeconds));
+        await PassAsync(1);
 
         // Assert
         Assert.That(afterJustUnder, Is.EqualTo(1));
         Assert.That(Ran(), Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public async Task Timer_InAProfileAddedWhileRunning_StartsTheWorkflow()
+    {
+        // Arrange
+        await Start();
+        await StartEveryThirtySeconds();
+
+        // Act
+        await PassAsync(TimerEverySeconds);
+
+        // Assert
+        Assert.That(Ran(), Is.EqualTo(OnlyA));
+    }
+
+    [Test]
+    public async Task Timer_NoWorkflowHasOne_NothingWaits()
+    {
+        // Act
+        await Start(Flow(Trigger(WorkflowTriggers.ProfileShown)));
+
+        // Assert
+        Assert.That(_clock.IsWaiting, Is.False);
     }
 
     // ---------------------------------------------------------------- shown profile only, and loops

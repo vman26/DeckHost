@@ -43,7 +43,12 @@ public sealed class StreamDeckManifest
                     GetArray(action, "States").OfType<JsonObject>().Select(static state => new StreamDeckState(Get(state, "Image"), Get(state, "Title"))).ToArray(),
                     Get(action, "PropertyInspectorPath") ?? PropertyInspectorPath,
                     GetBool(action, "SupportedInMultiActions") ?? true,
-                    GetBool(action, "VisibleInActionsList") ?? true));
+                    GetBool(action, "VisibleInActionsList") ?? true)
+                {
+                    EncoderLayout = Find(action, "Encoder") is JsonObject encoder ? Get(encoder, "layout") : null,
+                    EncoderIcon = Find(action, "Encoder") is JsonObject withIcon ? Get(withIcon, "Icon") : null,
+                    EncoderBackground = Find(action, "Encoder") is JsonObject withBackground ? Get(withBackground, "background") : null,
+                });
             }
         }
     }
@@ -225,6 +230,15 @@ public sealed record StreamDeckActionManifest(
     bool SupportedInMultiActions,
     bool VisibleInActionsList)
 {
+    /// <summary>The touch-strip layout of a dial action (<c>Encoder.layout</c>): a built-in one such as <c>$B1</c>, or a JSON file in the plugin's folder.</summary>
+    public string? EncoderLayout { get; init; }
+
+    /// <summary>The dial action's own icon (<c>Encoder.Icon</c>), without extension.</summary>
+    public string? EncoderIcon { get; init; }
+
+    /// <summary>The picture behind the dial action's layout (<c>Encoder.background</c>), without extension.</summary>
+    public string? EncoderBackground { get; init; }
+
     public bool SupportsKeypad => Controllers.Contains("Keypad", StringComparer.OrdinalIgnoreCase);
 
     /// <summary>A dial action: Stream Deck's <c>Encoder</c>, or <c>Knob</c> as MiraBox StreamDock plugins say.</summary>

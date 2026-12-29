@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect AI apps to DeckHost</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 16px; background: #0f172a; color: #e2e8f0; font: 14px/1.5 system-ui, sans-serif; }
+  main { max-width: 720px; margin: auto; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p { margin: 4px 0; color: #cbd5e1; }
+  section { background: #1e293b; border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .row h2 { font-size: 15px; margin: 0; flex: 1; }
+  .state { color: #94a3b8; }
+  .on { color: #86efac; }
+  button { background: #2563eb; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; font: inherit; cursor: pointer; }
+  button.off { background: #475569; }
+  button:focus-visible, summary:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+  code, pre { font: 12px/1.45 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  pre { background: #0f172a; padding: 10px; border-radius: 6px; overflow: auto; max-height: 260px; }
+  .error { color: #fca5a5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Connect AI apps to DeckHost</h1>
+  <p>Connecting adds hooks to the app's own settings, so it tells DeckHost on this computer when a session starts, works, needs you or finishes. DeckHost keeps a copy of the file first. Sessions that are already open may need a restart.</p>
+  <div id="apps"></div>
+</main>
+<script>
+  const key = new URLSearchParams(location.search).get('key');
+  const list = document.getElementById('apps');
+  const make = (tag, text, className) => {
+    const element = document.createElement(tag);
+    if (text) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  };
+  async function call(method, path) {
+    const reply = await fetch(path, { method, headers: { 'X-Key': key } });
+    if (!reply.ok) throw new Error('This page is out of date. Open it again from DeckHost.');
+    return reply.json();
+  }
+  function show(apps, failed, message) {
+    list.replaceChildren(...apps.map(app => {
+      const card = make('section');
+      const row = make('div', '', 'row');
+      const button = make('button', app.connected ? 'Disconnect' : 'Connect', app.connected ? 'off' : '');
+      button.setAttribute('aria-label', button.textContent + ' ' + app.name);
+      button.onclick = async () => {
+        button.disabled = true;
+        try {
+          const result = await call('POST', `/${app.connected ? 'disconnect' : 'connect'}?app=${app.id}`);
+          show(result.apps, app.id, result.error);
+        } catch (error) { show(apps, app.id, error.message); }
+      };
+      row.append(make('h2', app.name), make('span', app.connected ? 'Connected' : 'Not connected', app.connected ? 'on' : 'state'), button);
+      card.append(row, make('p', app.note));
+      if (failed === app.id && message) {
+        const error = make('p', message, 'error');
+        error.setAttribute('role', 'alert');
+        card.append(error);
+      }
+      const details = make('details');
+      const file = make('p', 'File: ');
+      file.append(make('code', app.file));
+      details.append(make('summary', 'What is added'), file, make('pre', app.preview));
+      card.append(details);
+      return card;
+    }));
+  }
+  call('GET', '/apps').then(result => show(result.apps)).catch(error => list.append(make('p', error.message, 'error')));
+</script>
+</body>
+</html>
