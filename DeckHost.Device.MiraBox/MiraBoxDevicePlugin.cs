@@ -18,7 +18,7 @@ namespace DeckHost.Device.MiraBox;
 /// remembered (<c>devices/mirabox-known.json</c>), connected or not, so profiles can be edited offline.
 /// </para>
 /// </summary>
-public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceBackdropOutput, IDeviceLightBatchOutput, IConfigurableDevicePlugin, IDeviceFirmware, IDeviceModelCatalog, IDeviceSettingActions
+public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceBackdropOutput, IDeviceBacklightOutput, IDeviceLightBatchOutput, IConfigurableDevicePlugin, IDeviceFirmware, IDeviceModelCatalog, IDeviceSettingActions
 {
     public const string ForgetActionId = "forget";
 
@@ -80,14 +80,7 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
 
     public string? ApplyDeviceSettings(string deviceId, ActionSettings settings)
     {
-        // Keep the markers of what was already sent to the device.
-        var stored = MiraBoxDeviceSettings.Load(deviceId);
-        foreach (var marker in MiraBoxDeviceSettings.Markers)
-        {
-            settings = settings.With(marker, stored.TryGetValue(marker, out var applied) ? applied : null);
-        }
-
-        MiraBoxDeviceSettings.Save(deviceId, settings);
+        MiraBoxDeviceSettings.SaveKeepingMarkers(deviceId, settings);
 
         if (!TryGetConnectedKey(deviceId, out var deviceKey, out _))
         {
@@ -104,8 +97,8 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
     private List<string> ApplyStoredSettings(string deviceId, string deviceKey)
     {
         var settings = MiraBoxDeviceSettings.Load(deviceId);
-        var (problems, idleScreenWritten) = MiraBoxDeviceSettings.Apply(deviceKey, ModelOf(deviceId), settings, (marker, value) =>
-            MiraBoxDeviceSettings.Save(deviceId, MiraBoxDeviceSettings.Load(deviceId).With(marker, value)));
+        var (problems, idleScreenWritten) = MiraBoxDeviceSettings.Apply(deviceKey, ModelOf(deviceId), settings, BacklightOf(deviceId), (marker, value) =>
+            MiraBoxDeviceSettings.Remember(deviceId, marker, value));
         // Writing the idle screen blanks the keys, and the device configuration resets the LEDs to
         // the device's own lighting: send images and lights again.
         _context?.RequestRedraw(deviceId);
@@ -369,6 +362,35 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
         }
 
         return CheckResult(deviceId, MiraBoxNative.SetTemporaryBackground(deviceKey, pixels, BackdropSize, BackdropSize), out error);
+    }
+
+    /// <summary>The key brightness scaled down (<see cref="MiraBoxDeviceSettings.ApplyBacklight"/>).</summary>
+    public bool TrySetBacklight(string deviceId, int percent, out string? error)
+    {
+        lock (_sync)
+        {
+            if (FindSession(deviceId) is { } session)
+            {
+                session.Backlight = percent;
+            }
+        }
+
+        if (!TryGetConnectedKey(deviceId, out var deviceKey, out error))
+        {
+            return false;
+        }
+
+        var result = MiraBoxDeviceSettings.ApplyBacklight(deviceKey, MiraBoxDeviceSettings.Load(deviceId), percent, (marker, value) =>
+            MiraBoxDeviceSettings.Remember(deviceId, marker, value));
+        return CheckResult(deviceId, result, out error);
+    }
+
+    private int BacklightOf(string deviceId)
+    {
+        lock (_sync)
+        {
+            return FindSession(deviceId)?.Backlight ?? 100;
+        }
     }
 
     public void Clear(string deviceId)
@@ -805,6 +827,9 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
 
         /// <summary>The LEDs are off through brightness 0 (see <see cref="TrySetLights"/>).</summary>
         public bool LedsDimmed { get; set; }
+
+        /// <summary>The share of the key brightness the host asked for (<see cref="TrySetBacklight"/>).</summary>
+        public int Backlight { get; set; } = 100;
 
         public bool StatusReported { get; set; }
     }

@@ -93,6 +93,37 @@ internal static class MiraBoxDeviceSettings
         File.WriteAllText(Path.Combine(Directory, deviceId + ".json"), JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
     }
 
+    /// <summary>The settings page and the host's worker (dimming) change the same file.</summary>
+    private static readonly Lock FileLock = new();
+
+    /// <summary>Stores what was sent to the device (null: nothing to undo) next to the user's settings.</summary>
+    public static void Remember(string deviceId, string marker, string? value)
+    {
+        lock (FileLock)
+        {
+            var settings = Load(deviceId);
+            if (settings.Get(marker) != (value ?? string.Empty))
+            {
+                Save(deviceId, settings.With(marker, value));
+            }
+        }
+    }
+
+    /// <summary>Saves the user's settings with the markers of what was already sent to the device.</summary>
+    public static void SaveKeepingMarkers(string deviceId, ActionSettings settings)
+    {
+        lock (FileLock)
+        {
+            var stored = Load(deviceId);
+            foreach (var marker in Markers)
+            {
+                settings = settings.With(marker, stored.TryGetValue(marker, out var applied) ? applied : null);
+            }
+
+            Save(deviceId, settings);
+        }
+    }
+
     /// <summary>The applied-value markers kept in the settings file (not shown in the editor).</summary>
     public static readonly string[] Markers = [AppliedIdleScreen, AppliedConfig, AppliedKeyBrightness, AppliedLedBrightness];
 
@@ -109,7 +140,7 @@ internal static class MiraBoxDeviceSettings
     /// default, so the device really returns to it. Returns the problems found and whether the
     /// idle screen was rewritten (which also clears the key images).
     /// </summary>
-    public static (List<string> Problems, bool IdleScreenWritten) Apply(string deviceKey, MiraBoxModel model, ActionSettings settings, Action<string, string?> remember)
+    public static (List<string> Problems, bool IdleScreenWritten) Apply(string deviceKey, MiraBoxModel model, ActionSettings settings, int backlight, Action<string, string?> remember)
     {
         var problems = new List<string>();
         if (!model.HasDeviceConfig)
@@ -134,7 +165,7 @@ internal static class MiraBoxDeviceSettings
             }
         }
 
-        ApplyBrightness(settings, KeyBrightness, AppliedKeyBrightness, "screen brightness", value => MiraBoxNative.SetKeyBrightness(deviceKey, (byte)value), remember, problems);
+        ApplyBrightness(settings, KeyBrightness, AppliedKeyBrightness, "screen brightness", value => MiraBoxNative.SetKeyBrightness(deviceKey, KeyBrightnessLevel(value, backlight)), remember, problems);
         if (model.LedCount > 0)
         {
             ApplyBrightness(settings, LedBrightness, AppliedLedBrightness, "LED brightness", value => MiraBoxNative.SetLedBrightness(deviceKey, (byte)Math.Round(value * 2.55)), remember, problems);
@@ -156,6 +187,30 @@ internal static class MiraBoxDeviceSettings
         }
 
         return (problems, idleWritten);
+    }
+
+    /// <summary>The key brightness to send (0–100): the user's, scaled to the backlight the host asked for.</summary>
+    internal static byte KeyBrightnessLevel(int brightness, int backlight) => (byte)Math.Round(brightness * Math.Clamp(backlight, 0, 100) / 100.0);
+
+    /// <summary>
+    /// Sends the key brightness for a backlight level. While it is dimmed the marker says the brightness was changed, so a
+    /// device without a brightness setting goes back to the default at the next start, also when DeckHost ended meanwhile.
+    /// </summary>
+    internal static int ApplyBacklight(string deviceKey, ActionSettings settings, int backlight, Action<string, string?> remember)
+    {
+        var own = settings.GetInt(KeyBrightness, -1) is >= 0 and <= 100 and var value ? value : (int?)null;
+        if (own is null && backlight < 100)
+        {
+            remember(AppliedKeyBrightness, DefaultBrightness.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        var result = MiraBoxNative.SetKeyBrightness(deviceKey, KeyBrightnessLevel(own ?? DefaultBrightness, backlight));
+        if (own is null && backlight >= 100 && result >= 0)
+        {
+            remember(AppliedKeyBrightness, null);
+        }
+
+        return result;
     }
 
     /// <summary>The LED brightness to use (0–255): the device setting, else full.</summary>
