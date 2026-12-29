@@ -1,0 +1,57 @@
+name: mac-memory
+
+# Temporary (pull request 52): measures the base commit and this one in turn on the same Mac, to find out
+# whether the window's idle memory really grew or the runners differ. Removed again after the answer.
+on:
+  pull_request:
+    paths: [".github/workflows/mac-memory.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      BASE: 5f66b52
+      HEAD: a2a1e9b
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Build both
+        run: |
+          args="-p:DisableGitVersionTask=true -p:Version=0.2.0"
+          for side in BASE HEAD; do
+            git checkout -q "${!side}"
+            rm -rf DeckHost.App/obj DeckHost.App/bin
+            dotnet publish DeckHost.App/DeckHost.App.csproj -c Release -r osx-arm64 --self-contained -o "publish/$side" $args | tail -2
+            scripts/package.sh osx-arm64 benchmark "publish/$side" "bundle/$side"
+            codesign --force --deep --sign - "bundle/$side/DeckHost.app"
+          done
+          dotnet build benchmarks/DeckHost.Benchmark/DeckHost.Benchmark.csproj -c Release -o benchmark $args -p:EnableMiraBoxNativeBuild=false | tail -2
+      - name: Measure in turn
+        run: |
+          for round in 1 2 3 4; do
+            for side in BASE HEAD; do
+              echo "=== $side round $round"
+              ( sleep 75
+                pid="$(pgrep -x DeckHost.App | head -1)"
+                echo "$side $round rss KB: $(ps -o rss= -p "$pid")"
+                vmmap -summary "$pid" 2>/dev/null | sed "s/^/$side $round | /" | grep -E "Physical footprint|TOTAL|MALLOC|VM_ALLOCATE|mapped file|IOSurface|IOAccelerator|CG|__TEXT|__DATA|__LINKEDIT|Stack|dirty|Memory Tag" ) &
+              # Allowed to fail: only the numbers matter here.
+              dotnet benchmark/DeckHost.Benchmark.dll --app "bundle/$side/DeckHost.app" --out "result-$side-$round.json" \
+                --phase-seconds 20 --warmup-seconds 60 --replace-data | grep -E "First key|memory" | sed "s/^/$side $round | /" || true
+              wait
+            done
+          done
