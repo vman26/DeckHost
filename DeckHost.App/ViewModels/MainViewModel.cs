@@ -40,9 +40,9 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     private string _searchText = string.Empty;
     private ControlItemViewModel? _selectedControl;
     private ProfileItemViewModel? _selectedProfile;
-    private string _statusMessage = "Select a profile, then drag plugin actions onto the device.";
-    private string _connectionStatus = "Not Started";
-    private string _connectionDetail = "The runtime host has not started yet.";
+    private string _statusMessage = T("Select a profile, then drag plugin actions onto the device.");
+    private string _connectionStatus = T("Not Started");
+    private string _connectionDetail = T("The runtime host has not started yet.");
     private string _selectedAppearanceText = string.Empty;
     private string _selectedAppearanceImagePath = string.Empty;
     private readonly Platform.ForegroundAppWatcher _foregroundAppWatcher = new();
@@ -256,7 +256,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// <summary>DeckHost started in safe mode (web views and extra plugins are off) after crashing at start.</summary>
     public bool IsSafeMode => Platform.SafeMode.IsOn;
 
-    public string SafeModeText => $"Safe mode: the built-in browser and extra plugins (Stream Deck, OpenAction, installed ones) are off. {Platform.SafeMode.Reason}";
+    public string SafeModeText => T($"Safe mode: the built-in browser and extra plugins (Stream Deck, OpenAction, installed ones) are off. {Platform.SafeMode.Reason}");
 
     private string _recoveredNotice = string.Empty;
 
@@ -281,7 +281,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     public void RestartNormally() => RestartNormallyRequested?.Invoke();
 
     public void ShowRecoveredNotice() =>
-        RecoveredNotice = "DeckHost hit an unexpected error and carried on. A report was saved; you can send it from Help and support.";
+        RecoveredNotice = T("DeckHost hit an unexpected error and carried on. A report was saved; you can send it from Help and support.");
 
     public void DismissRecoveredNotice() => RecoveredNotice = string.Empty;
 
@@ -326,11 +326,11 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     }
 
     public string DeviceName => SelectedDevice is null
-        ? "No device selected"
-        : SelectedDevice.IsConnected ? SelectedDevice.Name : $"{SelectedDevice.Name} (offline)";
+        ? T("No device selected")
+        : SelectedDevice.IsConnected ? SelectedDevice.Name : T($"{SelectedDevice.Name} (offline)");
 
     /// <summary>Pages are not implemented yet; a profile is one page of the device.</summary>
-    public string CurrentPageName => SelectedProfile?.Name ?? "No profile";
+    public string CurrentPageName => SelectedProfile?.Name ?? T("No profile");
 
     // ---------------------------------------------------------------- pages and folders
 
@@ -384,7 +384,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
 
         var number = root.PageLayouts.Count + 1;
-        var page = new ProfileItemViewModel(NewLayoutId(root, "page"), $"Page {number}", root.DeviceId)
+        var page = new ProfileItemViewModel(NewLayoutId(root, "page"), T($"Page {number}"), root.DeviceId)
         {
             ParentId = root.Id,
             Kind = ProfileKinds.Page,
@@ -392,7 +392,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         };
         root.Layouts.Add(page);
         SelectedProfile = page;
-        StatusMessage = $"Added page {number}. Put a Pages action on a key (or swipe the touch strip) to flip between pages on the device.";
+        StatusMessage = T($"Added page {number}. Put a Pages action on a key (or swipe the touch strip) to flip between pages on the device.");
     }
 
     /// <summary>Removes a page (not the first) with its folders.</summary>
@@ -416,7 +416,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             SyncProfilesToHost();
         }
 
-        StatusMessage = $"Removed page {number}.";
+        StatusMessage = T($"Removed page {number}.");
     }
 
     /// <summary>Leaves the open folder in the editor (and on the device).</summary>
@@ -438,7 +438,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     }
 
     private static string PageName(ProfileItemViewModel layout) =>
-        layout.IsRoot ? "Page 1" : $"Page {layout.RootProfile.PageLayouts.ToList().IndexOf(layout) + 1}";
+        layout.IsRoot ? T("Page 1") : T($"Page {layout.RootProfile.PageLayouts.ToList().IndexOf(layout) + 1}");
 
     private void RefreshPageTabs()
     {
@@ -512,7 +512,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     {
         var parent = SelectedProfile!;
         var root = parent.RootProfile;
-        var folder = new ProfileItemViewModel(NewLayoutId(root, "folder"), "Folder", root.DeviceId)
+        var folder = new ProfileItemViewModel(NewLayoutId(root, "folder"), T("Folder"), root.DeviceId)
         {
             ParentId = parent.Id,
             Kind = ProfileKinds.Folder,
@@ -545,9 +545,9 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
     }
 
-    public string SelectedProfileName => SelectedProfile?.Name ?? "No profile selected";
+    public string SelectedProfileName => SelectedProfile?.Name ?? T("No profile selected");
 
-    public string SelectedProfileSummary => SelectedProfile?.Summary ?? "No active mappings";
+    public string SelectedProfileSummary => SelectedProfile?.Summary ?? T("No active mappings");
 
     public bool HasRuntimeLogs => RuntimeLogs.Count > 0;
 
@@ -575,18 +575,18 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     public double CanvasHeight => CanvasGeometry.Height;
 
-    public string SelectedControlName => SelectedControl?.DisplayName ?? "No control selected";
+    public string SelectedControlName => SelectedControl?.DisplayName ?? T("No control selected");
 
-    public string SelectedControlType => SelectedControl?.TypeLabel ?? "Select a control on the canvas";
+    public string SelectedControlType => SelectedControl?.TypeLabel ?? T("Select a control on the canvas");
 
     public string SelectedControlInputs => SelectedControl?.InputsLabel ?? "—";
 
     public string SelectedControlOutputs => SelectedControl?.OutputsLabel ?? "—";
 
-    public string SelectedAssignmentName => SelectedControl?.AssignedBinding?.DisplayName ?? "Unassigned";
+    public string SelectedAssignmentName => SelectedControl?.AssignedBinding?.DisplayName ?? T("Unassigned");
 
     public string SelectedAssignmentCapabilities => SelectedControl?.AssignedBinding is null
-        ? "Drop a compatible action onto the selected control."
+        ? T("Drop a compatible action onto the selected control.")
         : SelectedControl.AssignedBinding.CapabilitySummary;
 
     public bool HasSelectedAssignment => SelectedControl?.AssignedBinding is not null;
@@ -618,7 +618,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
         if (!actionItem.FitsControl(control))
         {
-            StatusMessage = $"{action.Name} is not compatible with {control.DisplayName}.";
+            StatusMessage = T($"{action.Name} is not compatible with {Numbered(control.DisplayName)}.");
             return;
         }
 
@@ -639,8 +639,8 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             updated = new ControlBinding(control.Id, ProfileActionKind.Workflow, actionItem.ToActionReference(), appearance, []) { Workflow = workflow };
             ApplyBinding(control.Id, updated);
             StatusMessage = existing is null || existing.IsDisplayContentOnly
-                ? $"Made a workflow on {control.DisplayName}."
-                : $"Turned {control.DisplayName} into a workflow that does what it did before.";
+                ? T($"Made a workflow on {Numbered(control.DisplayName)}.")
+                : T($"Turned {Numbered(control.DisplayName)} into a workflow that does what it did before.");
             OpenWorkflowEditor(control.Id);
             return;
         }
@@ -648,7 +648,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         {
             if (!actionItem.CanBeWorkflowStep)
             {
-                StatusMessage = $"{actionItem.Name} cannot be part of a workflow.";
+                StatusMessage = T($"{actionItem.Name} cannot be part of a workflow.");
                 return;
             }
 
@@ -656,7 +656,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             {
                 Workflow = WorkflowConverter.Append(existing.Model.Workflow ?? WorkflowConverter.Starter(), actionItem.ToActionReference(actionItem.DefaultSettings)),
             };
-            StatusMessage = $"Added {actionItem.Name} to the workflow on {control.DisplayName}.";
+            StatusMessage = T($"Added {actionItem.Name} to the workflow on {Numbered(control.DisplayName)}.");
         }
         else if (actionItem.IsMultiActionScaffold)
         {
@@ -670,14 +670,14 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
             updated = new ControlBinding(control.Id, kind, actionItem.ToActionReference(), appearance, steps);
             StatusMessage = existing is null
-                ? $"Created a Multi Action on {control.DisplayName}. Drop actions on it, or into its steps below."
-                : $"Converted {control.DisplayName} into a Multi Action.";
+                ? T($"Created a Multi Action on {Numbered(control.DisplayName)}. Drop actions on it, or into its steps below.")
+                : T($"Converted {Numbered(control.DisplayName)} into a Multi Action.");
         }
         else if (existing?.IsMultiAction == true)
         {
             if (!actionItem.CanBeMultiActionStep)
             {
-                StatusMessage = $"{actionItem.Name} cannot be a Multi Action step.";
+                StatusMessage = T($"{actionItem.Name} cannot be a Multi Action step.");
                 return;
             }
 
@@ -686,19 +686,19 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
                 Group = StepGroups.For(existing.Model.ActionKind).FirstOrDefault(),
             };
             updated = existing.Model with { Steps = [.. existing.Model.Steps, step] };
-            StatusMessage = $"Added {actionItem.Name} as step {updated.Steps.Count} on {control.DisplayName}.";
+            StatusMessage = T($"Added {actionItem.Name} as step {updated.Steps.Count} on {Numbered(control.DisplayName)}.");
         }
         else if (actionItem.PluginId == EditorActionIds.BuiltInPluginId && actionItem.Id == SystemPlugins.FolderAction.ActionId)
         {
             updated = new ControlBinding(control.Id, ProfileActionKind.Single, CreateFolderFor(actionItem, control), appearance, []);
-            StatusMessage = $"Made a folder on {control.DisplayName}. Double-click it (or Open folder below) to fill it; its first key goes back.";
+            StatusMessage = T($"Made a folder on {Numbered(control.DisplayName)}. Double-click it (or Open folder below) to fill it; its first key goes back.");
         }
         else
         {
             updated = new ControlBinding(control.Id, ProfileActionKind.Single, actionItem.ToActionReference(actionItem.DefaultSettings), appearance, []);
             StatusMessage = actionItem.HasSettings
-                ? $"Assigned {actionItem.Name} to {control.DisplayName}. Set it up below."
-                : $"Assigned {actionItem.Name} to {control.DisplayName}.";
+                ? T($"Assigned {actionItem.Name} to {Numbered(control.DisplayName)}. Set it up below.")
+                : T($"Assigned {actionItem.Name} to {Numbered(control.DisplayName)}.");
         }
 
         ApplyBinding(control.Id, updated);
@@ -715,7 +715,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         var folderId = FolderIdOf(SelectedProfile.GetBinding(control.Id)?.Model);
         ApplyBinding(control.Id, null);
         RemoveFolderIfUnused(folderId);
-        StatusMessage = $"Removed the mapping from {control.DisplayName}.";
+        StatusMessage = T($"Removed the mapping from {Numbered(control.DisplayName)}.");
     }
 
     public void RemoveAssignment(string controlId)
@@ -736,7 +736,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// target is taken the two swap places; with <paramref name="copy"/> the source keeps its binding.
     /// </summary>
     public void MoveBinding(string sourceControlId, string targetControlId, bool copy) =>
-        Grouped(copy ? "the copy" : "the move", () => MoveBindingCore(sourceControlId, targetControlId, copy));
+        Grouped(copy ? T("the copy") : T("the move"), () => MoveBindingCore(sourceControlId, targetControlId, copy));
 
     private void MoveBindingCore(string sourceControlId, string targetControlId, bool copy)
     {
@@ -750,7 +750,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
         if (!source.PrimaryAction.FitsControl(targetControl.Control))
         {
-            Warn($"{source.DisplayName} doesn't fit on {targetControl.DisplayName}.");
+            Warn(T($"{source.DisplayName} doesn't fit on {targetControl.DisplayName}."));
             return;
         }
 
@@ -771,14 +771,14 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             _pluginState?.MoveControlSettings(deviceId, profileId, sourceControlId, targetControlId, copy: true);
             ApplyBinding(targetControlId, moved);
             RemoveFolderIfUnused(FolderIdOf(existing?.Model));
-            StatusMessage = $"Copied {source.DisplayName} to {targetControl.DisplayName}.";
+            StatusMessage = T($"Copied {source.DisplayName} to {targetControl.DisplayName}.");
         }
         else if (existing is null)
         {
             _pluginState?.MoveControlSettings(deviceId, profileId, sourceControlId, targetControlId, copy: false);
             ApplyBinding(targetControlId, moved);
             ApplyBinding(sourceControlId, null);
-            StatusMessage = $"Moved {source.DisplayName} to {targetControl.DisplayName}.";
+            StatusMessage = T($"Moved {source.DisplayName} to {targetControl.DisplayName}.");
         }
         else if (existing.PrimaryAction.FitsControl(sourceControl.Control))
         {
@@ -788,11 +788,11 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             _pluginState?.MoveControlSettings(deviceId, profileId, swapSlot, sourceControlId, copy: false);
             ApplyBinding(targetControlId, moved);
             ApplyBinding(sourceControlId, existing.Model with { ControlId = sourceControlId });
-            StatusMessage = $"Swapped {sourceControl.DisplayName} and {targetControl.DisplayName}.";
+            StatusMessage = T($"Swapped {sourceControl.DisplayName} and {targetControl.DisplayName}.");
         }
         else
         {
-            Warn($"Can't swap: {existing.DisplayName} doesn't fit on {sourceControl.DisplayName}. Remove it first, or Ctrl+drag to copy.");
+            Warn(T($"Can't swap: {existing.DisplayName} doesn't fit on {sourceControl.DisplayName}. Remove it first, or Ctrl+drag to copy."));
             return;
         }
 
@@ -1026,7 +1026,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         if (sender is ControlCustomizationViewModel editor)
         {
             ApplyBinding(editor.ControlId, editor.OriginalBinding);
-            StatusMessage = $"Put {editor.DisplayName} back as it was.";
+            StatusMessage = T($"Put {editor.DisplayName} back as it was.");
         }
     }
 
@@ -1067,7 +1067,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         {
             Workflow = WorkflowOf(existing, controlItem.Control),
         });
-        StatusMessage = $"Turned {existing.PrimaryAction.Name} into a workflow that does the same; add to it in the editor.";
+        StatusMessage = T($"Turned {existing.PrimaryAction.Name} into a workflow that does the same; add to it in the editor.");
         OpenWorkflowEditor(controlId);
     }
 
@@ -1148,14 +1148,14 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     {
         if (string.IsNullOrWhiteSpace(workflow.Name))
         {
-            return (null, "Give the workflow a name first: Call nodes list shared workflows by name.");
+            return (null, T("Give the workflow a name first: Call nodes list shared workflows by name."));
         }
 
         var name = workflow.Name.Trim();
         var id = workflow.Id ?? $"wf.{Guid.NewGuid():N}"[..11];
         if (_sharedWorkflows.Any(other => other.Id != id && string.Equals(other.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
-            return (null, $"There is already a shared workflow called {name}.");
+            return (null, T($"There is already a shared workflow called {name}."));
         }
 
         var shared = workflow with { Id = id, Name = name };
@@ -1170,7 +1170,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
 
         SyncProfilesToHost();
-        StatusMessage = $"Saved {name} as a shared workflow.";
+        StatusMessage = T($"Saved {name} as a shared workflow.");
         return (id, null);
     }
 
@@ -1180,7 +1180,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         .. AllLayouts.SelectMany(layout => layout.ToModels().SelectMany(model => model.Bindings)
             .Where(binding => binding.Workflow is { } workflow && Calls(workflow, id))
             .Select(binding => $"{layout.Name}: {binding.ControlId}")),
-        .. _sharedWorkflows.Where(other => other.Id != id && Calls(other, id)).Select(static other => other.Name ?? other.Id ?? "a shared workflow"),
+        .. _sharedWorkflows.Where(other => other.Id != id && Calls(other, id)).Select(static other => other.Name ?? other.Id ?? T("a shared workflow")),
     ];
 
     private static bool Calls(Workflow workflow, string id) =>
@@ -1192,7 +1192,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         var callers = CallersOf(id);
         if (callers.Count > 0)
         {
-            return $"It is still called by {string.Join(", ", callers.Take(3))}{(callers.Count > 3 ? ", …" : string.Empty)}.";
+            return T($"It is still called by {string.Join(", ", callers.Take(3))}{(callers.Count > 3 ? ", …" : string.Empty)}.");
         }
 
         if (_sharedWorkflows.RemoveAll(workflow => workflow.Id == id) == 0)
@@ -1304,7 +1304,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            StatusMessage = $"Could not save profiles to {_profileStore.FilePath}: {ex.Message}";
+            StatusMessage = T($"Could not save profiles to {_profileStore.FilePath}: {ex.Message}");
         }
     }
 
@@ -1511,7 +1511,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
         Profiles.Add(profile);
         NotifyProfilesEdited();
-        StatusMessage = copyFrom is null ? $"Created profile {profile.Name}." : $"Duplicated {copyFrom.Name} as {profile.Name}.";
+        StatusMessage = copyFrom is null ? T($"Created profile {profile.Name}.") : T($"Duplicated {copyFrom.Name} as {profile.Name}.");
         return profile;
     }
 
@@ -1554,7 +1554,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
         Profiles.Remove(profile);
         NotifyProfilesEdited();
-        StatusMessage = $"Deleted profile {profile.Name}.";
+        StatusMessage = T($"Deleted profile {profile.Name}.");
         return true;
     }
 
@@ -1586,7 +1586,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     public void ExportProfile(ProfileItemViewModel profile, string path)
     {
         Core.Profiles.ProfileBundle.Export([.. profile.RootProfile.ToModels()], path, _sharedWorkflows);
-        StatusMessage = $"Exported {profile.RootProfile.Name} to {Path.GetFileName(path)}.";
+        StatusMessage = T($"Exported {profile.RootProfile.Name} to {Path.GetFileName(path)}.");
     }
 
     /// <summary>The Stream Deck actions the last <see cref="ImportProfile"/> couldn't map (empty after a DeckHost profile).</summary>
@@ -1606,17 +1606,17 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             var result = DeckHost.App.Profiles.StreamDeckProfileImporter.Import(path, SelectedDevice!.Id, [.. ControlItems.Select(static item => item.Control)], [.. _actionsByKey.Values], ImportedAssetsDirectory);
             layouts = result.Layouts;
             LastImportUnavailableActions = result.UnavailableActions;
-            summary = $"{result.Imported} key(s) and dial(s) imported"
-                + (result.NotPlaced > 0 ? $", {result.NotPlaced} had no place on this device" : string.Empty)
-                + (result.Unavailable.Count > 0 ? $"; not in DeckHost (kept their look): {string.Join(", ", result.Unavailable.Take(6))}{(result.Unavailable.Count > 6 ? ", …" : string.Empty)}" : string.Empty)
-                + ". Stream Deck plugin actions need their settings again.";
+            summary = Plural(result.Imported, $"{result.Imported} key or dial imported", $"{result.Imported} keys and dials imported")
+                + (result.NotPlaced > 0 ? T($", {result.NotPlaced} had no place on this device") : string.Empty)
+                + (result.Unavailable.Count > 0 ? T($"; not in DeckHost (kept their look): {string.Join(", ", result.Unavailable.Take(6))}{(result.Unavailable.Count > 6 ? ", …" : string.Empty)}") : string.Empty)
+                + T(". Stream Deck plugin actions need their settings again.");
         }
         else
         {
             var bundle = Core.Profiles.ProfileBundle.ImportBundle(path, SelectedDevice!.Id, ImportedAssetsDirectory);
             layouts = bundle.Layouts;
             _sharedWorkflows.AddRange(bundle.SharedWorkflows);
-            summary = $"{layouts.Sum(static layout => layout.Bindings.Count)} control(s) imported.";
+            summary = Plural(layouts.Sum(static layout => layout.Bindings.Count), $"{layouts.Sum(static layout => layout.Bindings.Count)} control imported.", $"{layouts.Sum(static layout => layout.Bindings.Count)} controls imported.");
             var controls = SelectedDevice.Controls;
             if (layouts.SelectMany(static layout => layout.Bindings).Any(binding => !controls.Any(control => SameId(control.Id, binding.ControlId))))
             {
@@ -1624,14 +1624,14 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
                 var first = layouts[0];
                 var mapped = Core.Profiles.LayoutMapper.Map(layouts, controls, sourceColumns: null, page => $"{first.Id}.more{page}");
                 layouts = mapped.Layouts;
-                summary = $"made for another device: {mapped.Summary}.";
+                summary = T($"made for another device: {mapped.Summary}.");
             }
         }
 
         var root = AddLayouts(layouts);
         SelectedProfile = root;
         NotifyProfilesEdited();
-        StatusMessage = $"Imported {root.Name}: {summary}";
+        StatusMessage = T($"Imported {root.Name}: {summary}");
         return StatusMessage;
     }
 
@@ -1647,7 +1647,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     {
         if (SelectedDevice is not { } from || _deviceHostService.Devices.FirstOrDefault(device => SameId(device.Id, deviceId)) is not { } target)
         {
-            return StatusMessage = "That device isn't known any more.";
+            return StatusMessage = T("That device isn't known any more.");
         }
 
         var root = profile.RootProfile;
@@ -1693,7 +1693,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
 
         NotifyProfilesEdited();
-        return StatusMessage = $"Copied {root.Name} to {DeviceChoiceViewModel.LabelOf(target)} as {name}: {mapped.Summary}. Pick that device in the header to see it.";
+        return StatusMessage = T($"Copied {root.Name} to {DeviceChoiceViewModel.LabelOf(target)} as {name}: {mapped.Summary}. Pick that device in the header to see it.");
     }
 
     /// <summary>Saves a backup of all profiles now (also done once a day automatically).</summary>
@@ -1702,20 +1702,20 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         FlushPendingSave();
         _profileStore?.BackUp(force: true);
         OnPropertyChanged(nameof(ProfileBackups));
-        StatusMessage = "Backed up all profiles.";
+        StatusMessage = T("Backed up all profiles.");
     }
 
     /// <summary>Replaces all profiles with a backup (today's state is backed up first).</summary>
     public void RestoreBackup(string path)
     {
-        var document = Core.Profiles.ProfileStore.LoadFrom(path) ?? throw new IOException("The backup is empty.");
+        var document = Core.Profiles.ProfileStore.LoadFrom(path) ?? throw new IOException(T("The backup is empty."));
         BackUpProfiles();
         LoadProfiles(document);
         ApplyProfileBindings();
         RefreshPageTabs();
         OnPropertyChanged(nameof(SelectedRootProfile));
         SyncProfilesToHost();
-        StatusMessage = $"Restored the profiles from {Path.GetFileNameWithoutExtension(path)}.";
+        StatusMessage = T($"Restored the profiles from {Path.GetFileNameWithoutExtension(path)}.");
     }
 
     /// <summary>Adds a profile with its pages and folders (models from an import).</summary>
@@ -1753,7 +1753,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             }
         }
 
-        return root ?? throw new IOException("The file has no profile.");
+        return root ?? throw new IOException(T("The file has no profile."));
     }
 
     public void NotifyProfilesEdited()
@@ -1764,7 +1764,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     private string UniqueProfileName(string name)
     {
-        var baseName = string.IsNullOrWhiteSpace(name) ? "Profile" : name.Trim();
+        var baseName = string.IsNullOrWhiteSpace(name) ? T("Profile") : name.Trim();
         var candidate = baseName;
         for (var number = 2; Profiles.Any(profile => string.Equals(profile.Name, candidate, StringComparison.OrdinalIgnoreCase)); number++)
         {
@@ -1796,7 +1796,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         if (Profiles.FirstOrDefault(profile => profile.Id == match.Id) is { } profile && profile != SelectedProfile?.RootProfile)
         {
             ActivateAutomatically(profile);
-            StatusMessage = $"Switched to {profile.Name} because {appName} is active.";
+            StatusMessage = T($"Switched to {profile.Name} because {appName} is active.");
         }
     }
 
@@ -1807,7 +1807,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             Profiles.FirstOrDefault(profile => profile.Id == _manualProfileId) is { } manual)
         {
             ActivateAutomatically(manual);
-            StatusMessage = $"Back to {manual.Name}.";
+            StatusMessage = T($"Back to {manual.Name}.");
         }
     }
 
@@ -1950,14 +1950,14 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
             if (Profiles.Count == 0 && _otherDeviceProfiles.Count > 0)
             {
-                Profiles.Add(new ProfileItemViewModel($"profile.{Guid.NewGuid():N}"[..20], "Default", SelectedDevice!.Id));
+                Profiles.Add(new ProfileItemViewModel($"profile.{Guid.NewGuid():N}"[..20], T("Default"), SelectedDevice!.Id));
             }
 
             if (Profiles.Count == 0)
             {
-                Profiles.Add(new ProfileItemViewModel("profile.default", "Default", SelectedDevice!.Id));
-                Profiles.Add(new ProfileItemViewModel("profile.streaming", "Streaming", SelectedDevice.Id));
-                Profiles.Add(new ProfileItemViewModel("profile.media", "Media", SelectedDevice.Id));
+                Profiles.Add(new ProfileItemViewModel("profile.default", T("Default"), SelectedDevice!.Id));
+                Profiles.Add(new ProfileItemViewModel("profile.streaming", T("Streaming"), SelectedDevice.Id));
+                Profiles.Add(new ProfileItemViewModel("profile.media", T("Media"), SelectedDevice.Id));
             }
 
             SelectedProfile = AllLayouts.FirstOrDefault(profile => profile.Id == document?.SelectedProfileId) ?? Profiles[0];
@@ -1976,7 +1976,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
             if (unresolved > 0)
             {
-                StatusMessage = $"{unresolved} saved mapping(s) use plugins that aren't enabled; they are kept but inactive.";
+                StatusMessage = Plural(unresolved, $"{unresolved} saved mapping uses a plugin that isn't enabled; it is kept but inactive.", $"{unresolved} saved mappings use plugins that aren't enabled; they are kept but inactive.");
             }
         }
         finally
@@ -2012,11 +2012,11 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             var document = _profileStore.Load();
             if (_profileStore.NewerVersionLoaded is { } newer)
             {
-                StatusMessage = $"These profiles were saved by a newer DeckHost (format {newer}). Anything this version doesn't know is dropped when it saves; the original is kept in the backups folder.";
+                StatusMessage = T($"These profiles were saved by a newer DeckHost (format {newer}). Anything this version doesn't know is dropped when it saves; the original is kept in the backups folder.");
             }
             else if (_profileStore.LastMigration.Count > 0)
             {
-                StatusMessage = "Profiles were updated to this version's format. The old file is in the backups folder.";
+                StatusMessage = T("Profiles were updated to this version's format. The old file is in the backups folder.");
             }
 
             return document;
@@ -2034,7 +2034,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
                 backupPath = _profileStore.FilePath;
             }
 
-            StatusMessage = $"Could not read saved profiles ({ex.Message}). The file was kept at {backupPath}.";
+            StatusMessage = T($"Could not read saved profiles ({ex.Message}). The file was kept at {backupPath}.");
             return null;
         }
     }
@@ -2173,8 +2173,8 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
         if (status is not null)
         {
-            ConnectionStatus = status.State;
-            ConnectionDetail = status.Message;
+            ConnectionStatus = T(status.State);
+            ConnectionDetail = T(status.Message);
         }
     }
 
@@ -2193,8 +2193,8 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     {
         if (SelectedDevice is not null && string.Equals(status.DeviceId, SelectedDevice.Id, StringComparison.OrdinalIgnoreCase))
         {
-            ConnectionStatus = status.State;
-            ConnectionDetail = status.Message;
+            ConnectionStatus = T(status.State);
+            ConnectionDetail = T(status.Message);
         }
     }
 
@@ -2203,9 +2203,9 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// <summary>Devices DeckHost found that wait for Add or Keep ignoring (the Devices page).</summary>
     public bool HasDiscoveredDevices => _discoveredDevices > 0;
 
-    public string DiscoveredDevicesText => _discoveredDevices == 1 ? "1 new device" : $"{_discoveredDevices} new devices";
+    public string DiscoveredDevicesText => Plural(_discoveredDevices, $"{_discoveredDevices} new device", $"{_discoveredDevices} new devices");
 
-    public string DevicesMenuText => _discoveredDevices > 0 ? $"Devices ({_discoveredDevices} new)" : "Devices";
+    public string DevicesMenuText => _discoveredDevices > 0 ? T($"Devices ({_discoveredDevices} new)") : T("Devices");
 
     private void RefreshDiscovered()
     {
@@ -2327,7 +2327,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
             if (Profiles.Count == 0)
             {
-                Profiles.Add(new ProfileItemViewModel($"profile.{Guid.NewGuid():N}"[..20], "Default", device.Id));
+                Profiles.Add(new ProfileItemViewModel($"profile.{Guid.NewGuid():N}"[..20], T("Default"), device.Id));
             }
 
             UseDevice(device);
@@ -2418,10 +2418,10 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         OnPropertyChanged(nameof(CanvasBackground));
         StatusMessage = SelectedProfile switch
         {
-            null => "No profile selected.",
-            { IsFolder: true } folder => $"Editing the folder {folder.Name} of {folder.RootProfile.Name}.",
-            { IsRoot: false } page => $"Editing {PageName(page).ToLowerInvariant()} of {page.RootProfile.Name}.",
-            { } profile => $"Editing profile {profile.Name}.",
+            null => T("No profile selected."),
+            { IsFolder: true } folder => T($"Editing the folder {folder.Name} of {folder.RootProfile.Name}."),
+            { IsRoot: false } page => T($"Editing {InSentence(PageName(page))} of {page.RootProfile.Name}."),
+            { } profile => T($"Editing profile {profile.Name}."),
         };
     }
 
@@ -2523,7 +2523,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         ArgumentNullException.ThrowIfNull(starter);
         SwitchToDeviceForStarter(device);
         var filled = 0;
-        Grouped("the starter layout", () => filled = ApplyStarterLayoutCore(starter));
+        Grouped(T("the starter layout"), () => filled = ApplyStarterLayoutCore(starter));
         return filled;
     }
 
@@ -2609,7 +2609,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
 
         SelectControl(ControlItems[0].Control);
-        StatusMessage = filled == 0 ? "Every control already had an action." : $"Put {filled} everyday actions on the empty controls. Drag others from the list on the right.";
+        StatusMessage = filled == 0 ? T("Every control already had an action.") : T($"Put {filled} everyday actions on the empty controls. Drag others from the list on the right.");
         return filled;
     }
 
@@ -2632,8 +2632,8 @@ public sealed class DeviceChoiceViewModel(DeviceDefinition device)
     public string Label { get; } = LabelOf(device);
 
     public static string LabelOf(DeviceDefinition device) => device.IsConnected ? device.Name
-        : device.Id.StartsWith("web.", StringComparison.Ordinal) ? $"{device.Name} (off)"
-        : $"{device.Name} (offline)";
+        : device.Id.StartsWith("web.", StringComparison.Ordinal) ? T($"{device.Name} (off)")
+        : T($"{device.Name} (offline)");
 
     public override string ToString() => Label;
 }

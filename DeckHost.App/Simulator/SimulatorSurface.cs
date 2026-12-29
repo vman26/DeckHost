@@ -239,7 +239,7 @@ public sealed class SimulatorSurface : Control
     {
         context.DrawRectangle(Cap, null, rect, 8, 8);
         var caption = control.Inputs.HasFlag(InputCapabilities.Swipe) && !control.Inputs.HasFlag(InputCapabilities.Press)
-            ? "◀  swipe  ▶"
+            ? T("◀  swipe  ▶")
             : control.DisplayName;
         var text = Text(caption, Math.Max(9, Math.Min(14, rect.Height * 0.35)), Label);
         context.DrawText(text, new Point(rect.X + ((rect.Width - text.Width) / 2), rect.Y + ((rect.Height - text.Height) / 2)));

@@ -12,6 +12,10 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Added
 
+- DeckHost now speaks Dutch, German and French besides English. It follows your system's language; choose another under
+  DeckHost settings → Look → **Language**.
+- Anyone can add a language or improve one without building DeckHost: a language is one file you edit and try in your own
+  DeckHost. See [Translate DeckHost](https://vman26.github.io/DeckHost/translating/).
 - When you lock the PC, your device turns off: the keys and lights go dark and pressing them does nothing until you sign in again.
   DeckHost settings → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
 - **Restart plugin**: when a plugin keeps crashing and DeckHost stops restarting it, its keys are dimmed with a red mark.

@@ -48,13 +48,13 @@ internal sealed record Hotkey(IReadOnlyList<ushort> Modifiers, ushort Key)
 
             if (key is not null)
             {
-                error = $"Only one non-modifier key is allowed ('{rawPart}').";
+                error = T($"Only one non-modifier key is allowed ('{rawPart}').");
                 return false;
             }
 
             if (!TryParseKey(rawPart, out var parsed))
             {
-                error = $"Unknown key '{rawPart}'.";
+                error = T($"Unknown key '{rawPart}'.");
                 return false;
             }
 
@@ -63,7 +63,7 @@ internal sealed record Hotkey(IReadOnlyList<ushort> Modifiers, ushort Key)
 
         if (key is null)
         {
-            error = "Enter a key, for example Ctrl+Shift+M.";
+            error = T("Enter a key, for example Ctrl+Shift+M.");
             return false;
         }
 

@@ -25,7 +25,7 @@ public sealed class SimulatorWindow : Window
     {
         _viewModel = viewModel;
         _surface = new SimulatorSurface(viewModel) { RenderTransform = _shake };
-        Title = "DeckHost device simulator";
+        Title = T("DeckHost device simulator");
         Width = 960;
         Height = 640;
         MinWidth = 420;
@@ -34,7 +34,7 @@ public sealed class SimulatorWindow : Window
         Icon = LoadIcon();
 
         var header = new DockPanel { Margin = new Thickness(16, 12), LastChildFill = true };
-        var label = new TextBlock { Text = "Simulate", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
+        var label = new TextBlock { Text = T("Simulate"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
         DockPanel.SetDock(label, Dock.Left);
         DockPanel.SetDock(_models, Dock.Left);
         _status.Margin = new Thickness(16, 0, 0, 0);
@@ -44,7 +44,7 @@ public sealed class SimulatorWindow : Window
 
         var hint = new TextBlock
         {
-            Text = "Click to press · mouse wheel turns knobs and switches · drag across a touch strip to swipe",
+            Text = T("Click to press · mouse wheel turns knobs and switches · drag across a touch strip to swipe"),
             Foreground = new SolidColorBrush(Color.Parse("#5C6576")),
             Margin = new Thickness(16, 6, 16, 12),
             FontSize = 12,

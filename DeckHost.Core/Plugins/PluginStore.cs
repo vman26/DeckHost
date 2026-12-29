@@ -199,11 +199,11 @@ public sealed class PluginStore(HttpClient http)
     {
         if (entry.DownloadUrl is null && entry.PurchaseUrl is not null)
         {
-            throw new PluginException($"{entry.Name} is a paid plugin: get it from {entry.PurchaseUrl}, then install the file you receive.");
+            throw new PluginException(T($"{entry.Name} is a paid plugin: get it from {entry.PurchaseUrl}, then install the file you receive."));
         }
 
         var url = entry.DownloadUrl ?? await FindReleaseAssetAsync(entry, cancellationToken).ConfigureAwait(false)
-            ?? throw new PluginException($"{entry.Name} has no downloadable release.");
+            ?? throw new PluginException(T($"{entry.Name} has no downloadable release."));
 
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, $"{entry.Id}-{Guid.NewGuid():N}.zip");
@@ -221,7 +221,7 @@ public sealed class PluginStore(HttpClient http)
             }
             else
             {
-                throw new PluginException($"{local} doesn't exist anymore.");
+                throw new PluginException(T($"{local} doesn't exist anymore."));
             }
 
             progress?.Report(1);
@@ -230,7 +230,7 @@ public sealed class PluginStore(HttpClient http)
         using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            throw new PluginException($"Download failed ({(int)response.StatusCode} {response.ReasonPhrase}).");
+            throw new PluginException(T($"Download failed ({(int)response.StatusCode} {response.ReasonPhrase})."));
         }
 
         var total = response.Content.Headers.ContentLength;
@@ -256,7 +256,7 @@ public sealed class PluginStore(HttpClient http)
             {
                 check.Close();
                 File.Delete(path);
-                throw new PluginException($"The download of {entry.Name} doesn't match the catalog's checksum, so it wasn't installed. Try again later, or tell the plugin's author.");
+                throw new PluginException(T($"The download of {entry.Name} doesn't match the catalog's checksum, so it wasn't installed. Try again later, or tell the plugin's author."));
             }
         }
 
@@ -346,7 +346,7 @@ public sealed class PluginStore(HttpClient http)
                 id,
                 name,
                 Text(plugin, "author"),
-                Text(plugin, "license") is { } license ? $"Copy kept by the DeckHost plugin repository, under the {license} license." : null,
+                Text(plugin, "license") is { } license ? T($"Copy kept by the DeckHost plugin repository, under the {license} license.") : null,
                 ElgatoArchiveSource,
                 Text(plugin, "version"),
                 Text(plugin, "icon"),
@@ -477,7 +477,7 @@ public sealed class PluginStore(HttpClient http)
     {
         if (GitHubLocation.Parse(repositoryUrl) is not { } location)
         {
-            throw new PluginException("That isn't a GitHub repository address, like https://github.com/owner/plugin.");
+            throw new PluginException(T("That isn't a GitHub repository address, like https://github.com/owner/plugin."));
         }
 
         string releasesJson;
@@ -491,9 +491,9 @@ public sealed class PluginStore(HttpClient http)
         {
             throw new PluginException(ex.StatusCode switch
             {
-                System.Net.HttpStatusCode.NotFound => $"GitHub has no public repository {location.Owner}/{location.Repository}.",
-                System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests => "GitHub is limiting requests from this computer for a while; try again later.",
-                _ => $"Couldn't reach GitHub: {ex.Message}",
+                System.Net.HttpStatusCode.NotFound => T($"GitHub has no public repository {location.Owner}/{location.Repository}."),
+                System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests => T("GitHub is limiting requests from this computer for a while; try again later."),
+                _ => T($"Couldn't reach GitHub: {ex.Message}"),
             }, ex);
         }
 
@@ -581,7 +581,7 @@ public sealed class PluginStore(HttpClient http)
 
         if (!Directory.Exists(path))
         {
-            throw new IOException($"{path} doesn't exist.");
+            throw new IOException(T($"{path} doesn't exist."));
         }
 
         var entries = new Dictionary<string, (StoreEntry Entry, DateTime Modified)>(StringComparer.OrdinalIgnoreCase);

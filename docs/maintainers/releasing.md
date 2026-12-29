@@ -33,7 +33,7 @@ written for users ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)): ev
 changes something people notice adds a line under `## [Unreleased]`, in Added, Changed, Deprecated,
 Removed, Fixed or Security. CI checks the format (`python3 scripts/release-notes.py check`).
 
-Before tagging:
+Before tagging, update the translation files with `UPDATE_TRANSLATIONS=1 dotnet test DeckHost.Tests --filter TranslationTests` if that test warns ([translating](../translating.md#for-developers)). Then:
 
 - **A release** (`v1.4.0`): on the release branch, rename `## [Unreleased]` to
   `## [1.4.0] - 2026-12-01`, add a new empty `## [Unreleased]` above it and update the links at the

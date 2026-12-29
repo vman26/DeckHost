@@ -22,7 +22,7 @@ public enum WindowCloseOutcome
 /// </summary>
 public static class TrayCloseNotice
 {
-    public const string Message = "DeckHost keeps running in the tray, so your deck keeps working. Quit from the tray icon, or change this in DeckHost settings.";
+    public static string Message => T("DeckHost keeps running in the tray, so your deck keeps working. Quit from the tray icon, or change this in DeckHost settings.");
 
     public static WindowCloseOutcome Decide(WindowCloseReason reason, bool exiting, AppSettingsData settings)
     {

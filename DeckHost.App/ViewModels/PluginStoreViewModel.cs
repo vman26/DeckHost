@@ -34,10 +34,10 @@ public partial class PluginStoreViewModel : ViewModelBase
     public const string AnySystem = "Any system";
 
     /// <summary>Plugins made for this system, and the ones whose systems nobody listed (the default).</summary>
-    public static string WorksHereSystem { get; } = $"Works on {PluginPlatforms.DisplayName(PluginPlatforms.Current)}";
+    public static string WorksHereSystem { get; } = T($"Works on {PluginPlatforms.DisplayName(PluginPlatforms.Current)}");
 
     /// <summary>Only the plugins known to be made for this system.</summary>
-    public static string ListedHereSystem { get; } = $"Made for {PluginPlatforms.DisplayName(PluginPlatforms.Current)}";
+    public static string ListedHereSystem { get; } = T($"Made for {PluginPlatforms.DisplayName(PluginPlatforms.Current)}");
 
     private static readonly HttpClient Http = PluginStore.CreateHttpClient();
     private static readonly HttpClient MediaHttp = CreateMediaClient();
@@ -58,7 +58,7 @@ public partial class PluginStoreViewModel : ViewModelBase
     private string _selectedSystem = WorksHereSystem;
     private bool _isLoading;
     private bool _loaded;
-    private string _summary = "Open this tab to load the catalogs.";
+    private string _summary = T("Open this tab to load the catalogs.");
     private string _catalogUrlsText;
 
     private readonly LearnedPlatforms _learned;
@@ -121,21 +121,21 @@ public partial class PluginStoreViewModel : ViewModelBase
         string? package = null;
         try
         {
-            StatusReported?.Invoke("Looking for the newest release on GitHub…", false);
+            StatusReported?.Invoke(T("Looking for the newest release on GitHub…"), false);
             var entry = await Task.Run(() => _store.FromGitHubAsync(GitHubUrl));
-            StatusReported?.Invoke($"Downloading {entry.Name} {entry.Version}…", false);
+            StatusReported?.Invoke(T($"Downloading {entry.Name} {entry.Version}…"), false);
             package = await Task.Run(() => _store.DownloadAsync(entry, Path.Combine(Path.GetTempPath(), "DeckHost", "downloads"), null, CancellationToken.None));
             var installed = await Task.Run(() => _catalog.Install(package, entry.Id, null, PluginStore.GitHubSource));
             StatusReported?.Invoke(
                 installed.Error is null
-                    ? $"Installed {installed.Name} {installed.Version} from GitHub. Its actions are in the action list now."
-                    : $"Installed {installed.Name}, but it can't run: {installed.Error}",
+                    ? T($"Installed {installed.Name} {installed.Version} from GitHub. Its actions are in the action list now.")
+                    : T($"Installed {installed.Name}, but it can't run: {installed.Error}"),
                 installed.Error is not null);
             GitHubUrl = string.Empty;
         }
         catch (Exception ex) when (ex is PluginException or HttpRequestException or IOException or TaskCanceledException or InvalidDataException)
         {
-            StatusReported?.Invoke($"Could not install from GitHub: {ex.Message}", true);
+            StatusReported?.Invoke(T($"Could not install from GitHub: {ex.Message}"), true);
         }
         finally
         {
@@ -197,7 +197,9 @@ public partial class PluginStoreViewModel : ViewModelBase
 
     public bool HasMore => MatchCount > Items.Count;
 
-    public string ShowMoreLabel => $"Show more ({MatchCount - Items.Count} more)";
+    public string MatchText => Plural(MatchCount, $"{MatchCount} matching", $"{MatchCount} matching");
+
+    public string ShowMoreLabel => T($"Show more ({MatchCount - Items.Count} more)");
 
     [RelayCommand]
     private void ShowMore()
@@ -337,7 +339,7 @@ public partial class PluginStoreViewModel : ViewModelBase
         }
         catch (IOException ex)
         {
-            StatusReported?.Invoke($"Could not save the catalog list: {ex.Message}", true);
+            StatusReported?.Invoke(T($"Could not save the catalog list: {ex.Message}"), true);
         }
 
         await RefreshAsync();
@@ -352,7 +354,7 @@ public partial class PluginStoreViewModel : ViewModelBase
         }
 
         IsLoading = true;
-        Summary = "Loading the plugin catalogs…";
+        Summary = T("Loading the plugin catalogs…");
         try
         {
             var (entries, errors) = await Task.Run(() => _store.LoadAsync(CancellationToken.None));
@@ -375,8 +377,8 @@ public partial class PluginStoreViewModel : ViewModelBase
             ApplyFilter();
 
             var deckHostCount = _all.Count(static item => item.Entry.Source.StartsWith(PluginStore.DeckHostSource, StringComparison.Ordinal));
-            Summary = $"{_all.Count} plugins ({deckHostCount} DeckHost)."
-                + (errors.Count == 0 ? string.Empty : $" Could not load: {string.Join("; ", errors)}");
+            Summary = T($"{_all.Count} plugins ({deckHostCount} DeckHost).")
+                + (errors.Count == 0 ? string.Empty : T($" Could not load: {string.Join("; ", errors)}"));
         }
         finally
         {
@@ -387,12 +389,12 @@ public partial class PluginStoreViewModel : ViewModelBase
     internal async Task InstallAsync(StoreItemViewModel item)
     {
         item.IsInstalling = true;
-        item.Progress = "Downloading…";
+        item.Progress = T("Downloading…");
         var downloadDirectory = Path.Combine(Path.GetTempPath(), "DeckHost", "downloads");
         string? package = null;
 
         // Progress callbacks arrive on background threads; marshal them to the UI.
-        var downloadProgress = new Progress<double>(fraction => item.Progress = fraction < 0 ? "Downloading…" : $"Downloading {fraction:P0}");
+        var downloadProgress = new Progress<double>(fraction => item.Progress = fraction < 0 ? T("Downloading…") : T($"Downloading {fraction:P0}"));
         var stepProgress = new Progress<string>(step => item.Progress = step);
         try
         {
@@ -403,13 +405,13 @@ public partial class PluginStoreViewModel : ViewModelBase
             Learn(item, installed.Platforms);
             StatusReported?.Invoke(
                 installed.Error is null
-                    ? $"Installed {installed.Name}. Its actions are in the action list now."
-                    : $"Installed {installed.Name}, but it can't run: {installed.Error}",
+                    ? T($"Installed {installed.Name}. Its actions are in the action list now.")
+                    : T($"Installed {installed.Name}, but it can't run: {installed.Error}"),
                 installed.Error is not null);
         }
         catch (Exception ex) when (ex is PluginException or HttpRequestException or IOException or TaskCanceledException or InvalidDataException)
         {
-            StatusReported?.Invoke($"Could not install {item.Entry.Name}: {ex.Message}", true);
+            StatusReported?.Invoke(T($"Could not install {item.Entry.Name}: {ex.Message}"), true);
         }
         finally
         {
@@ -520,18 +522,18 @@ public partial class PluginStoreViewModel : ViewModelBase
     internal async Task UninstallAsync(StoreItemViewModel item)
     {
         item.IsInstalling = true;
-        item.Progress = "Uninstalling…";
+        item.Progress = T("Uninstalling…");
         var stepProgress = new Progress<string>(step => item.Progress = step);
         try
         {
             await Task.Run(() => _catalog.Uninstall(item.Entry.Id, stepProgress));
             item.IsInstalled = false;
             item.CanUninstall = false;
-            StatusReported?.Invoke($"Uninstalled {item.Entry.Name}. Controls that used it keep their mapping as unavailable.", false);
+            StatusReported?.Invoke(T($"Uninstalled {item.Entry.Name}. Controls that used it keep their mapping as unavailable."), false);
         }
         catch (PluginException ex)
         {
-            StatusReported?.Invoke($"Could not uninstall {item.Entry.Name}: {ex.Message}", true);
+            StatusReported?.Invoke(T($"Could not uninstall {item.Entry.Name}: {ex.Message}"), true);
         }
         finally
         {
@@ -722,7 +724,7 @@ public partial class StoreItemViewModel : ViewModelBase
         }
     }
 
-    public string ExpandText => IsExpanded ? "Less ▴" : "More ▾";
+    public string ExpandText => IsExpanded ? T("Less ▴") : T("More ▾");
 
     /// <summary>The description is cut to three lines until the card is expanded.</summary>
     public int DescriptionLines => IsExpanded ? 0 : 3;
@@ -758,10 +760,10 @@ public partial class StoreItemViewModel : ViewModelBase
 
     public string Details => string.Join(" · ", new[]
     {
-        Entry.Author is null ? null : $"by {Entry.Author}",
+        Entry.Author is null ? null : T($"by {Entry.Author}"),
         Entry.Version is null ? null : $"v{Entry.Version}",
-        Category,
-        IsPaid ? Entry.Price ?? "paid" : null,
+        T(Category),
+        IsPaid ? Entry.Price ?? T("paid") : null,
         Entry.Id,
     }.Where(static part => part is not null));
 
@@ -873,15 +875,15 @@ public partial class StoreItemViewModel : ViewModelBase
     public bool? RunsHere => PluginPlatforms.RunsOn(Platforms, PluginPlatforms.Current);
 
     /// <summary>"Windows · macOS", or "Systems not listed".</summary>
-    public string SystemsText => Platforms is { } platforms ? PluginPlatforms.Describe(platforms) : "Systems not listed";
+    public string SystemsText => Platforms is { } platforms ? PluginPlatforms.Describe(platforms) : T("Systems not listed");
 
-    private string LearnedNote => Entry.Platforms is null && _learnedPlatforms is not null ? " (Read from its manifest when it was installed.)" : string.Empty;
+    private string LearnedNote => Entry.Platforms is null && _learnedPlatforms is not null ? T(" (Read from its manifest when it was installed.)") : string.Empty;
 
     public string SystemsToolTip => RunsHere switch
     {
-        true => $"Made for {PluginPlatforms.List(Platforms!)}, so it runs here.{LearnedNote}",
-        false => $"Made for {PluginPlatforms.List(Platforms!)} only: it can't run on {PluginPlatforms.DisplayName(PluginPlatforms.Current)}.{LearnedNote}",
-        null => "Its catalog doesn't say which systems it runs on: it may not run here. Stream Deck plugins are often made for Windows and macOS only.",
+        true => T($"Made for {PluginPlatforms.List(Platforms!)}, so it runs here.{LearnedNote}"),
+        false => T($"Made for {PluginPlatforms.List(Platforms!)} only: it can't run on {PluginPlatforms.DisplayName(PluginPlatforms.Current)}.{LearnedNote}"),
+        null => T("Its catalog doesn't say which systems it runs on: it may not run here. Stream Deck plugins are often made for Windows and macOS only."),
     };
 
     public bool IsMadeForThisSystem => RunsHere is true;
@@ -926,7 +928,7 @@ public partial class StoreItemViewModel : ViewModelBase
         }
     }
 
-    public string UninstallQuestion => $"Uninstall {Name}? Controls that use it keep their mapping, but do nothing until you install it again.";
+    public string UninstallQuestion => T($"Uninstall {Name}? Controls that use it keep their mapping, but do nothing until you install it again.");
 
     [RelayCommand]
     private void AskUninstall() => ConfirmingUninstall = true;
@@ -990,22 +992,22 @@ public partial class StoreItemViewModel : ViewModelBase
         if (StoreMedia.FindRepository(Entry) is null)
         {
             ReadmeStatus = HasDescription
-                ? "This plugin has no GitHub repository with a README; the page may have more."
-                : "No description or README for this plugin; the page may have more.";
+                ? T("This plugin has no GitHub repository with a README; the page may have more.")
+                : T("No description or README for this plugin; the page may have more.");
             return;
         }
 
         IsLoadingReadme = true;
-        ReadmeStatus = "Loading the README…";
+        ReadmeStatus = T("Loading the README…");
         try
         {
             var readme = await Task.Run(() => _owner.Media.GetReadmeAsync(Entry));
             _readme = readme;
-            ReadmeStatus = readme is null ? "The plugin's repository has no README." : string.Empty;
+            ReadmeStatus = readme is null ? T("The plugin's repository has no README.") : string.Empty;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
         {
-            ReadmeStatus = $"Could not load the README: {ex.Message}";
+            ReadmeStatus = T($"Could not load the README: {ex.Message}");
             _readmeRequested = false;
         }
         finally

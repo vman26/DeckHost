@@ -31,7 +31,7 @@ public sealed partial class FirmwareViewModel : ViewModelBase
         _info = service.GetInfo(device.Id);
     }
 
-    public string Version => _info?.Version ?? (_device.IsConnected ? "Not reported" : "Plug the device in to read it");
+    public string Version => _info?.Version ?? (_device.IsConnected ? T("Not reported") : T("Plug the device in to read it"));
 
     public string Detail => _info?.Detail ?? string.Empty;
 
@@ -59,14 +59,14 @@ public sealed partial class FirmwareViewModel : ViewModelBase
 
     public bool HasRelease => _release is not null;
 
-    public string ReleaseText => _release is { } release ? $"Version {release.Version} is available.{(string.IsNullOrWhiteSpace(release.Notes) ? string.Empty : " " + release.Notes)}" : string.Empty;
+    public string ReleaseText => _release is { } release ? T($"Version {release.Version} is available.{(string.IsNullOrWhiteSpace(release.Notes) ? string.Empty : " " + release.Notes)}") : string.Empty;
 
     /// <summary>An install waits for the second click.</summary>
     public bool IsConfirming => _pending is not null || (_confirmRelease && _release is not null);
 
     private bool _confirmRelease;
 
-    public string ConfirmText => $"Install {(_pending is { } image ? image.Version ?? System.IO.Path.GetFileName(image.Path) : _release?.Version)} on {_device.Name}? Keep it plugged in and DeckHost open until it's done; the device won't respond meanwhile.";
+    public string ConfirmText => T($"Install {(_pending is { } image ? image.Version ?? System.IO.Path.GetFileName(image.Path) : _release?.Version)} on {_device.Name}? Keep it plugged in and DeckHost open until it's done; the device won't respond meanwhile.");
 
     public bool IsBusy
     {
@@ -113,16 +113,16 @@ public sealed partial class FirmwareViewModel : ViewModelBase
     {
         IsBusy = true;
         StatusIsError = false;
-        Status = "Checking…";
+        Status = T("Checking…");
         try
         {
             Release = await _service.CheckAsync(_device.Id, CancellationToken.None);
-            Status = Release is null ? $"{_device.Name} has the newest firmware its plugin knows of." : string.Empty;
+            Status = Release is null ? T($"{_device.Name} has the newest firmware its plugin knows of.") : string.Empty;
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.IO.IOException)
         {
             StatusIsError = true;
-            Status = $"Couldn't check: {ex.Message}";
+            Status = T($"Couldn't check: {ex.Message}");
         }
         finally
         {

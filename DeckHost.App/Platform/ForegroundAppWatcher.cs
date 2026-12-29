@@ -47,8 +47,8 @@ internal sealed partial class ForegroundAppWatcher : IDisposable
 
     /// <summary>Why automatic switching doesn't work here, for the Profile Manager.</summary>
     public static string UnsupportedReason => OperatingSystem.IsLinux()
-        ? "Automatic switching needs an X11 session (or XWayland) and xprop (package x11-utils)."
-        : "Automatic switching isn't supported on this system.";
+        ? T("Automatic switching needs an X11 session (or XWayland) and xprop (package x11-utils).")
+        : T("Automatic switching isn't supported on this system.");
 
     public string? CurrentApp { get; private set; }
 

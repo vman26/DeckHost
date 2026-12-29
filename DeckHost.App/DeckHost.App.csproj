@@ -28,6 +28,10 @@
     <AvaloniaResource Include="Assets\**" />
     <!-- What's new after an update (ViewModels/WhatsNewViewModel) reads the version's section. -->
     <EmbeddedResource Include="..\CHANGELOG.md" LogicalName="DeckHost.CHANGELOG.md" Link="CHANGELOG.md" />
+    <!-- The translations (docs/translating.md): DeckHost.Languages.<code>.po. -->
+    <EmbeddedResource Include="Languages\*.po" LogicalName="DeckHost.Languages.%(Filename)%(Extension)" />
+    <!-- T("…") and Plural(…): the user's language. -->
+    <Using Include="DeckHost.Core.Localization.Translator" Static="true" />
   </ItemGroup>
 
   <ItemGroup>

@@ -21,15 +21,15 @@ public class ControlItemViewModel : ViewModelBase
     {
         Control = control;
         Id = control.Id;
-        DisplayName = control.DisplayName;
+        DisplayName = Numbered(control.DisplayName);
         Type = control.Type;
         var rect = placed ?? control.Bounds;
         X = rect.X;
         Y = rect.Y;
         Width = rect.Width;
         Height = rect.Height;
-        InputsLabel = CapabilityFormatter.Format(control.Inputs, "None");
-        OutputsLabel = CapabilityFormatter.Format(control.Outputs, "None");
+        InputsLabel = CapabilityFormatter.Format(control.Inputs, T("None"));
+        OutputsLabel = CapabilityFormatter.Format(control.Outputs, T("None"));
         SupportsAppearance = control.Outputs != OutputCapabilities.None || control.HasLinkedDisplay;
     }
 
@@ -70,12 +70,12 @@ public class ControlItemViewModel : ViewModelBase
 
     public string TypeLabel => Type switch
     {
-        ControlType.Key => "Key",
-        ControlType.Button => "Button",
-        ControlType.Encoder => "Knob",
-        ControlType.TouchSurface => "Touch",
-        ControlType.Display => "Display",
-        ControlType.Slider => "Slider",
+        ControlType.Key => T("Key"),
+        ControlType.Button => T("Button"),
+        ControlType.Encoder => T("Knob"),
+        ControlType.TouchSurface => T("Touch"),
+        ControlType.Display => T("Display"),
+        ControlType.Slider => T("Slider"),
         _ => Type.ToString(),
     };
 
@@ -212,7 +212,7 @@ public class ControlItemViewModel : ViewModelBase
         }
     }
 
-    public string AssignmentLabel => AssignedBinding?.DisplayName ?? (UnavailableBinding is { } missing ? $"{missing.Action.ActionName} (unavailable)" : "Drop action here");
+    public string AssignmentLabel => AssignedBinding?.DisplayName ?? (UnavailableBinding is { } missing ? T($"{T(missing.Action.ActionName)} (unavailable)") : T("Drop action here"));
 
     /// <summary>
     /// The control's binding when its plugin isn't installed or is turned off (null otherwise): the canvas marks it
@@ -312,18 +312,18 @@ public class ControlItemViewModel : ViewModelBase
 
     /// <summary>What a screen reader says for this control: its name and what it does.</summary>
     public string AccessibleName => AssignedBinding is null
-        ? IsUnavailable ? $"{DisplayName}, {UnavailableText}" : $"{DisplayName}, empty"
-        : $"{DisplayName}, {AssignedBinding.DisplayName}{(HasStoppedPlugin ? $", {StoppedPlugin} stopped working" : string.Empty)}";
+        ? IsUnavailable ? $"{DisplayName}, {UnavailableText}" : T($"{DisplayName}, empty")
+        : $"{DisplayName}, {AssignedBinding.DisplayName}{(HasStoppedPlugin ? T($", {StoppedPlugin} stopped working") : string.Empty)}";
 
     /// <summary>The keys that work on a control that has the keyboard focus.</summary>
     public string AccessibleHelp =>
-        "Enter to customize, Space to press" + (IsKnob ? ", plus and minus to turn" : string.Empty)
-        + ", Delete to remove its action, arrow keys to go to the next control, the menu key for more.";
+        T("Enter to customize, Space to press") + (IsKnob ? T(", plus and minus to turn") : string.Empty)
+        + T(", Delete to remove its action, arrow keys to go to the next control, the menu key for more.");
 
     public string ToolTipText => AssignedBinding is null
-        ? IsUnavailable ? $"{DisplayName}: {UnavailableText}. Select it to install the plugin, or drop another action here." : $"{DisplayName}: drop an action here."
-        : HasStoppedPlugin ? $"{DisplayName}: {AssignedBinding.DisplayName}. {StoppedPlugin} stopped working; select the control to restart it."
-        : $"{DisplayName}: {AssignedBinding.DisplayName}. Double-click to press it{(IsKnob ? ", scroll to turn it" : string.Empty)}; drag to move, Ctrl+drag to copy.";
+        ? IsUnavailable ? T($"{DisplayName}: {UnavailableText}. Select it to install the plugin, or drop another action here.") : T($"{DisplayName}: drop an action here.")
+        : HasStoppedPlugin ? T($"{DisplayName}: {AssignedBinding.DisplayName}. {StoppedPlugin} stopped working; select the control to restart it.")
+        : T($"{DisplayName}: {AssignedBinding.DisplayName}. Double-click to press it{(IsKnob ? T(", scroll to turn it") : string.Empty)}; drag to move, Ctrl+drag to copy.");
 
     /// <summary>Knobs are round, keys and zones rounded rectangles (a CornerRadius, so the binding takes it).</summary>
     public Avalonia.CornerRadius CornerRadius => new(IsKnob ? Width / 2d : Math.Min(14d, Height / 3d));

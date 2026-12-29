@@ -61,6 +61,7 @@ sealed class Program
         // device. Its own process (several can run), no single-instance check.
         if (args.Length > 0 && string.Equals(args[0], "--simulator", StringComparison.OrdinalIgnoreCase))
         {
+            Localization.Languages.Apply();
             Simulator.SimulatorApp.StartModel = args.Length > 1 ? args[1] : null;
             return AppBuilder.Configure<Simulator.SimulatorApp>()
                 .UsePlatformDetect()
@@ -112,6 +113,9 @@ sealed class Program
         // After the move from the older Windows setup (whose uninstaller removed it), or when the
         // install moved: start at sign-in points at this DeckHost again.
         Platform.AppSettings.RepairStartAtLogin(Platform.MigrationNote.Take());
+
+        // Before anything makes a text to show.
+        Localization.Languages.Apply();
 
         // A crash leaves a report that the next start offers to send (nothing is sent by itself).
         Platform.CrashReporter.Install();

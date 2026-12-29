@@ -30,7 +30,7 @@ public sealed class PluginUpdater(PluginCatalog catalog, PluginStore store, stri
     public async Task<PluginEntry> InstallAsync(PluginUpdate update, IProgress<string>? progress = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(update);
-        progress?.Report($"Downloading {update.Name} {update.ToVersion}…");
+        progress?.Report(T($"Downloading {update.Name} {update.ToVersion}…"));
         var package = await store.DownloadAsync(update.Available, downloadDirectory, null, cancellationToken).ConfigureAwait(false);
         try
         {

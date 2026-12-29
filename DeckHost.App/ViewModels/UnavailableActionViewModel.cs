@@ -27,14 +27,14 @@ public static class UnavailableAction
 {
     /// <summary>The plugin's name as the binding remembers it, else its id.</summary>
     public static string PluginName(ControlBinding binding) =>
-        string.IsNullOrWhiteSpace(binding.Action.PluginName) ? binding.Action.PluginId : binding.Action.PluginName;
+        string.IsNullOrWhiteSpace(binding.Action.PluginName) ? binding.Action.PluginId : T(binding.Action.PluginName);
 
     /// <summary>The action's name as the binding remembers it, else its id.</summary>
     public static string ActionName(ControlBinding binding) =>
-        string.IsNullOrWhiteSpace(binding.Action.ActionName) ? binding.Action.ActionId : binding.Action.ActionName;
+        string.IsNullOrWhiteSpace(binding.Action.ActionName) ? binding.Action.ActionId : T(binding.Action.ActionName);
 
     /// <summary>What the canvas says on the control: "Needs the Discord plugin".</summary>
-    public static string Describe(ControlBinding binding) => $"Needs the {PluginName(binding)} plugin";
+    public static string Describe(ControlBinding binding) => T($"Needs the {PluginName(binding)} plugin");
 
     /// <summary>Whether the action's plugin is missing, turned off, or there without this action.</summary>
     public static UnavailableReason ReasonFor(ControlBinding binding, IEnumerable<PluginEntry> installed)
@@ -94,16 +94,16 @@ public sealed partial class UnavailableActionViewModel : ViewModelBase
 
     public string Title => Reason switch
     {
-        UnavailableReason.NotInstalled => $"“{ActionName}” needs the {PluginName} plugin",
-        UnavailableReason.TurnedOff => $"{PluginName} is turned off",
-        _ => $"{PluginName} has no “{ActionName}” action",
+        UnavailableReason.NotInstalled => T($"“{ActionName}” needs the {PluginName} plugin"),
+        UnavailableReason.TurnedOff => T($"{PluginName} is turned off"),
+        _ => T($"{PluginName} has no “{ActionName}” action"),
     };
 
     public string Message => Reason switch
     {
-        UnavailableReason.NotInstalled => "The plugin isn't installed, so this control does nothing yet. Install it and every control with its actions works again by itself. Or drop another action on the control to replace this one, or remove it.",
-        UnavailableReason.TurnedOff => "Turn the plugin on and its actions work again. Or drop another action on the control to replace this one, or remove it.",
-        _ => "The installed version doesn't have this action (it may come from another version). Drop another action on the control to replace it, or remove it.",
+        UnavailableReason.NotInstalled => T("The plugin isn't installed, so this control does nothing yet. Install it and every control with its actions works again by itself. Or drop another action on the control to replace this one, or remove it."),
+        UnavailableReason.TurnedOff => T("Turn the plugin on and its actions work again. Or drop another action on the control to replace this one, or remove it."),
+        _ => T("The installed version doesn't have this action (it may come from another version). Drop another action on the control to replace it, or remove it."),
     };
 
     /// <summary>The store lookup and Install for the plugin (only when it isn't installed).</summary>
@@ -139,15 +139,15 @@ public sealed partial class UnavailableActionViewModel : ViewModelBase
             return;
         }
 
-        Status = $"Turning {PluginName} on…";
+        Status = T($"Turning {PluginName} on…");
         try
         {
             await Task.Run(() => catalog.SetEnabled(PluginId, enabled: true));
-            Status = $"{PluginName} is on.";
+            Status = T($"{PluginName} is on.");
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
         {
-            Status = $"Couldn't turn it on: {ex.Message}";
+            Status = T($"Couldn't turn it on: {ex.Message}");
         }
     }
 }

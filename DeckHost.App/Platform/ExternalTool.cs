@@ -41,7 +41,7 @@ internal static class ExternalTool
             startInfo.ArgumentList.Add(argument);
         }
 
-        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException($"{fileName} did not start.");
+        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException(T($"{fileName} did not start."));
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
         if (!process.WaitForExit(timeout ?? DefaultTimeout))
@@ -54,13 +54,13 @@ internal static class ExternalTool
             {
             }
 
-            throw new TimeoutException($"{fileName} did not finish in time.");
+            throw new TimeoutException(T($"{fileName} did not finish in time."));
         }
 
         if (process.ExitCode != 0)
         {
             var message = error.Result.Trim();
-            throw new InvalidOperationException(message.Length > 0 ? $"{fileName}: {message}" : $"{fileName} failed (exit code {process.ExitCode}).");
+            throw new InvalidOperationException(message.Length > 0 ? $"{fileName}: {message}" : T($"{fileName} failed (exit code {process.ExitCode})."));
         }
 
         return output.Result;

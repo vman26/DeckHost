@@ -45,7 +45,7 @@ internal static partial class MacNative
         var keyType = KeyType(key);
         if (keyType < 0)
         {
-            throw new PlatformNotSupportedException($"macOS has no {key} key.");
+            throw new PlatformNotSupportedException(T($"macOS has no {key} key."));
         }
 
         RequireAppKit();
@@ -63,7 +63,7 @@ internal static partial class MacNative
                 var cgEvent = nsEvent == IntPtr.Zero ? IntPtr.Zero : Send(nsEvent, Selector("CGEvent"));
                 if (cgEvent == IntPtr.Zero)
                 {
-                    throw new InvalidOperationException("macOS did not create the key event.");
+                    throw new InvalidOperationException(T("macOS did not create the key event."));
                 }
 
                 CGEventPost(HidEventTap, cgEvent);

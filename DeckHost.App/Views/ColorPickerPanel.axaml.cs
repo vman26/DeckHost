@@ -230,13 +230,13 @@ public partial class ColorPickerPanel : UserControl
         _sampler = ScreenColorPicker.Open();
         if (_sampler is null)
         {
-            ShowHint("The screen can't be read here.");
+            ShowHint(T("The screen can't be read here."));
             return;
         }
 
         _beforeEyedropper = _hsv;
         _waitForRelease = true; // the click that started it is still down
-        ShowHint("Point at a color anywhere on the screen, then click (or press Space). Esc cancels.");
+        ShowHint(T("Point at a color anywhere on the screen, then click (or press Space). Esc cancels."));
         _eyedropperTimer = new DispatcherTimer(EyedropperInterval, DispatcherPriority.Input, (_, _) => PollEyedropper());
         _eyedropperTimer.Start();
     }
@@ -253,7 +253,7 @@ public partial class ColorPickerPanel : UserControl
         {
             var color = Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
             EyedropperSwatch.Background = new SolidColorBrush(color);
-            ShowHint($"{color.R:X2}{color.G:X2}{color.B:X2}: click (or press Space) to take it, Esc to cancel.", prefix: "#");
+            ShowHint(T($"{color.R:X2}{color.G:X2}{color.B:X2}: click (or press Space) to take it, Esc to cancel."), prefix: "#");
         }
 
         if (sample.Cancel)

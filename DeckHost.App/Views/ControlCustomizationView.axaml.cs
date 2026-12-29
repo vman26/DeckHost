@@ -226,7 +226,7 @@ public partial class ControlCustomizationView : UserControl
         }
         else
         {
-            field.RecordingPreview = $"{key} can't be used; try another key.";
+            field.RecordingPreview = T($"{key} can't be used; try another key.");
         }
     }
 
@@ -271,7 +271,7 @@ public partial class ControlCustomizationView : UserControl
     {
         var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Select control image",
+            Title = T("Select control image"),
             AllowMultiple = false,
             FileTypeFilter = [FilePickerFileTypes.ImageAll],
         });
@@ -291,11 +291,11 @@ public partial class ControlCustomizationView : UserControl
 
         var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = $"Select {field.Label.ToLowerInvariant()}",
+            Title = T($"Select {InSentence(field.Label)}"),
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("Programs and shortcuts") { Patterns = ["*.exe", "*.lnk", "*.bat", "*.cmd", "*.ps1", "*.url"] },
+                new FilePickerFileType(T("Programs and shortcuts")) { Patterns = ["*.exe", "*.lnk", "*.bat", "*.cmd", "*.ps1", "*.url"] },
                 FilePickerFileTypes.All,
             ],
         });

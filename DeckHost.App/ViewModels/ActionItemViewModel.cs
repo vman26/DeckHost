@@ -23,15 +23,19 @@ public class ActionItemViewModel : ViewModelBase
     private ActionItemViewModel(string pluginId, string pluginName, IDeckAction action)
     {
         PluginId = pluginId;
-        PluginName = pluginName;
+        PluginName = T(pluginName);
+        _savedPluginName = pluginName;
         Action = action;
         Id = action.Id;
-        Name = action.Name;
-        Description = action.Description;
+        Name = T(action.Name);
+        Description = T(action.Description);
         SettingDefinitions = action.Settings;
-        InputsLabel = CapabilityFormatter.Format(action.RequiredInputs, "Any input");
-        OutputsLabel = CapabilityFormatter.Format(action.RequiredOutputs, "No display needed");
+        InputsLabel = CapabilityFormatter.Format(action.RequiredInputs, T("Any input"));
+        OutputsLabel = CapabilityFormatter.Format(action.RequiredOutputs, T("No display needed"));
     }
+
+    /// <summary>The names as the plugin gives them: profiles keep those, whatever language DeckHost is shown in.</summary>
+    private readonly string _savedPluginName;
 
     public string PluginId { get; }
 
@@ -170,21 +174,21 @@ public class ActionItemViewModel : ViewModelBase
     {
         if (RequiresOutputCapableControl && control.Outputs == OutputCapabilities.None && !control.HasLinkedDisplay)
         {
-            return "Needs a control with a display.";
+            return T("Needs a control with a display.");
         }
 
         var missingInputs = Action.RequiredInputs & ~control.Inputs;
         if (RequiresInteractiveInput && control.Inputs == InputCapabilities.None)
         {
-            return "Needs a control that can be pressed or turned.";
+            return T("Needs a control that can be pressed or turned.");
         }
 
         if (missingInputs != InputCapabilities.None)
         {
-            return $"This control can't send: {CapabilityFormatter.Format(missingInputs, string.Empty)}.";
+            return T($"This control can't send: {CapabilityFormatter.Format(missingInputs, string.Empty)}.");
         }
 
-        return "Needs a control with a display of its own.";
+        return T("Needs a control with a display of its own.");
     }
 
     private ListIcon? _icon;
@@ -213,9 +217,9 @@ public class ActionItemViewModel : ViewModelBase
 
     public ActionReference ToActionReference(ActionSettings? settings = null) => new(
         PluginId,
-        PluginName,
+        _savedPluginName,
         Id,
-        Name,
+        Action.Name,
         Action.RequiredInputs,
         Action.RequiredOutputs,
         settings is null || settings.Count == 0 ? null : settings);
@@ -253,13 +257,15 @@ internal static class CapabilityFormatter
         capabilities == InputCapabilities.None
             ? emptyText
             : string.Join(", ", Enum.GetValues<InputCapabilities>()
-                .Where(flag => flag is not InputCapabilities.None and not InputCapabilities.All && capabilities.HasFlag(flag)));
+                .Where(flag => flag is not InputCapabilities.None and not InputCapabilities.All && capabilities.HasFlag(flag))
+                .Select(static flag => T(flag.ToString())));
 
     public static string Format(OutputCapabilities capabilities, string emptyText) =>
         capabilities == OutputCapabilities.None
             ? emptyText
             : string.Join(", ", Enum.GetValues<OutputCapabilities>()
-                .Where(flag => flag is not OutputCapabilities.None and not OutputCapabilities.All && capabilities.HasFlag(flag)));
+                .Where(flag => flag is not OutputCapabilities.None and not OutputCapabilities.All && capabilities.HasFlag(flag))
+                .Select(static flag => T(flag.ToString())));
 }
 
 /// <summary>A Multi Action step as shown in the inspector.</summary>

@@ -21,7 +21,7 @@ public partial class DeviceSettingsView : UserControl
 
         var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = $"Select {field.Label.ToLowerInvariant()}",
+            Title = T($"Select {InSentence(field.Label)}"),
             AllowMultiple = false,
             FileTypeFilter = [FilePickerFileTypes.ImageAll, FilePickerFileTypes.All],
         });
@@ -41,9 +41,9 @@ public partial class DeviceSettingsView : UserControl
 
         var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Choose a firmware file",
+            Title = T("Choose a firmware file"),
             AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("Firmware") { Patterns = [.. System.Linq.Enumerable.Select(firmware.FileExtensions, static extension => "*" + extension)] }, FilePickerFileTypes.All],
+            FileTypeFilter = [new FilePickerFileType(T("Firmware")) { Patterns = [.. System.Linq.Enumerable.Select(firmware.FileExtensions, static extension => "*" + extension)] }, FilePickerFileTypes.All],
         });
 
         if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)

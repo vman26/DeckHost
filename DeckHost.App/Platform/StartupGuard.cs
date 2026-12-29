@@ -40,9 +40,9 @@ internal sealed class StartupGuard(string directory, Func<DateTimeOffset>? now =
             state.UnhealthyRuns++;
         }
 
-        var reason = forceSafeMode ? "It was started in safe mode."
-            : failedQuickly ? "DeckHost closed unexpectedly right after it started."
-            : state.UnhealthyRuns >= UnhealthyRunsForSafeMode ? "DeckHost closed unexpectedly the last times it started."
+        var reason = forceSafeMode ? T("It was started in safe mode.")
+            : failedQuickly ? T("DeckHost closed unexpectedly right after it started.")
+            : state.UnhealthyRuns >= UnhealthyRunsForSafeMode ? T("DeckHost closed unexpectedly the last times it started.")
             : string.Empty;
 
         state.Running = true;

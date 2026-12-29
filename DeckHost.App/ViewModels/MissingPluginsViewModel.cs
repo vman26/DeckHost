@@ -48,8 +48,8 @@ public partial class MissingPluginsViewModel : ViewModelBase
     public bool HasItems => Items.Count > 0;
 
     public string Title => Items.Count == 1
-        ? "This profile uses 1 plugin you don't have"
-        : $"This profile uses {Items.Count} plugins you don't have";
+        ? T("This profile uses 1 plugin you don't have")
+        : T($"This profile uses {Items.Count} plugins you don't have");
 
     /// <summary>Loading the store, or why it couldn't be read.</summary>
     public string StoreStatus
@@ -116,7 +116,7 @@ public partial class MissingPluginsViewModel : ViewModelBase
     {
         var generation = _generation;
         IsLoadingStore = true;
-        StoreStatus = "Looking for them in the plugin store…";
+        StoreStatus = T("Looking for them in the plugin store…");
         try
         {
             var (entries, errors) = await Task.Run(() => _loadStore(CancellationToken.None));
@@ -131,14 +131,14 @@ public partial class MissingPluginsViewModel : ViewModelBase
             }
 
             StoreStatus = entries.Count == 0 && errors.Count > 0
-                ? $"The plugin store couldn't be reached ({errors[0]}). Try again when you're online."
+                ? T($"The plugin store couldn't be reached ({errors[0]}). Try again when you're online.")
                 : string.Empty;
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException)
         {
             if (generation == _generation)
             {
-                StoreStatus = $"The plugin store couldn't be reached ({ex.Message}). Try again when you're online.";
+                StoreStatus = T($"The plugin store couldn't be reached ({ex.Message}). Try again when you're online.");
             }
         }
         finally
@@ -169,21 +169,21 @@ public partial class MissingPluginsViewModel : ViewModelBase
         }
 
         item.IsInstalling = true;
-        item.Progress = "Downloading…";
+        item.Progress = T("Downloading…");
         string? package = null;
         try
         {
-            var progress = new Progress<double>(fraction => item.Progress = fraction < 0 ? "Downloading…" : $"Downloading {fraction:P0}");
+            var progress = new Progress<double>(fraction => item.Progress = fraction < 0 ? T("Downloading…") : T($"Downloading {fraction:P0}"));
             package = await Task.Run(() => _download(entry, progress));
-            item.Progress = "Installing…";
+            item.Progress = T("Installing…");
             var installed = await Task.Run(() => _catalog.Install(package, entry.Id, null, entry.Source));
             item.MarkInstalled(installed.Error is null
-                ? "Installed. Its actions are in the action list now; set the keys up again."
-                : $"Installed, but it can't run: {installed.Error}");
+                ? T("Installed. Its actions are in the action list now; set the keys up again.")
+                : T($"Installed, but it can't run: {installed.Error}"));
         }
         catch (Exception ex) when (ex is PluginException or HttpRequestException or IOException or TaskCanceledException or InvalidDataException or InvalidOperationException)
         {
-            item.Progress = $"Could not install: {ex.Message}";
+            item.Progress = T($"Could not install: {ex.Message}");
         }
         finally
         {
@@ -248,15 +248,15 @@ public partial class MissingPluginItemViewModel : ViewModelBase
 
     public string Id => Plugin.Id;
 
-    public string Details => (Plugin.ActionUuids.Count == 1 ? "1 action" : $"{Plugin.ActionUuids.Count} actions")
-        + (_entry is { } entry ? $" · {entry.Source}" + (entry.Author is { Length: > 0 } author ? $" · by {author}" : string.Empty) : string.Empty);
+    public string Details => (Plural(Plugin.ActionUuids.Count, $"{Plugin.ActionUuids.Count} action", $"{Plugin.ActionUuids.Count} actions"))
+        + (_entry is { } entry ? $" · {entry.Source}" + (entry.Author is { Length: > 0 } author ? T($" · by {author}") : string.Empty) : string.Empty);
 
     public bool IsInStore => _entry is not null;
 
     /// <summary>The store was read and doesn't list it.</summary>
     public bool IsNotInStore => _looked && _entry is null;
 
-    public string SearchHint => $"Not in the store. Search the Elgato Marketplace for “{Plugin.Name ?? Plugin.Id}”, then install the file with Plugins → Install plugin….";
+    public string SearchHint => T($"Not in the store. Search the Elgato Marketplace for “{Plugin.Name ?? Plugin.Id}”, then install the file with Plugins → Install plugin….");
 
     /// <summary>A paid plugin: Buy opens its page.</summary>
     public bool IsPaid => _entry is { PurchaseUrl: not null, DownloadUrl: null };
@@ -264,7 +264,7 @@ public partial class MissingPluginItemViewModel : ViewModelBase
     /// <summary>Made for other systems only (when the store knows).</summary>
     public bool RunsElsewhere => PluginPlatforms.RunsOn(_entry?.Platforms, PluginPlatforms.Current) == false;
 
-    public string ElsewhereText => _entry?.Platforms is { } platforms ? $"Made for {PluginPlatforms.List(platforms)} only" : string.Empty;
+    public string ElsewhereText => _entry?.Platforms is { } platforms ? T($"Made for {PluginPlatforms.List(platforms)} only") : string.Empty;
 
     public bool ShowInstall => IsInStore && !IsPaid && !IsInstalled && !RunsElsewhere && _owner.CanInstallPlugins;
 

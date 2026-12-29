@@ -105,24 +105,24 @@ public sealed partial class VariablesViewModel : ViewModelBase
         var name = _newName.Trim();
         if (name.Length == 0)
         {
-            Status = "Type the variable's name first.";
+            Status = T("Type the variable's name first.");
             return;
         }
 
         if (name.Contains('|') || name.StartsWith("system.", StringComparison.OrdinalIgnoreCase))
         {
-            Status = "A name can't contain | or start with system.";
+            Status = T("A name can't contain | or start with system.");
             return;
         }
 
         if (!VariableTypes.Fits(_newType, _newValue))
         {
-            Status = $"'{_newValue}' isn't a valid {_newType.ToLowerInvariant()}.";
+            Status = T($"'{_newValue}' isn't a valid {InSentence(T(_newType))}.");
             return;
         }
 
         _host.SetVariable(VariableKeys.UserVariable(name), _newValue);
-        Status = $"{name} saved.";
+        Status = T($"{name} saved.");
         NewName = string.Empty;
         NewValue = string.Empty;
         RefreshSoon();
@@ -131,7 +131,7 @@ public sealed partial class VariablesViewModel : ViewModelBase
     internal void Save(VariableItemViewModel row)
     {
         _host.SetVariable(row.Key, row.EditValue);
-        Status = $"{row.Name} saved.";
+        Status = T($"{row.Name} saved.");
         RefreshSoon();
     }
 
@@ -140,7 +140,7 @@ public sealed partial class VariablesViewModel : ViewModelBase
         _host.RemoveVariable(row.Key);
         Rows.Remove(row);
         OnPropertyChanged(nameof(HasRows));
-        Status = $"{row.Name} removed.";
+        Status = T($"{row.Name} removed.");
     }
 
     // The host applies a change on its own worker, so the list is read again a moment later (and by the page's timer).
@@ -168,9 +168,9 @@ public sealed partial class VariableItemViewModel : ViewModelBase
     public string ScopeLabel => _info.Scope switch
     {
         VariableScope.System => "DeckHost",
-        VariableScope.Global => "Everywhere",
-        VariableScope.Profile => "One profile",
-        _ => "One control",
+        VariableScope.Global => T("Everywhere"),
+        VariableScope.Profile => T("One profile"),
+        _ => T("One control"),
     };
 
     public string Type => _info.Type;

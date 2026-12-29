@@ -35,11 +35,11 @@ public partial class ProfileManagerView : UserControl
 
         var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Import a profile",
+            Title = T("Import a profile"),
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("Profiles (DeckHost, Stream Deck)") { Patterns = ["*.deckhostprofile", "*.streamDeckProfile"] },
+                new FilePickerFileType(T("Profiles (DeckHost, Stream Deck)")) { Patterns = ["*.deckhostprofile", "*.streamDeckProfile"] },
             ],
         });
         if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
@@ -57,10 +57,10 @@ public partial class ProfileManagerView : UserControl
 
         var file = await TopLevel.GetTopLevel(this)!.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Export the profile",
+            Title = T("Export the profile"),
             SuggestedFileName = profile.Name + Core.Profiles.ProfileBundle.Extension,
             DefaultExtension = Core.Profiles.ProfileBundle.Extension,
-            FileTypeChoices = [new FilePickerFileType("DeckHost profile") { Patterns = ["*.deckhostprofile"] }],
+            FileTypeChoices = [new FilePickerFileType(T("DeckHost profile")) { Patterns = ["*.deckhostprofile"] }],
         });
         if (file?.TryGetLocalPath() is { } path)
         {
@@ -77,7 +77,7 @@ public partial class ProfileManagerView : UserControl
 
         var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Select a profile background",
+            Title = T("Select a profile background"),
             AllowMultiple = false,
             FileTypeFilter = [FilePickerFileTypes.ImageAll],
         });
@@ -97,7 +97,7 @@ public partial class ProfileManagerView : UserControl
 
         var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Select the default background for all profiles",
+            Title = T("Select the default background for all profiles"),
             AllowMultiple = false,
             FileTypeFilter = [FilePickerFileTypes.ImageAll],
         });

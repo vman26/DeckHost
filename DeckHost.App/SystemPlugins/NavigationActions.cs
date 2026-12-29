@@ -76,10 +76,10 @@ internal sealed class PageAction() : DeckActionBase(
         var settings = context.Settings.ForInput(Settings, ControlInputs.Press);
         return settings.Get(ModeKey, Next) switch
         {
-            Previous => "Prev Page",
-            Specific => "Page " + settings.GetInt(PageKey, 1).ToString(CultureInfo.CurrentCulture),
-            Nothing => "Pages",
-            _ => "Next Page",
+            Previous => T("Prev Page"),
+            Specific => T($"Page {settings.GetInt(PageKey, 1)}"),
+            Nothing => T("Pages"),
+            _ => T("Next Page"),
         };
     }
 
@@ -128,7 +128,7 @@ internal sealed class FolderAction() : DeckActionBase(
         }
     }
 
-    protected override string Title(IRenderContext context) => context.Settings.Get(NameKey, "Folder");
+    protected override string Title(IRenderContext context) => context.Settings.Get(NameKey, T("Folder"));
 
     protected override string? Subtitle(IRenderContext context) => null;
 

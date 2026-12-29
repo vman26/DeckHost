@@ -53,7 +53,7 @@ public readonly record struct WorkflowValue(WorkflowValueKind Kind, string Text,
     public string KindName => Kind switch
     {
         WorkflowValueKind.Number => "number",
-        WorkflowValueKind.Bool => "true / false",
+        WorkflowValueKind.Bool => T("true / false"),
         _ => Text.Length == 0 ? "empty" : "text",
     };
 }
@@ -84,12 +84,12 @@ public static class WorkflowExpression
         var text = expression?.Trim() ?? string.Empty;
         if (text.Length == 0)
         {
-            return Fail("There is no expression.");
+            return Fail(T("There is no expression."));
         }
 
         if (text.Length > MaxLength)
         {
-            return Fail($"The expression is longer than {MaxLength} characters.");
+            return Fail(T($"The expression is longer than {MaxLength} characters."));
         }
 
         try
@@ -139,11 +139,11 @@ public static class WorkflowExpression
         bool flag => new(WorkflowValue.OfBool(flag), null),
         string text => new(WorkflowValue.OfText(text), null),
         char character => new(WorkflowValue.OfText(character.ToString()), null),
-        null => Fail("The expression has no result."),
+        null => Fail(T("The expression has no result.")),
         _ when TryDouble(result, out var number) => double.IsFinite(number)
             ? new(WorkflowValue.OfNumber(number), null)
-            : Fail("The result is too large or divides by zero."),
-        _ => Fail("The expression has no usable result."),
+            : Fail(T("The result is too large or divides by zero.")),
+        _ => Fail(T("The expression has no usable result.")),
     };
 
     private static bool TryDouble(object value, out double number)
@@ -164,10 +164,10 @@ public static class WorkflowExpression
 
     private static string Describe(Exception ex) => ex.GetType().Name switch
     {
-        "NCalcParserException" => "That isn't a valid expression.",
+        "NCalcParserException" => T("That isn't a valid expression."),
         "NCalcFunctionNotFoundException" => ex.Message.Split('\n')[0].Replace("Function not found. Name:", "Unknown function:", StringComparison.Ordinal),
-        nameof(FormatException) or nameof(InvalidCastException) => "Text and numbers can't be combined that way (use number(…) or text(…)).",
-        nameof(OverflowException) or nameof(DivideByZeroException) => "The result is too large or divides by zero.",
+        nameof(FormatException) or nameof(InvalidCastException) => T("Text and numbers can't be combined that way (use number(…) or text(…))."),
+        nameof(OverflowException) or nameof(DivideByZeroException) => T("The result is too large or divides by zero."),
         _ => ex.Message.Split('\n')[0],
     };
 
@@ -185,7 +185,7 @@ public static class WorkflowExpression
                 {
                     if (data.Count < min || data.Count > max)
                     {
-                        throw new ArgumentException($"{name}() takes {(min == max ? min.ToString(CultureInfo.InvariantCulture) : $"{min} to {max}")} argument(s).");
+                        throw new ArgumentException(T($"{name}() takes {(min == max ? min.ToString(CultureInfo.InvariantCulture) : $"{min} to {max}")} argument(s)."));
                     }
 
                     var arguments = new object?[data.Count];
@@ -216,7 +216,7 @@ public static class WorkflowExpression
         });
         Add("number", 1, 1, static a => a[0] is string { Length: 0 } ? 0d : AsNumber(a[0]));
         Add("text", 1, 1, static a => AsText(a[0]));
-        Add("bool", 1, 1, static a => a[0] is bool flag ? flag : ParseBool(AsText(a[0])) ?? throw new FormatException("Not true or false."));
+        Add("bool", 1, 1, static a => a[0] is bool flag ? flag : ParseBool(AsText(a[0])) ?? throw new FormatException(T("Not true or false.")));
         Add("clamp", 3, 3, static a => Math.Clamp(AsNumber(a[0]), AsNumber(a[1]), AsNumber(a[2])));
         Add("round", 1, 2, static a => a.Length == 1
             ? Math.Round(AsNumber(a[0]), MidpointRounding.AwayFromZero)
@@ -249,9 +249,9 @@ public static class WorkflowExpression
     {
         string text => double.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) && double.IsFinite(parsed)
             ? parsed
-            : throw new FormatException($"'{text}' is not a number."),
-        bool => throw new FormatException("A true / false value is not a number."),
+            : throw new FormatException(T($"'{text}' is not a number.")),
+        bool => throw new FormatException(T("A true / false value is not a number.")),
         _ when value is not null && TryDouble(value, out var number) => number,
-        _ => throw new FormatException("Not a number."),
+        _ => throw new FormatException(T("Not a number.")),
     };
 }

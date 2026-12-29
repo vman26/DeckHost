@@ -18,7 +18,7 @@ public sealed partial class StoppedPluginViewModel(StoppedPlugin plugin, PluginC
 
     public StoppedPlugin Plugin { get; } = plugin;
 
-    public string Title => $"{Plugin.Name} stopped working";
+    public string Title => T($"{Plugin.Name} stopped working");
 
     public string Message => Plugin.Problem;
 
@@ -54,14 +54,14 @@ public sealed partial class StoppedPluginViewModel(StoppedPlugin plugin, PluginC
     [RelayCommand(CanExecute = nameof(CanRestart))]
     private async Task RestartAsync()
     {
-        Status = $"Restarting {Plugin.Name}…";
+        Status = T($"Restarting {Plugin.Name}…");
         try
         {
             await Task.Run(() => catalog!.RestartStopped(Plugin.Id));
         }
         catch (Exception ex) when (ex is PluginException or InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
         {
-            Status = $"Couldn't restart it: {ex.Message}";
+            Status = T($"Couldn't restart it: {ex.Message}");
         }
     }
 }

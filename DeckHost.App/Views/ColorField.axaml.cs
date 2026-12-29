@@ -122,7 +122,7 @@ public partial class ColorField : UserControl
             HexBox.Classes.Set("isDefault", isDefault);
             ClearButton.IsEnabled = !isDefault;
             ToolTip.SetTip(HexBox, isDefault
-                ? $"Default{(string.IsNullOrWhiteSpace(Placeholder) ? string.Empty : $" ({Placeholder})")}: {DefaultHex}. Type or pick a color to change it."
+                ? T($"Default{(string.IsNullOrWhiteSpace(Placeholder) ? string.Empty : $" ({Placeholder})")}: {DefaultHex}. Type or pick a color to change it.")
                 : null);
 
             if (TryParse(shown, out var color))
@@ -135,7 +135,7 @@ public partial class ColorField : UserControl
             OpacityRow.IsVisible = AllowOpacity;
             var alpha = isDefault || !TryParse(hex, out var withAlpha) ? (byte)255 : withAlpha.A;
             OpacitySlider.Value = Math.Round(alpha * 100d / 255);
-            OpacityText.Text = alpha == 0 ? "None" : $"{Math.Round(alpha * 100d / 255)} %";
+            OpacityText.Text = alpha == 0 ? T("None") : $"{Math.Round(alpha * 100d / 255)} %";
         }
         finally
         {

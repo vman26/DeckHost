@@ -95,7 +95,7 @@ public sealed class WorkflowEngine
         run.StepMode = step;
         run.Paused = false;
         run.Resume = null;
-        Trace(run, null, WorkflowTraceKind.Resumed, step ? "Step" : "Continue");
+        Trace(run, null, WorkflowTraceKind.Resumed, step ? T("Step") : T("Continue"));
         Post(run, resume);
         return true;
     }
@@ -151,12 +151,12 @@ public sealed class WorkflowEngine
                 switch (workflow.WhileRunning)
                 {
                     case WorkflowConcurrency.Ignore:
-                        Trace(going[0], node.Id, WorkflowTraceKind.Ignored, "Still running: input ignored.");
+                        Trace(going[0], node.Id, WorkflowTraceKind.Ignored, T("Still running: input ignored."));
                         continue;
                     case WorkflowConcurrency.Stop:
                         foreach (var run in going.ToList())
                         {
-                            Cancel(run, "Stopped by pressing again.");
+                            Cancel(run, T("Stopped by pressing again."));
                         }
 
                         handled = true;
@@ -214,13 +214,13 @@ public sealed class WorkflowEngine
         {
             run.Paused = true;
             run.Resume = () => Enter(run, frame, node, done, skipGate: true);
-            Trace(run, frame, node.Id, WorkflowTraceKind.Paused, run.StepMode ? "Paused (step)" : "Paused at a breakpoint");
+            Trace(run, frame, node.Id, WorkflowTraceKind.Paused, run.StepMode ? T("Paused (step)") : T("Paused at a breakpoint"));
             return;
         }
 
         if (++run.NodesEntered > MaxNodesPerRun)
         {
-            Trace(run, frame, node.Id, WorkflowTraceKind.Failed, $"Stopped after {MaxNodesPerRun} steps.");
+            Trace(run, frame, node.Id, WorkflowTraceKind.Failed, T($"Stopped after {MaxNodesPerRun} steps."));
             End(run);
             return;
         }
@@ -235,7 +235,7 @@ public sealed class WorkflowEngine
             case WorkflowNodeKinds.Wait:
             {
                 var ms = Math.Clamp(settings.GetInt(WorkflowKeys.Milliseconds, 500), 0, WorkflowKeys.MaxWaitMs);
-                Trace(run, frame, node.Id, WorkflowTraceKind.Node, $"Waiting {FormatDuration(ms)}", ms > 0 ? TimeSpan.FromMilliseconds(ms) : null);
+                Trace(run, frame, node.Id, WorkflowTraceKind.Node, T($"Waiting {FormatDuration(ms)}"), ms > 0 ? TimeSpan.FromMilliseconds(ms) : null);
                 if (ms > 0 && Scheduler is { } schedule)
                 {
                     schedule(run.Input.DeviceId, TimeSpan.FromMilliseconds(ms), () => Post(run, () => Follow(run, frame, node, WorkflowPorts.Next, done)));
@@ -253,11 +253,11 @@ public sealed class WorkflowEngine
                 var yes = EvaluateDetailed(settings, run.Scope, out var problem);
                 if (problem is not null)
                 {
-                    Trace(run, frame, node.Id, WorkflowTraceKind.Failed, $"{problem} Going on at No.");
+                    Trace(run, frame, node.Id, WorkflowTraceKind.Failed, T($"{problem} Going on at No."));
                 }
                 else
                 {
-                    Trace(run, frame, node.Id, WorkflowTraceKind.Node, yes ? "Yes" : "No");
+                    Trace(run, frame, node.Id, WorkflowTraceKind.Node, yes ? T("Yes") : T("No"));
                 }
 
                 Follow(run, frame, node, yes ? WorkflowPorts.Yes : WorkflowPorts.No, done);
@@ -297,14 +297,14 @@ public sealed class WorkflowEngine
                     if (Another())
                     {
                         round++;
-                        Trace(run, frame, node.Id, WorkflowTraceKind.Node, times is { } total ? $"Round {round} of {total}" : $"Round {round}");
+                        Trace(run, frame, node.Id, WorkflowTraceKind.Node, times is { } total ? T($"Round {round} of {total}") : T($"Round {round}"));
                         Follow(run, frame, node, WorkflowPorts.Each, Pause);
                     }
                     else
                     {
                         if (times is null && round >= WorkflowKeys.MaxConditionRounds)
                         {
-                            Trace(run, frame, node.Id, WorkflowTraceKind.Failed, $"Stopped after {WorkflowKeys.MaxConditionRounds} rounds.");
+                            Trace(run, frame, node.Id, WorkflowTraceKind.Failed, T($"Stopped after {WorkflowKeys.MaxConditionRounds} rounds."));
                         }
 
                         Follow(run, frame, node, WorkflowPorts.Done, done);
@@ -317,7 +317,7 @@ public sealed class WorkflowEngine
                     var last = times is { } fixedTimes && round >= fixedTimes;
                     if (interval > 0 && !last && Scheduler is { } schedule)
                     {
-                        Trace(run, frame, node.Id, WorkflowTraceKind.Node, $"Next round in {FormatDuration(interval)}", TimeSpan.FromMilliseconds(interval));
+                        Trace(run, frame, node.Id, WorkflowTraceKind.Node, T($"Next round in {FormatDuration(interval)}"), TimeSpan.FromMilliseconds(interval));
                         schedule(run.Input.DeviceId, TimeSpan.FromMilliseconds(interval), () => Post(run, Loop));
                     }
                     else
@@ -352,8 +352,8 @@ public sealed class WorkflowEngine
             }
 
             case WorkflowNodeKinds.Stop:
-                Trace(run, frame, node.Id, WorkflowTraceKind.Node, "Stop");
-                Cancel(run, "Ended by a Stop node.");
+                Trace(run, frame, node.Id, WorkflowTraceKind.Node, T("Stop"));
+                Cancel(run, T("Ended by a Stop node."));
                 break;
 
             default:
@@ -374,21 +374,21 @@ public sealed class WorkflowEngine
         var id = node.EffectiveSettings.Get(WorkflowKeys.Workflow).Trim();
         var shared = id.Length == 0 ? null : SharedWorkflows?.Invoke(id);
         var entry = shared?.Nodes.FirstOrDefault(static candidate => candidate.Kind == WorkflowNodeKinds.Trigger);
-        var problem = id.Length == 0 ? "No workflow chosen."
-            : shared is null ? $"The shared workflow '{id}' is gone."
-            : entry is null ? $"'{shared.Name ?? id}' has no When node to start at."
-            : frame.Calls(id) ? $"'{shared.Name ?? id}' would call itself."
-            : frame.Depth >= WorkflowKeys.MaxCallDepth ? $"Calls are nested more than {WorkflowKeys.MaxCallDepth} deep."
+        var problem = id.Length == 0 ? T("No workflow chosen.")
+            : shared is null ? T($"The shared workflow '{id}' is gone.")
+            : entry is null ? T($"'{shared.Name ?? id}' has no When node to start at.")
+            : frame.Calls(id) ? T($"'{shared.Name ?? id}' would call itself.")
+            : frame.Depth >= WorkflowKeys.MaxCallDepth ? T($"Calls are nested more than {WorkflowKeys.MaxCallDepth} deep.")
             : null;
         if (problem is not null)
         {
             var onError = frame.Workflow.LinksFrom(node.Id, WorkflowPorts.Error).Any();
-            Trace(run, frame, node.Id, WorkflowTraceKind.Failed, onError ? problem + " Going on at \"On error\"." : problem);
+            Trace(run, frame, node.Id, WorkflowTraceKind.Failed, onError ? problem + T(" Going on at \"On error\".") : problem);
             Follow(run, frame, node, onError ? WorkflowPorts.Error : WorkflowPorts.Next, done);
             return;
         }
 
-        Trace(run, frame, node.Id, WorkflowTraceKind.Node, $"Calling {shared!.Name ?? id}");
+        Trace(run, frame, node.Id, WorkflowTraceKind.Node, T($"Calling {shared!.Name ?? id}"));
         Enter(run, new Frame(shared, frame, id), entry!, () => Follow(run, frame, node, WorkflowPorts.Next, done));
     }
 
@@ -411,17 +411,17 @@ public sealed class WorkflowEngine
         {
             var delay = Math.Clamp(settings.GetInt(WorkflowKeys.RetryDelay, 1000), 0, WorkflowKeys.MaxWaitMs);
             Trace(run, frame, node.Id, WorkflowTraceKind.Node,
-                $"{failed.ActionName} did not run; trying again in {FormatDuration(delay)} (try {attempt + 1} of {retries + 1})",
+                T($"{failed.ActionName} did not run; trying again in {FormatDuration(delay)} (try {attempt + 1} of {retries + 1})"),
                 delay > 0 ? TimeSpan.FromMilliseconds(delay) : null);
             schedule(run.Input.DeviceId, TimeSpan.FromMilliseconds(delay), () => Post(run, () => RunAction(run, frame, node, attempt + 1, done)));
             return;
         }
 
         var line = node.Action is null
-            ? "No action chosen."
-            : ran ? node.Action.ActionName : $"{node.Action.ActionName} did not run (not loaded, or it failed).";
+            ? T("No action chosen.")
+            : ran ? node.Action.ActionName : T($"{node.Action.ActionName} did not run (not loaded, or it failed).");
         var onError = !ran && frame.Workflow.LinksFrom(node.Id, WorkflowPorts.Error).Any();
-        Trace(run, frame, node.Id, ran ? WorkflowTraceKind.Node : WorkflowTraceKind.Failed, onError ? line + " Going on at \"On error\"." : line);
+        Trace(run, frame, node.Id, ran ? WorkflowTraceKind.Node : WorkflowTraceKind.Failed, onError ? line + T(" Going on at \"On error\".") : line);
         Follow(run, frame, node, onError ? WorkflowPorts.Error : WorkflowPorts.Next, done);
     }
 
@@ -571,7 +571,7 @@ public sealed class WorkflowEngine
         var name = settings.Get(WorkflowKeys.Name);
         if (name.Length == 0)
         {
-            return ("No variable name.", false);
+            return (T("No variable name."), false);
         }
 
         var current = ReadVariable(name, settings, scope);
@@ -615,7 +615,7 @@ public sealed class WorkflowEngine
 
         result = converted;
         _variables.Publish(WorkflowScopes.KeyOf(settings, name, scope), result);
-        return ($"{name.Trim()} = {(result.Length == 0 ? "(empty)" : result)}", true);
+        return ($"{name.Trim()} = {(result.Length == 0 ? T("(empty)") : result)}", true);
     }
 
     /// <summary>Stores a value as the chosen type: null when it fits (converted holds the text to store), else why not.</summary>
@@ -627,7 +627,7 @@ public sealed class WorkflowEngine
             case WorkflowKeys.AsNumber:
                 if (!TryNumber(text, out var number))
                 {
-                    return $"'{text}' is not a number.";
+                    return T($"'{text}' is not a number.");
                 }
 
                 converted = Format(number);
@@ -635,7 +635,7 @@ public sealed class WorkflowEngine
             case WorkflowKeys.AsBool:
                 if (WorkflowExpression.ParseBool(text) is not { } flag)
                 {
-                    return $"'{text}' is not true or false.";
+                    return T($"'{text}' is not true or false.");
                 }
 
                 converted = flag ? "true" : "false";
@@ -651,18 +651,18 @@ public sealed class WorkflowEngine
         var result = Calculate(settings.Get(WorkflowKeys.Expression), scope);
         if (!result.Ok)
         {
-            return (WorkflowPorts.Default, $"{result.Error} Going on at Else.", false);
+            return (WorkflowPorts.Default, T($"{result.Error} Going on at Else."), false);
         }
 
         foreach (var one in WorkflowCases.Parse(settings.Get(WorkflowKeys.Cases)))
         {
             if (AreEqual(result.Value.Text, one.Text))
             {
-                return (WorkflowCases.PortOf(one.Id), $"{(result.Value.Text.Length == 0 ? "(empty)" : result.Value.Text)} = {(one.Text.Length == 0 ? "(empty)" : one.Text)}", true);
+                return (WorkflowCases.PortOf(one.Id), $"{(result.Value.Text.Length == 0 ? T("(empty)") : result.Value.Text)} = {(one.Text.Length == 0 ? T("(empty)") : one.Text)}", true);
             }
         }
 
-        return (WorkflowPorts.Default, $"{(result.Value.Text.Length == 0 ? "(empty)" : result.Value.Text)}: no case matches, Else", true);
+        return (WorkflowPorts.Default, T($"{(result.Value.Text.Length == 0 ? T("(empty)") : result.Value.Text)}: no case matches, Else"), true);
     }
 
     /// <summary>Evaluates an expression for a node: <c>[name]</c> reads a variable ([profile:name] and [control:name] pick a scope).</summary>
@@ -697,7 +697,7 @@ public sealed class WorkflowEngine
             return;
         }
 
-        Trace(run, null, WorkflowTraceKind.Finished, $"Finished after {run.NodesEntered} step{(run.NodesEntered == 1 ? string.Empty : "s")}.");
+        Trace(run, null, WorkflowTraceKind.Finished, Plural(run.NodesEntered, $"Finished after {run.NodesEntered} step.", $"Finished after {run.NodesEntered} steps."));
         End(run);
     }
 

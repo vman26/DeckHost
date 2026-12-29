@@ -347,13 +347,13 @@
 										<TextBlock Classes="label" Text="Name on the canvas" />
 										<TextBox Text="{Binding NodeTitle, Mode=TwoWay}" PlaceholderText="{Binding NodeTitlePlaceholder}" />
 									</StackPanel>
-									<StackPanel Orientation="Horizontal" Spacing="8">
+									<WrapPanel ItemSpacing="8" LineSpacing="8">
 										<Button Content="▶ Run from here" Command="{Binding RunCommand}" IsVisible="{Binding SelectedIsTrigger}" />
 										<Button Content="Open workflow" Command="{Binding OpenCallCommand}" IsVisible="{Binding SelectedIsCall}" />
 										<Button Content="New workflow…" Command="{Binding NewSharedWorkflowCommand}" IsVisible="{Binding SelectedIsCall}" ToolTip.Tip="Make a new shared workflow and call it from here" />
 										<Button Content="Duplicate" Command="{Binding DuplicateSelectionCommand}" />
 										<Button Content="Remove" Command="{Binding DeleteSelectionCommand}" />
-									</StackPanel>
+									</WrapPanel>
 									<!-- Several branches come out of the node: which one do the previous nodes continue with? -->
 									<Border IsVisible="{Binding HasDeleteChoice}" Classes="card" Padding="10">
 										<StackPanel Spacing="8">

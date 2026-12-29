@@ -92,12 +92,12 @@ internal static partial class SystemVolume
                     ExternalTool.Run("amixer", ["sset", "Capture", target ? "nocap" : "cap"]);
                     break;
                 default:
-                    throw new PlatformNotSupportedException("Install PipeWire (wpctl), PulseAudio (pactl) or ALSA utilities (amixer) to mute the microphone.");
+                    throw new PlatformNotSupportedException(T("Install PipeWire (wpctl), PulseAudio (pactl) or ALSA utilities (amixer) to mute the microphone."));
             }
         }
         else
         {
-            throw new PlatformNotSupportedException("Muting the microphone isn't supported on this system.");
+            throw new PlatformNotSupportedException(T("Muting the microphone isn't supported on this system."));
         }
 
         RememberMicrophone(target);
@@ -166,13 +166,13 @@ internal static partial class SystemVolume
             enumerator = new MMDeviceEnumerator();
             if (((IMMDeviceEnumerator)enumerator).GetDefaultAudioEndpoint(DataFlowCapture, RoleConsole, out device) < 0 || device is null)
             {
-                throw new InvalidOperationException("There is no microphone.");
+                throw new InvalidOperationException(T("There is no microphone."));
             }
 
             var endpointVolumeId = typeof(IAudioEndpointVolume).GUID;
             if (device.Activate(ref endpointVolumeId, ClsCtxAll, IntPtr.Zero, out endpoint) < 0 || endpoint is not IAudioEndpointVolume volume)
             {
-                throw new InvalidOperationException("The microphone can't be muted.");
+                throw new InvalidOperationException(T("The microphone can't be muted."));
             }
 
             use(volume);

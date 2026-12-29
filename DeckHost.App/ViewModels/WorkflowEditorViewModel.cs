@@ -87,10 +87,10 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
         NodePalette = [.. WorkflowNodeTypes.All.Where(static type => type.Kind != WorkflowNodeKinds.Action).Select(static type => new WorkflowPaletteItem(type))];
         WhileRunningOptions =
         [
-            new(WorkflowConcurrency.Restart, "Start over: stop the run that is going and start again (a wait begins again)"),
-            new(WorkflowConcurrency.Parallel, "Run in parallel: every press starts its own run (each wait shows)"),
-            new(WorkflowConcurrency.Ignore, "Ignore the press until the run is done (the log says so)"),
-            new(WorkflowConcurrency.Stop, "Stop it (the input works as a stop button)"),
+            new(WorkflowConcurrency.Restart, T("Start over: stop the run that is going and start again (a wait begins again)")),
+            new(WorkflowConcurrency.Parallel, T("Run in parallel: every press starts its own run (each wait shows)")),
+            new(WorkflowConcurrency.Ignore, T("Ignore the press until the run is done (the log says so)")),
+            new(WorkflowConcurrency.Stop, T("Stop it (the input works as a stop button)")),
         ];
 
         if (_host is not null)
@@ -118,7 +118,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
 
     public string ControlName { get; }
 
-    public string Title => string.IsNullOrWhiteSpace(_workflow.Name) ? $"Workflow · {ControlName}" : $"{_workflow.Name} · {ControlName}";
+    public string Title => string.IsNullOrWhiteSpace(_workflow.Name) ? T($"Workflow · {ControlName}") : $"{_workflow.Name} · {ControlName}";
 
     /// <summary>The name the user gave the workflow (empty: it has none).</summary>
     public string WorkflowName
@@ -137,7 +137,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
                 return;
             }
 
-            Commit(_workflow with { Name = name.Length == 0 ? null : name }, name.Length == 0 ? "Removed the workflow's name" : $"Named the workflow {name}", "workflow-name");
+            Commit(_workflow with { Name = name.Length == 0 ? null : name }, name.Length == 0 ? T("Removed the workflow's name") : T($"Named the workflow {name}"), "workflow-name");
         }
     }
 
@@ -158,7 +158,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
             return error;
         }
 
-        Commit(imported with { WhileRunning = WorkflowConcurrency.All.Contains(imported.WhileRunning) ? imported.WhileRunning : WorkflowConcurrency.Parallel }, string.IsNullOrWhiteSpace(imported.Name) ? "Imported a workflow" : $"Imported {imported.Name}");
+        Commit(imported with { WhileRunning = WorkflowConcurrency.All.Contains(imported.WhileRunning) ? imported.WhileRunning : WorkflowConcurrency.Parallel }, string.IsNullOrWhiteSpace(imported.Name) ? T("Imported a workflow") : T($"Imported {imported.Name}"));
         SelectNode(_workflow.Nodes.FirstOrDefault(static node => node.Kind == WorkflowNodeKinds.Trigger)?.Id ?? _workflow.Nodes.FirstOrDefault()?.Id);
         OnPropertyChanged(nameof(WorkflowName));
         OnPropertyChanged(nameof(Title));
@@ -223,7 +223,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
         {
             if (value is not null && value.Value != _workflow.WhileRunning)
             {
-                Commit(_workflow with { WhileRunning = value.Value }, "While running: " + value.Label.ToLowerInvariant());
+                Commit(_workflow with { WhileRunning = value.Value }, T($"While running: {InSentence(value.Label)}"));
             }
         }
     }
@@ -274,12 +274,12 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
         var name = _newVariableName.Trim();
         if (name.Length == 0)
         {
-            Status = "Type the variable's name first.";
+            Status = T("Type the variable's name first.");
             return;
         }
 
         _host?.SetVariable(DeckHost.Contracts.VariableKeys.UserVariable(name), _newVariableValue);
-        Status = _newVariableValue.Length == 0 ? $"{name} cleared." : $"{name} = {_newVariableValue}";
+        Status = _newVariableValue.Length == 0 ? T($"{name} cleared.") : $"{name} = {_newVariableValue}";
         RefreshVariables();
     }
 
@@ -304,11 +304,11 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
     {
         get
         {
-            var triggers = WorkflowEngine.TriggersOf(_workflow).Select(WorkflowTriggers.Describe).ToList();
+            var triggers = WorkflowEngine.TriggersOf(_workflow).Select(static trigger => InSentence(T(WorkflowTriggers.Describe(trigger)))).ToList();
             var actions = _workflow.Nodes.Count(static node => node.Kind == WorkflowNodeKinds.Action);
             return triggers.Count == 0
-                ? "Add a When node: it decides what starts the workflow."
-                : $"Starts when {string.Join(" / ", triggers).ToLowerInvariant()} · {actions} action{(actions == 1 ? string.Empty : "s")} · {_workflow.Nodes.Count} nodes";
+                ? T("Add a When node: it decides what starts the workflow.")
+                : T($"Starts when {string.Join(" / ", triggers)}") + " · " + Plural(actions, $"{actions} action", $"{actions} actions") + " · " + Plural(_workflow.Nodes.Count, $"{_workflow.Nodes.Count} node", $"{_workflow.Nodes.Count} nodes");
         }
     }
 
@@ -318,8 +318,8 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
 
     public string HeaderOf(WorkflowNode node) =>
         node.Kind == WorkflowNodeKinds.Action && node.Action is { } action
-            ? _actionsByKey.TryGetValue(EditorActionIds.Key(action.PluginId, action.ActionId), out var item) ? item.PluginName : action.PluginName
-            : TypeOf(node).Name;
+            ? _actionsByKey.TryGetValue(EditorActionIds.Key(action.PluginId, action.ActionId), out var item) ? item.PluginName : T(action.PluginName)
+            : T(TypeOf(node).Name);
 
     public string SummaryOf(WorkflowNode node) => WorkflowNodeTypes.Summarize(node);
 
@@ -382,16 +382,16 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
 
     public bool ShowNoSelection => !HasSelection;
 
-    public string SelectedKindName => SelectedNode is { } node ? TypeOf(node).Name : string.Empty;
+    public string SelectedKindName => SelectedNode is { } node ? T(TypeOf(node).Name) : string.Empty;
 
     public string SelectedDescription => SelectedNode is { } node
         ? node.Kind == WorkflowNodeKinds.Action && node.Action is { } action && _actionsByKey.TryGetValue(EditorActionIds.Key(action.PluginId, action.ActionId), out var item)
             ? item.Description ?? string.Empty
-            : TypeOf(node).Description
+            : T(TypeOf(node).Description)
         : string.Empty;
 
     public string SelectedLinkText => _selectedLink is { } link && _workflow.Find(link.From) is { } from && _workflow.Find(link.To) is { } to
-        ? $"{SummaryOf(from)} ({WorkflowPorts.Describe(link.Port)}) → {SummaryOf(to)}"
+        ? $"{SummaryOf(from)} ({T(WorkflowPorts.Describe(link.Port))}) → {SummaryOf(to)}"
         : string.Empty;
 
     public bool SelectedIsAction => SelectedNode?.Kind == WorkflowNodeKinds.Action;
@@ -411,7 +411,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
                 return;
             }
 
-            ReplaceNode(node with { Action = value.ToActionReference(value.DefaultSettings) }, $"Action: {value.Name}");
+            ReplaceNode(node with { Action = value.ToActionReference(value.DefaultSettings) }, T($"Action: {value.Name}"));
             RebuildInspector();
         }
     }
@@ -445,7 +445,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
             var title = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
             if (title != node.Title)
             {
-                ReplaceNode(node with { Title = title }, "Renamed", mergeKey: node.Id + ":title");
+                ReplaceNode(node with { Title = title }, T("Renamed"), mergeKey: node.Id + ":title");
             }
         }
     }
@@ -547,7 +547,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        ReplaceNode(node with { Settings = _failureOptions.ToSettings() }, "Changed what happens when " + SummaryOf(node) + " fails", mergeKey: node.Id + ":failure");
+        ReplaceNode(node with { Settings = _failureOptions.ToSettings() }, T($"Changed what happens when {SummaryOf(node)} fails"), mergeKey: node.Id + ":failure");
     }
 
     private void OnNodeSettingsChanged(object? sender, EventArgs e)
@@ -561,7 +561,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
         var updated = node.Kind == WorkflowNodeKinds.Action && node.Action is { } action
             ? node with { Action = action with { Settings = settings } }
             : node with { Settings = settings };
-        ReplaceNode(updated, "Changed " + TypeOf(node).Name.ToLowerInvariant(), mergeKey: node.Id + ":settings");
+        ReplaceNode(updated, T($"Changed {InSentence(T(TypeOf(node).Name))}"), mergeKey: node.Id + ":settings");
         OnPropertyChanged(nameof(NodeTitlePlaceholder));
     }
 
@@ -587,7 +587,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
 
         var split = into is not null && CanBeInserted(node.Kind) && _workflow.Links.Contains(into);
         var added = _workflow with { Nodes = [.. _workflow.Nodes, node], Links = split ? Splice(_workflow.Links, into!, node) : _workflow.Links };
-        Commit(split ? WorkflowSpacing.MakeRoom(added, node.Id, into!.To, NodeWidth) : added, split ? $"Added {type.Name} into a link" : $"Added {type.Name}");
+        Commit(split ? WorkflowSpacing.MakeRoom(added, node.Id, into!.To, NodeWidth) : added, split ? T($"Added {T(type.Name)} into a link") : T($"Added {T(type.Name)}"));
         SelectNode(node.Id);
         return node;
     }
@@ -622,22 +622,22 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
     {
         if (_workflow.Find(nodeId) is not { } node)
         {
-            return "That node is gone.";
+            return T("That node is gone.");
         }
 
         if (!_workflow.Links.Contains(link))
         {
-            return "That link is gone.";
+            return T("That link is gone.");
         }
 
         if (!CanBeInserted(node.Kind))
         {
-            return node.Kind == WorkflowNodeKinds.Trigger ? "A When node starts a workflow; it can't go into a link." : "A Stop node ends the run; it can't pass the link on.";
+            return node.Kind == WorkflowNodeKinds.Trigger ? T("A When node starts a workflow; it can't go into a link.") : T("A Stop node ends the run; it can't pass the link on.");
         }
 
         if (!CanInsertIntoLink(nodeId))
         {
-            return "Only a node that isn't linked yet can be dropped onto a link.";
+            return T("Only a node that isn't linked yet can be dropped onto a link.");
         }
 
         var placed = x is { } px && y is { } py ? node with { X = Math.Max(0, Snap(px)), Y = Math.Max(0, Snap(py)) } : node;
@@ -646,7 +646,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
             Nodes = [.. _workflow.Nodes.Select(candidate => candidate.Id == nodeId ? placed : candidate)],
             Links = Splice(_workflow.Links, link, node),
         };
-        Commit(WorkflowSpacing.MakeRoom(spliced, nodeId, link.To, NodeWidth), $"Put {SummaryOf(node)} into a link");
+        Commit(WorkflowSpacing.MakeRoom(spliced, nodeId, link.To, NodeWidth), T($"Put {SummaryOf(node)} into a link"));
         SelectNode(nodeId);
         return null;
     }
@@ -657,7 +657,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
         ArgumentNullException.ThrowIfNull(action);
         if (!action.CanBeWorkflowStep)
         {
-            Status = $"{action.Name} can't be part of a workflow.";
+            Status = T($"{action.Name} can't be part of a workflow.");
             return null;
         }
 
@@ -681,7 +681,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
                 ? [.. _workflow.Links, new WorkflowLink(after.Id, freePort, node.Id)]
                 : _workflow.Links;
         var withAction = _workflow with { Nodes = [.. _workflow.Nodes, node], Links = links };
-        Commit(split ? WorkflowSpacing.MakeRoom(withAction, node.Id, into!.To, NodeWidth) : withAction, split ? $"Added {action.Name} into a link" : $"Added {action.Name}");
+        Commit(split ? WorkflowSpacing.MakeRoom(withAction, node.Id, into!.To, NodeWidth) : withAction, split ? T($"Added {action.Name} into a link") : T($"Added {action.Name}"));
         SelectNode(node.Id);
         return node;
     }
@@ -704,7 +704,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        ReplaceNode(node with { X = x, Y = y }, "Moved");
+        ReplaceNode(node with { X = x, Y = y }, T("Moved"));
     }
 
     /// <summary>Links an output port to a node. Returns why not when it can't be made.</summary>
@@ -712,31 +712,31 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
     {
         if (_workflow.Find(fromId) is not { } from || _workflow.Find(toId) is not { } to)
         {
-            return "That node is gone.";
+            return T("That node is gone.");
         }
 
         if (!WorkflowNodeKinds.HasInput(to.Kind))
         {
-            return "A When node starts a workflow; nothing can lead into it.";
+            return T("A When node starts a workflow; nothing can lead into it.");
         }
 
         if (!WorkflowNodeKinds.OutputsOf(from).Contains(port))
         {
-            return "That node has no such output.";
+            return T("That node has no such output.");
         }
 
         var link = new WorkflowLink(fromId, port, toId);
         if (_workflow.Links.Contains(link))
         {
-            return "Those are already linked.";
+            return T("Those are already linked.");
         }
 
         if (_workflow.WouldCycle(fromId, toId))
         {
-            return "That would make a loop. Use a Repeat node to run something several times.";
+            return T("That would make a loop. Use a Repeat node to run something several times.");
         }
 
-        Commit(_workflow with { Links = [.. _workflow.Links, link] }, $"Linked {SummaryOf(from)} → {SummaryOf(to)}");
+        Commit(_workflow with { Links = [.. _workflow.Links, link] }, T($"Linked {SummaryOf(from)} → {SummaryOf(to)}"));
         SelectLink(link);
         return null;
     }
@@ -747,7 +747,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
     {
         if (_selectedLink is { } link)
         {
-            Commit(_workflow with { Links = [.. _workflow.Links.Where(candidate => candidate != link)] }, "Removed a link");
+            Commit(_workflow with { Links = [.. _workflow.Links.Where(candidate => candidate != link)] }, T("Removed a link"));
             SelectLink(null);
             return;
         }
@@ -817,7 +817,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
     private void RemoveNode(WorkflowNode node, GapMode mode)
     {
         DeleteChoiceNodeId = null;
-        Commit(WorkflowGap.Remove(_workflow, node.Id, mode), mode == GapMode.Disconnect ? $"Removed {SummaryOf(node)} and its links" : $"Removed {SummaryOf(node)}");
+        Commit(WorkflowGap.Remove(_workflow, node.Id, mode), mode == GapMode.Disconnect ? T($"Removed {SummaryOf(node)} and its links") : T($"Removed {SummaryOf(node)}"));
         SelectNode(null);
     }
 
@@ -833,7 +833,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        Commit(_workflow with { Links = [.. _workflow.Links.Where(link => link.From != node.Id && link.To != node.Id)] }, $"Unlinked {SummaryOf(node)}");
+        Commit(_workflow with { Links = [.. _workflow.Links.Where(link => link.From != node.Id && link.To != node.Id)] }, T($"Unlinked {SummaryOf(node)}"));
     }
 
     [RelayCommand]
@@ -845,7 +845,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
         }
 
         var copy = node with { Id = WorkflowConverter.NextId(_workflow), X = node.X + 30, Y = node.Y + 30 };
-        Commit(_workflow with { Nodes = [.. _workflow.Nodes, copy] }, $"Duplicated {SummaryOf(node)}");
+        Commit(_workflow with { Nodes = [.. _workflow.Nodes, copy] }, T($"Duplicated {SummaryOf(node)}"));
         SelectNode(copy.Id);
     }
 
@@ -900,7 +900,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
             rows[column] = y + HeightOf(node) + 30;
         }
 
-        Commit(_workflow with { Nodes = [.. _workflow.Nodes.Select(node => placed[node.Id])] }, "Arranged");
+        Commit(_workflow with { Nodes = [.. _workflow.Nodes.Select(node => placed[node.Id])] }, T("Arranged"));
     }
 
     [RelayCommand]
@@ -915,7 +915,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
         var previous = _undo[^1];
         _undo.RemoveAt(_undo.Count - 1);
         _lastSettingsEdit = null;
-        Store(previous, "Undone");
+        Store(previous, T("Undone"));
     }
 
     [RelayCommand]
@@ -930,7 +930,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
         var next = _redo[^1];
         _redo.RemoveAt(_redo.Count - 1);
         _lastSettingsEdit = null;
-        Store(next, "Redone");
+        Store(next, T("Redone"));
     }
 
     /// <summary>Puts back the workflow as it was when the editor opened.</summary>
@@ -939,7 +939,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
     {
         if (!_original.Equals(_workflow))
         {
-            Commit(_original, "Reverted to how it was when you opened it");
+            Commit(_original, T("Reverted to how it was when you opened it"));
         }
     }
 
@@ -947,7 +947,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
 
     /// <summary>The triggers the workflow has, for Run.</summary>
     public IReadOnlyList<ActionSettingOption> RunOptions =>
-        [.. WorkflowEngine.TriggersOf(_workflow).Select(static trigger => new ActionSettingOption(trigger, WorkflowTriggers.Describe(trigger)))];
+        [.. WorkflowEngine.TriggersOf(_workflow).Select(static trigger => new ActionSettingOption(trigger, T(WorkflowTriggers.Describe(trigger))))];
 
     [RelayCommand]
     private void Run(ActionSettingOption? trigger)
@@ -957,7 +957,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
                      ?? RunOptions.FirstOrDefault()?.Value;
         if (chosen is null)
         {
-            Status = "Add a When node first.";
+            Status = T("Add a When node first.");
             return;
         }
 
@@ -967,7 +967,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
         }
 
         _host.RunWorkflowTrigger(DeviceId, Control.Id, chosen);
-        Status = $"Running: {WorkflowTriggers.Describe(chosen).ToLowerInvariant()} (on the device's active profile).";
+        Status = T($"Running: {InSentence(T(WorkflowTriggers.Describe(chosen)))} (on the device's active profile).");
     }
 
     [RelayCommand]
@@ -1003,7 +1003,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
         if (!string.Equals(trace.WorkflowId, _workflow.Id, StringComparison.Ordinal))
         {
             // A step in another workflow (a shared one this control calls, or the control's own): logged, not drawn here.
-            RunLog.Insert(0, $"{trace.Time.ToLocalTime().ToString("HH:mm:ss.f", CultureInfo.InvariantCulture)}  #{trace.RunId}  ↳ {(trace.WorkflowId is null ? "the control's workflow" : SharedName(trace.WorkflowId))}: {trace.Detail}");
+            RunLog.Insert(0, $"{trace.Time.ToLocalTime().ToString("HH:mm:ss.f", CultureInfo.InvariantCulture)}  #{trace.RunId}  ↳ {(trace.WorkflowId is null ? T("the control's workflow") : SharedName(trace.WorkflowId))}: {trace.Detail}");
             while (RunLog.Count > 80)
             {
                 RunLog.RemoveAt(RunLog.Count - 1);
@@ -1134,7 +1134,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
     private void Store(Workflow next, string what)
     {
         _workflow = next;
-        Status = _apply(next) ? what : "This control no longer has this workflow, so the change wasn't saved. Close the editor and open it again.";
+        Status = _apply(next) ? what : T("This control no longer has this workflow, so the change wasn't saved. Close the editor and open it again.");
         if (_selectedNodeId is not null && _workflow.Find(_selectedNodeId) is null)
         {
             _selectedNodeId = null;
@@ -1195,9 +1195,9 @@ public sealed class WorkflowPaletteItem(WorkflowNodeType type)
 {
     public string Kind => type.Kind;
 
-    public string Name => type.Name;
+    public string Name => T(type.Name);
 
-    public string Description => type.Description;
+    public string Description => T(type.Description);
 
     public ListIcon Icon { get; } = ListIcon.From(type.Icon, type.Color, Contracts.Icons.Workflow);
 }

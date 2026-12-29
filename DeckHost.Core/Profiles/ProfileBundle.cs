@@ -75,7 +75,7 @@ public static class ProfileBundle
         ArgumentNullException.ThrowIfNull(layouts);
         if (layouts.Count == 0)
         {
-            throw new ProfileBundleException("There is no profile to export.");
+            throw new ProfileBundleException(T("There is no profile to export."));
         }
 
         var assets = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); // file on disk -> name in the bundle
@@ -116,7 +116,7 @@ public static class ProfileBundle
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new ProfileBundleException($"Couldn't write {Path.GetFileName(path)}: {ex.Message}", ex);
+            throw new ProfileBundleException(T($"Couldn't write {Path.GetFileName(path)}: {ex.Message}"), ex);
         }
     }
 
@@ -134,21 +134,21 @@ public static class ProfileBundle
         try
         {
             using var zip = ZipFile.OpenRead(path);
-            var entry = zip.GetEntry(ManifestName) ?? throw new ProfileBundleException($"{Path.GetFileName(path)} isn't a DeckHost profile (no {ManifestName}).");
+            var entry = zip.GetEntry(ManifestName) ?? throw new ProfileBundleException(T($"{Path.GetFileName(path)} isn't a DeckHost profile (no {ManifestName})."));
             using (var stream = entry.Open())
             {
                 manifest = JsonSerializer.Deserialize<Manifest>(stream, Options)
-                    ?? throw new ProfileBundleException($"{Path.GetFileName(path)} is empty.");
+                    ?? throw new ProfileBundleException(T($"{Path.GetFileName(path)} is empty."));
             }
 
             if (manifest.Format != Format || manifest.Profiles is not { Count: > 0 })
             {
-                throw new ProfileBundleException($"{Path.GetFileName(path)} isn't a DeckHost profile.");
+                throw new ProfileBundleException(T($"{Path.GetFileName(path)} isn't a DeckHost profile."));
             }
 
             if (manifest.Version > Version)
             {
-                throw new ProfileBundleException($"{Path.GetFileName(path)} was made by a newer DeckHost; update DeckHost to import it.");
+                throw new ProfileBundleException(T($"{Path.GetFileName(path)} was made by a newer DeckHost; update DeckHost to import it."));
             }
 
             // New ids: the profile, its pages and folders (and every setting that points at one).
@@ -181,7 +181,7 @@ public static class ProfileBundle
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or UnauthorizedAccessException)
         {
-            throw new ProfileBundleException($"Couldn't read {Path.GetFileName(path)}: {ex.Message}", ex);
+            throw new ProfileBundleException(T($"Couldn't read {Path.GetFileName(path)}: {ex.Message}"), ex);
         }
     }
 

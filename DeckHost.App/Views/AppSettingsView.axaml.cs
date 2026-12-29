@@ -28,7 +28,7 @@ public partial class AppSettingsView : UserControl
 
         var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Select the lock background",
+            Title = T("Select the lock background"),
             AllowMultiple = false,
             FileTypeFilter = [FilePickerFileTypes.ImageAll],
         });
@@ -47,7 +47,7 @@ public partial class AppSettingsView : UserControl
         }
         else
         {
-            Pages.Open(this, "Help and support", new SupportView { DataContext = new ViewModels.SupportViewModel() });
+            Pages.Open(this, T("Help and support"), new SupportView { DataContext = new ViewModels.SupportViewModel() });
         }
     }
 }

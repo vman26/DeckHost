@@ -304,29 +304,29 @@ public static class WorkflowNodeTypes
         return node.Kind switch
         {
             WorkflowNodeKinds.Trigger => SummarizeTrigger(settings),
-            WorkflowNodeKinds.Action => node.Action?.ActionName ?? "Choose an action",
-            WorkflowNodeKinds.Wait => $"Wait {WorkflowEngine.FormatDuration(Math.Clamp(settings.GetInt(WorkflowKeys.Milliseconds, 500), 0, WorkflowKeys.MaxWaitMs))}",
+            WorkflowNodeKinds.Action => T(node.Action?.ActionName) ?? T("Choose an action"),
+            WorkflowNodeKinds.Wait => T($"Wait {WorkflowEngine.FormatDuration(Math.Clamp(settings.GetInt(WorkflowKeys.Milliseconds, 500), 0, WorkflowKeys.MaxWaitMs))}"),
             WorkflowNodeKinds.If => settings.Get(WorkflowKeys.Check, WorkflowKeys.CheckVariable) switch
             {
-                WorkflowKeys.CheckApp => $"If {Or(settings.Get(WorkflowKeys.App), "…")} is in front",
-                WorkflowKeys.CheckTime => $"If between {Or(settings.Get(WorkflowKeys.From), "…")} and {Or(settings.Get(WorkflowKeys.To), "…")}",
-                WorkflowKeys.CheckExpression => $"If {Or(settings.Get(WorkflowKeys.Expression), "…")}",
-                _ => $"If {Or(settings.Get(WorkflowKeys.Name), "…")} {DescribeComparison(settings)}",
+                WorkflowKeys.CheckApp => T($"If {Or(settings.Get(WorkflowKeys.App), "…")} is in front"),
+                WorkflowKeys.CheckTime => T($"If between {Or(settings.Get(WorkflowKeys.From), "…")} and {Or(settings.Get(WorkflowKeys.To), "…")}"),
+                WorkflowKeys.CheckExpression => T($"If {Or(settings.Get(WorkflowKeys.Expression), "…")}"),
+                _ => T($"If {Or(settings.Get(WorkflowKeys.Name), "…")} {DescribeComparison(settings)}"),
             },
-            WorkflowNodeKinds.Toggle => "Toggle",
+            WorkflowNodeKinds.Toggle => T("Toggle"),
             WorkflowNodeKinds.Repeat => SummarizeRepeat(settings),
             WorkflowNodeKinds.SetVariable => settings.Get(WorkflowKeys.Operation, WorkflowKeys.Set) switch
             {
                 WorkflowKeys.Add => $"{Or(settings.Get(WorkflowKeys.Name), "…")} + {Or(settings.Get(WorkflowKeys.Value), "1")}",
                 WorkflowKeys.Subtract => $"{Or(settings.Get(WorkflowKeys.Name), "…")} − {Or(settings.Get(WorkflowKeys.Value), "1")}",
-                WorkflowKeys.Flip => $"Flip {Or(settings.Get(WorkflowKeys.Name), "…")}",
-                WorkflowKeys.Clear => $"Clear {Or(settings.Get(WorkflowKeys.Name), "…")}",
+                WorkflowKeys.Flip => T($"Flip {Or(settings.Get(WorkflowKeys.Name), "…")}"),
+                WorkflowKeys.Clear => T($"Clear {Or(settings.Get(WorkflowKeys.Name), "…")}"),
                 WorkflowKeys.Calculate => $"{Or(settings.Get(WorkflowKeys.Name), "…")} = {Or(settings.Get(WorkflowKeys.Expression), "…")}",
                 _ => $"{Or(settings.Get(WorkflowKeys.Name), "…")} = {Or(settings.Get(WorkflowKeys.Value), "\"\"")}",
             },
-            WorkflowNodeKinds.Call => $"Call {Or(settings.Get(WorkflowKeys.Workflow), "…")}",
-            WorkflowNodeKinds.Switch => $"Switch on {Or(settings.Get(WorkflowKeys.Expression), "…")}",
-            WorkflowNodeKinds.Stop => "Stop",
+            WorkflowNodeKinds.Call => T($"Call {Or(settings.Get(WorkflowKeys.Workflow), "…")}"),
+            WorkflowNodeKinds.Switch => T($"Switch on {Or(settings.Get(WorkflowKeys.Expression), "…")}"),
+            WorkflowNodeKinds.Stop => T("Stop"),
             _ => node.Kind,
         };
     }
@@ -336,25 +336,25 @@ public static class WorkflowNodeTypes
         var on = settings.Get(WorkflowKeys.On, WorkflowTriggers.Down);
         return on switch
         {
-            WorkflowTriggers.ProfileShown => "When the profile is shown",
-            WorkflowTriggers.AppInFront => $"When {Or(settings.Get(WorkflowKeys.App), "an app")} comes to the front",
+            WorkflowTriggers.ProfileShown => T("When the profile is shown"),
+            WorkflowTriggers.AppInFront => T($"When {Or(settings.Get(WorkflowKeys.App), T("an app"))} comes to the front"),
             WorkflowTriggers.VariableChanged => settings.Get(WorkflowKeys.Value).Length == 0
-                ? $"When {Or(settings.Get(WorkflowKeys.Name), "…")} changes"
-                : $"When {Or(settings.Get(WorkflowKeys.Name), "…")} becomes {settings.Get(WorkflowKeys.Value).Trim()}",
-            WorkflowTriggers.Timer => $"Every {WorkflowEngine.FormatDuration(Math.Clamp(settings.GetInt(WorkflowKeys.Every, 60), WorkflowKeys.MinEverySeconds, WorkflowKeys.MaxEverySeconds) * 1000)}",
-            _ => $"When {WorkflowTriggers.Describe(on).ToLowerInvariant()}",
+                ? T($"When {Or(settings.Get(WorkflowKeys.Name), "…")} changes")
+                : T($"When {Or(settings.Get(WorkflowKeys.Name), "…")} becomes {settings.Get(WorkflowKeys.Value).Trim()}"),
+            WorkflowTriggers.Timer => T($"Every {WorkflowEngine.FormatDuration(Math.Clamp(settings.GetInt(WorkflowKeys.Every, 60), WorkflowKeys.MinEverySeconds, WorkflowKeys.MaxEverySeconds) * 1000)}"),
+            _ => T($"When {InSentence(T(WorkflowTriggers.Describe(on)))}"),
         };
     }
 
     private static string SummarizeRepeat(ActionSettings settings)
     {
-        var every = Math.Clamp(settings.GetInt(WorkflowKeys.Interval, 0), 0, WorkflowKeys.MaxWaitMs) is > 0 and var ms ? $", every {WorkflowEngine.FormatDuration(ms)}" : string.Empty;
+        var every = Math.Clamp(settings.GetInt(WorkflowKeys.Interval, 0), 0, WorkflowKeys.MaxWaitMs) is > 0 and var ms ? T($", every {WorkflowEngine.FormatDuration(ms)}") : string.Empty;
         return settings.Get(WorkflowKeys.Mode, WorkflowKeys.ModeCount) switch
         {
-            WorkflowKeys.ModeVariable => $"Repeat {Or(settings.Get(WorkflowKeys.Times), "…")}×{every}",
-            WorkflowKeys.ModeWhile => $"Repeat while {Or(settings.Get(WorkflowKeys.Name), "…")} {DescribeComparison(settings)}{every}",
-            WorkflowKeys.ModeUntil => $"Repeat until {Or(settings.Get(WorkflowKeys.Name), "…")} {DescribeComparison(settings)}{every}",
-            _ => $"Repeat {Math.Clamp(settings.GetInt(WorkflowKeys.Count, 2), 1, WorkflowKeys.MaxRepeat)}×{every}",
+            WorkflowKeys.ModeVariable => T($"Repeat {Or(settings.Get(WorkflowKeys.Times), "…")}×{every}"),
+            WorkflowKeys.ModeWhile => T($"Repeat while {Or(settings.Get(WorkflowKeys.Name), "…")} {DescribeComparison(settings)}{every}"),
+            WorkflowKeys.ModeUntil => T($"Repeat until {Or(settings.Get(WorkflowKeys.Name), "…")} {DescribeComparison(settings)}{every}"),
+            _ => T($"Repeat {Math.Clamp(settings.GetInt(WorkflowKeys.Count, 2), 1, WorkflowKeys.MaxRepeat)}×{every}"),
         };
     }
 
@@ -366,9 +366,9 @@ public static class WorkflowNodeTypes
             WorkflowKeys.IsNotEqual => $"≠ {value}",
             WorkflowKeys.IsGreater => $"> {value}",
             WorkflowKeys.IsLess => $"< {value}",
-            WorkflowKeys.Contains => $"contains {value}",
-            WorkflowKeys.IsSet => "is set",
-            WorkflowKeys.IsEmpty => "is empty",
+            WorkflowKeys.Contains => T($"contains {value}"),
+            WorkflowKeys.IsSet => T("is set"),
+            WorkflowKeys.IsEmpty => T("is empty"),
             _ => $"= {value}",
         };
     }

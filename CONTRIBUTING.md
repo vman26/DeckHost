@@ -18,6 +18,11 @@ free or paid: the plugin API (`DeckHost.Contracts`) is MIT.
 A USB device DeckHost doesn't know can often be added without code, with **☰ → Add a USB device**.
 For devices with screens or lights, see the [device plugin guide](docs/maintainers/device-plugins.md).
 
+## Translations
+
+You can translate DeckHost without building it: a language is one `.po` file, which you can edit with
+[Poedit](https://poedit.net) and try in your own DeckHost. See [Translate DeckHost](docs/translating.md).
+
 ## Changing DeckHost
 
 1. For anything bigger than a small fix, open an issue first, so we can agree on the approach.
@@ -34,6 +39,8 @@ For devices with screens or lights, see the [device plugin guide](docs/maintaine
 5. Say how you tested it, and on which hardware if any (it's fine if you couldn't).
 6. If people will notice the change, add a line to [`CHANGELOG.md`](CHANGELOG.md) under
    **Unreleased**, written for them: what they can do now, or what works again.
+7. If you added or changed texts, wrap them in `T(…)` and update the translation files
+   ([how](docs/translating.md#for-developers)).
 
 By contributing you agree that your contribution is licensed under the project's license
 (GPL-3.0-or-later; MIT for `DeckHost.Contracts` and the plugin template) and that you have the right

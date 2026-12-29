@@ -64,7 +64,7 @@ internal sealed class PlaySoundAction : DeckActionBase
 
             if (string.IsNullOrWhiteSpace(path))
             {
-                throw new InvalidOperationException("Choose a sound file in Customize.");
+                throw new InvalidOperationException(T("Choose a sound file in Customize."));
             }
 
             _owners[id] = (context.Host, context.DeviceId, context.ControlId);
@@ -79,7 +79,7 @@ internal sealed class PlaySoundAction : DeckActionBase
     }
 
     protected override string? Subtitle(IRenderContext context) =>
-        string.IsNullOrWhiteSpace(context.Settings.Get(FileKey)) ? "Not set" : null;
+        string.IsNullOrWhiteSpace(context.Settings.Get(FileKey)) ? T("Not set") : null;
 
     protected override string? Icon(IRenderContext context) =>
         SoundPlayer.IsPlaying(SoundId(context.DeviceId, context.ControlId)) ? Icons.Stop : Icons.Music;
@@ -163,8 +163,8 @@ internal sealed class MicrophoneMuteAction() : DeckActionBase(
 
     protected override string? Caption(IRenderContext context) => SystemVolume.MicrophoneMuted() switch
     {
-        true => "Muted",
-        false => "Live",
+        true => T("Muted"),
+        false => T("Live"),
         _ => null,
     };
 

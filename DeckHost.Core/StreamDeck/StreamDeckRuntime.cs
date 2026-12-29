@@ -149,11 +149,11 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         Process process;
         try
         {
-            process = Process.Start(startInfo) ?? throw new InvalidOperationException("The plugin process did not start.");
+            process = Process.Start(startInfo) ?? throw new InvalidOperationException(T("The plugin process did not start."));
         }
         catch (System.ComponentModel.Win32Exception ex) when (isNode)
         {
-            throw new InvalidOperationException("This plugin needs Node.js 20 or newer on the PATH (nodejs.org).", ex);
+            throw new InvalidOperationException(T("This plugin needs Node.js 20 or newer on the PATH (nodejs.org)."), ex);
         }
 
         var logPath = Path.Combine(_logDirectory, manifest.Uuid + ".log");
@@ -181,7 +181,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         running.Stopping = false;
         running.StartedAt = Environment.TickCount64;
         running.Problem = null;
-        running.Status = $"Runs in its own process (pid {process.Id})" + (running.Restarts > 0 ? $", restarted {running.Restarts}×" : string.Empty);
+        running.Status = T($"Runs in its own process (pid {process.Id})") + (running.Restarts > 0 ? T($", restarted {running.Restarts}×") : string.Empty);
         _log("Info", $"Started Stream Deck plugin {manifest.Name} ({(isNode ? "Node.js" : Path.GetFileName(programPath))}).");
     }
 
@@ -231,7 +231,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         var name = running.Manifest.Name;
         if (running.Restarts >= RestartDelays.Count)
         {
-            running.Problem = $"{name} stopped {running.Restarts + 1} times in a row, so DeckHost stopped restarting it. Use Restart plugin to try again; its log is in the plugin logs folder.";
+            running.Problem = T($"{name} stopped {running.Restarts + 1} times in a row, so DeckHost stopped restarting it. Use Restart plugin to try again; its log is in the plugin logs folder.");
             running.Status = "Stopped";
             running.Pending.Clear();
             _log("Error", running.Problem);
@@ -248,7 +248,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         }
 
         var delay = RestartDelays[running.Restarts++];
-        running.Status = $"Stopped unexpectedly; restarting ({running.Restarts} of {RestartDelays.Count})…";
+        running.Status = T($"Stopped unexpectedly; restarting ({running.Restarts} of {RestartDelays.Count})…");
         _log("Warning", $"Restarting Stream Deck plugin {name} in {delay.TotalSeconds:0.#} s.");
         StatusChanged?.Invoke(running.Manifest.Uuid);
         _ = Task.Delay(delay).ContinueWith(_ => Restart(running), TaskScheduler.Default);
@@ -319,8 +319,8 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         if (HtmlPluginHost is not { } host)
         {
             throw new InvalidOperationException(OperatingSystem.IsWindows()
-                ? "HTML-based plugins need the Microsoft Edge WebView2 runtime, which isn't available here."
-                : "This plugin is a web page (an HTML plugin); DeckHost runs those only on Windows for now.");
+                ? T("HTML-based plugins need the Microsoft Edge WebView2 runtime, which isn't available here.")
+                : T("This plugin is a web page (an HTML plugin); DeckHost runs those only on Windows for now."));
         }
 
         var page = new Uri($"http://127.0.0.1:{Port}/plugins/{Uri.EscapeDataString(manifest.Uuid)}/{manifest.CodePath!.Replace(Path.DirectorySeparatorChar, '/').TrimStart('/')}");
@@ -337,7 +337,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             """;
         running.Html = host.Start(manifest.Uuid, page, script, _log);
         running.Stopping = false;
-        running.Status = "Runs in DeckHost's browser (its own browser process)";
+        running.Status = T("Runs in DeckHost's browser (its own browser process)");
         _log("Info", $"Started Stream Deck plugin {manifest.Name} (HTML, in DeckHost's browser).");
     }
 

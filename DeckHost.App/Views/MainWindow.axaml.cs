@@ -342,14 +342,14 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     /// <summary>Opens DeckHost's settings (also from the tray, which shows this window first).</summary>
     public void OpenAppSettings() =>
-        OpenSingle("DeckHost settings", () => new AppSettingsView { DataContext = new AppSettingsViewModel(TryResolve<UpdateViewModel>(), DataContext as MainViewModel, TryResolve<Core.State.VariableStore>()) });
+        OpenSingle(T("DeckHost settings"), () => new AppSettingsView { DataContext = new AppSettingsViewModel(TryResolve<UpdateViewModel>(), DataContext as MainViewModel, TryResolve<Core.State.VariableStore>()) });
 
     /// <summary>Opens the update page (the banner's What's new, the tray's update item).</summary>
     public void OpenUpdates()
     {
         if (TryResolve<UpdateViewModel>() is { } updates)
         {
-            OpenSingle("Update", () => new UpdateView { DataContext = updates });
+            OpenSingle(T("Update"), () => new UpdateView { DataContext = updates });
         }
     }
 
@@ -365,7 +365,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         var index = _pages.FindIndex(entry => entry.Page is DeviceSettingsView);
         if (index >= 0 && _pages[index].Page.DataContext is DeviceSettingsViewModel open && string.Equals(open.DeviceId, device.Id, StringComparison.OrdinalIgnoreCase))
         {
-            OpenSingle($"{device.Name} settings", () => new DeviceSettingsView());
+            OpenSingle(T($"{device.Name} settings"), () => new DeviceSettingsView());
             return;
         }
 
@@ -376,7 +376,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
         if (TryResolve<DeviceSettingsService>()?.Create(device) is { } settings)
         {
-            OpenPage($"{device.Name} settings", new DeviceSettingsView { DataContext = settings });
+            OpenPage(T($"{device.Name} settings"), new DeviceSettingsView { DataContext = settings });
         }
         else
         {
@@ -392,7 +392,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     /// <summary>Help and support: documentation, reporting a problem, the support bundle, crash reports.</summary>
     public void OpenSupport() =>
-        OpenSingle("Help and support", () => new SupportView
+        OpenSingle(T("Help and support"), () => new SupportView
         {
             DataContext = new SupportViewModel(TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>(), TryResolve<DeckHost.Core.Plugins.PluginCatalog>()),
         });
@@ -430,13 +430,13 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     {
         if (TryResolve<DeckHost.Device.Hid.IHidDeviceSource>() is { } source)
         {
-            OpenSingle("Add a USB device", () => new DeviceCreatorView { DataContext = new DeviceCreatorViewModel(TryResolve<DeckHost.Device.Hid.IHidDescriptionStore>(), source) });
+            OpenSingle(T("Add a USB device"), () => new DeviceCreatorView { DataContext = new DeviceCreatorViewModel(TryResolve<DeckHost.Device.Hid.IHidDescriptionStore>(), source) });
         }
     }
 
     /// <summary>The welcome tour (by itself on the first start).</summary>
     public void OpenWelcome() =>
-        OpenSingle("Welcome", () =>
+        OpenSingle(T("Welcome"), () =>
         {
             var welcome = new WelcomeViewModel(DataContext as MainViewModel, TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>(), TryResolve<UpdateViewModel>(), TryResolve<DeviceSettingsService>());
 
@@ -463,7 +463,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         else if (WhatsNewViewModel.ShouldShow())
         {
             WhatsNewViewModel.MarkSeen();
-            OpenSingle("What's new", () => new WhatsNewView { DataContext = new WhatsNewViewModel() });
+            OpenSingle(T("What's new"), () => new WhatsNewView { DataContext = new WhatsNewViewModel() });
         }
     }
 
@@ -610,7 +610,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     {
         if (TryResolve<PluginManagerViewModel>() is { } plugins)
         {
-            OpenSingle("Plugins", () => new PluginManagerView { DataContext = plugins });
+            OpenSingle(T("Plugins"), () => new PluginManagerView { DataContext = plugins });
         }
     }
 
@@ -618,7 +618,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     {
         if (TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>() is { } host)
         {
-            OpenSingle("Variables", () => new VariablesView { DataContext = new VariablesViewModel(host, (DataContext as MainViewModel)!.WantSystemValues) });
+            OpenSingle(T("Variables"), () => new VariablesView { DataContext = new VariablesViewModel(host, (DataContext as MainViewModel)!.WantSystemValues) });
         }
     }
 
@@ -626,7 +626,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     {
         if (TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>() is { } host)
         {
-            OpenSingle("Devices", () => new DeviceManagerView { DataContext = new DeviceManagerViewModel(host, TryResolve<DeviceSettingsService>()) });
+            OpenSingle(T("Devices"), () => new DeviceManagerView { DataContext = new DeviceManagerViewModel(host, TryResolve<DeviceSettingsService>()) });
         }
     }
 
@@ -634,7 +634,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     {
         if (TryResolve<ProfileManagerViewModel>() is { } profiles)
         {
-            OpenSingle("Profiles", () => new ProfileManagerView { DataContext = profiles });
+            OpenSingle(T("Profiles"), () => new ProfileManagerView { DataContext = profiles });
         }
     }
 
@@ -1278,7 +1278,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         foreach (var item in menu.Items.OfType<MenuItem>().Where(static item => item.Tag is "paste"))
         {
             item.IsEnabled = vm.CanPaste;
-            item.Header = vm.CanPaste ? $"Paste {vm.ClipboardName}" : "Paste";
+            item.Header = vm.CanPaste ? T($"Paste {vm.ClipboardName}") : T("Paste");
         }
     }
 

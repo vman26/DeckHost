@@ -54,13 +54,13 @@ internal static class RunningApps
     {
         if (processName.Length == 0)
         {
-            throw new InvalidOperationException("Choose a program in Customize.");
+            throw new InvalidOperationException(T("Choose a program in Customize."));
         }
 
         var processes = Find(processName);
         if (processes.Length == 0)
         {
-            throw new InvalidOperationException("It isn't running.");
+            throw new InvalidOperationException(T("It isn't running."));
         }
 
         foreach (var process in processes)

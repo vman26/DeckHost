@@ -47,7 +47,7 @@ public static class WorkflowFile
         error = null;
         if (string.IsNullOrWhiteSpace(json) || json.Length > MaxBytes)
         {
-            error = "That isn't a DeckHost workflow file.";
+            error = T("That isn't a DeckHost workflow file.");
             return null;
         }
 
@@ -56,26 +56,26 @@ public static class WorkflowFile
         {
             if (JsonNode.Parse(json) is not JsonObject root)
             {
-                error = "That isn't a DeckHost workflow file.";
+                error = T("That isn't a DeckHost workflow file.");
                 return null;
             }
 
             if (root["format"] is { } format && format.GetValue<string>() != Format)
             {
-                error = "That file isn't a DeckHost workflow.";
+                error = T("That file isn't a DeckHost workflow.");
                 return null;
             }
 
             if (root["version"]?.GetValue<int>() > CurrentVersion)
             {
-                error = "That workflow was made by a newer DeckHost: update DeckHost to open it.";
+                error = T("That workflow was made by a newer DeckHost: update DeckHost to open it.");
                 return null;
             }
 
             var body = root["workflow"] as JsonObject ?? (root["nodes"] is not null ? root : null);
             if (body is null)
             {
-                error = "That file has no workflow in it.";
+                error = T("That file has no workflow in it.");
                 return null;
             }
 
@@ -87,11 +87,11 @@ public static class WorkflowFile
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException)
         {
-            error = "That file couldn't be read as a workflow.";
+            error = T("That file couldn't be read as a workflow.");
             return null;
         }
 
-        return workflow is null ? Fail("That file has no workflow in it.", out error) : Check(workflow, out error);
+        return workflow is null ? Fail(T("That file has no workflow in it."), out error) : Check(workflow, out error);
     }
 
     private static Workflow? Fail(string message, out string? error)
@@ -105,7 +105,7 @@ public static class WorkflowFile
         error = null;
         if (workflow.Nodes.Count > MaxNodes || workflow.Links.Count > MaxLinks)
         {
-            return Fail($"That workflow is too big (more than {MaxNodes} nodes or {MaxLinks} links).", out error);
+            return Fail(T($"That workflow is too big (more than {MaxNodes} nodes or {MaxLinks} links)."), out error);
         }
 
         var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -113,17 +113,17 @@ public static class WorkflowFile
         {
             if (string.IsNullOrWhiteSpace(node.Id) || !ids.Add(node.Id))
             {
-                return Fail("That workflow has a node without an id, or two with the same id.", out error);
+                return Fail(T("That workflow has a node without an id, or two with the same id."), out error);
             }
 
             if (!WorkflowNodeKinds.All.Contains(node.Kind))
             {
-                return Fail($"That workflow uses a node DeckHost doesn't know ('{node.Kind}'): it may need a newer DeckHost.", out error);
+                return Fail(T($"That workflow uses a node DeckHost doesn't know ('{node.Kind}'): it may need a newer DeckHost."), out error);
             }
 
             if (node.Kind == WorkflowNodeKinds.Switch && WorkflowCases.Parse(node.EffectiveSettings.Get(WorkflowKeys.Cases)).Count > WorkflowCases.Max)
             {
-                return Fail($"A Switch node in that workflow has more than {WorkflowCases.Max} cases.", out error);
+                return Fail(T($"A Switch node in that workflow has more than {WorkflowCases.Max} cases."), out error);
             }
         }
 

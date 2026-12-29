@@ -62,21 +62,21 @@ public sealed partial class PluginDocsViewModel : ViewModelBase
                 .Select(action =>
                 {
                     var item = ActionItemViewModel.Create(plugin.Id, plugin.Name, action);
-                    return new PluginDocsAction(action.Name, action.Description ?? string.Empty, $"Uses: {item.InputsLabel}. Shows: {item.OutputsLabel}.", item.Icon);
+                    return new PluginDocsAction(item.Name, item.Description ?? string.Empty, T($"Uses: {item.InputsLabel}. Shows: {item.OutputsLabel}."), item.Icon);
                 })];
     }
 
-    public string Name => _entry.Name;
+    public string Name => T(_entry.Name);
 
     public string Subtitle => string.Join(" · ", new[]
     {
         $"v{_entry.Version}",
-        _entry.Author is { Length: > 0 } author ? $"by {author}" : null,
-        _entry.Kind == PluginKind.Device ? "Device plugin" : _entry.Source == PluginCatalog.StreamDeckSource ? "Stream Deck plugin" : "Action plugin",
-        _entry.IsSystem ? "built into DeckHost" : null,
+        _entry.Author is { Length: > 0 } author ? T($"by {author}") : null,
+        _entry.Kind == PluginKind.Device ? T("Device plugin") : _entry.Source == PluginCatalog.StreamDeckSource ? T("Stream Deck plugin") : T("Action plugin"),
+        _entry.IsSystem ? T("built into DeckHost") : null,
     }.Where(static part => part is not null));
 
-    public string Description => _entry.Description ?? string.Empty;
+    public string Description => T(_entry.Description) ?? string.Empty;
 
     public bool HasDescription => Description.Length > 0;
 
@@ -90,7 +90,7 @@ public sealed partial class PluginDocsViewModel : ViewModelBase
 
     public bool HasActions => Actions.Count > 0;
 
-    public string ActionsTitle => Actions.Count == 1 ? "1 action" : $"{Actions.Count} actions";
+    public string ActionsTitle => Plural(Actions.Count, $"{Actions.Count} action", $"{Actions.Count} actions");
 
     public string? ReadmeMarkdown
     {
@@ -149,24 +149,24 @@ public sealed partial class PluginDocsViewModel : ViewModelBase
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                ReadmeStatus = $"Could not read the README: {ex.Message}";
+                ReadmeStatus = T($"Could not read the README: {ex.Message}");
             }
         }
 
         var repository = RepositoryOf(_entry);
         if (repository is null)
         {
-            ReadmeStatus = _entry.IsSystem || HasActions ? string.Empty : "This plugin has no README.";
+            ReadmeStatus = _entry.IsSystem || HasActions ? string.Empty : T("This plugin has no README.");
             return;
         }
 
-        ReadmeStatus = "Loading the README…";
+        ReadmeStatus = T("Loading the README…");
         try
         {
             var readme = await Task.Run(() => _media.GetReadmeAsync(new StoreEntry(_entry.Id, _entry.Name, _entry.Author, _entry.Description, string.Empty, _entry.Version, null, repository, null))).ConfigureAwait(true);
             if (readme is null)
             {
-                ReadmeStatus = "The plugin's repository has no README.";
+                ReadmeStatus = T("The plugin's repository has no README.");
                 return;
             }
 
@@ -177,7 +177,7 @@ public sealed partial class PluginDocsViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or IOException)
         {
-            ReadmeStatus = $"Could not load the README: {ex.Message}";
+            ReadmeStatus = T($"Could not load the README: {ex.Message}");
         }
     }
 
@@ -196,22 +196,22 @@ public sealed partial class PluginDocsViewModel : ViewModelBase
         var links = new List<PluginDocsLink>();
         if (entry.IsSystem)
         {
-            links.Add(new PluginDocsLink("DeckHost documentation", SupportViewModel.DocumentationUrl + (entry.Kind == PluginKind.Device ? "devices/" : "reference/actions/")));
+            links.Add(new PluginDocsLink(T("DeckHost documentation"), SupportViewModel.DocumentationUrl + (entry.Kind == PluginKind.Device ? "devices/" : "reference/actions/")));
         }
 
         if (IsWebLink(entry.Url))
         {
-            links.Add(new PluginDocsLink("Website", entry.Url!));
+            links.Add(new PluginDocsLink(T("Website"), entry.Url!));
         }
 
         if (RepositoryOf(entry) is { } repository && !string.Equals(repository, entry.Url, StringComparison.OrdinalIgnoreCase))
         {
-            links.Add(new PluginDocsLink("Source code", repository));
+            links.Add(new PluginDocsLink(T("Source code"), repository));
         }
 
         if (entry.InstallDirectory is { } folder && Directory.Exists(folder))
         {
-            links.Add(new PluginDocsLink("Plugin folder", new Uri(folder + Path.DirectorySeparatorChar).AbsoluteUri));
+            links.Add(new PluginDocsLink(T("Plugin folder"), new Uri(folder + Path.DirectorySeparatorChar).AbsoluteUri));
         }
 
         return links;

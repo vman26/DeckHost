@@ -120,12 +120,12 @@ public sealed partial class IconLibrary
                 }
                 catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
                 {
-                    throw new IconPackException($"Could not unpack '{Path.GetFileName(source)}': {ex.Message}");
+                    throw new IconPackException(T($"Could not unpack '{Path.GetFileName(source)}': {ex.Message}"));
                 }
             }
             else
             {
-                throw new IconPackException($"'{source}' doesn't exist.");
+                throw new IconPackException(T($"'{source}' doesn't exist."));
             }
 
             var packRoot = FindPackRoot(staging);
@@ -140,10 +140,10 @@ public sealed partial class IconLibrary
                 WriteManifestForImages(packRoot, Path.GetFileNameWithoutExtension(source.TrimEnd('/', '\\')));
             }
 
-            var pack = ReadPack(packRoot, id) ?? throw new IconPackException("The pack has no icons.");
+            var pack = ReadPack(packRoot, id) ?? throw new IconPackException(T("The pack has no icons."));
             if (pack.Icons.Count == 0)
             {
-                throw new IconPackException("The pack has no icons DeckHost can show (SVG, PNG, JPG, GIF, WebP).");
+                throw new IconPackException(T("The pack has no icons DeckHost can show (SVG, PNG, JPG, GIF, WebP)."));
             }
 
             lock (_sync)
@@ -367,7 +367,7 @@ public sealed partial class IconLibrary
         var images = Directory.EnumerateFiles(staging, "*", SearchOption.AllDirectories).Where(IsImage).ToList();
         if (images.Count == 0)
         {
-            throw new IconPackException("No icon pack found: there is no manifest.json and there are no images.");
+            throw new IconPackException(T("No icon pack found: there is no manifest.json and there are no images."));
         }
 
         var root = Path.Combine(staging, ".pack");

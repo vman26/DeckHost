@@ -34,7 +34,7 @@ public sealed class DesktopDeckWindow : Window
     private readonly IDeviceHostService _host;
     private readonly Canvas _canvas = new();
     private readonly ComboBox _devicePicker = new() { MinWidth = 160 };
-    private readonly CheckBox _onTop = new() { Content = "On top" };
+    private readonly CheckBox _onTop = new() { Content = T("On top") };
     private readonly Dictionary<string, (Image Image, WriteableBitmap? Bitmap)> _images = new(StringComparer.Ordinal);
     private readonly HashSet<string> _held = new(StringComparer.Ordinal);
     private DeviceDefinition? _device;
@@ -48,7 +48,7 @@ public sealed class DesktopDeckWindow : Window
     public DesktopDeckWindow(IDeviceHostService host)
     {
         _host = host;
-        Title = "DeckHost deck";
+        Title = T("DeckHost deck");
         Width = 420;
         Height = 260;
         MinWidth = 160;
@@ -62,7 +62,7 @@ public sealed class DesktopDeckWindow : Window
             Topmost = _onTop.IsChecked == true;
             AppSettings.Save(AppSettings.Load() with { DesktopDeckOnTop = Topmost });
         };
-        Avalonia.Automation.AutomationProperties.SetName(_devicePicker, "Device");
+        Avalonia.Automation.AutomationProperties.SetName(_devicePicker, T("Device"));
         _devicePicker.SelectionChanged += (_, _) =>
         {
             if (!_filling && _devicePicker.SelectedItem is DeviceChoice choice && choice.Id != _device?.Id)
@@ -139,7 +139,7 @@ public sealed class DesktopDeckWindow : Window
         if (pick is null)
         {
             _canvas.Children.Clear();
-            _canvas.Children.Add(new TextBlock { Text = "Turn the Web Deck on in the Plugins page to get a deck here.", Foreground = Brushes.White, Width = 300, TextWrapping = TextWrapping.Wrap });
+            _canvas.Children.Add(new TextBlock { Text = T("Turn the Web Deck on in the Plugins page to get a deck here."), Foreground = Brushes.White, Width = 300, TextWrapping = TextWrapping.Wrap });
         }
         else
         {

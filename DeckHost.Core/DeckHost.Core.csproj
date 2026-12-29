@@ -19,6 +19,11 @@
     <ProjectReference Include="..\DeckHost.Contracts\DeckHost.Contracts.csproj" />
   </ItemGroup>
 
+  <!-- T("…") and Plural(…): the user's language. -->
+  <ItemGroup>
+    <Using Include="DeckHost.Core.Localization.Translator" Static="true" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="DeckHost.Tests" />
   </ItemGroup>

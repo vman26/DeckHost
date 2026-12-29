@@ -33,12 +33,12 @@ public static class PluginPermissions
     /// <summary>"It can use the network and start programs." (or that it declares nothing).</summary>
     public static string Describe(IReadOnlyList<string>? permissions)
     {
-        var known = (permissions ?? []).Select(static permission => Known.GetValueOrDefault(permission)).OfType<string>().Distinct().ToList();
+        var known = (permissions ?? []).Select(static permission => T(Known.GetValueOrDefault(permission))).OfType<string>().Distinct().ToList();
         return known.Count switch
         {
-            0 => "It declares no special permissions.",
-            1 => $"It can {known[0]}.",
-            _ => $"It can {string.Join(", ", known.Take(known.Count - 1))} and {known[^1]}.",
+            0 => T("It declares no special permissions."),
+            1 => T($"It can {known[0]}."),
+            _ => T($"It can {string.Join(", ", known.Take(known.Count - 1))} and {known[^1]}."),
         };
     }
 }

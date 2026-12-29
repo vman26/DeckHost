@@ -37,7 +37,7 @@ internal static class SoundPlayer
     {
         if (!File.Exists(path))
         {
-            throw new FileNotFoundException("The sound file doesn't exist.", path);
+            throw new FileNotFoundException(T("The sound file doesn't exist."), path);
         }
 
         Stop(id);
@@ -95,7 +95,7 @@ internal static class SoundPlayer
     private static Process StartProcess(string path, int volume, string? outputDevice)
     {
         var player = OperatingSystem.IsMacOS() ? "afplay" : ExternalTool.FirstAvailable(LinuxPlayers)
-            ?? throw new PlatformNotSupportedException("Install mpv, ffplay (FFmpeg) or PipeWire's pw-play to play sounds.");
+            ?? throw new PlatformNotSupportedException(T("Install mpv, ffplay (FFmpeg) or PipeWire's pw-play to play sounds."));
         var (fileName, arguments) = PlayerCommand(player, path, volume, outputDevice)!.Value;
         var startInfo = new ProcessStartInfo(fileName) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true };
         foreach (var argument in arguments)

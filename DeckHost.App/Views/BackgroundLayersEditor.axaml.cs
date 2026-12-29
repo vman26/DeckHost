@@ -48,7 +48,7 @@ public partial class BackgroundLayersEditor : UserControl
 
         var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Select a background image",
+            Title = T("Select a background image"),
             AllowMultiple = false,
             FileTypeFilter = [FilePickerFileTypes.ImageAll],
         });

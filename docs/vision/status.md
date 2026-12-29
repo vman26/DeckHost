@@ -160,6 +160,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 | Windows installer and zip; macOS app; Linux tarball | ✅ | |
 | AppImage | ✅ | Built by `release.yml` with `--check-native` run from the file; updates itself through Velopack (the Linux tar.gz is updated by hand) |
 | Flatpak | ⬜ | Needs offline NuGet sources, OpenCV as a module, sandbox holes for the host tools |
+| Interface languages | ✅ | English, Dutch, German, French; community translations as `.po` files (`docs/translating.md`); installed plugins bring their own texts |
 | Update integrity and rollback | ✅ | SHA256SUMS, provenance; Velopack: checksummed (delta) packages, the whole version swapped after exit |
 
 ## 15. Testing

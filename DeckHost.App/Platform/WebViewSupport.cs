@@ -75,7 +75,7 @@ internal static class WebViewSupport
     /// </summary>
     public static void ReportFailure(Exception exception)
     {
-        Reason = $"The web view stopped working ({Describe(exception)}).";
+        Reason = T($"The web view stopped working ({Describe(exception)}).");
         var lasting = IsRuntimeUnusable(exception);
         if (lasting)
         {
@@ -133,8 +133,8 @@ internal static class WebViewSupport
         if (string.IsNullOrEmpty(version))
         {
             Reason = OperatingSystem.IsWindows()
-                ? "The Microsoft Edge WebView2 runtime isn't installed (or can't be found)."
-                : "No web view is available on this system.";
+                ? T("The Microsoft Edge WebView2 runtime isn't installed (or can't be found).")
+                : T("No web view is available on this system.");
             return false;
         }
 
@@ -161,7 +161,7 @@ internal static class WebViewSupport
                 IsUnusableHResult(hresult);
             if (lasting)
             {
-                Reason = $"The WebView2 runtime failed to start on this computer ({(lines.Length > 2 ? lines[2] : lines[1])}).";
+                Reason = T($"The WebView2 runtime failed to start on this computer ({(lines.Length > 2 ? lines[2] : lines[1])}).");
                 return true;
             }
 

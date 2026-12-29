@@ -131,7 +131,7 @@ public sealed class IconifyClient(HttpClient http, Uri? baseUri = null)
         }
         catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
-            throw new IconPackException($"Couldn't reach Iconify: {ex.Message}");
+            throw new IconPackException(T($"Couldn't reach Iconify: {ex.Message}"));
         }
     }
 }

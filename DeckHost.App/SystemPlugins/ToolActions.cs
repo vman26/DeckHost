@@ -150,7 +150,7 @@ internal sealed class TimerAction() : DeckActionBase(
             value = Format(elapsed, roundUp: false);
         }
 
-        var label = ResolveDisplayText(context, running ? (countdown ? "Running" : "Stopwatch") : elapsed > TimeSpan.Zero ? "Paused" : countdown ? "Timer" : "Stopwatch");
+        var label = ResolveDisplayText(context, running ? (countdown ? T("Running") : T("Stopwatch")) : elapsed > TimeSpan.Zero ? T("Paused") : countdown ? T("Timer") : T("Stopwatch"));
         context.DrawReading(label, value, fraction, color, ResolveIcon(context, Icons.Stopwatch));
     }
 
@@ -236,14 +236,14 @@ internal sealed class RunCommandAction() : DeckActionBase(
         var timeout = TimeSpan.FromSeconds(Math.Clamp(context.Settings.GetInt(TimeoutKey, 30), 1, 600));
         var variable = context.Settings.Get(VariableKey).Trim();
         var id = StateKey(context.DeviceId, context.ControlId);
-        _results[id] = ("Running…", long.MaxValue);
+        _results[id] = (T("Running…"), long.MaxValue);
         RunInBackground(context, () =>
         {
             try
             {
                 if (program.Length == 0)
                 {
-                    throw new InvalidOperationException("Choose a program in Customize.");
+                    throw new InvalidOperationException(T("Choose a program in Customize."));
                 }
 
                 var (exitCode, output) = Execute(program, arguments, folder, timeout);
@@ -252,10 +252,10 @@ internal sealed class RunCommandAction() : DeckActionBase(
                     context.Variables.Publish(VariableKeys.UserVariable(variable), output.Length > 4000 ? output[..4000] : output.TrimEnd());
                 }
 
-                _results[id] = (exitCode == 0 ? "Done" : $"Exit {exitCode}", Environment.TickCount64 + (long)ResultShownFor.TotalMilliseconds);
+                _results[id] = (exitCode == 0 ? T("Done") : T($"Exit {exitCode}"), Environment.TickCount64 + (long)ResultShownFor.TotalMilliseconds);
                 if (exitCode != 0)
                 {
-                    throw new InvalidOperationException($"It ended with code {exitCode}.");
+                    throw new InvalidOperationException(T($"It ended with code {exitCode}."));
                 }
             }
             catch
@@ -285,7 +285,7 @@ internal sealed class RunCommandAction() : DeckActionBase(
             startInfo.WorkingDirectory = folder;
         }
 
-        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("The program did not start.");
+        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException(T("The program did not start."));
         var output = process.StandardOutput.ReadToEndAsync();
         _ = process.StandardError.ReadToEndAsync();
         if (!process.WaitForExit(timeout))
@@ -298,7 +298,7 @@ internal sealed class RunCommandAction() : DeckActionBase(
             {
             }
 
-            throw new TimeoutException($"Stopped after {timeout.TotalSeconds:0} s.");
+            throw new TimeoutException(T($"Stopped after {timeout.TotalSeconds:0} s."));
         }
 
         return (process.ExitCode, output.Result);
@@ -348,7 +348,7 @@ internal sealed class RunCommandAction() : DeckActionBase(
         return string.IsNullOrWhiteSpace(program) ? Name : Path.GetFileNameWithoutExtension(program.Trim().Trim('"'));
     }
 
-    protected override string? Subtitle(IRenderContext context) => string.IsNullOrWhiteSpace(context.Settings.Get(ProgramKey)) ? "Not set" : null;
+    protected override string? Subtitle(IRenderContext context) => string.IsNullOrWhiteSpace(context.Settings.Get(ProgramKey)) ? T("Not set") : null;
 
     protected override string? Icon(IRenderContext context) => Icons.Terminal;
 
@@ -404,7 +404,7 @@ internal sealed class HttpRequestAction() : DeckActionBase(
         var id = StateKey(context.DeviceId, context.ControlId);
 
         // Shown while it waits, so a slow answer doesn't look like a press that did nothing.
-        _results[id] = ("Running…", long.MaxValue);
+        _results[id] = (T("Running…"), long.MaxValue);
         RunInBackground(context, () =>
         {
             try
@@ -422,7 +422,7 @@ internal sealed class HttpRequestAction() : DeckActionBase(
         {
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
             {
-                throw new InvalidOperationException("Enter an http:// or https:// address.");
+                throw new InvalidOperationException(T("Enter an http:// or https:// address."));
             }
 
             using var request = new HttpRequestMessage(new HttpMethod(method), uri);
@@ -464,7 +464,7 @@ internal sealed class HttpRequestAction() : DeckActionBase(
     protected override string Title(IRenderContext context) =>
         Uri.TryCreate(context.Settings.Get(UrlKey).Trim(), UriKind.Absolute, out var uri) ? uri.Host : Name;
 
-    protected override string? Subtitle(IRenderContext context) => string.IsNullOrWhiteSpace(context.Settings.Get(UrlKey)) ? "Not set" : null;
+    protected override string? Subtitle(IRenderContext context) => string.IsNullOrWhiteSpace(context.Settings.Get(UrlKey)) ? T("Not set") : null;
 
     protected override string? Icon(IRenderContext context) => Icons.Globe;
 

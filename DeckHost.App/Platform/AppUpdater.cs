@@ -105,7 +105,7 @@ internal sealed class AppUpdater : IAppUpdater
     {
         if (Mode != UpdateMode.Velopack)
         {
-            throw new InvalidOperationException("This DeckHost isn't installed by Velopack.");
+            throw new InvalidOperationException(T("This DeckHost isn't installed by Velopack."));
         }
 
         var manager = Manager(includePrereleases);
@@ -153,7 +153,7 @@ internal sealed class ManualUpdater : IAppUpdater
     public bool HasDownloaded => false;
 
     public Task<string?> DownloadAsync(bool includePrereleases, IProgress<int> progress, CancellationToken cancellationToken) =>
-        throw new InvalidOperationException("This DeckHost can't update itself.");
+        throw new InvalidOperationException(T("This DeckHost can't update itself."));
 
     public void ApplyAfterExit(bool restart)
     {

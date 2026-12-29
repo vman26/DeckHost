@@ -63,9 +63,9 @@ public sealed class BackgroundLayerRowViewModel : ViewModelBase
 {
     public static IReadOnlyList<BindingTargetOption> TargetOptions { get; } =
     [
-        new(BackgroundBindingTargets.Color, "its color (from one color to another)"),
-        new(BackgroundBindingTargets.Opacity, "its opacity (more visible as the value grows)"),
-        new(BackgroundBindingTargets.Visible, "whether it shows (above a value)"),
+        new(BackgroundBindingTargets.Color, T("its color (from one color to another)")),
+        new(BackgroundBindingTargets.Opacity, T("its opacity (more visible as the value grows)")),
+        new(BackgroundBindingTargets.Visible, T("whether it shows (above a value)")),
     ];
 
     private readonly BackgroundLayersViewModel _owner;
@@ -182,16 +182,16 @@ public sealed class BackgroundLayerRowViewModel : ViewModelBase
 
     public string KindLabel => Kind switch
     {
-        BackgroundLayerKinds.Solid => "Solid color",
-        BackgroundLayerKinds.Gradient => "Gradient",
-        BackgroundLayerKinds.Radial => "Radial gradient",
-        BackgroundLayerKinds.Image => "Image",
-        _ => $"Layer of a kind this version doesn't know ({Kind}); kept as it is",
+        BackgroundLayerKinds.Solid => T("Solid color"),
+        BackgroundLayerKinds.Gradient => T("Gradient"),
+        BackgroundLayerKinds.Radial => T("Radial gradient"),
+        BackgroundLayerKinds.Image => T("Image"),
+        _ => T($"Layer of a kind this version doesn't know ({Kind}); kept as it is"),
     };
 
-    public string ColorLabel => "Color";
+    public string ColorLabel => T("Color");
 
-    public string BoundColorsHint => IsGradient ? "The gradient's last color follows the variable." : "The color follows the variable.";
+    public string BoundColorsHint => IsGradient ? T("The gradient's last color follows the variable.") : T("The color follows the variable.");
 
     public bool Visible
     {

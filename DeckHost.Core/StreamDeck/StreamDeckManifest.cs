@@ -97,13 +97,13 @@ public sealed class StreamDeckManifest
         var path = Path.Combine(directory, "manifest.json");
         if (!File.Exists(path))
         {
-            throw new InvalidDataException("manifest.json not found.");
+            throw new InvalidDataException(T("manifest.json not found."));
         }
 
         var text = File.ReadAllText(path).TrimStart('﻿');
         if (JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }) is not JsonObject json)
         {
-            throw new InvalidDataException("manifest.json is not a JSON object.");
+            throw new InvalidDataException(T("manifest.json is not a JSON object."));
         }
 
         // manifest.windows.json / manifest.macos.json / manifest.linux.json override fields.
@@ -148,7 +148,7 @@ public sealed class StreamDeckManifest
         if (platforms.Count > 0 && !platforms.Contains(current))
         {
             var known = Plugins.PluginPlatforms.From(Find(json, "OS"));
-            unsupported = known is null ? $"Made for {string.Join(", ", platforms)} only." : $"Made for {Plugins.PluginPlatforms.List(known)} only.";
+            unsupported = known is null ? T($"Made for {string.Join(", ", platforms)} only.") : T($"Made for {Plugins.PluginPlatforms.List(known)} only.");
             return null;
         }
 
@@ -156,7 +156,7 @@ public sealed class StreamDeckManifest
             ?? Get(json, "CodePath");
         if (codePath is null)
         {
-            unsupported = "The manifest has no CodePath for this system.";
+            unsupported = T("The manifest has no CodePath for this system.");
             return null;
         }
 
@@ -252,25 +252,25 @@ public sealed record StreamDeckActionManifest(
         if (dial && !onKnob)
         {
             advice.Add(onTouch
-                ? "Made for dials: here it can't be turned. A tap works like touching its strip on a Stream Deck +."
-                : "Made for dials: here it can't be turned. A press works like pressing the dial.");
+                ? T("Made for dials: here it can't be turned. A tap works like touching its strip on a Stream Deck +.")
+                : T("Made for dials: here it can't be turned. A press works like pressing the dial."));
         }
         else if (controller == "Keypad" && onKnob)
         {
-            advice.Add("Made for keys: pressing this knob works, turning it does nothing.");
+            advice.Add(T("Made for keys: pressing this knob works, turning it does nothing."));
         }
         else if (controller == "Information")
         {
-            advice.Add("Made for an information display: it shows its picture here, but may not react to presses or turns.");
+            advice.Add(T("Made for an information display: it shows its picture here, but may not react to presses or turns."));
         }
         else if (!dial && controller != "Keypad")
         {
-            advice.Add($"Made for {controller} controls: it may not react to every input here.");
+            advice.Add(T($"Made for {controller} controls: it may not react to every input here."));
         }
 
         if (control.Outputs == Contracts.Enums.OutputCapabilities.None && !control.HasLinkedDisplay)
         {
-            advice.Add("This control has no display, so its picture isn't shown.");
+            advice.Add(T("This control has no display, so its picture isn't shown."));
         }
 
         return advice.Count == 0 ? null : string.Join(' ', advice);

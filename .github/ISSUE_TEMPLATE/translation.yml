@@ -1,0 +1,22 @@
+name: Translation
+description: A new language, a better translation, or a text that is wrong in your language.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        How it works: [Translate DeckHost](https://vman26.github.io/DeckHost/translating/). Part of a language is welcome too.
+  - type: input
+    id: language
+    attributes:
+      label: Which language?
+    validations:
+      required: true
+  - type: textarea
+    id: texts
+    attributes:
+      label: Your translation
+      description: >
+        Drag your .po file here (GitHub wants it in a .zip). For a single text: what it says now, what it should say, and where you saw it.
+    validations:
+      required: true

@@ -69,8 +69,8 @@ internal static class DeviceSetupHelp
             var plain = name.Replace(" ", string.Empty, StringComparison.Ordinal).ToLowerInvariant();
             var app = plain switch
             {
-                "streamdeck" => "the Elgato Stream Deck app",
-                "streamdock" or "mirabox" or "miraboxstreamdock" or "streamdockai" => "the MiraBox StreamDock app",
+                "streamdeck" => T("the Elgato Stream Deck app"),
+                "streamdock" or "mirabox" or "miraboxstreamdock" or "streamdockai" => T("the MiraBox StreamDock app"),
                 _ => null,
             };
             if (app is not null && !apps.Contains(app))
@@ -105,44 +105,47 @@ internal static class DeviceSetupHelp
 
     private static DeviceSetupAdvice AdviseLinux(DeviceSetupFacts facts)
     {
-        const string Replug = " Then unplug the device and plug it in again.";
+        var replug = T(" Then unplug the device and plug it in again.");
         if (facts.RuleInstalled == true)
         {
             return new DeviceSetupAdvice(facts.SupportedDevicePlugged
-                ? "The device rule is installed and a device is plugged in. If it doesn't show up, unplug it and plug it in again, directly rather than through a hub, and make sure no other program (such as a vendor app) uses it."
-                : "The device rule is installed. Plug the device in directly (not through a monitor's hub, if it doesn't show up).");
+                ? T("The device rule is installed and a device is plugged in. If it doesn't show up, unplug it and plug it in again, directly rather than through a hub, and make sure no other program (such as a vendor app) uses it.")
+                : T("The device rule is installed. Plug the device in directly (not through a monitor's hub, if it doesn't show up)."));
         }
 
         var start = facts.SupportedDevicePlugged
-            ? "A device is plugged in, but the device rule is missing: without it DeckHost can't open the device unless it runs as root."
-            : "On Linux DeckHost needs its device rule to open the device without root.";
+            ? T("A device is plugged in, but the device rule is missing: without it DeckHost can't open the device unless it runs as root.")
+            : T("On Linux DeckHost needs its device rule to open the device without root.");
         if (facts.AppImagePath is { } appImage)
         {
             return new DeviceSetupAdvice(
-                start + " The AppImage can't install it itself: run these commands once in a terminal (they take the rule out of the AppImage and install it)." + Replug,
+                start + T(" The AppImage can't install it itself: run these commands once in a terminal (they take the rule out of the AppImage and install it).") + replug,
                 AppImageCommands(appImage),
                 AppImageDocsPath,
                 facts.SupportedDevicePlugged);
         }
 
         return facts.RuleBesideProgram is { } rule
-            ? new DeviceSetupAdvice(start + " Run ./install.sh from the download once, or install the rule with these commands." + Replug, RuleFileCommands(rule), "devices/", facts.SupportedDevicePlugged)
-            : new DeviceSetupAdvice(start + " Run ./install.sh from the download once: it adds the rule." + Replug, null, "devices/", facts.SupportedDevicePlugged);
+            ? new DeviceSetupAdvice(start + T(" Run ./install.sh from the download once, or install the rule with these commands.") + replug, RuleFileCommands(rule), "devices/", facts.SupportedDevicePlugged)
+            : new DeviceSetupAdvice(start + T(" Run ./install.sh from the download once: it adds the rule.") + replug, null, "devices/", facts.SupportedDevicePlugged);
     }
 
     private static DeviceSetupAdvice AdviseDesktop(DeviceSetupFacts facts)
     {
         if (facts.HoldingApps is { Count: > 0 } apps)
         {
-            var names = string.Join(" and ", apps);
+            var names = string.Join(T(" and "), apps);
             return new DeviceSetupAdvice(
-                $"{char.ToUpperInvariant(names[0])}{names[1..]} {(apps.Count == 1 ? "is" : "are")} running and {(apps.Count == 1 ? "holds" : "hold")} the device: only one program can drive it at a time. Quit {(apps.Count == 1 ? "it" : "them")} (also from the {(facts.System == HelpSystem.MacOS ? "menu bar" : "tray")}), then choose Look again.",
+                Plural(
+                    apps.Count,
+                    $"{char.ToUpperInvariant(names[0])}{names[1..]} is running and holds the device: only one program can drive it at a time. Quit it (also from the {(facts.System == HelpSystem.MacOS ? T("menu bar") : T("tray"))}), then choose Look again.",
+                    $"{char.ToUpperInvariant(names[0])}{names[1..]} are running and hold the device: only one program can drive it at a time. Quit them (also from the {(facts.System == HelpSystem.MacOS ? T("menu bar") : T("tray"))}), then choose Look again."),
                 IsProblem: true);
         }
 
         return new DeviceSetupAdvice(facts.System == HelpSystem.MacOS
-            ? "Plug the device in directly (not through a monitor's hub, if it doesn't show up). Close the Elgato Stream Deck app first: only one program can drive a Stream Deck."
-            : "Plug the device in directly. Close the Elgato Stream Deck app or the MiraBox app first: only one program can drive the device at a time.");
+            ? T("Plug the device in directly (not through a monitor's hub, if it doesn't show up). Close the Elgato Stream Deck app first: only one program can drive a Stream Deck.")
+            : T("Plug the device in directly. Close the Elgato Stream Deck app or the MiraBox app first: only one program can drive the device at a time."));
     }
 
     /// <summary>Looks at this system: the rule files, the plugged-in USB devices and the running processes. Takes a moment; call it off the UI thread.</summary>

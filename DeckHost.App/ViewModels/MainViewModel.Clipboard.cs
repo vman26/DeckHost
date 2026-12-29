@@ -66,7 +66,7 @@ public partial class MainViewModel
     {
         if (Clip(controlId, cut: false) is { } binding)
         {
-            StatusMessage = $"Copied {binding.DisplayName}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste.";
+            StatusMessage = T($"Copied {binding.DisplayName}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste.");
         }
     }
 
@@ -82,7 +82,7 @@ public partial class MainViewModel
         }
 
         RefreshCutMarks();
-        StatusMessage = $"Cut {binding.DisplayName}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste; Esc cancels.";
+        StatusMessage = T($"Cut {binding.DisplayName}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste; Esc cancels.");
     }
 
     /// <summary>Whether something is cut and waits for a paste (its control shows faded).</summary>
@@ -101,7 +101,7 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(ClipboardName));
         OnPropertyChanged(nameof(HasPendingCut));
         RefreshCutMarks();
-        StatusMessage = $"Cancelled cutting {clip.Name}.";
+        StatusMessage = T($"Cancelled cutting {clip.Name}.");
         return true;
     }
 
@@ -137,13 +137,13 @@ public partial class MainViewModel
         var model = clip.Binding with { ControlId = target.Id };
         if (Resolve(model) is not { } resolved)
         {
-            Warn($"Can't paste {clip.Name}: its plugin isn't loaded.");
+            Warn(T($"Can't paste {clip.Name}: its plugin isn't loaded."));
             return;
         }
 
         if (!resolved.PrimaryAction.FitsControl(target.Control))
         {
-            Warn($"{clip.Name} doesn't fit on {target.DisplayName}.");
+            Warn(T($"{clip.Name} doesn't fit on {target.DisplayName}."));
             return;
         }
 
@@ -153,7 +153,7 @@ public partial class MainViewModel
         if (cutFrom == layout && clip.Source.ControlId == target.Id)
         {
             CancelCut();
-            StatusMessage = $"{clip.Name} stays on {target.DisplayName}.";
+            StatusMessage = T($"{clip.Name} stays on {target.DisplayName}.");
             return;
         }
 
@@ -163,13 +163,13 @@ public partial class MainViewModel
             cutFolder.RootProfile == layout.RootProfile;
         if (moveFolder && Nests(folderId!, layout))
         {
-            Warn("A folder can't go inside itself.");
+            Warn(T("A folder can't go inside itself."));
             return;
         }
 
         var replacedFolder = FolderIdOf(layout.GetModel(target.Id));
         var here = new ControlSlot(device.Id, layout.Id, target.Id);
-        Grouped(cutFrom is null ? $"pasting {clip.Name}" : $"moving {clip.Name}", () =>
+        Grouped(cutFrom is null ? T($"pasting {clip.Name}") : T($"moving {clip.Name}"), () =>
         {
             if (cutFrom is not null)
             {
@@ -211,7 +211,7 @@ public partial class MainViewModel
         }
 
         SelectControl(target.Control);
-        StatusMessage = $"Pasted {clip.Name} on {target.DisplayName}.";
+        StatusMessage = T($"Pasted {clip.Name} on {target.DisplayName}.");
     }
 
     /// <summary>Removes what a control does (Delete, right-click → Delete).</summary>
@@ -275,9 +275,9 @@ public partial class MainViewModel
 
         if (PlaceOn(target, sourceControlId, binding.PrimaryAction) is not { } placeId)
         {
-            var kind = _controlsById.TryGetValue(sourceControlId, out var sourceItem) ? sourceItem.TypeLabel.ToLowerInvariant() : "control";
+            var kind = _controlsById.TryGetValue(sourceControlId, out var sourceItem) ? InSentence(sourceItem.TypeLabel) : T("control");
             var where = LayoutName(target);
-            Warn($"{char.ToUpperInvariant(where[0])}{where[1..]} is full: there's no free {kind} for {binding.DisplayName}, so it stays where it was.");
+            Warn(T($"{char.ToUpperInvariant(where[0])}{where[1..]} is full: there's no free {kind} for {binding.DisplayName}, so it stays where it was."));
             return;
         }
 
@@ -309,7 +309,7 @@ public partial class MainViewModel
         if (!CanMoveFromLayout(source, sourceControlId, targetControlId))
         {
             var place = _controlsById.TryGetValue(targetControlId, out var item) ? item.DisplayName : targetControlId;
-            Warn($"{binding.DisplayName} doesn't fit on {place}, so it stays where it was.");
+            Warn(T($"{binding.DisplayName} doesn't fit on {place}, so it stays where it was."));
             return;
         }
 
@@ -334,7 +334,7 @@ public partial class MainViewModel
         SetOn(layout, controlId, null);
         SyncProfilesToHost();
         RemoveFolderIfUnused(FolderIdOf(model));
-        StatusMessage = $"Removed {model.Action.ActionName} from {LayoutName(layout)}.";
+        StatusMessage = T($"Removed {T(model.Action.ActionName)} from {LayoutName(layout)}.");
     }
 
     /// <summary>A page or folder of the edited device's profiles, by id.</summary>
@@ -355,7 +355,7 @@ public partial class MainViewModel
         var folderId = FolderIdOf(binding.Model);
         if (folderId is not null && !copy && Nests(folderId, target))
         {
-            Warn("A folder can't go inside itself.");
+            Warn(T("A folder can't go inside itself."));
             return;
         }
 
@@ -363,14 +363,14 @@ public partial class MainViewModel
         var swap = !copy && existing is not null;
         if (swap && (!_controlsById.TryGetValue(sourceControlId, out var sourceControl) || !existing!.PrimaryAction.FitsControl(sourceControl.Control)))
         {
-            Warn($"Can't swap: {existing!.DisplayName} doesn't fit where {binding.DisplayName} was. Remove it first, or hold Ctrl to copy over it.");
+            Warn(T($"Can't swap: {existing!.DisplayName} doesn't fit where {binding.DisplayName} was. Remove it first, or hold Ctrl to copy over it."));
             return;
         }
 
         var existingFolder = FolderIdOf(existing?.Model);
         if (swap && existingFolder is not null && Nests(existingFolder, source))
         {
-            Warn("A folder can't go inside itself.");
+            Warn(T("A folder can't go inside itself."));
             return;
         }
 
@@ -378,7 +378,7 @@ public partial class MainViewModel
         var tree = folderId is null ? [] : LayoutTransfer.TreeOf(folderId, source.RootProfile.ToModels());
         var from = new ControlSlot(device.Id, source.Id, sourceControlId);
         var to = new ControlSlot(device.Id, target.Id, targetControlId);
-        Grouped(copy ? $"copying {binding.DisplayName} to {LayoutName(target)}" : $"moving {binding.DisplayName} to {LayoutName(target)}", () =>
+        Grouped(copy ? T($"copying {binding.DisplayName} to {LayoutName(target)}") : T($"moving {binding.DisplayName} to {LayoutName(target)}"), () =>
         {
             if (folderId is not null)
             {
@@ -426,8 +426,9 @@ public partial class MainViewModel
         SyncProfilesToHost();
         var place = _controlsById.TryGetValue(targetControlId, out var placed) ? placed.DisplayName : targetControlId;
         StatusMessage = swap
-            ? $"Swapped {binding.DisplayName} with {existing!.DisplayName} on {place} of {LayoutName(target)}."
-            : $"{(copy ? "Copied" : "Moved")} {binding.DisplayName} to {place} on {LayoutName(target)}.";
+            ? T($"Swapped {binding.DisplayName} with {existing!.DisplayName} on {place} of {LayoutName(target)}.")
+            : copy ? T($"Copied {binding.DisplayName} to {place} on {LayoutName(target)}.")
+            : T($"Moved {binding.DisplayName} to {place} on {LayoutName(target)}.");
         if (target == SelectedProfile && placed is not null)
         {
             SelectControl(placed.Control);
@@ -559,7 +560,7 @@ public partial class MainViewModel
     }
 
     private static string LayoutName(ProfileItemViewModel layout) =>
-        layout.IsFolder ? $"the {layout.Name} folder" : PageName(layout);
+        layout.IsFolder ? T($"the {layout.Name} folder") : PageName(layout);
 
     /// <summary>
     /// What was cut or copied: the binding as it was, where it came from (for the plugins'

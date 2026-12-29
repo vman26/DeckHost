@@ -80,7 +80,7 @@
 											<TextBlock Text="{Binding State}" FontSize="11" Foreground="{DynamicResource C.94A3B8}" />
 										</Border>
 									</StackPanel>
-									<TextBlock Classes="hint" Text="{Binding PluginName, StringFormat='Connected through {0}'}" />
+									<TextBlock Classes="hint" Text="{Binding ConnectedThrough}" />
 									<TextBlock Text="{Binding Card.Detail}" IsVisible="{Binding HasCard}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
 									<TextBlock Foreground="{DynamicResource C.94A3B8}" FontSize="12" TextWrapping="Wrap"
 											   Text="{Binding Card.IdentityText}" IsVisible="{Binding Card.HasIdentityText, FallbackValue=False}" />
