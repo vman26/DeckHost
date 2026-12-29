@@ -14,6 +14,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 - Importing a Stream Deck profile shows a preview first: each page and folder on your device, and a list of the keys that
   aren't ready yet with the reason. Nothing is added until you click **Import**.
+- Steps of a Multi Action that run a Stream Deck plugin have a **Plugin settings…** button, so you can set up each step's plugin
+  in DeckHost. The same action twice in a Multi Action has its own settings each time.
 - Hotkeys can use the punctuation keys: semicolon, slash, backquote, quote, backslash and the square brackets.
 - When you lock the PC, your device turns off: the keys and lights go dark and pressing them does nothing until you sign in again.
   DeckHost settings → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
@@ -24,7 +26,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 - A Stream Deck profile import keeps more of what you set up: the key combinations of hotkeys, the settings of plugins' keys
   (also of plugins you install later), the steps and waits of Multi Actions (each step with its own plugin settings), the page of Go to Page keys,
-  and the arguments of programs.
+  and the arguments of programs. A step whose plugin isn't installed is kept and skipped until you install the plugin or remove the step.
 - After DeckHost starts, the keys of Stream Deck plugins show their last picture, dimmed with the loading dots, until the plugin
   sends a new one, instead of the action's standard icon.
 - Keys of DeckHost plugins such as OBS show the loading dots too when their first picture takes a moment, or while the plugin restarts.

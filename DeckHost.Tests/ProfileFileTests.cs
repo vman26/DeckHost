@@ -629,18 +629,38 @@ public sealed class ProfileFileTests : IDisposable
     }
 
     [Test]
-    public void Import_AMultiActionWithAnUnavailableStep_SaysWhichStepIsLeftOut()
+    public void Import_AMultiActionWithAMissingPluginsStep_KeepsItWithItsSettings()
     {
         // Act
         var result = ImportKey($$"""
             { "UUID": "com.elgato.streamdeck.multiactions.routine", "States": [ {} ], "Actions": [ { "Actions": [
-                { "UUID": "{{PluginAction}}", "Name": "Toggle lights" } ] } ] }
+                { "UUID": "{{PluginAction}}", "Name": "Toggle lights", "Settings": { "room": "Office" } } ] } ] }
+            """);
+
+        // Assert
+        var step = Expect.Single(Expect.Single(result.Layouts[0].Bindings).Steps).Action;
+        var kept = Expect.Single(result.PluginSettings);
+        var key = Expect.Single(result.Keys);
+        Assert.That((step.ActionId, step.Settings.Get(DeckHost.Core.Plugins.StepInstance.Key)), Is.EqualTo((PluginAction, kept.Step)));
+        Assert.That(kept.Settings["room"]?.GetValue<string>(), Is.EqualTo("Office"));
+        Assert.That(key.State, Is.EqualTo(StreamDeckKeyState.MissingPlugin));
+        Assert.That(key.Note, Does.Contain("Toggle lights").And.Contain("plugin"));
+    }
+
+    [Test]
+    public void Import_AMultiActionWithAStreamDeckStepDeckHostLacks_SaysWhichStepIsLeftOut()
+    {
+        // Act
+        var result = ImportKey("""
+            { "UUID": "com.elgato.streamdeck.multiactions.routine", "States": [ {} ], "Actions": [ { "Actions": [
+                { "UUID": "com.elgato.streamdeck.system.unknown", "Name": "Screen saver" } ] } ] }
             """);
 
         // Assert
         var key = Expect.Single(result.Keys);
+        Assert.That(Expect.Single(result.Layouts[0].Bindings).Steps, Is.Empty);
         Assert.That(key.State, Is.EqualTo(StreamDeckKeyState.NeedsAttention));
-        Assert.That(key.Note, Does.Contain("Toggle lights"));
+        Assert.That(key.Note, Does.Contain("Screen saver").And.Contain("left out"));
     }
 
     [Test]

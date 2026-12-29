@@ -493,7 +493,7 @@
 												</StackPanel>
 												<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
 													<Button Content="Turn it on" Classes="accent" Command="{Binding TurnOnCommand}" IsVisible="{Binding IsTurnedOff}" />
-													<Button Content="Remove" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove this action from the control" />
+													<Button Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" ToolTip.Tip="{Binding RemoveToolTip}" />
 												</StackPanel>
 											</Grid>
 											<TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />

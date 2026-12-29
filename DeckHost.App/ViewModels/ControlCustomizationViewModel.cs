@@ -176,6 +176,39 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     public bool ShowSettingsPage => SettingsPageUri is not null;
 
+    private MultiActionStepEditorViewModel? _settingsPageStep;
+
+    /// <summary>A step's <b>Plugin settings</b> was clicked: the page for it is loaded and shown with <see cref="ShowStepSettingsPage"/>.</summary>
+    public event EventHandler<MultiActionStepEditorViewModel>? StepSettingsPageRequested;
+
+    /// <summary>Above the settings page: which step it belongs to.</summary>
+    public string SettingsPageTitle => _settingsPageStep is { } step ? $"Plugin settings of step {step.Title}" : "Plugin settings";
+
+    /// <summary>Shows a step's settings page; null closes it.</summary>
+    public void ShowStepSettingsPage(MultiActionStepEditorViewModel? step, Uri? uri)
+    {
+        // The step may be gone by the time its page is there.
+        _settingsPageStep = step is not null && uri is not null && Steps.Contains(step) ? step : null;
+        SettingsPageUri = _settingsPageStep is null ? null : uri;
+        OnPropertyChanged(nameof(SettingsPageTitle));
+        foreach (var item in Steps)
+        {
+            item.IsSettingsPageOpen = ReferenceEquals(item, _settingsPageStep);
+        }
+    }
+
+    internal void ToggleStepSettingsPage(MultiActionStepEditorViewModel step)
+    {
+        if (step.IsSettingsPageOpen)
+        {
+            ShowStepSettingsPage(null, null);
+        }
+        else
+        {
+            StepSettingsPageRequested?.Invoke(this, step);
+        }
+    }
+
     [RelayCommand]
     private void OpenSettingsPageInBrowser()
     {
@@ -351,7 +384,7 @@ public partial class ControlCustomizationViewModel : ViewModelBase
         // A dropped step joins the set of the step it lands next to.
         var at = Math.Clamp(index, 0, Steps.Count);
         var group = (at > 0 ? Steps[at - 1] : Steps.FirstOrDefault())?.Group?.Value ?? StepGroupOptions.FirstOrDefault()?.Value;
-        Steps.Insert(at, CreateStep(item, item.DefaultSettings, group, 0));
+        Steps.Insert(at, CreateStep(item, item.NewStepSettings(), group, 0));
         OnStepsChanged();
         return true;
     }
@@ -453,7 +486,7 @@ public partial class ControlCustomizationViewModel : ViewModelBase
             return;
         }
 
-        Steps.Add(CreateStep(SelectedStepAction, SelectedStepAction.DefaultSettings, StepGroupOptions.FirstOrDefault()?.Value, 0));
+        Steps.Add(CreateStep(SelectedStepAction, SelectedStepAction.NewStepSettings(), StepGroupOptions.FirstOrDefault()?.Value, 0));
         OnStepsChanged();
     }
 
@@ -910,6 +943,13 @@ public partial class ControlCustomizationViewModel : ViewModelBase
             step.RefreshPosition();
         }
 
+        if (_settingsPageStep is { } shown && !Steps.Contains(shown))
+        {
+            ShowStepSettingsPage(null, null);
+        }
+
+        OnPropertyChanged(nameof(SettingsPageTitle));
+
         RaiseChanged();
     }
 
@@ -1019,6 +1059,29 @@ public partial class MultiActionStepEditorViewModel : ViewModelBase
     public bool CanMoveUp => Position > 1;
 
     public bool CanMoveDown => Position < _owner.Steps.Count;
+
+    /// <summary>Whether the step's action has its own settings page (Stream Deck property inspector).</summary>
+    public bool HasSettingsPage => Action.Action.HasSettingsPage;
+
+    private bool _isSettingsPageOpen;
+
+    /// <summary>The step's settings page is shown below the steps.</summary>
+    public bool IsSettingsPageOpen
+    {
+        get => _isSettingsPageOpen;
+        set
+        {
+            if (SetProperty(ref _isSettingsPageOpen, value))
+            {
+                OnPropertyChanged(nameof(SettingsPageLabel));
+            }
+        }
+    }
+
+    public string SettingsPageLabel => IsSettingsPageOpen ? "Close plugin settings" : "Plugin settings…";
+
+    [RelayCommand]
+    private void ToggleSettingsPage() => _owner.ToggleStepSettingsPage(this);
 
     private bool _isDropBefore;
 

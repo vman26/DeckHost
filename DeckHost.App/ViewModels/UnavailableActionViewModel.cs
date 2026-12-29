@@ -22,24 +22,42 @@ public enum UnavailableReason
     ActionMissing,
 }
 
-/// <summary>The pure parts: the plugin's name and why the action is unavailable.</summary>
+/// <summary>The pure parts: which action is unavailable, its plugin's name and why.</summary>
 public static class UnavailableAction
 {
+    /// <summary>
+    /// The action that keeps a binding from being complete: its own, else the first step's that isn't there
+    /// (its own when all are there). A workflow marks its missing nodes in its own editor.
+    /// </summary>
+    public static ActionReference Find(ControlBinding binding, Func<ActionReference, bool> isLoaded) =>
+        !isLoaded(binding.Action) || binding.ActionKind == ProfileActionKind.Workflow
+            ? binding.Action
+            : binding.Steps.OrderBy(static step => step.Order).Select(static step => step.Action).FirstOrDefault(action => !isLoaded(action)) ?? binding.Action;
+
+    /// <summary>The binding without its steps that run <paramref name="action"/>; the other steps keep their order.</summary>
+    public static ControlBinding WithoutSteps(ControlBinding binding, ActionReference action) => binding with
+    {
+        Steps = [.. binding.Steps
+            .Where(step => EditorActionIds.Key(step.Action.PluginId, step.Action.ActionId) != EditorActionIds.Key(action.PluginId, action.ActionId))
+            .OrderBy(static step => step.Order)
+            .Select(static (step, index) => step with { Order = index })],
+    };
+
     /// <summary>The plugin's name as the binding remembers it, else its id.</summary>
-    public static string PluginName(ControlBinding binding) =>
-        string.IsNullOrWhiteSpace(binding.Action.PluginName) ? binding.Action.PluginId : binding.Action.PluginName;
+    public static string PluginName(ActionReference action) =>
+        string.IsNullOrWhiteSpace(action.PluginName) ? action.PluginId : action.PluginName;
 
     /// <summary>The action's name as the binding remembers it, else its id.</summary>
-    public static string ActionName(ControlBinding binding) =>
-        string.IsNullOrWhiteSpace(binding.Action.ActionName) ? binding.Action.ActionId : binding.Action.ActionName;
+    public static string ActionName(ActionReference action) =>
+        string.IsNullOrWhiteSpace(action.ActionName) ? action.ActionId : action.ActionName;
 
     /// <summary>What the canvas says on the control: "Needs the Discord plugin".</summary>
-    public static string Describe(ControlBinding binding) => $"Needs the {PluginName(binding)} plugin";
+    public static string Describe(ActionReference action) => $"Needs the {PluginName(action)} plugin";
 
     /// <summary>Whether the action's plugin is missing, turned off, or there without this action.</summary>
-    public static UnavailableReason ReasonFor(ControlBinding binding, IEnumerable<PluginEntry> installed)
+    public static UnavailableReason ReasonFor(ActionReference action, IEnumerable<PluginEntry> installed)
     {
-        var entry = installed.FirstOrDefault(candidate => string.Equals(candidate.Id, binding.Action.PluginId, StringComparison.OrdinalIgnoreCase));
+        var entry = installed.FirstOrDefault(candidate => string.Equals(candidate.Id, action.PluginId, StringComparison.OrdinalIgnoreCase));
         return entry switch
         {
             null => UnavailableReason.NotInstalled,
@@ -49,8 +67,8 @@ public static class UnavailableAction
     }
 
     /// <summary>The missing plugin as the store lookup takes it.</summary>
-    public static MissingPlugin AsMissingPlugin(ControlBinding binding) =>
-        new(binding.Action.PluginId, PluginName(binding), [binding.Action.ActionId]);
+    public static MissingPlugin AsMissingPlugin(ActionReference action) =>
+        new(action.PluginId, PluginName(action), [action.ActionId]);
 }
 
 /// <summary>
@@ -65,26 +83,39 @@ public sealed partial class UnavailableActionViewModel : ViewModelBase
     /// <param name="binding">The control's unresolved binding.</param>
     /// <param name="catalog">The installed plugins; null in tests (nothing can be installed or turned on).</param>
     /// <param name="store">The store lookup; one for <paramref name="catalog"/> when null.</param>
-    public UnavailableActionViewModel(ControlBinding binding, PluginCatalog? catalog, MissingPluginsViewModel? store = null)
+    /// <param name="action">The action that isn't there; the binding's own when null, else one of its steps.</param>
+    public UnavailableActionViewModel(ControlBinding binding, PluginCatalog? catalog, MissingPluginsViewModel? store = null, ActionReference? action = null)
     {
         Binding = binding;
+        Action = action ?? binding.Action;
+        IsStep = !Equals(Action, binding.Action);
         _catalog = catalog;
-        Reason = UnavailableAction.ReasonFor(binding, catalog?.Entries ?? []);
+        Reason = UnavailableAction.ReasonFor(Action, catalog?.Entries ?? []);
         Store = store ?? new MissingPluginsViewModel(catalog);
     }
 
-    /// <summary>Raised for Remove: the main view model clears the control.</summary>
+    /// <summary>Raised for Remove: the main view model clears the control, or takes the step out (<see cref="IsStep"/>).</summary>
     public event EventHandler? RemoveRequested;
 
     public ControlBinding Binding { get; }
 
+    /// <summary>The action that isn't there: the control's, or a step's.</summary>
+    public ActionReference Action { get; }
+
+    /// <summary>Only a step is missing: the Multi Action's other steps still run.</summary>
+    public bool IsStep { get; }
+
+    public string RemoveLabel => IsStep ? "Remove step" : "Remove";
+
+    public string RemoveToolTip => IsStep ? "Take this step out and keep the others" : "Remove this action from the control";
+
     public string ControlId => Binding.ControlId;
 
-    public string PluginId => Binding.Action.PluginId;
+    public string PluginId => Action.PluginId;
 
-    public string PluginName => UnavailableAction.PluginName(Binding);
+    public string PluginName => UnavailableAction.PluginName(Action);
 
-    public string ActionName => UnavailableAction.ActionName(Binding);
+    public string ActionName => UnavailableAction.ActionName(Action);
 
     public UnavailableReason Reason { get; }
 
@@ -94,13 +125,16 @@ public sealed partial class UnavailableActionViewModel : ViewModelBase
 
     public string Title => Reason switch
     {
-        UnavailableReason.NotInstalled => $"“{ActionName}” needs the {PluginName} plugin",
+        UnavailableReason.NotInstalled => $"{(IsStep ? "The step " : string.Empty)}“{ActionName}” needs the {PluginName} plugin",
         UnavailableReason.TurnedOff => $"{PluginName} is turned off",
         _ => $"{PluginName} has no “{ActionName}” action",
     };
 
     public string Message => Reason switch
     {
+        UnavailableReason.NotInstalled when IsStep => $"The plugin isn't installed, so “{ActionName}” is skipped; the other steps still run. Install the plugin and the step works by itself. Or remove the step to edit the others now.",
+        UnavailableReason.TurnedOff when IsStep => $"The step “{ActionName}” is skipped; the other steps still run. Turn the plugin on, or remove the step to edit the others now.",
+        _ when IsStep => "The installed version doesn't have this action (it may come from another version), so the step is skipped. Remove the step to edit the others.",
         UnavailableReason.NotInstalled => "The plugin isn't installed, so this control does nothing yet. Install it and every control with its actions works again by itself. Or drop another action on the control to replace this one, or remove it.",
         UnavailableReason.TurnedOff => "Turn the plugin on and its actions work again. Or drop another action on the control to replace this one, or remove it.",
         _ => "The installed version doesn't have this action (it may come from another version). Drop another action on the control to replace it, or remove it.",
@@ -124,7 +158,7 @@ public sealed partial class UnavailableActionViewModel : ViewModelBase
     public bool HasStatus => Status.Length > 0;
 
     /// <summary>Looks the plugin up in the store (when it isn't installed).</summary>
-    public Task LookUpAsync() => IsNotInstalled ? Store.ShowAsync([UnavailableAction.AsMissingPlugin(Binding)]) : Task.CompletedTask;
+    public Task LookUpAsync() => IsNotInstalled ? Store.ShowAsync([UnavailableAction.AsMissingPlugin(Action)]) : Task.CompletedTask;
 
     [RelayCommand]
     private void Remove() => RemoveRequested?.Invoke(this, EventArgs.Empty);

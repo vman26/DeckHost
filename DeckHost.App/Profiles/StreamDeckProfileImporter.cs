@@ -306,7 +306,7 @@ public static class StreamDeckProfileImporter
                     _imported++;
                 }
 
-                var missing = binding is { ActionKind: ProfileActionKind.Single } && IsMissingPlugin(binding.Action);
+                var missing = binding is not null && (binding.ActionKind == ProfileActionKind.Single ? IsMissingPlugin(binding.Action) : binding.Steps.Any(step => IsMissingPlugin(step.Action)));
                 _keys[slot] = _keys[slot] with
                 {
                     Name = KeyName(action, binding),
@@ -572,8 +572,20 @@ public static class StreamDeckProfileImporter
                     {
                         var name = Text(step, "Name") is { Length: > 0 } stepName ? stepName : uuid;
                         _unavailable.Add(name);
-                        _notes.Add($"Its step “{name}” isn't available in DeckHost and is left out.");
-                        NoteUnavailable(step, uuid);
+                        if (NoteUnavailable(step, uuid) is { } use && !IsStreamDeckApp(uuid) && !actions.Any(item => item.Id.Equals(uuid, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            // Skipped until its plugin is installed, then it runs with the settings it had.
+                            var pluginId = PluginIdOf(use) ?? uuid;
+                            var stepId = (steps.Count + 1).ToString(CultureInfo.InvariantCulture);
+                            _pluginSettings.Add(PluginSettings(layoutId, control, uuid, settings, stepId));
+                            _notes.Add($"Its step “{name}” needs the {use.PluginName ?? pluginId} plugin.");
+                            Add(new ActionReference(pluginId, use.PluginName ?? pluginId, uuid, name, InputCapabilities.None, OutputCapabilities.None,
+                                ActionSettings.Empty.With(Core.Plugins.StepInstance.Key, stepId)));
+                        }
+                        else
+                        {
+                            _notes.Add($"Its step “{name}” isn't available in DeckHost and is left out.");
+                        }
                     }
                 }
 

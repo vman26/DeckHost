@@ -14,6 +14,11 @@ public static class StepInstance
 
     private const char Separator = '#';
 
+    private const int NameLength = 8;
+
+    /// <summary>A name no step had before, so a new step never finds the settings of a removed one.</summary>
+    public static string NewName() => Guid.NewGuid().ToString("N")[..NameLength];
+
     /// <summary>The control as the plugin's settings are kept: <c>key.0</c>, or <c>key.0#2</c> for a step with a name.</summary>
     public static string Slot(string controlId, ActionSettings settings) => Slot(controlId, settings.Get(Key));
 
