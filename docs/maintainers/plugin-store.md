@@ -35,7 +35,8 @@ new version: author ──GitHub release──▶ update workflow (every 6 h, ch
    listed without you. The update workflow never writes to `main`: new versions go to the
    `catalog-updates` branch (it creates it), which must stay writable for GitHub Actions, so don't
    put that branch under the ruleset.
-5. **The OBS entry** points at the OBS package of a DeckHost release (`deckhost.plugin.obs.zip`,
+5. **The AI Sessions plugin** (`deckhost.plugin.ai-sessions.zip`) goes out with each release too; its entry can be added after the first release that has it.
+6. **The OBS entry** points at the OBS package of a DeckHost release (`deckhost.plugin.obs.zip`,
    with its line from that release's `SHA256SUMS.txt`). It has `"auto_update": false`: its
    repository is DeckHost itself, whose releases hold the app too, so move it to a newer release by
    hand.

@@ -46,6 +46,7 @@ nav:
       - Workflows: workflows.md
       - Lights: lights.md
       - Plugins and the store: plugins.md
+      - AI sessions: ai-sessions.md
   - Reference:
       - Built-in actions: reference/actions.md
       - Plugin API: reference/api.md

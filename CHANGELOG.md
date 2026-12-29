@@ -33,6 +33,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - Stream Deck dial actions show their full Stream Deck + layout on the touch zone above the knob: icons, pictures, one or two bars,
   gradients and layouts the plugin made itself, instead of only a title, a value and a bar. When the zone has its own action, the
   knob's line below it now has the icon and the bar too.
+- **AI Sessions**, a new plugin: see on your keys what Claude Code, Codex, GitHub Copilot CLI, Cursor and Google Antigravity are doing,
+  and allow or deny what Claude Code and Codex ask for. See [AI sessions](https://vman26.github.io/DeckHost/ai-sessions/).
 
 ### Changed
 
