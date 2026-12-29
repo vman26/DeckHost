@@ -70,6 +70,15 @@
 					<TextBlock Text="Theme" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
 					<ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" MinWidth="200" />
 				</StackPanel>
+				<StackPanel Orientation="Horizontal" Spacing="10">
+					<TextBlock Text="Language" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
+					<ComboBox ItemsSource="{Binding AvailableLanguages}" SelectedItem="{Binding Language, Mode=TwoWay}" MinWidth="200" AutomationProperties.Name="Language" />
+					<Button Content="Help translate" Command="{Binding OpenTranslationGuideCommand}" />
+				</StackPanel>
+				<StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding LanguageNeedsRestart}">
+					<TextBlock Text="DeckHost shows the new language after a restart." VerticalAlignment="Center" Foreground="{DynamicResource C.93C5FD}" />
+					<Button Content="Restart now" Classes="accent" Command="{Binding RestartForLanguageCommand}" />
+				</StackPanel>
 			</StackPanel>
 		</Border>
 

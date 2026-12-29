@@ -7,9 +7,9 @@ namespace DeckHost.Core.Profiles;
 public sealed record LayoutMapResult(IReadOnlyList<DeviceProfile> Layouts, int Placed, int MovedToNewPages, int Dropped, int PagesAdded)
 {
     public string Summary =>
-        $"{Placed} control(s) placed" +
-        (MovedToNewPages > 0 ? $", {MovedToNewPages} key(s) on {PagesAdded} added page(s)" : string.Empty) +
-        (Dropped > 0 ? $", {Dropped} left out (no such dial or touch zone on this device)" : string.Empty);
+        Plural(Placed, $"{Placed} control placed", $"{Placed} controls placed") +
+        (MovedToNewPages > 0 ? T($", keys on added pages: {MovedToNewPages} (pages: {PagesAdded})") : string.Empty) +
+        (Dropped > 0 ? T($", {Dropped} left out (no such dial or touch zone on this device)") : string.Empty);
 }
 
 /// <summary>
@@ -71,7 +71,7 @@ public static class LayoutMapper
             foreach (var chunk in overflow.Chunk(keyCount))
             {
                 pages++;
-                result.Add(new DeviceProfile(newPageId(pages), $"{root.Name} (more {pages})", root.DeviceId,
+                result.Add(new DeviceProfile(newPageId(pages), T($"{root.Name} (more {pages})"), root.DeviceId,
                     [.. chunk.Select((binding, index) => binding with { ControlId = $"key.{index.ToString(CultureInfo.InvariantCulture)}" })],
                     Background: root.Background)
                 {

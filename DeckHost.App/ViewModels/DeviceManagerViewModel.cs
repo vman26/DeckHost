@@ -155,16 +155,18 @@ public sealed partial class DeviceRowViewModel(DeviceRosterEntry entry, DeviceMa
     public bool HasSettings => Card?.HasSettings == true;
 
     /// <summary>"Connected" / "Not connected".</summary>
-    public string State => Entry.IsConnected ? "Connected" : "Not connected";
+    public string State => Entry.IsConnected ? T("Connected") : T("Not connected");
 
     /// <summary>The device plugin that connects it ("MiraBox StreamDock", "Web Deck").</summary>
     public string PluginName => Entry.PluginName;
+
+    public string ConnectedThrough => T($"Connected through {Entry.PluginName}");
 
     public string Id => Entry.Id;
 
     public string Name => Entry.Name;
 
-    public string Detail => $"{Entry.PluginName} · {(Entry.IsConnected ? "plugged in" : "not plugged in")}";
+    public string Detail => $"{Entry.PluginName} · {(Entry.IsConnected ? T("plugged in") : T("not plugged in"))}";
 
     public bool IsConnected => Entry.IsConnected;
 
@@ -172,8 +174,8 @@ public sealed partial class DeviceRowViewModel(DeviceRosterEntry entry, DeviceMa
     public bool CanRemove { get; } = canRemove;
 
     public string RemoveTip => CanRemove
-        ? "Take it out of the list. Its profiles are kept for when it is added again."
-        : "DeckHost always keeps one device in the list.";
+        ? T("Take it out of the list. Its profiles are kept for when it is added again.")
+        : T("DeckHost always keeps one device in the list.");
 
     private bool _confirmingRemove;
 
@@ -184,7 +186,7 @@ public sealed partial class DeviceRowViewModel(DeviceRosterEntry entry, DeviceMa
         private set => SetProperty(ref _confirmingRemove, value);
     }
 
-    public string RemoveQuestion => $"Remove {Name} from the list? Its profiles are kept: add it again (it shows under Found when it's plugged in) and they come back.";
+    public string RemoveQuestion => T($"Remove {Name} from the list? Its profiles are kept: add it again (it shows under Found when it's plugged in) and they come back.");
 
     /// <summary>Asks first (<see cref="ConfirmingRemove"/>); <see cref="ConfirmRemoveCommand"/> removes it.</summary>
     [RelayCommand]

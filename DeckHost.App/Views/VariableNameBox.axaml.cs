@@ -22,7 +22,7 @@ public partial class VariableNameBox : UserControl
         AvaloniaProperty.Register<VariableNameBox, string?>(nameof(Watermark));
 
     public static readonly StyledProperty<string?> PickToolTipProperty =
-        AvaloniaProperty.Register<VariableNameBox, string?>(nameof(PickToolTip), "Pick one of the variables DeckHost knows (or type a new name)");
+        AvaloniaProperty.Register<VariableNameBox, string?>(nameof(PickToolTip), T("Pick one of the variables DeckHost knows (or type a new name)"));
 
     public VariableNameBox()
     {

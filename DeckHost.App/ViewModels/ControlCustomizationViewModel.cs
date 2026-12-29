@@ -443,13 +443,13 @@ public partial class ControlCustomizationViewModel : ViewModelBase
                 return string.Empty;
             }
 
-            var triggers = DeckHost.Core.Workflows.WorkflowEngine.TriggersOf(workflow).Select(WorkflowTriggers.Describe).ToList();
+            var triggers = DeckHost.Core.Workflows.WorkflowEngine.TriggersOf(workflow).Select(static trigger => InSentence(T(WorkflowTriggers.Describe(trigger)))).ToList();
             var actions = workflow.Nodes.Where(static node => node.Kind == WorkflowNodeKinds.Action)
-                .Select(static node => node.Action?.ActionName).OfType<string>().Distinct().ToList();
+                .Select(static node => T(node.Action?.ActionName)).OfType<string>().Distinct().ToList();
             return (string.IsNullOrWhiteSpace(workflow.Name) ? string.Empty : $"{workflow.Name}. ") +
-                   (triggers.Count == 0 ? "Nothing starts it yet." : $"Starts when {string.Join(" / ", triggers).ToLowerInvariant()}.") +
-                   (actions.Count == 0 ? " No actions yet." : $" Runs {string.Join(", ", actions.Take(6))}{(actions.Count > 6 ? ", …" : string.Empty)}.") +
-                   $" {workflow.Nodes.Count} node{(workflow.Nodes.Count == 1 ? string.Empty : "s")}.";
+                   (triggers.Count == 0 ? T("Nothing starts it yet.") : T($"Starts when {string.Join(" / ", triggers)}.")) +
+                   (actions.Count == 0 ? T(" No actions yet.") : T($" Runs {string.Join(", ", actions.Take(6))}{(actions.Count > 6 ? ", …" : string.Empty)}.")) +
+                   Plural(workflow.Nodes.Count, $" {workflow.Nodes.Count} node.", $" {workflow.Nodes.Count} nodes.");
         }
     }
 
@@ -522,11 +522,11 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     public bool HasLinkedDisplay => LinkedDisplayName is not null;
 
-    public string ShowOnLinkedDisplayLabel => $"Show this on {LinkedDisplayName}";
+    public string ShowOnLinkedDisplayLabel => T($"Show this on {LinkedDisplayName}");
 
     public string LinkedDisplayHint =>
-        $"It fills {LinkedDisplayName} while that has no action of its own, and tapping it then works like pressing this control. " +
-        $"When {LinkedDisplayName} has its own action, this one gets a strip along the edge.";
+        T($"It fills {LinkedDisplayName} while that has no action of its own, and tapping it then works like pressing this control. " +
+        $"When {LinkedDisplayName} has its own action, this one gets a strip along the edge.");
 
     /// <summary>Whether the control's action is drawn on the display it borrows.</summary>
     public bool ShowOnLinkedDisplay
@@ -578,9 +578,9 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     /// <summary>The control's background: transparent (the default; the profile background shows), the action's tile, or a color.</summary>
     public IReadOnlyList<ActionSettingOption> BackgroundModes { get; } =
     [
-        new(BackgroundModeTransparent, "Transparent (profile background)"),
-        new(BackgroundModeTile, "The action's colored tile"),
-        new(BackgroundModeColor, "A color of my own"),
+        new(BackgroundModeTransparent, T("Transparent (profile background)")),
+        new(BackgroundModeTile, T("The action's colored tile")),
+        new(BackgroundModeColor, T("A color of my own")),
     ];
 
     public ActionSettingOption SelectedBackgroundMode
@@ -620,10 +620,10 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     /// <summary>How pictures (the image below and the action's own, e.g. a plugin made for another device) fit the control.</summary>
     public IReadOnlyList<ActionSettingOption> ImageFitOptions { get; } =
     [
-        new(ImageFits.Auto, "Automatic (fill, or whole when the shape differs)"),
-        new(ImageFits.Fill, "Fill the control (crop the edges)"),
-        new(ImageFits.Fit, "Show the whole picture"),
-        new(ImageFits.Stretch, "Stretch to the control's shape"),
+        new(ImageFits.Auto, T("Automatic (fill, or whole when the shape differs)")),
+        new(ImageFits.Fill, T("Fill the control (crop the edges)")),
+        new(ImageFits.Fit, T("Show the whole picture")),
+        new(ImageFits.Stretch, T("Stretch to the control's shape")),
     ];
 
     public ActionSettingOption SelectedImageFit
@@ -687,8 +687,8 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     public string TileCornerText => _tileCorner switch
     {
-        0 => "Square",
-        >= 50 => "Round",
+        0 => T("Square"),
+        >= 50 => T("Round"),
         _ => $"{_tileCorner:0} %",
     };
 
@@ -701,7 +701,7 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     }
 
     public string? BackgroundColorError =>
-        string.IsNullOrWhiteSpace(BackgroundColor) || IsHexColor(BackgroundColor, allowAlpha: true) ? null : "Use #RRGGBB (or #AARRGGBB with opacity), for example #1D4ED8.";
+        string.IsNullOrWhiteSpace(BackgroundColor) || IsHexColor(BackgroundColor, allowAlpha: true) ? null : T("Use #RRGGBB (or #AARRGGBB with opacity), for example #1D4ED8.");
 
     public bool HasBackgroundColorError => BackgroundColorError is not null;
 
@@ -735,7 +735,7 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     public bool HasIcon => !string.IsNullOrWhiteSpace(IconPath);
 
     /// <summary>The icon's file name, shown next to the Choose button.</summary>
-    public string IconName => HasIcon ? System.IO.Path.GetFileNameWithoutExtension(IconPath) : "The action's own icon";
+    public string IconName => HasIcon ? System.IO.Path.GetFileNameWithoutExtension(IconPath) : T("The action's own icon");
 
         // ---------------------------------------------------------------- light
 
@@ -804,8 +804,8 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     }
 
     public string? LightError =>
-        !IsHexColor(ActiveColor) || (IdleLight.ShowColor && !IsHexColor(IdleColor)) ? "Colors must look like #RRGGBB, for example #00FF00."
-        : !TryParseDuration(out _) ? "Duration must be a whole number of milliseconds from 0 to 10000."
+        !IsHexColor(ActiveColor) || (IdleLight.ShowColor && !IsHexColor(IdleColor)) ? T("Colors must look like #RRGGBB, for example #00FF00.")
+        : !TryParseDuration(out _) ? T("Duration must be a whole number of milliseconds from 0 to 10000.")
         : null;
 
     public bool HasLightError => LightError is not null;
@@ -909,18 +909,18 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     /// <summary>What the steps card is called for this kind of binding.</summary>
     public string StepsTitle => _kind switch
     {
-        ProfileActionKind.MultiActionSwitch => "STEPS (EACH PRESS RUNS THE NEXT SET)",
-        ProfileActionKind.KeyLogic => "STEPS (FOR A PRESS, A DOUBLE PRESS OR HOLDING)",
-        _ => "STEPS (RUN IN THIS ORDER)",
+        ProfileActionKind.MultiActionSwitch => T("STEPS (EACH PRESS RUNS THE NEXT SET)"),
+        ProfileActionKind.KeyLogic => T("STEPS (FOR A PRESS, A DOUBLE PRESS OR HOLDING)"),
+        _ => T("STEPS (RUN IN THIS ORDER)"),
     };
 
     private static string GroupLabel(string group) => group switch
     {
-        StepGroups.First => "First press",
-        StepGroups.Second => "Second press",
-        StepGroups.Press => "Press",
-        StepGroups.DoublePress => "Double press",
-        StepGroups.Hold => "Hold",
+        StepGroups.First => T("First press"),
+        StepGroups.Second => T("Second press"),
+        StepGroups.Press => T("Press"),
+        StepGroups.DoublePress => T("Double press"),
+        StepGroups.Hold => T("Hold"),
         _ => group,
     };
 

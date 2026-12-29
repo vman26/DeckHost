@@ -96,7 +96,7 @@ internal sealed class VolumeKnobAction() : DeckActionBase(
             });
     }
 
-    protected override string Title(IRenderContext context) => "Volume";
+    protected override string Title(IRenderContext context) => T("Volume");
 
     protected override string? Icon(IRenderContext context) => Icons.Speaker;
 
@@ -117,7 +117,7 @@ internal sealed class VolumeKnobAction() : DeckActionBase(
 
         context.DrawReading(
             ResolveDisplayText(context, Title(context)),
-            volume.Muted ? "Muted" : volume.Level.ToString("P0", CultureInfo.CurrentCulture),
+            volume.Muted ? T("Muted") : volume.Level.ToString("P0", CultureInfo.CurrentCulture),
             volume.Level,
             volume.Muted ? MutedColor : LevelColor,
             ResolveIcon(context, volume.Muted ? Icons.Muted : Icons.Speaker));

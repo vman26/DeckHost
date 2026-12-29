@@ -62,7 +62,7 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
         _installAutomatically = settings.InstallUpdatesAutomatically;
         _includePrereleases = settings.IncludePrereleases ?? current?.IsPrerelease ?? false;
         _skippedVersion = settings.SkippedVersion;
-        _status = settings.LastUpdateCheck is { } last ? $"Last checked {last.ToLocalTime():g}." : "Not checked yet.";
+        _status = settings.LastUpdateCheck is { } last ? T($"Last checked {last.ToLocalTime():g}.") : T("Not checked yet.");
     }
 
     /// <summary>DeckHost should exit now: Velopack (or the move to it) waits for that, installs and starts the new version.</summary>
@@ -73,7 +73,7 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
 
     public string CurrentVersion { get; }
 
-    public string CurrentVersionText => $"You have DeckHost {CurrentVersion}.";
+    public string CurrentVersionText => T($"You have DeckHost {CurrentVersion}.");
 
     public bool CheckAutomatically
     {
@@ -116,7 +116,7 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
     /// <summary>A downloaded update waits for DeckHost to close.</summary>
     public bool IsReadyToInstallOnExit => _pendingVersion is not null && _updater.HasDownloaded;
 
-    public string ReadyText => _pendingVersion is { } version ? $"DeckHost {version} is downloaded and installs when you close DeckHost." : string.Empty;
+    public string ReadyText => _pendingVersion is { } version ? T($"DeckHost {version} is downloaded and installs when you close DeckHost.") : string.Empty;
 
     /// <summary>Called as DeckHost exits: Velopack applies the downloaded update once DeckHost has ended (it isn't started again).</summary>
     public void InstallPendingOnExit()
@@ -149,7 +149,7 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Status = $"The update couldn't be downloaded: {ex.Message}";
+            Status = T($"The update couldn't be downloaded: {ex.Message}");
         }
     }
 
@@ -192,10 +192,10 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
     /// <summary>The newest release offered.</summary>
     public ReleaseInfo? Latest => IsUpdateAvailable ? _result!.Newer[0] : null;
 
-    public string AvailableTitle => Latest is { } latest ? $"DeckHost {latest.Version} is available" : string.Empty;
+    public string AvailableTitle => Latest is { } latest ? T($"DeckHost {latest.Version} is available") : string.Empty;
 
     public string AvailableSummary => Latest is { } latest
-        ? $"You have {CurrentVersion}." + (_result!.Newer.Count > 1 ? $" {_result.Newer.Count} releases since then." : string.Empty)
+        ? T($"You have {CurrentVersion}.") + (_result!.Newer.Count > 1 ? Plural(_result.Newer.Count, $" {_result.Newer.Count} release since then.", $" {_result.Newer.Count} releases since then.") : string.Empty)
         : string.Empty;
 
     /// <summary>The release notes of every release since the running one (Markdown).</summary>
@@ -249,16 +249,16 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
 
     public string InstallLabel => _updater.Mode switch
     {
-        UpdateMode.Velopack => "Install and restart",
-        UpdateMode.MigrateWindows => "Switch to the new installer",
-        _ => "Download",
+        UpdateMode.Velopack => T("Install and restart"),
+        UpdateMode.MigrateWindows => T("Switch to the new installer"),
+        _ => T("Download"),
     };
 
     /// <summary>Shown under the button: what it does here.</summary>
     public string InstallHint => _updater.Mode switch
     {
-        UpdateMode.MigrateWindows => "DeckHost now updates itself with a new installer. This moves DeckHost to it once (your profiles and settings stay); after that, updates download and install in DeckHost.",
-        UpdateMode.ManualDownload => "This copy of DeckHost can't update itself: the new version is downloaded for you to install.",
+        UpdateMode.MigrateWindows => T("DeckHost now updates itself with a new installer. This moves DeckHost to it once (your profiles and settings stay); after that, updates download and install in DeckHost."),
+        UpdateMode.ManualDownload => T("This copy of DeckHost can't update itself: the new version is downloaded for you to install."),
         _ => string.Empty,
     };
 
@@ -296,14 +296,14 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
 
         if (_current is null)
         {
-            Status = $"This build's version ({CurrentVersion}) can't be compared with releases.";
+            Status = T($"This build's version ({CurrentVersion}) can't be compared with releases.");
             return;
         }
 
         IsChecking = true;
         if (manual)
         {
-            Status = "Checking for updates…";
+            Status = T("Checking for updates…");
         }
 
         try
@@ -320,10 +320,10 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
             var now = DateTimeOffset.Now;
             Save(settings => settings with { LastUpdateCheck = now });
             Status = result.IsUpdateAvailable
-                ? $"DeckHost {result.Newer[0].Version} is available."
+                ? T($"DeckHost {result.Newer[0].Version} is available.")
                 : result.Latest is null
-                    ? "No releases are published yet."
-                    : $"DeckHost is up to date ({CurrentVersion}). Checked {now:t}.";
+                    ? T("No releases are published yet.")
+                    : T($"DeckHost is up to date ({CurrentVersion}). Checked {now:t}.");
             RaiseResultChanged();
         }
         catch (UpdateException ex)
@@ -382,16 +382,16 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
         }
         catch (OperationCanceledException)
         {
-            Status = CanCancel ? "Update cancelled." : "The update wasn't installed: it was cancelled or administrator rights were declined.";
+            Status = CanCancel ? T("Update cancelled.") : T("The update wasn't installed: it was cancelled or administrator rights were declined.");
         }
         catch (Exception ex) when (ex is UpdateException or IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException or System.ComponentModel.Win32Exception or System.Net.Http.HttpRequestException)
         {
-            Status = $"The update failed: {ex.Message}";
+            Status = T($"The update failed: {ex.Message}");
         }
         catch (Exception ex) when (_updater.Mode == UpdateMode.Velopack)
         {
             // Velopack's own errors (the feed, a package that doesn't verify).
-            Status = $"The update failed: {ex.Message}";
+            Status = T($"The update failed: {ex.Message}");
         }
         finally
         {
@@ -410,12 +410,12 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
         var version = IsReadyToInstallOnExit ? _pendingVersion : null;
         if (version is null)
         {
-            SetProgress(0, $"Downloading DeckHost {release.Version}: 0 %");
+            SetProgress(0, T($"Downloading DeckHost {release.Version}: 0 %"));
             version = await _updater.DownloadAsync(IncludePrereleases, new Progress<int>(percent =>
-                SetProgress(percent / 100.0, $"Downloading DeckHost {release.Version}: {percent} %")), cancellationToken);
+                SetProgress(percent / 100.0, T($"Downloading DeckHost {release.Version}: {percent} %"))), cancellationToken);
             if (version is null)
             {
-                Status = $"DeckHost {release.Version} isn't ready to install yet (its update packages aren't published). Try again in a few minutes.";
+                Status = T($"DeckHost {release.Version} isn't ready to install yet (its update packages aren't published). Try again in a few minutes.");
                 return;
             }
         }
@@ -423,7 +423,7 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
         CanCancel = false;
         _pendingVersion = null;
         OnPropertyChanged(nameof(IsReadyToInstallOnExit));
-        SetProgress(1, $"Downloaded DeckHost {version}. Restarting to finish the update…");
+        SetProgress(1, T($"Downloaded DeckHost {version}. Restarting to finish the update…"));
         await Task.Delay(RestartNoticeDelay, CancellationToken.None);
         _updater.ApplyAfterExit(restart: true);
         RestartRequested?.Invoke();
@@ -443,10 +443,10 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
         var package = await DownloadAsync(release, asset, cancellationToken);
         CanCancel = false;
         IsProgressIndeterminate = true;
-        ProgressText = forAllUsers ? "Installing… allow the installer to make changes when Windows asks." : "Installing…";
+        ProgressText = forAllUsers ? T("Installing… allow the installer to make changes when Windows asks.") : T("Installing…");
         await UpdateInstaller.RunNewInstallerAsync(package);
         IsProgressIndeterminate = false;
-        SetProgress(1, $"DeckHost {release.Version} is installed. Restarting…");
+        SetProgress(1, T($"DeckHost {release.Version} is installed. Restarting…"));
         await Task.Delay(RestartNoticeDelay, CancellationToken.None);
         UpdateInstaller.FinishMigrationAfterExit(AppSettings.IsStartAtLoginEnabled());
         RestartRequested?.Invoke();
@@ -457,31 +457,31 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
     {
         if (UpdateChecker.SelectAsset(release, UpdateChecker.CurrentRuntimeIdentifier, Platform.AppImage.IsActive) is not { } asset)
         {
-            Status = $"This release has no package for {UpdateChecker.CurrentRuntimeIdentifier}; the release page opens instead.";
+            Status = T($"This release has no package for {UpdateChecker.CurrentRuntimeIdentifier}; the release page opens instead.");
             OpenReleasePage();
             return;
         }
 
         var package = await DownloadAsync(release, asset, cancellationToken);
-        Status = $"Downloaded {asset.Name}. Install it the same way as DeckHost itself; the folder is open.";
+        Status = T($"Downloaded {asset.Name}. Install it the same way as DeckHost itself; the folder is open.");
         UpdateInstaller.Reveal(package);
     }
 
     /// <summary>Downloads a release file (checked against the release's checksums) with its percentage.</summary>
     private Task<string> DownloadAsync(ReleaseInfo release, ReleaseAsset asset, CancellationToken cancellationToken)
     {
-        SetProgress(0, $"Downloading {asset.Name}: 0 %");
+        SetProgress(0, T($"Downloading {asset.Name}: 0 %"));
         var directory = Path.Combine(Path.GetTempPath(), "DeckHost", "updates", release.Version.ToString());
         var progress = new Progress<double>(fraction =>
         {
             if (fraction < 0)
             {
                 IsProgressIndeterminate = true;
-                ProgressText = $"Downloading {asset.Name}…";
+                ProgressText = T($"Downloading {asset.Name}…");
             }
             else
             {
-                SetProgress(fraction, $"Downloading {asset.Name}: {fraction * 100:0} %");
+                SetProgress(fraction, T($"Downloading {asset.Name}: {fraction * 100:0} %"));
             }
         });
         return Task.Run(() => _checker.DownloadAsync(release, asset, directory, progress, cancellationToken), cancellationToken);
@@ -513,7 +513,7 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
         {
             _skippedVersion = latest.Version.ToString();
             Save(settings => settings with { SkippedVersion = _skippedVersion });
-            Status = $"Skipped DeckHost {latest.Version}. Check for updates to see it again.";
+            Status = T($"Skipped DeckHost {latest.Version}. Check for updates to see it again.");
             RaiseResultChanged();
         }
     }
@@ -565,7 +565,7 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Status = $"Could not save the update settings: {ex.Message}";
+            Status = T($"Could not save the update settings: {ex.Message}");
         }
     }
 }

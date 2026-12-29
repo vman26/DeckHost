@@ -19,7 +19,7 @@ public partial class DeviceManagerView : UserControl
             && DataContext is DeviceManagerViewModel vm
             && vm.CreateDeviceSettings(row) is { } settings)
         {
-            Pages.Open(this, $"{row.Name} settings", new DeviceSettingsView { DataContext = settings });
+            Pages.Open(this, T($"{row.Name} settings"), new DeviceSettingsView { DataContext = settings });
         }
     }
 

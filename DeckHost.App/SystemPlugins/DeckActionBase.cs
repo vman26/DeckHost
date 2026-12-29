@@ -383,7 +383,7 @@ internal abstract class DeckActionBase(
     };
 
     /// <summary>The title shown when the binding has no custom text.</summary>
-    protected virtual string Title(IRenderContext context) => Name;
+    protected virtual string Title(IRenderContext context) => T(Name);
 
     /// <summary>The single line shown in a strip (<see cref="IRenderContext.IsCompact"/>); by default the title.</summary>
     protected virtual string CompactText(IRenderContext context, string title) => title;

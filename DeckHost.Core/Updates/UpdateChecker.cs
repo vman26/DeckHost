@@ -31,7 +31,7 @@ public sealed record UpdateCheckResult(SemanticVersion Current, ReleaseInfo? Lat
     public string Changelog => string.Join(
         "\n\n",
         Newer.Select(static release =>
-            $"## {release.Name}\n\n{(release.PublishedAt is { } date ? $"*{date:d MMMM yyyy}*\n\n" : string.Empty)}{(string.IsNullOrWhiteSpace(release.Notes) ? "No release notes." : release.Notes.Trim())}"));
+            $"## {release.Name}\n\n{(release.PublishedAt is { } date ? $"*{date:d MMMM yyyy}*\n\n" : string.Empty)}{(string.IsNullOrWhiteSpace(release.Notes) ? T("No release notes.") : release.Notes.Trim())}"));
 }
 
 /// <summary>An update could not be checked, downloaded or verified.</summary>
@@ -77,7 +77,7 @@ public sealed class UpdateChecker
     {
         if (!SemanticVersion.TryParse(currentVersion, out var current))
         {
-            throw new UpdateException($"The running version \"{currentVersion}\" isn't a version number.");
+            throw new UpdateException(T($"The running version \"{currentVersion}\" isn't a version number."));
         }
 
         string json;
@@ -88,28 +88,28 @@ public sealed class UpdateChecker
             using var response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);
             if ((int)response.StatusCode is 403 or 429 && response.Headers.TryGetValues("X-RateLimit-Remaining", out var remaining) && remaining.FirstOrDefault() == "0")
             {
-                throw new UpdateException("GitHub's limit for update checks from this network is reached; try again in an hour.");
+                throw new UpdateException(T("GitHub's limit for update checks from this network is reached; try again in an hour."));
             }
 
             if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
             {
-                throw new UpdateException($"GitHub has no public releases at {_repository} (a private repository's releases can't be checked without signing in).");
+                throw new UpdateException(T($"GitHub has no public releases at {_repository} (a private repository's releases can't be checked without signing in)."));
             }
 
             if (!response.IsSuccessStatusCode)
             {
-                throw new UpdateException($"GitHub answered {(int)response.StatusCode} {response.ReasonPhrase}.");
+                throw new UpdateException(T($"GitHub answered {(int)response.StatusCode} {response.ReasonPhrase}."));
             }
 
             json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (HttpRequestException ex)
         {
-            throw new UpdateException($"Couldn't reach GitHub: {ex.Message}", ex);
+            throw new UpdateException(T($"Couldn't reach GitHub: {ex.Message}"), ex);
         }
         catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new UpdateException("GitHub didn't answer in time.", ex);
+            throw new UpdateException(T("GitHub didn't answer in time."), ex);
         }
 
         return Evaluate(current, ParseReleases(json), includePrereleases);
@@ -148,7 +148,7 @@ public sealed class UpdateChecker
         var releases = new List<ReleaseInfo>();
         if (JsonNode.Parse(json) is not JsonArray array)
         {
-            throw new UpdateException("GitHub's answer wasn't a list of releases.");
+            throw new UpdateException(T("GitHub's answer wasn't a list of releases."));
         }
 
         foreach (var release in array.OfType<JsonObject>())
@@ -235,7 +235,7 @@ public sealed class UpdateChecker
             if (release.Assets.FirstOrDefault(static file => file.Name.Equals(ChecksumFileName, StringComparison.OrdinalIgnoreCase)) is { } sums)
             {
                 expected = FindChecksum(await _http.GetStringAsync(sums.DownloadUrl, cancellationToken).ConfigureAwait(false), asset.Name)
-                           ?? throw new UpdateException($"{ChecksumFileName} doesn't list {asset.Name}.");
+                           ?? throw new UpdateException(T($"{ChecksumFileName} doesn't list {asset.Name}."));
             }
 
             using var response = await _http.GetAsync(asset.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
@@ -265,7 +265,7 @@ public sealed class UpdateChecker
 
                 if (!string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new UpdateException($"The download of {asset.Name} is damaged (its checksum doesn't match). Try again.");
+                    throw new UpdateException(T($"The download of {asset.Name} is damaged (its checksum doesn't match). Try again."));
                 }
             }
 
@@ -279,7 +279,7 @@ public sealed class UpdateChecker
                 throw;
             }
 
-            throw new UpdateException($"Couldn't download {asset.Name}: {ex.Message}", ex);
+            throw new UpdateException(T($"Couldn't download {asset.Name}: {ex.Message}"), ex);
         }
     }
 

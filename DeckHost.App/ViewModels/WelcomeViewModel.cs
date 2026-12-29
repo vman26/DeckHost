@@ -102,9 +102,9 @@ public sealed partial class WelcomeViewModel : ViewModelBase
 
     public bool CanGoBack => Step > 0;
 
-    public string NextLabel => Step == StepCount - 1 ? "Start using DeckHost" : "Next";
+    public string NextLabel => Step == StepCount - 1 ? T("Start using DeckHost") : T("Next");
 
-    public string StepText => $"Step {Step + 1} of {StepCount}";
+    public string StepText => T($"Step {Step + 1} of {StepCount}");
 
     // ---------------------------------------------------------------- devices
 
@@ -168,7 +168,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
 
     /// <summary>The view copied the commands (or couldn't).</summary>
     public void CommandsCopied(bool copied) =>
-        CommandsStatus = copied ? "Copied. Paste them into a terminal." : "Couldn't copy: select the commands and copy them by hand.";
+        CommandsStatus = copied ? T("Copied. Paste them into a terminal.") : T("Couldn't copy: select the commands and copy them by hand.");
 
     [RelayCommand]
     private void OpenHelpDocs() => OpenUrl(SupportViewModel.DocumentationUrl + (_advice.DocsPath ?? string.Empty));
@@ -215,7 +215,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         _connectedHardware.UnionWith(all.Where(static device => device.IsConnected && !IsVirtual(device.Id)).Select(static device => device.Id));
         if (found is not null && !_firstRefresh)
         {
-            FoundMessage = $"Found your {found.Name}.";
+            FoundMessage = T($"Found your {found.Name}.");
         }
 
         _firstRefresh = false;
@@ -287,11 +287,11 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     {
         if (_deviceSettings?.SettingsPlugin(WebDeckId) is not { } plugin)
         {
-            NoDeviceStatus = "Choose the Web Deck in the device picker at the top, open Device settings and turn on sharing with phones. Its QR code opens the deck on your phone.";
+            NoDeviceStatus = T("Choose the Web Deck in the device picker at the top, open Device settings and turn on sharing with phones. Its QR code opens the deck on your phone.");
             return;
         }
 
-        NoDeviceStatus = "Turning on the Web Deck for phones…";
+        NoDeviceStatus = T("Turning on the Web Deck for phones…");
         try
         {
             NoDeviceStatus = await Task.Run(() =>
@@ -302,13 +302,13 @@ public sealed partial class WelcomeViewModel : ViewModelBase
                     return error;
                 }
 
-                var opened = plugin is IDeviceSettingActions actions ? actions.RunSettingAction(WebDeckId, WebQrCode) : "The Web Deck is shared now: its address is in its Device settings.";
-                return $"The Web Deck is shared with phones on this network. {opened} Scan it with your phone's camera.";
+                var opened = plugin is IDeviceSettingActions actions ? actions.RunSettingAction(WebDeckId, WebQrCode) : T("The Web Deck is shared now: its address is in its Device settings.");
+                return T($"The Web Deck is shared with phones on this network. {opened} Scan it with your phone's camera.");
             });
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            NoDeviceStatus = $"Couldn't turn on the Web Deck: {ex.Message}";
+            NoDeviceStatus = T($"Couldn't turn on the Web Deck: {ex.Message}");
         }
     }
 
@@ -325,13 +325,13 @@ public sealed partial class WelcomeViewModel : ViewModelBase
             }
             catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
             {
-                NoDeviceStatus = $"Couldn't turn on the simulator: {ex.Message}";
+                NoDeviceStatus = T($"Couldn't turn on the simulator: {ex.Message}");
                 return;
             }
         }
 
         SimulatorRequested?.Invoke(this, EventArgs.Empty);
-        NoDeviceStatus = "A simulator window opens: pick a model there, and it shows up here as a device. (DeckHost settings → Developer turns it off.)";
+        NoDeviceStatus = T("A simulator window opens: pick a model there, and it shows up here as a device. (DeckHost settings → Developer turns it off.)");
     }
 
     // ---------------------------------------------------------------- start
@@ -368,7 +368,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     /// <summary>The device the starter layout fills: plugged-in hardware first.</summary>
     public DeviceDefinition? StarterTarget => PickStarterTarget(_host?.Devices ?? [], _main?.SelectedDevice?.Id) ?? _main?.SelectedDevice;
 
-    public string ApplyStarterLabel => StarterTarget is { } device ? $"Put these on my {device.Name}" : "Put these on my device";
+    public string ApplyStarterLabel => StarterTarget is { } device ? T($"Put these on my {device.Name}") : T("Put these on my device");
 
     public bool CanApplyStarter => _main is not null && !_starterApplied;
 
@@ -400,8 +400,9 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         var filled = _main.ApplyStarterLayout(SelectedStarter, target);
         _starterApplied = true;
         StarterStatus = filled == 0
-            ? "Every control already has an action, so nothing changed."
-            : $"Done: {filled} controls{(target is null ? string.Empty : $" of your {target.Name}")} now have an action. Change any of them later.";
+            ? T("Every control already has an action, so nothing changed.")
+            : target is null ? T($"Done: {filled} controls now have an action. Change any of them later.")
+            : T($"Done: {filled} controls of your {target.Name} now have an action. Change any of them later.");
         OnPropertyChanged(nameof(CanApplyStarter));
         RefreshStarter();
     }
@@ -478,7 +479,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         }
         catch (Exception ex) when (IsImportProblem(ex))
         {
-            ImportStatus = $"Couldn't import it: {ex.Message}";
+            ImportStatus = T($"Couldn't import it: {ex.Message}");
         }
 
         RefreshStarter();
@@ -504,7 +505,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or System.IO.IOException)
             {
-                StarterStatus = $"Could not change the start-up entry: {ex.Message}";
+                StarterStatus = T($"Could not change the start-up entry: {ex.Message}");
             }
         }
     }
@@ -526,17 +527,17 @@ public sealed partial class WelcomeViewModel : ViewModelBase
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.IO.IOException)
             {
-                StarterStatus = $"Could not save the setting: {ex.Message}";
+                StarterStatus = T($"Could not save the setting: {ex.Message}");
             }
         }
     }
 
     /// <summary>The hint under the tray switch (Linux desktops may have no tray).</summary>
     public string TrayHint => OperatingSystem.IsLinux()
-        ? "Your device keeps working without the window; the tray icon brings it back. Some Linux desktops (plain GNOME) have no tray: leave this off there."
+        ? T("Your device keeps working without the window; the tray icon brings it back. Some Linux desktops (plain GNOME) have no tray: leave this off there.")
         : OperatingSystem.IsMacOS()
-            ? "Your device keeps working without the window; the menu bar icon brings it back or quits DeckHost."
-            : "Your device keeps working without the window; the tray icon brings it back or quits DeckHost.";
+            ? T("Your device keeps working without the window; the menu bar icon brings it back or quits DeckHost.")
+            : T("Your device keeps working without the window; the tray icon brings it back or quits DeckHost.");
 
     public bool HasUpdates => _updates is not null;
 
@@ -559,7 +560,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     }
 
     /// <summary>The look, as in DeckHost settings (applies at once).</summary>
-    public IReadOnlyList<string> Themes { get; } = ["Dark", "Light", "Same as the system"];
+    public IReadOnlyList<string> Themes { get; } = [T("Dark"), T("Light"), T("Same as the system")];
 
     public string Theme
     {
@@ -603,7 +604,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            CommandsStatus = $"Couldn't open the browser; the page is {url}.";
+            CommandsStatus = T($"Couldn't open the browser; the page is {url}.");
         }
     }
 
@@ -644,7 +645,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
 /// <summary>A device on the welcome page.</summary>
 public sealed record WelcomeDevice(string Id, string Name, bool IsConnected, bool IsVirtual)
 {
-    public string State => IsVirtual ? (IsConnected ? "on" : Id.StartsWith("web.", StringComparison.OrdinalIgnoreCase) ? "off: turn it on in Device settings" : "off") : IsConnected ? "connected" : "not connected";
+    public string State => IsVirtual ? (IsConnected ? T("on") : Id.StartsWith("web.", StringComparison.OrdinalIgnoreCase) ? T("off: turn it on in Device settings") : T("off")) : IsConnected ? T("connected") : T("not connected");
 
     public string Dot => IsConnected ? "●" : "○";
 

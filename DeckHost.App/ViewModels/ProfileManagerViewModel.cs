@@ -191,7 +191,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
         string.IsNullOrWhiteSpace(EditingBackgroundColor) ||
         System.Text.RegularExpressions.Regex.IsMatch(EditingBackgroundColor.Trim(), "^#?[0-9A-Fa-f]{6}$")
             ? null
-            : "Use #RRGGBB, for example #0F172A.";
+            : T("Use #RRGGBB, for example #0F172A.");
 
     public bool HasBackgroundColorError => BackgroundColorError is not null;
 
@@ -232,7 +232,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
         string.IsNullOrWhiteSpace(DefaultBackgroundColor) ||
         System.Text.RegularExpressions.Regex.IsMatch(DefaultBackgroundColor.Trim(), "^#?[0-9A-Fa-f]{6}$")
             ? null
-            : "Use #RRGGBB, for example #0F172A.";
+            : T("Use #RRGGBB, for example #0F172A.");
 
     public bool HasDefaultBackgroundColorError => DefaultBackgroundColorError is not null;
 
@@ -280,7 +280,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
         }
     }
 
-    public string DeleteButtonText => ConfirmingDelete ? "Click again to delete" : "Delete";
+    public string DeleteButtonText => ConfirmingDelete ? T("Click again to delete") : T("Delete");
 
     public bool AutoSwitchEnabled
     {
@@ -349,7 +349,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
     {
         _main.BackUpProfiles();
         RefreshBackups();
-        Message = "Backed up all profiles.";
+        Message = T("Backed up all profiles.");
     }
 
     internal void Restore(string path)
@@ -363,7 +363,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is System.IO.IOException or System.Text.Json.JsonException or UnauthorizedAccessException)
         {
-            Message = $"Couldn't restore: {ex.Message}";
+            Message = T($"Couldn't restore: {ex.Message}");
         }
     }
 
@@ -465,14 +465,14 @@ public partial class ProfileManagerViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void NewProfile() => EditingProfile = _main.CreateProfile("New Profile");
+    private void NewProfile() => EditingProfile = _main.CreateProfile(T("New Profile"));
 
     [RelayCommand]
     private void DuplicateProfile()
     {
         if (EditingProfile is not null)
         {
-            EditingProfile = _main.CreateProfile($"{EditingProfile.Name} copy", EditingProfile);
+            EditingProfile = _main.CreateProfile(T($"{EditingProfile.Name} copy"), EditingProfile);
         }
     }
 

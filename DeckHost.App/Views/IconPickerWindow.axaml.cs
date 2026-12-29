@@ -42,12 +42,12 @@ public partial class IconPickerWindow : Window
 
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Install an icon pack",
+            Title = T("Install an icon pack"),
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("Icon packs") { Patterns = ["*.streamDeckIconPack", "*.zip"] },
-                new FilePickerFileType("All files") { Patterns = ["*"] },
+                new FilePickerFileType(T("Icon packs")) { Patterns = ["*.streamDeckIconPack", "*.zip"] },
+                new FilePickerFileType(T("All files")) { Patterns = ["*"] },
             ],
         });
 

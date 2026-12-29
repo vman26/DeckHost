@@ -54,7 +54,7 @@ public sealed partial class PluginUpdatesViewModel : ViewModelBase
 
     public bool HasUpdates => Available.Count > 0;
 
-    public string UpdateAllLabel => Available.Count == 1 ? "Update 1 plugin" : $"Update {Available.Count} plugins";
+    public string UpdateAllLabel => Plural(Available.Count, $"Update {Available.Count} plugin", $"Update {Available.Count} plugins");
 
     /// <summary>Raised on the UI thread when <see cref="Available"/> changed.</summary>
     public event EventHandler? Changed;
@@ -101,7 +101,7 @@ public sealed partial class PluginUpdatesViewModel : ViewModelBase
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
-                    Status = $"Could not save the setting: {ex.Message}";
+                    Status = T($"Could not save the setting: {ex.Message}");
                 }
             }
         }
@@ -146,7 +146,7 @@ public sealed partial class PluginUpdatesViewModel : ViewModelBase
         IsBusy = true;
         if (manual)
         {
-            Status = "Checking the store for plugin updates…";
+            Status = T("Checking the store for plugin updates…");
         }
 
         try
@@ -157,9 +157,9 @@ public sealed partial class PluginUpdatesViewModel : ViewModelBase
             {
                 Status = updates.Count switch
                 {
-                    0 => "Your plugins are up to date.",
-                    1 => $"An update for {updates[0].Name} is available.",
-                    _ => $"Updates for {updates.Count} plugins are available.",
+                    0 => T("Your plugins are up to date."),
+                    1 => T($"An update for {updates[0].Name} is available."),
+                    _ => T($"Updates for {updates.Count} plugins are available."),
                 };
             }
         }
@@ -167,7 +167,7 @@ public sealed partial class PluginUpdatesViewModel : ViewModelBase
         {
             if (manual)
             {
-                Status = $"Could not check for plugin updates: {ex.Message}";
+                Status = T($"Could not check for plugin updates: {ex.Message}");
             }
         }
         finally
@@ -199,7 +199,7 @@ public sealed partial class PluginUpdatesViewModel : ViewModelBase
         {
             try
             {
-                Status = $"Updating {update.Name} to {update.ToVersion}…";
+                Status = T($"Updating {update.Name} to {update.ToVersion}…");
                 var entry = await Task.Run(() => _install(update, progress));
                 Available.Remove(update);
                 installed++;
@@ -217,8 +217,8 @@ public sealed partial class PluginUpdatesViewModel : ViewModelBase
         IsBusy = false;
         Notify();
         Status = failed.Count == 0
-            ? installed == 1 ? $"Updated {updates[0].Name} to {updates[0].ToVersion}." : $"Updated {installed} plugins."
-            : $"Not everything was updated. {string.Join(" ", failed)}";
+            ? installed == 1 ? T($"Updated {updates[0].Name} to {updates[0].ToVersion}.") : T($"Updated {installed} plugins.")
+            : T($"Not everything was updated. {string.Join(" ", failed)}");
     }
 
     private void Replace(IReadOnlyList<PluginUpdate> updates)

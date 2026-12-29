@@ -29,7 +29,7 @@ public sealed partial class SimulatorViewModel : ObservableObject, IAsyncDisposa
     private readonly CancellationTokenSource _stop = new();
     private SimulatorClient? _client;
     private string? _wantedModel;
-    private string _status = "Looking for DeckHost…";
+    private string _status = T("Looking for DeckHost…");
     private DeviceDefinition? _device;
 
     public SimulatorViewModel(string? startModel = null, string? directory = null)
@@ -87,7 +87,7 @@ public sealed partial class SimulatorViewModel : ObservableObject, IAsyncDisposa
             var endpoint = SimulatorWire.ReadEndpoint(_directory);
             if (endpoint is null)
             {
-                Post(() => Status = "Waiting for DeckHost. Start it and turn on DeckHost settings → Developer → Device simulator; this window connects by itself.");
+                Post(() => Status = T("Waiting for DeckHost. Start it and turn on DeckHost settings → Developer → Device simulator; this window connects by itself."));
                 await DelayAsync().ConfigureAwait(false);
                 continue;
             }
@@ -99,7 +99,7 @@ public sealed partial class SimulatorViewModel : ObservableObject, IAsyncDisposa
             }
             catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException or OperationCanceledException)
             {
-                Post(() => Status = "Waiting for DeckHost. Start it; this window connects by itself.");
+                Post(() => Status = T("Waiting for DeckHost. Start it; this window connects by itself."));
                 await DelayAsync().ConfigureAwait(false);
                 continue;
             }
@@ -109,14 +109,14 @@ public sealed partial class SimulatorViewModel : ObservableObject, IAsyncDisposa
             client.Disconnected += (_, _) => closed.TrySetResult();
             _client = client;
             client.Start();
-            Post(() => Status = "Connected to DeckHost.");
+            Post(() => Status = T("Connected to DeckHost."));
             await Task.WhenAny(closed.Task, Task.Delay(Timeout.Infinite, _stop.Token)).ConfigureAwait(false);
             _client = null;
             await client.DisposeAsync().ConfigureAwait(false);
             Post(() =>
             {
                 Device = null;
-                Status = "DeckHost closed the connection. Reconnecting…";
+                Status = T("DeckHost closed the connection. Reconnecting…");
                 Changed?.Invoke(this, EventArgs.Empty);
             });
             await DelayAsync().ConfigureAwait(false);
@@ -154,7 +154,7 @@ public sealed partial class SimulatorViewModel : ObservableObject, IAsyncDisposa
                     var pick = models.FirstOrDefault(model => model.Key == _wantedModel) ?? models.FirstOrDefault();
                     if (pick is null)
                     {
-                        Status = "DeckHost offers no models to simulate.";
+                        Status = T("DeckHost offers no models to simulate.");
                         return;
                     }
 
@@ -170,7 +170,7 @@ public sealed partial class SimulatorViewModel : ObservableObject, IAsyncDisposa
                     CurrentModel = message.Model;
                     Images.Clear();
                     Lights.Clear();
-                    Status = $"DeckHost sees this window as “{message.Device?.Name}”. Pick it in DeckHost's device list.";
+                    Status = T($"DeckHost sees this window as “{message.Device?.Name}”. Pick it in DeckHost's device list.");
                     ModelsChanged?.Invoke(this, EventArgs.Empty);
                     Changed?.Invoke(this, EventArgs.Empty);
                 });
@@ -230,7 +230,7 @@ public sealed partial class SimulatorViewModel : ObservableObject, IAsyncDisposa
                 break;
 
             case SimulatorMessage.Failure:
-                Post(() => Status = message.Error ?? "DeckHost refused.");
+                Post(() => Status = message.Error ?? T("DeckHost refused."));
                 break;
         }
     }

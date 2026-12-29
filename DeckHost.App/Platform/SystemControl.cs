@@ -111,7 +111,7 @@ internal static class SystemControl
         }
         else
         {
-            throw new PlatformNotSupportedException("Media keys aren't supported on this system.");
+            throw new PlatformNotSupportedException(T("Media keys aren't supported on this system."));
         }
     }
 
@@ -147,7 +147,7 @@ internal static class SystemControl
             return;
         }
 
-        throw new PlatformNotSupportedException("Install playerctl to control media players.");
+        throw new PlatformNotSupportedException(T("Install playerctl to control media players."));
     }
 
     private static void LinuxChangeVolume(int percent)
@@ -166,7 +166,7 @@ internal static class SystemControl
                 ExternalTool.Run("amixer", ["-q", "sset", "Master", amount]);
                 break;
             default:
-                throw new PlatformNotSupportedException("Install PipeWire (wpctl), PulseAudio (pactl) or ALSA utilities (amixer) to change the volume.");
+                throw new PlatformNotSupportedException(T("Install PipeWire (wpctl), PulseAudio (pactl) or ALSA utilities (amixer) to change the volume."));
         }
     }
 
@@ -184,7 +184,7 @@ internal static class SystemControl
                 ExternalTool.Run("amixer", ["-q", "sset", "Master", "toggle"]);
                 break;
             default:
-                throw new PlatformNotSupportedException("Install PipeWire (wpctl), PulseAudio (pactl) or ALSA utilities (amixer) to mute.");
+                throw new PlatformNotSupportedException(T("Install PipeWire (wpctl), PulseAudio (pactl) or ALSA utilities (amixer) to mute."));
         }
     }
 
@@ -204,7 +204,7 @@ internal static class SystemControl
         }
         else if (OperatingSystem.IsMacOS())
         {
-            var keyCode = MacKeyCode(hotkey.Key) ?? throw new NotSupportedException("macOS has no such key.");
+            var keyCode = MacKeyCode(hotkey.Key) ?? throw new NotSupportedException(T("macOS has no such key."));
             var modifiers = hotkey.Modifiers.Select(MacModifier).Where(static name => name is not null).ToList();
             var script = new StringBuilder($"tell application \"System Events\" to key code {keyCode}");
             if (modifiers.Count > 0)
@@ -216,13 +216,13 @@ internal static class SystemControl
         }
         else if (OperatingSystem.IsLinux())
         {
-            var tool = LinuxKeyTool() ?? throw new PlatformNotSupportedException("Install xdotool (X11) or wtype (Wayland) to send keys.");
-            var key = LinuxKeyName(hotkey.Key) ?? throw new NotSupportedException("That key can't be sent on Linux.");
+            var tool = LinuxKeyTool() ?? throw new PlatformNotSupportedException(T("Install xdotool (X11) or wtype (Wayland) to send keys."));
+            var key = LinuxKeyName(hotkey.Key) ?? throw new NotSupportedException(T("That key can't be sent on Linux."));
             SendLinuxKeys(tool, hotkey.Modifiers.Select(LinuxModifier).OfType<string>().ToList(), key);
         }
         else
         {
-            throw new PlatformNotSupportedException("Hotkeys aren't supported on this system.");
+            throw new PlatformNotSupportedException(T("Hotkeys aren't supported on this system."));
         }
     }
 
@@ -263,12 +263,12 @@ internal static class SystemControl
                     ExternalTool.Run("xdotool", ["type", "--clearmodifiers", "--delay", "2", "--", text]);
                     break;
                 default:
-                    throw new PlatformNotSupportedException("Install xdotool (X11) or wtype (Wayland) to type text.");
+                    throw new PlatformNotSupportedException(T("Install xdotool (X11) or wtype (Wayland) to type text."));
             }
         }
         else
         {
-            throw new PlatformNotSupportedException("Typing text isn't supported on this system.");
+            throw new PlatformNotSupportedException(T("Typing text isn't supported on this system."));
         }
     }
 
@@ -296,11 +296,11 @@ internal static class SystemControl
                 return;
             }
 
-            throw new PlatformNotSupportedException("Couldn't lock: neither loginctl nor xdg-screensaver worked.");
+            throw new PlatformNotSupportedException(T("Couldn't lock: neither loginctl nor xdg-screensaver worked."));
         }
         else
         {
-            throw new PlatformNotSupportedException("Locking isn't supported on this system.");
+            throw new PlatformNotSupportedException(T("Locking isn't supported on this system."));
         }
     }
 

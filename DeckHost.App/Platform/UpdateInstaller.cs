@@ -60,24 +60,24 @@ internal static class UpdateInstaller
         int exitCode;
         try
         {
-            using var process = Process.Start(start) ?? throw new UpdateException("The installer didn't start.");
+            using var process = Process.Start(start) ?? throw new UpdateException(T("The installer didn't start."));
             await process.WaitForExitAsync().ConfigureAwait(false);
             exitCode = process.ExitCode;
         }
         catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == ErrorCancelled)
         {
-            throw new OperationCanceledException("The administrator prompt was declined.", ex);
+            throw new OperationCanceledException(T("The administrator prompt was declined."), ex);
         }
 
         // msiexec: 1602 = cancelled by the user.
         if (msi && exitCode == 1602)
         {
-            throw new OperationCanceledException("The installation was cancelled.");
+            throw new OperationCanceledException(T("The installation was cancelled."));
         }
 
         if (exitCode != 0)
         {
-            throw new UpdateException($"The installer stopped with code {exitCode}. DeckHost is unchanged.");
+            throw new UpdateException(T($"The installer stopped with code {exitCode}. DeckHost is unchanged."));
         }
     }
 
@@ -97,7 +97,7 @@ internal static class UpdateInstaller
     public static void FinishMigrationAfterExit(bool startAtLogin)
     {
         var launcher = NewLauncherCandidates().FirstOrDefault(File.Exists)
-            ?? throw new UpdateException("The new DeckHost is installed, but it wasn't found. Start it from the Start menu.");
+            ?? throw new UpdateException(T("The new DeckHost is installed, but it wasn't found. Start it from the Start menu."));
         MigrationNote.Write(new MigrationNote(startAtLogin) { OldUninstaller = Path.Combine(InstallLocation, OldUninstallerName) });
         var start = new ProcessStartInfo(launcher)
         {
@@ -106,7 +106,7 @@ internal static class UpdateInstaller
             WorkingDirectory = Path.GetDirectoryName(launcher)!,
             ArgumentList = { "--after-exit", Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture) },
         };
-        (Process.Start(start) ?? throw new UpdateException("The new DeckHost didn't start. Start it from the Start menu.")).Dispose();
+        (Process.Start(start) ?? throw new UpdateException(T("The new DeckHost didn't start. Start it from the Start menu."))).Dispose();
     }
 
     /// <summary>

@@ -42,7 +42,7 @@ public partial class PluginManagerView : UserControl
     {
         if (DataContext is PluginManagerViewModel vm)
         {
-            Pages.Open(this, "Devices", new DeviceManagerView { DataContext = vm.CreateDeviceManager() });
+            Pages.Open(this, T("Devices"), new DeviceManagerView { DataContext = vm.CreateDeviceManager() });
         }
     }
 
@@ -55,11 +55,11 @@ public partial class PluginManagerView : UserControl
 
         var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Install a DeckHost plugin package",
+            Title = T("Install a DeckHost plugin package"),
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("Plugin packages (DeckHost, Stream Deck)") { Patterns = ["*.zip", "*.dhplugin", "*.streamDeckPlugin"] },
+                new FilePickerFileType(T("Plugin packages (DeckHost, Stream Deck)")) { Patterns = ["*.zip", "*.dhplugin", "*.streamDeckPlugin"] },
             ],
         });
 

@@ -45,6 +45,7 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
         ApplyTheme(Platform.AppSettings.Load().Theme);
+        Localization.ViewTexts.Install();
         Views.AccessibleNames.Install();
     }
 
@@ -180,7 +181,9 @@ public partial class App : Application
 
             // The safety net's notice, and the way out of safe mode: forget the failures and start again.
             Platform.CrashReporter.Recovered += _ => Avalonia.Threading.Dispatcher.UIThread.Post(mainViewModel.ShowRecoveredNotice);
-            mainViewModel.RestartNormallyRequested += () =>
+            mainViewModel.RestartNormallyRequested += RestartApplication;
+            AppSettingsViewModel.RestartRequested += RestartApplication;
+            void RestartApplication()
             {
                 Platform.CrashReporter.Guard?.ClearFailures();
                 if (Environment.ProcessPath is { } executable)
@@ -192,7 +195,7 @@ public partial class App : Application
                 }
 
                 ExitApplication();
-            };
+            }
 
             var updates = services.GetRequiredService<UpdateViewModel>();
             updates.RestartRequested += () =>
@@ -306,7 +309,7 @@ public partial class App : Application
     private void CreateTrayIcon(Action open, Action openSettings, Action exit, UpdateViewModel updates, Action showUpdate)
     {
         var menu = new NativeMenu();
-        var openItem = new NativeMenuItem("Open DeckHost");
+        var openItem = new NativeMenuItem(T("Open DeckHost"));
         openItem.Click += (_, _) => open();
 
         // While the window is in the tray, the tray menu announces an update.
@@ -316,16 +319,16 @@ public partial class App : Application
         {
             if (e.PropertyName is nameof(UpdateViewModel.IsUpdateAvailable) or nameof(UpdateViewModel.IsSkipped))
             {
-                updateItem.Header = $"Update to DeckHost {updates.Latest?.Version}…";
+                updateItem.Header = T($"Update to DeckHost {updates.Latest?.Version}…");
                 updateItem.IsVisible = updates.IsUpdateAvailable && !updates.IsSkipped;
             }
         };
         menu.Items.Add(updateItem);
-        var deckItem = new NativeMenuItem("Desktop deck");
+        var deckItem = new NativeMenuItem(T("Desktop deck"));
         deckItem.Click += (_, _) => Views.DesktopDeckWindow.ShowDeck(Ioc.Default.GetRequiredService<IDeviceHostService>());
-        var settingsItem = new NativeMenuItem("Settings…");
+        var settingsItem = new NativeMenuItem(T("Settings…"));
         settingsItem.Click += (_, _) => openSettings();
-        var exitItem = new NativeMenuItem("Exit");
+        var exitItem = new NativeMenuItem(T("Exit"));
         exitItem.Click += (_, _) => exit();
         menu.Items.Add(openItem);
         menu.Items.Add(deckItem);

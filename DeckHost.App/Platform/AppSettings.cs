@@ -77,6 +77,9 @@ public sealed record AppSettingsData(
     private static TimeSpan? Minutes(int minutes) => minutes > 0 ? TimeSpan.FromMinutes(minutes) : null;
 
     public bool KeepsRunningInTray => CloseToTray ?? !OperatingSystem.IsLinux();
+
+    /// <summary>The language DeckHost is shown in: a code (<c>de</c>), or <c>system</c> (used from the next start).</summary>
+    public string Language { get; init; } = Localization.Languages.System;
 }
 
 /// <summary>DeckHost's look: dark (as designed), light, or the system's choice.</summary>

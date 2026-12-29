@@ -30,9 +30,9 @@ public sealed partial class CoachMarksViewModel : ViewModelBase
 {
     public static readonly IReadOnlyList<CoachMark> Marks =
     [
-        new(CoachMarkTarget.Actions, "Drag an action from here…"),
-        new(CoachMarkTarget.Device, "…onto a key, knob or touch zone. Click a control to set it up below."),
-        new(CoachMarkTarget.Pickers, "Profiles, pages and devices live here."),
+        new(CoachMarkTarget.Actions, T("Drag an action from here…")),
+        new(CoachMarkTarget.Device, T("…onto a key, knob or touch zone. Click a control to set it up below.")),
+        new(CoachMarkTarget.Pickers, T("Profiles, pages and devices live here.")),
     ];
 
     private int _index;
@@ -60,11 +60,11 @@ public sealed partial class CoachMarksViewModel : ViewModelBase
 
     public string Text => Current.Text;
 
-    public string StepText => $"{_index + 1} of {Marks.Count}";
+    public string StepText => T($"{_index + 1} of {Marks.Count}");
 
     public bool IsLast => _index == Marks.Count - 1;
 
-    public string NextLabel => IsLast ? "Done" : "Next";
+    public string NextLabel => IsLast ? T("Done") : T("Next");
 
     public bool IsFinished
     {

@@ -13,6 +13,7 @@ public sealed class SimulatorApp : Application
 
     public override void Initialize()
     {
+        Localization.ViewTexts.Install();
         Styles.Add(new FluentTheme());
         RequestedThemeVariant = ThemeVariant.Dark;
     }

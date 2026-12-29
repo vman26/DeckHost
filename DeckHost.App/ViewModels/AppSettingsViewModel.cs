@@ -18,6 +18,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     private bool _closeToTray;
     private bool _showDebugPanel;
     private bool _deviceSimulator;
+    private bool _languageNeedsRestart;
     private string _status = string.Empty;
 
     private readonly SoundAppOptionsStore _soundApps;
@@ -106,11 +107,11 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
             try
             {
                 AppSettings.SetStartAtLogin(value);
-                Status = value ? "DeckHost starts when you sign in." : "DeckHost no longer starts when you sign in.";
+                Status = value ? T("DeckHost starts when you sign in.") : T("DeckHost no longer starts when you sign in.");
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
             {
-                Status = $"Could not change the start-up entry: {ex.Message}";
+                Status = T($"Could not change the start-up entry: {ex.Message}");
             }
         }
     }
@@ -140,7 +141,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     }
 
     /// <summary>The look: Dark, Light or Same as the system (applies at once).</summary>
-    public IReadOnlyList<string> Themes { get; } = ["Dark", "Light", "Same as the system"];
+    public IReadOnlyList<string> Themes { get; } = [T("Dark"), T("Light"), T("Same as the system")];
 
     public string Theme
     {
@@ -156,6 +157,60 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
             AppSettings.Save(AppSettings.Load() with { Theme = theme });
             App.ApplyTheme(theme);
             OnPropertyChanged();
+        }
+    }
+
+    /// <summary>The languages to choose from: the system's first, then each by its own name.</summary>
+    public IReadOnlyList<Localization.LanguageChoice> AvailableLanguages { get; } =
+        [new(Localization.Languages.System, T("Same as the system")), .. Localization.Languages.All()];
+
+    /// <summary>The language DeckHost is shown in, from the next start on.</summary>
+    public Localization.LanguageChoice Language
+    {
+        get
+        {
+            var code = AppSettings.Load().Language;
+            return AvailableLanguages.FirstOrDefault(language => string.Equals(language.Code, code, StringComparison.OrdinalIgnoreCase)) ?? AvailableLanguages[0];
+        }
+
+        set
+        {
+            if (value is null || value == Language)
+            {
+                return;
+            }
+
+            AppSettings.Save(AppSettings.Load() with { Language = value.Code });
+            OnPropertyChanged();
+            LanguageNeedsRestart = true;
+        }
+    }
+
+    /// <summary>Another language was chosen: texts are made once, so it shows after a restart.</summary>
+    public bool LanguageNeedsRestart
+    {
+        get => _languageNeedsRestart;
+        private set => SetProperty(ref _languageNeedsRestart, value);
+    }
+
+    /// <summary>Raised by <b>Restart now</b>: the app closes the normal way and starts again.</summary>
+    public static event Action? RestartRequested;
+
+    [RelayCommand]
+    private static void RestartForLanguage() => RestartRequested?.Invoke();
+
+    /// <summary>How to translate DeckHost, for someone whose language is missing or incomplete.</summary>
+    [RelayCommand]
+    private void OpenTranslationGuide()
+    {
+        var page = SupportViewModel.DocumentationUrl + "translating/";
+        try
+        {
+            Process.Start(new ProcessStartInfo(page) { UseShellExecute = true })?.Dispose();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Status = T($"Couldn't open the browser; the page is {page}.");
         }
     }
 
@@ -233,27 +288,27 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
 
     internal static string IdleHintFor(int dimAfter, int sleepAfter) => (dimAfter, sleepAfter) switch
     {
-        (<= 0, <= 0) => "The device stays on. Choose a time to dim it or turn it off when nobody touches it.",
-        (> 0, <= 0) => "The screen and lights dim. The keys keep working, and the first touch makes it bright again.",
-        (> 0, _) when sleepAfter <= dimAfter => "It turns off before it would dim: choose a shorter time to dim it first. " + OffHint,
-        (> 0, _) => "The screen and lights dim first; the keys keep working then. After that the device turns off. " + OffHint,
-        _ => "The screen and lights turn off. " + OffHint,
+        (<= 0, <= 0) => T("The device stays on. Choose a time to dim it or turn it off when nobody touches it."),
+        (> 0, <= 0) => T("The screen and lights dim. The keys keep working, and the first touch makes it bright again."),
+        (> 0, _) when sleepAfter <= dimAfter => T("It turns off before it would dim: choose a shorter time to dim it first. ") + OffHint,
+        (> 0, _) => T("The screen and lights dim first; the keys keep working then. After that the device turns off. ") + OffHint,
+        _ => T("The screen and lights turn off. ") + OffHint,
     };
 
-    private const string OffHint = "Touch any key or knob to wake it: that first press does nothing else.";
+    private static string OffHint => T("Touch any key or knob to wake it: that first press does nothing else.");
 
     internal static string SleepText(int minutes) => minutes switch
     {
-        <= 0 => "Never",
-        1 => "After 1 minute",
-        60 => "After 1 hour",
-        _ => $"After {minutes} minutes",
+        <= 0 => T("Never"),
+        1 => T("After 1 minute"),
+        60 => T("After 1 hour"),
+        _ => T($"After {minutes} minutes"),
     };
 
     // ---------------------------------------------------------------- when the computer locks
 
     /// <summary>What the devices do while the computer is locked, in the order of <see cref="LockedModes"/>.</summary>
-    public IReadOnlyList<string> WhenLockedOptions { get; } = ["Turn off", "Show a lock background", "Keep on"];
+    public IReadOnlyList<string> WhenLockedOptions { get; } = [T("Turn off"), T("Show a lock background"), T("Keep on")];
 
     private static readonly string[] LockedModes = [LockedDeckModes.Off, LockedDeckModes.Background, LockedDeckModes.KeepOn];
 
@@ -279,10 +334,10 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
 
     public string WhenLockedHint => _whenLocked switch
     {
-        LockedDeckModes.Background => "The background covers all keys while the PC is locked. The keys and knobs do nothing until you sign in again.",
-        LockedDeckModes.KeepOn => "The device stays as it is, and its keys keep working: anyone near it can use them while the PC is locked.",
-        _ => "The keys and lights go dark while the PC is locked, and the keys and knobs do nothing until you sign in again.",
-    } + (OperatingSystem.IsLinux() ? " On Linux this follows the lock screens that tell the system about it (GNOME and KDE do)." : string.Empty);
+        LockedDeckModes.Background => T("The background covers all keys while the PC is locked. The keys and knobs do nothing until you sign in again."),
+        LockedDeckModes.KeepOn => T("The device stays as it is, and its keys keep working: anyone near it can use them while the PC is locked."),
+        _ => T("The keys and lights go dark while the PC is locked, and the keys and knobs do nothing until you sign in again."),
+    } + (OperatingSystem.IsLinux() ? T(" On Linux this follows the lock screens that tell the system about it (GNOME and KDE do).") : string.Empty);
 
     public bool ShowsLockBackground => _whenLocked == LockedDeckModes.Background;
 
@@ -434,7 +489,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
         }
     }
 
-    public string SoundLetGoText => _soundApps.Current.LetGoSeconds == 0 ? "Never" : $"{_soundApps.Current.LetGoSeconds} s";
+    public string SoundLetGoText => _soundApps.Current.LetGoSeconds == 0 ? T("Never") : $"{_soundApps.Current.LetGoSeconds} s";
 
     public double SoundStepMaximum => SoundAppOptions.MaximumStep;
 
@@ -478,7 +533,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
 
     public bool HasStatus => Status.Length > 0;
 
-    public string VersionText { get; } = $"DeckHost {AppInfo.Version} on {System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
+    public string VersionText { get; } = T($"DeckHost {AppInfo.Version} on {System.Runtime.InteropServices.RuntimeInformation.OSDescription}");
 
     public string DataDirectory { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DeckHost");
 
@@ -496,7 +551,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            Status = $"Couldn't open the browser; the page is {DonateUrl}.";
+            Status = T($"Couldn't open the browser; the page is {DonateUrl}.");
         }
     }
 
@@ -523,7 +578,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Status = $"Could not save the settings: {ex.Message}";
+            Status = T($"Could not save the settings: {ex.Message}");
         }
 
         Changed?.Invoke(settings);

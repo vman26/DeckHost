@@ -59,15 +59,15 @@ internal static partial class ScreenColorPicker
 
         if (!OperatingSystem.IsLinux())
         {
-            return "Not available on this system.";
+            return T("Not available on this system.");
         }
 
         if (string.Equals(Environment.GetEnvironmentVariable("XDG_SESSION_TYPE"), "wayland", StringComparison.OrdinalIgnoreCase))
         {
-            return "Wayland doesn't let apps read the screen. Log in to an X11 session to use the eyedropper.";
+            return T("Wayland doesn't let apps read the screen. Log in to an X11 session to use the eyedropper.");
         }
 
-        return string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")) ? "No X11 display to read the screen from." : null;
+        return string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")) ? T("No X11 display to read the screen from.") : null;
     }
 
     internal interface IScreenSampler : IDisposable

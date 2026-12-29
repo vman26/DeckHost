@@ -19,17 +19,17 @@ public sealed partial class LightStyleEditorViewModel : ViewModelBase
 {
     private static readonly Dictionary<string, string> Labels = new()
     {
-        [LightEffects.Solid] = "Steady color",
-        [LightEffects.Breathe] = "Breathing",
-        [LightEffects.Pulse] = "Heartbeat",
-        [LightEffects.Blink] = "Blink",
-        [LightEffects.ColorCycle] = "Color cycle",
-        [LightEffects.Rainbow] = "Rainbow",
-        [LightEffects.Wave] = "Wave",
-        [LightEffects.Chase] = "Chase",
-        [LightEffects.Candle] = "Candle",
-        [LightEffects.Sparkle] = "Sparkle",
-        [LightEffects.Custom] = "Custom (compose your own)",
+        [LightEffects.Solid] = T("Steady color"),
+        [LightEffects.Breathe] = T("Breathing"),
+        [LightEffects.Pulse] = T("Heartbeat"),
+        [LightEffects.Blink] = T("Blink"),
+        [LightEffects.ColorCycle] = T("Color cycle"),
+        [LightEffects.Rainbow] = T("Rainbow"),
+        [LightEffects.Wave] = T("Wave"),
+        [LightEffects.Chase] = T("Chase"),
+        [LightEffects.Candle] = T("Candle"),
+        [LightEffects.Sparkle] = T("Sparkle"),
+        [LightEffects.Custom] = T("Custom (compose your own)"),
     };
 
     private readonly string _offValue;
@@ -172,7 +172,7 @@ public sealed partial class LightStyleEditorViewModel : ViewModelBase
         }
     }
 
-    public string SpreadText => SpreadPercent == 0 ? "together" : $"{SpreadPercent:0} %";
+    public string SpreadText => SpreadPercent == 0 ? T("together") : $"{SpreadPercent:0} %";
 
     /// <summary>The colors of Color cycle.</summary>
     public ObservableCollection<LightColorEntryViewModel> Colors { get; } = [];
@@ -180,17 +180,17 @@ public sealed partial class LightStyleEditorViewModel : ViewModelBase
     /// <summary>The steps of a custom effect.</summary>
     public ObservableCollection<LightStepViewModel> Steps { get; } = [];
 
-    public string CustomLengthText => $"One round takes {LightEffectMath.CustomLength(ToStyle(forPreview: true) ?? new LightStyle()):0.#} s.";
+    public string CustomLengthText => T($"One round takes {LightEffectMath.CustomLength(ToStyle(forPreview: true) ?? new LightStyle()):0.#} s.");
 
     /// <summary>Ready-made custom effects to start from.</summary>
     public static IReadOnlyList<LightPreset> Presets { get; } =
     [
-        new("Police", [new("FF0000", 0, 0.25), new("000000", 0, 0.1), new("0000FF", 0, 0.25), new("000000", 0, 0.1)]),
-        new("Sunset", [new("FF5E00", 2, 1), new("FF006E", 2, 1), new("7A00FF", 2, 1)]),
-        new("Ocean", [new("0077FF", 2.5, 0.5), new("00E5FF", 2.5, 0.5), new("00FF9D", 2.5, 0.5)]),
-        new("Traffic light", [new("FF0000", 0.2, 2), new("FFA500", 0.2, 0.8), new("00FF00", 0.2, 2)]),
-        new("Fire", [new("FF2200", 0.15, 0.05), new("FF7700", 0.1, 0.05), new("FF3300", 0.2, 0.1), new("FFAA00", 0.1, 0.02)]),
-        new("Alert", [new("FF0000", 0.05, 0.15), new("000000", 0.05, 0.15)]),
+        new(T("Police"), [new("FF0000", 0, 0.25), new("000000", 0, 0.1), new("0000FF", 0, 0.25), new("000000", 0, 0.1)]),
+        new(T("Sunset"), [new("FF5E00", 2, 1), new("FF006E", 2, 1), new("7A00FF", 2, 1)]),
+        new(T("Ocean"), [new("0077FF", 2.5, 0.5), new("00E5FF", 2.5, 0.5), new("00FF9D", 2.5, 0.5)]),
+        new(T("Traffic light"), [new("FF0000", 0.2, 2), new("FFA500", 0.2, 0.8), new("00FF00", 0.2, 2)]),
+        new(T("Fire"), [new("FF2200", 0.15, 0.05), new("FF7700", 0.1, 0.05), new("FF3300", 0.2, 0.1), new("FFAA00", 0.1, 0.02)]),
+        new(T("Alert"), [new("FF0000", 0.05, 0.15), new("000000", 0.05, 0.15)]),
     ];
 
     public LightPreset? SelectedPreset
@@ -360,7 +360,7 @@ public sealed partial class LightStepViewModel : ViewModelBase
 
     public int Position => _owner.Steps.IndexOf(this) + 1;
 
-    public string Title => $"Step {Position}";
+    public string Title => T($"Step {Position}");
 
     public string Color
     {
@@ -387,7 +387,7 @@ public sealed partial class LightStepViewModel : ViewModelBase
         }
     }
 
-    public string FadeText => _fadeSeconds == 0 ? "instant" : $"{_fadeSeconds:0.##} s";
+    public string FadeText => _fadeSeconds == 0 ? T("instant") : $"{_fadeSeconds:0.##} s";
 
     public double HoldSeconds
     {

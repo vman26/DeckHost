@@ -34,9 +34,9 @@ public partial class MainViewModel
 
     public bool CanRedo => _redo.Count > 0;
 
-    public string UndoTip => _undo.Count > 0 ? $"Undo {_undo[^1].Description} (Ctrl+Z)" : "Nothing to undo";
+    public string UndoTip => _undo.Count > 0 ? T($"Undo {_undo[^1].Description} (Ctrl+Z)") : T("Nothing to undo");
 
-    public string RedoTip => _redo.Count > 0 ? $"Redo {_redo[^1].Description} (Ctrl+Y)" : "Nothing to redo";
+    public string RedoTip => _redo.Count > 0 ? T($"Redo {_redo[^1].Description} (Ctrl+Y)") : T("Nothing to redo");
 
     /// <summary>Records the change ApplyBinding is about to make (before it makes it).</summary>
     private static readonly System.Text.Json.JsonSerializerOptions BindingComparison = new()
@@ -262,7 +262,7 @@ public partial class MainViewModel
         }
 
         to.Add(step with { Time = DateTimeOffset.MinValue });
-        StatusMessage = (undo ? "Undid " : "Redid ") + step.Description + ".";
+        StatusMessage = undo ? T($"Undid {step.Description}.") : T($"Redid {step.Description}.");
         RaiseUndoChanged();
     }
 
@@ -342,9 +342,9 @@ public partial class MainViewModel
         var control = _controlsById.TryGetValue(change.ControlId, out var item) ? item.DisplayName : change.ControlId;
         return (change.Before, change.After) switch
         {
-            (null, { } after) => $"putting {after.Action.ActionName} on {control}",
-            ({ } before, null) => $"removing {before.Action.ActionName} from {control}",
-            _ => $"the change to {control}",
+            (null, { } after) => T($"putting {T(after.Action.ActionName)} on {control}"),
+            ({ } before, null) => T($"removing {T(before.Action.ActionName)} from {control}"),
+            _ => T($"the change to {control}"),
         };
     }
 

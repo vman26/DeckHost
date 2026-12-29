@@ -233,10 +233,10 @@ internal sealed class SwitchProfileAction() : DeckActionBase(
         var settings = context.Settings.ForInput(Settings, ControlInputs.Press);
         return settings.Get(ModeKey, Next) switch
         {
-            Previous => "Prev Profile",
-            Specific => settings.Get(ProfileKey, "Profile"),
-            Nothing => "Profiles",
-            _ => "Next Profile",
+            Previous => T("Prev Profile"),
+            Specific => settings.Get(ProfileKey, T("Profile")),
+            Nothing => T("Profiles"),
+            _ => T("Next Profile"),
         };
     }
 

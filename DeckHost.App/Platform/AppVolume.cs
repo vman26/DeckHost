@@ -92,7 +92,7 @@ internal static partial class AppVolume
         {
             var streams = OperatingSystem.IsWindows() ? ChangeWindows(app, change)
                 : OperatingSystem.IsLinux() ? ChangeLinux(app, change)
-                : throw new PlatformNotSupportedException("macOS has no volume per app.");
+                : throw new PlatformNotSupportedException(T("macOS has no volume per app."));
             Remember(streams);
             return Find(s_apps, app) is not null;
         }
@@ -167,10 +167,10 @@ internal static partial class AppVolume
     {
         if (!ExternalTool.Exists("pactl"))
         {
-            throw new PlatformNotSupportedException("Install pactl (pulseaudio-utils) for app volumes.");
+            throw new PlatformNotSupportedException(T("Install pactl (pulseaudio-utils) for app volumes."));
         }
 
-        var streams = ReadLinux() ?? throw new InvalidOperationException("The sound service doesn't answer.");
+        var streams = ReadLinux() ?? throw new InvalidOperationException(T("The sound service doesn't answer."));
         if (Find(Merge(streams), app) is not { } target)
         {
             return streams;

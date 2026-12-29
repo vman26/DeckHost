@@ -14,6 +14,10 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 - Work on several controls at once: select them with Ctrl+click, Shift+click, a rectangle or Ctrl+A, then drag, cut, copy, paste or delete them together,
   or give them the same text style, background and picture fit in one go. Copy one control and select several to paste it on all of them. Each is one undo step.
+- DeckHost now speaks Dutch, German and French besides English. It follows your system's language; choose another under
+  DeckHost settings → Look → **Language**.
+- Anyone can add a language or improve one without building DeckHost: a language is one file you edit and try in your own
+  DeckHost. See [Translate DeckHost](https://vman26.github.io/DeckHost/translating/).
 - **App Volume** (Media Controls): the volume of one app, or of the app in front, on a knob or a key.
   Turn to change it, press to mute; a key can also turn it up, down or to a level. It shows the app's icon and volume. Windows and Linux.
 - **Sound App** (Media Controls): keys that fill themselves with the open apps that have sound, each with its icon and volume.

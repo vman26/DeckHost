@@ -39,9 +39,9 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
     private HidDeviceItem? _selectedHardware;
     private CreatorControlViewModel? _selectedControl;
     private LearnMode _learning;
-    private string _name = "My USB device";
+    private string _name = T("My USB device");
     private string _lastReport = string.Empty;
-    private string _status = "Pick the device in the list. Plug it in first; it shows up after Refresh.";
+    private string _status = T("Pick the device in the list. Plug it in first; it shows up after Refresh.");
     private string? _editingId;
     private int _reportCount;
     private int _columns = 4;
@@ -109,7 +109,7 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
 
         if (Hardware.Count == 0)
         {
-            Status = "No USB HID devices found. Plug the device in and click Refresh.";
+            Status = T("No USB HID devices found. Plug the device in and click Refresh.");
         }
     }
 
@@ -133,8 +133,8 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
     }
 
     public string ReportInfo => _reportCount == 0
-        ? "Nothing received yet: press a key on the device."
-        : string.Create(CultureInfo.InvariantCulture, $"{_reportCount} report(s) received. The last one:");
+        ? T("Nothing received yet: press a key on the device.")
+        : Plural(_reportCount, $"{_reportCount} report received. The last one:", $"{_reportCount} reports received. The last one:");
 
     public string Status
     {
@@ -157,13 +157,13 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(_editingId) && (_name == "My USB device" || string.IsNullOrWhiteSpace(_name)))
+        if (string.IsNullOrWhiteSpace(_editingId) && (_name == T("My USB device") || string.IsNullOrWhiteSpace(_name)))
         {
             Name = item.Info.Name;
         }
 
-        Status = item.Warning ?? "Listening. Press a key on the device to see its reports, then add the keys and knobs one by one.";
-        _listener = _source.Listen(item.Info.Path, report => _post(() => OnReport(report)), message => _post(() => Status = message + (OperatingSystem.IsLinux() ? " The rule below gives DeckHost access." : string.Empty)));
+        Status = item.Warning ?? T("Listening. Press a key on the device to see its reports, then add the keys and knobs one by one.");
+        _listener = _source.Listen(item.Info.Path, report => _post(() => OnReport(report)), message => _post(() => Status = message + (OperatingSystem.IsLinux() ? T(" The rule below gives DeckHost access.") : string.Empty)));
     }
 
     /// <summary>A report from the device (on the UI thread).</summary>
@@ -195,17 +195,17 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
     public bool CanAdd => HasHardware && !IsLearning;
 
     [RelayCommand]
-    private void AddKey() => StartLearning(LearnMode.Key, "Press the key now (and let go).");
+    private void AddKey() => StartLearning(LearnMode.Key, T("Press the key now (and let go)."));
 
     [RelayCommand]
-    private void AddKnob() => StartLearning(LearnMode.Knob, "Turn the knob to the right (clockwise) a few clicks, then click Done.");
+    private void AddKnob() => StartLearning(LearnMode.Knob, T("Turn the knob to the right (clockwise) a few clicks, then click Done."));
 
     [RelayCommand]
     private void LearnPress()
     {
         if (SelectedControl is { IsKnob: true })
         {
-            StartLearning(LearnMode.KnobPress, $"Push {SelectedControl.Name} now.");
+            StartLearning(LearnMode.KnobPress, T($"Push {SelectedControl.Name} now."));
         }
     }
 
@@ -282,19 +282,19 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
                 if (FindByInput(input) is { } existing)
                 {
                     StopLearning();
-                    Status = $"That's {existing.Name}, which is already there. Press Add again for another one.";
+                    Status = T($"That's {existing.Name}, which is already there. Press Add again for another one.");
                     return;
                 }
 
                 if (_learning == LearnMode.KnobPress && SelectedControl is { } knob)
                 {
                     knob.Press = input;
-                    Status = $"{knob.Name} can be pushed now ({input.Describe()}).";
+                    Status = T($"{knob.Name} can be pushed now ({input.Describe()}).");
                 }
                 else
                 {
                     var key = AddControl(HidControlKind.Key, input);
-                    Status = $"Added {key.Name} ({input.Describe()}). Press Add key for the next one.";
+                    Status = T($"Added {key.Name} ({input.Describe()}). Press Add key for the next one.");
                 }
 
                 StopLearning();
@@ -304,7 +304,7 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
                 // Something changed, but in bits that moved just before: the key itself, pressed
                 // to look at the reports a moment ago. Learning goes on (a stream of changing
                 // values would show this for every report); Cancel and Add key starts over.
-                Status = "That looks like the key you pressed just before. Let go, wait a few seconds and try again: click Cancel, then Add key, then press the key.";
+                Status = T("That looks like the key you pressed just before. Let go, wait a few seconds and try again: click Cancel, then Add key, then press the key.");
                 break;
             case LearnMode.Knob when _learnActive.Count >= KnobReports:
                 FinishKnob();
@@ -344,12 +344,12 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
         StopLearning();
         if (input is null)
         {
-            Status = "Nothing changed while turning. Try again, or the knob may send key presses (add it as two keys).";
+            Status = T("Nothing changed while turning. Try again, or the knob may send key presses (add it as two keys).");
             return;
         }
 
         var knob = AddControl(HidControlKind.Knob, input);
-        Status = $"Added {knob.Name} ({input.Describe()}). If it can be pushed, select it and click Learn push.";
+        Status = T($"Added {knob.Name} ({input.Describe()}). If it can be pushed, select it and click Learn push.");
         Rebuild();
     }
 
@@ -588,7 +588,7 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
         var (x, y) = kind == HidControlKind.Key
             ? ((keys % Columns) * (KeySize + Gap), (keys / Columns) * (KeySize + Gap))
             : (knobs * (KeySize + Gap) + ((KeySize - KnobSize) / 2), (Math.Max(1, (keys + Columns - 1) / Columns) * (KeySize + Gap)) + 8);
-        var control = new CreatorControlViewModel(this, kind, kind == HidControlKind.Key ? $"Key {keys + 1}" : $"Knob {knobs + 1}", input, x, y);
+        var control = new CreatorControlViewModel(this, kind, kind == HidControlKind.Key ? T($"Key {keys + 1}") : T($"Knob {knobs + 1}"), input, x, y);
         Controls.Add(control);
         SelectedControl = control;
         OnPropertyChanged(nameof(HasControls));
@@ -739,12 +739,12 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
             _editingId = description.Id;
             OnPropertyChanged(nameof(SavedDevices));
             OnPropertyChanged(nameof(HasSavedDevices));
-            Status = $"Saved {description.Name}. It's in the device picker in the header, with its own profiles."
-                + (OperatingSystem.IsLinux() ? " On Linux, install the device rule below once." : string.Empty);
+            Status = T($"Saved {description.Name}. It's in the device picker in the header, with its own profiles.")
+                + (OperatingSystem.IsLinux() ? T(" On Linux, install the device rule below once.") : string.Empty);
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
-            Status = $"Couldn't save: {ex.Message}";
+            Status = T($"Couldn't save: {ex.Message}");
         }
     }
 
@@ -762,7 +762,7 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
 
         SelectedHardware = Hardware.FirstOrDefault(item => item.Info.VendorId == description.VendorId && item.Info.ProductId == description.ProductId &&
             (description.UsagePage is null || item.Info.UsagePage == description.UsagePage));
-        Status = SelectedHardware is null ? $"Editing {description.Name}. Plug it in and click Refresh to test or add controls." : $"Editing {description.Name}.";
+        Status = SelectedHardware is null ? T($"Editing {description.Name}. Plug it in and click Refresh to test or add controls.") : T($"Editing {description.Name}.");
         OnPropertyChanged(nameof(HasControls));
         OnPropertyChanged(nameof(CanSave));
         OnControlMoved();
@@ -780,7 +780,7 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
 
         OnPropertyChanged(nameof(SavedDevices));
         OnPropertyChanged(nameof(HasSavedDevices));
-        Status = $"Removed {description.Name}. Its profiles stay saved in case you add it again.";
+        Status = T($"Removed {description.Name}. Its profiles stay saved in case you add it again.");
     }
 
     [RelayCommand]
@@ -789,11 +789,11 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
         _editingId = null;
         Controls.Clear();
         SelectedControl = null;
-        Name = _selectedHardware?.Info.Name ?? "My USB device";
+        Name = _selectedHardware?.Info.Name ?? T("My USB device");
         OnPropertyChanged(nameof(HasControls));
         OnPropertyChanged(nameof(CanSave));
         Rebuild();
-        Status = "A new device: add its keys and knobs.";
+        Status = T("A new device: add its keys and knobs.");
     }
 
     /// <summary>On Linux: the udev rule that lets DeckHost open the device without root.</summary>
@@ -801,7 +801,7 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
         ? string.Create(CultureInfo.InvariantCulture, $"SUBSYSTEM==\"hidraw\", ATTRS{{idVendor}}==\"{item.Info.VendorId:x4}\", ATTRS{{idProduct}}==\"{item.Info.ProductId:x4}\", MODE=\"0660\", TAG+=\"uaccess\"")
         : string.Empty;
 
-    public string UdevInstructions => $"Save it as /etc/udev/rules.d/70-deckhost-{HidDeviceDescription.MakeId(Name)}.rules, run: sudo udevadm control --reload && sudo udevadm trigger, then plug the device in again.";
+    public string UdevInstructions => T($"Save it as /etc/udev/rules.d/70-deckhost-{HidDeviceDescription.MakeId(Name)}.rules, run: sudo udevadm control --reload && sudo udevadm trigger, then plug the device in again.");
 
     public bool ShowUdevRule => OperatingSystem.IsLinux() && HasHardware;
 
@@ -832,9 +832,9 @@ public sealed class HidDeviceItem(HidDeviceInfo info)
 
     /// <summary>Why this one may not work, or null.</summary>
     public string? Warning => Info.IsKnownDeck
-        ? "DeckHost already drives Elgato Stream Decks: pick another device."
+        ? T("DeckHost already drives Elgato Stream Decks: pick another device.")
         : Info.IsReservedOnWindows && OperatingSystem.IsWindows()
-            ? "Windows keeps keyboards and mice to itself, so DeckHost can't read this interface. Many macro pads have a second, vendor-defined interface in the list: try that one."
+            ? T("Windows keeps keyboards and mice to itself, so DeckHost can't read this interface. Many macro pads have a second, vendor-defined interface in the list: try that one.")
             : null;
 }
 
@@ -932,7 +932,7 @@ public sealed partial class CreatorControlViewModel : ViewModelBase
         private set => SetProperty(ref _activity, value);
     }
 
-    public string Summary => Input.Describe() + (Press is { } press ? $"; push: {press.Describe()}" : string.Empty);
+    public string Summary => Input.Describe() + (Press is { } press ? T($"; push: {press.Describe()}") : string.Empty);
 
     /// <summary>Moves it (snapped to a 4-unit grid, never off the canvas's top-left).</summary>
     public void MoveTo(double x, double y, bool toGrid = true)

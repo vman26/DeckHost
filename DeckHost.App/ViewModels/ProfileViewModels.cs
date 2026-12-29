@@ -108,15 +108,15 @@ public class ProfileItemViewModel : ViewModelBase
     public bool HasAutoSwitchApps => AutoSwitchApps.Count > 0;
 
     public string AutoSwitchSummary => AutoSwitchApps.Count == 0
-        ? "Only when chosen"
-        : "Auto: " + string.Join(", ", AutoSwitchApps);
+        ? T("Only when chosen")
+        : T($"Auto: {string.Join(", ", AutoSwitchApps)}");
 
     public int BindingCount => _bindingsByControlId.Count;
 
     public int UnresolvedBindingCount => _unresolvedBindings.Count;
 
-    public string Summary => $"{BindingCount} mapped control{(BindingCount == 1 ? string.Empty : "s")}"
-        + (UnresolvedBindingCount > 0 ? $", {UnresolvedBindingCount} unavailable" : string.Empty);
+    public string Summary => Plural(BindingCount, $"{BindingCount} mapped control", $"{BindingCount} mapped controls")
+        + (UnresolvedBindingCount > 0 ? T($", {UnresolvedBindingCount} unavailable") : string.Empty);
 
     public ControlBindingViewModel? GetBinding(string controlId)
     {
@@ -231,14 +231,14 @@ public class ControlBindingViewModel : ViewModelBase
     public bool IsDisplayContentOnly => PrimaryAction.IsDisplayContentAction;
 
     public string DisplayName => IsWorkflow
-        ? $"{PrimaryAction.Name} ({Model.Workflow?.Nodes.Count ?? 0} node{(Model.Workflow?.Nodes.Count == 1 ? string.Empty : "s")})"
+        ? Plural(Model.Workflow?.Nodes.Count ?? 0, $"{PrimaryAction.Name} ({Model.Workflow?.Nodes.Count ?? 0} node)", $"{PrimaryAction.Name} ({Model.Workflow?.Nodes.Count ?? 0} nodes)")
         : IsMultiAction
-        ? $"{PrimaryAction.Name} ({Steps.Count} step{(Steps.Count == 1 ? string.Empty : "s")})"
-        : IsDisplayContentOnly ? "Text / image only" : PrimaryAction.Name;
+        ? Plural(Steps.Count, $"{PrimaryAction.Name} ({Steps.Count} step)", $"{PrimaryAction.Name} ({Steps.Count} steps)")
+        : IsDisplayContentOnly ? T("Text / image only") : PrimaryAction.Name;
 
     public string CapabilitySummary => IsWorkflow
-        ? Steps.Count == 0 ? "No actions yet: open the workflow editor." : string.Join(", ", Steps.Select(static step => step.Name).Distinct())
+        ? Steps.Count == 0 ? T("No actions yet: open the workflow editor.") : string.Join(", ", Steps.Select(static step => step.Name).Distinct())
         : IsMultiAction
-        ? Steps.Count == 0 ? "No steps yet: add them in Customize." : string.Join(" → ", Steps.Select(static step => step.Name))
+        ? Steps.Count == 0 ? T("No steps yet: add them in Customize.") : string.Join(" → ", Steps.Select(static step => step.Name))
         : PrimaryAction.Summary;
 }

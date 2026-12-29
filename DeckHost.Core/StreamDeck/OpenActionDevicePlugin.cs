@@ -164,7 +164,7 @@ public sealed class OpenActionDevicePlugin : IDevicePlugin, IDeviceOutput, IDevi
 
         SaveKnown();
         DevicesChanged?.Invoke(this, EventArgs.Empty);
-        _context?.ReportConnectionStatus(device.DeviceId, "Connected", $"{device.Name} (OpenAction plugin).");
+        _context?.ReportConnectionStatus(device.DeviceId, "Connected", T($"{device.Name} (OpenAction plugin)."));
         ApplyBrightness(device);
 
         // Images sent before the device existed went nowhere: send everything again.
@@ -203,7 +203,7 @@ public sealed class OpenActionDevicePlugin : IDevicePlugin, IDeviceOutput, IDevi
             Volatile.Write(ref _definitions, BuildDefinitions());
         }
 
-        _context?.ReportConnectionStatus(deviceId, connected ? "Connected" : "Disconnected", connected ? "Connected." : "The OpenAction plugin reports the device is gone, or the plugin stopped.");
+        _context?.ReportConnectionStatus(deviceId, connected ? "Connected" : "Disconnected", connected ? "Connected." : T("The OpenAction plugin reports the device is gone, or the plugin stopped."));
         DevicesChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -491,14 +491,14 @@ public sealed class OpenActionDevicePlugin : IDevicePlugin, IDeviceOutput, IDevi
     {
         if (actionId != ForgetActionId)
         {
-            return "Unknown action.";
+            return T("Unknown action.");
         }
 
         lock (_sync)
         {
             if (!_devices.TryGetValue(deviceId, out var device) || device.Connected)
             {
-                return "Only an unplugged device can be forgotten.";
+                return T("Only an unplugged device can be forgotten.");
             }
 
             _devices.Remove(deviceId);
@@ -508,7 +508,7 @@ public sealed class OpenActionDevicePlugin : IDevicePlugin, IDeviceOutput, IDevi
 
         SaveKnown();
         DevicesChanged?.Invoke(this, EventArgs.Empty);
-        return "Forgotten. It comes back when its plugin reports it.";
+        return T("Forgotten. It comes back when its plugin reports it.");
     }
 
     private string SettingsPath(string deviceId) =>

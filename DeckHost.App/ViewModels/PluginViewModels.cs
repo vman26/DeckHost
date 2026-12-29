@@ -38,7 +38,7 @@ public class PluginActionGroupViewModel : ViewModelBase
 
     public ObservableCollection<ActionItemViewModel> Actions { get; } = new();
 
-    public string ActionCountLabel => $"{Actions.Count} action{(Actions.Count == 1 ? string.Empty : "s")}";
+    public string ActionCountLabel => Plural(Actions.Count, $"{Actions.Count} action", $"{Actions.Count} actions");
 
     public bool IsExpanded
     {
@@ -100,9 +100,8 @@ public partial class PluginManagerViewModel : ViewModelBase
     /// <summary>How many devices are listed, for the Devices… button.</summary>
     public string DevicesButtonLabel => _host.Devices.Count switch
     {
-        0 => "Devices…",
-        1 => "1 device…",
-        var count => $"{count} devices…",
+        0 => T("Devices…"),
+        var count => Plural(count, $"{count} device…", $"{count} devices…"),
     };
 
     // ---------------------------------------------------------------- sections that fold up
@@ -138,11 +137,11 @@ public partial class PluginManagerViewModel : ViewModelBase
         set => SetExpanded(FoldersSection, value);
     }
 
-    public string DevicePluginsHeader => Header("DEVICE PLUGINS", DevicePlugins.Count);
+    public string DevicePluginsHeader => Header(T("DEVICE PLUGINS"), DevicePlugins.Count);
 
-    public string SystemPluginsHeader => Header("ACTION PLUGINS: BUILT IN", SystemPlugins.Count);
+    public string SystemPluginsHeader => Header(T("ACTION PLUGINS: BUILT IN"), SystemPlugins.Count);
 
-    public string InstalledPluginsHeader => Header("ACTION PLUGINS: INSTALLED", InstalledPlugins.Count);
+    public string InstalledPluginsHeader => Header(T("ACTION PLUGINS: INSTALLED"), InstalledPlugins.Count);
 
     private static string Header(string title, int count) => $"{title} · {count}";
 
@@ -199,11 +198,11 @@ public partial class PluginManagerViewModel : ViewModelBase
     public async Task InstallAsync(string packagePath)
     {
         await RunBusyAsync(
-            $"Installing {Path.GetFileName(packagePath)}…",
+            T($"Installing {Path.GetFileName(packagePath)}…"),
             progress => _catalog.Install(packagePath, progress: progress, origin: "File"),
             entry => entry.Error is null
-                ? $"Installed {entry.Name} {entry.Version}. Its actions are in the action list now.{PermissionNote(entry)}"
-                : $"Installed {entry.Name}, but it can't run: {entry.Error}");
+                ? T($"Installed {entry.Name} {entry.Version}. Its actions are in the action list now.{PermissionNote(entry)}")
+                : T($"Installed {entry.Name}, but it can't run: {entry.Error}"));
     }
 
     /// <summary>What an installed DeckHost plugin declared it may do (Stream Deck plugins declare nothing).</summary>
@@ -213,15 +212,15 @@ public partial class PluginManagerViewModel : ViewModelBase
     internal async Task SetRunInOwnProcessAsync(PluginEntryViewModel plugin, bool ownProcess)
     {
         var ok = await RunBusyAsync<object?>(
-            ownProcess ? $"Moving {plugin.Name} to its own process…" : $"Moving {plugin.Name} inside DeckHost…",
+            ownProcess ? T($"Moving {plugin.Name} to its own process…") : T($"Moving {plugin.Name} inside DeckHost…"),
             progress =>
             {
                 _catalog.SetRunInOwnProcess(plugin.Id, ownProcess, progress);
                 return null;
             },
             _ => ownProcess
-                ? $"{plugin.Name} runs in its own process again."
-                : $"{plugin.Name} runs inside DeckHost now. Move it back if DeckHost becomes slow or unstable.",
+                ? T($"{plugin.Name} runs in its own process again.")
+                : T($"{plugin.Name} runs inside DeckHost now. Move it back if DeckHost becomes slow or unstable."),
             plugin);
         if (!ok)
         {
@@ -231,23 +230,23 @@ public partial class PluginManagerViewModel : ViewModelBase
 
     internal async Task RestartStoppedAsync(PluginEntryViewModel plugin) =>
         await RunBusyAsync<object?>(
-            $"Restarting {plugin.Name}…",
+            T($"Restarting {plugin.Name}…"),
             _ =>
             {
                 _catalog.RestartStopped(plugin.Id);
                 return null;
             },
-            _ => $"Restarted {plugin.Name}. Its keys come back by themselves.",
+            _ => T($"Restarted {plugin.Name}. Its keys come back by themselves."),
             plugin);
 
     internal async Task RollBackAsync(PluginEntryViewModel plugin)
     {
         await RunBusyAsync(
-            $"Going back to {plugin.Name} {plugin.Entry.PreviousVersion}…",
+            T($"Going back to {plugin.Name} {plugin.Entry.PreviousVersion}…"),
             progress => _catalog.RollBack(plugin.Id, progress),
             entry => entry.Error is null
-                ? $"{entry.Name} is back at {entry.Version}. Use the same button to return to {entry.PreviousVersion}."
-                : $"{entry.Name} {entry.Version} is back, but it can't run: {entry.Error}",
+                ? T($"{entry.Name} is back at {entry.Version}. Use the same button to return to {entry.PreviousVersion}.")
+                : T($"{entry.Name} {entry.Version} is back, but it can't run: {entry.Error}"),
             plugin);
     }
 
@@ -277,7 +276,7 @@ public partial class PluginManagerViewModel : ViewModelBase
 
     internal async Task SetEnabledAsync(PluginEntryViewModel plugin, bool enabled)
     {
-        plugin.BusyText = enabled ? "Enabling…" : "Disabling…";
+        plugin.BusyText = enabled ? T("Enabling…") : T("Disabling…");
         var ok = await RunBusyAsync<object?>(
             plugin.BusyText,
             progress =>
@@ -285,7 +284,7 @@ public partial class PluginManagerViewModel : ViewModelBase
                 _catalog.SetEnabled(plugin.Id, enabled, progress);
                 return null;
             },
-            _ => enabled ? $"Enabled {plugin.Name}." : $"Disabled {plugin.Name}. Controls using it keep their mapping but do nothing until you enable it again.",
+            _ => enabled ? T($"Enabled {plugin.Name}.") : T($"Disabled {plugin.Name}. Controls using it keep their mapping but do nothing until you enable it again."),
             plugin);
         if (!ok)
         {
@@ -296,13 +295,13 @@ public partial class PluginManagerViewModel : ViewModelBase
     internal async Task UninstallAsync(PluginEntryViewModel plugin)
     {
         await RunBusyAsync<object?>(
-            $"Uninstalling {plugin.Name}…",
+            T($"Uninstalling {plugin.Name}…"),
             progress =>
             {
                 _catalog.Uninstall(plugin.Id, progress);
                 return null;
             },
-            _ => $"Uninstalled {plugin.Name}. Controls that used it keep their mapping as unavailable.",
+            _ => T($"Uninstalled {plugin.Name}. Controls that used it keep their mapping as unavailable."),
             plugin);
     }
 
@@ -444,7 +443,7 @@ public partial class PluginEntryViewModel : ViewModelBase
         _ => _owner.FirstActionIcon(Entry.Id),
     });
 
-    public string Name => Entry.Name;
+    public string Name => T(Entry.Name);
 
     public string Version => $"v{Entry.Version}";
 
@@ -453,26 +452,26 @@ public partial class PluginEntryViewModel : ViewModelBase
 
     public bool HasUpdate => Update is not null;
 
-    public string UpdateLabel => Update is { } update ? $"Update to v{update.ToVersion}" : string.Empty;
+    public string UpdateLabel => Update is { } update ? T($"Update to v{update.ToVersion}") : string.Empty;
 
     /// <summary>Connects devices (a device plugin) rather than adding actions.</summary>
     public bool IsDevicePlugin => Entry.Kind == PluginKind.Device;
 
-    public string KindLabel => IsDevicePlugin ? "Devices" : "Actions";
+    public string KindLabel => IsDevicePlugin ? T("Devices") : T("Actions");
 
     public string Details => string.Join(" · ", new[]
     {
-        Entry.Kind == PluginKind.Device ? "Device plugin" : Entry.Source == PluginCatalog.StreamDeckSource ? "Stream Deck plugin" : "Action plugin",
-        Entry.Author is null ? null : $"by {Entry.Author}",
-        Entry.ActionCount is { } count ? $"{count} action{(count == 1 ? string.Empty : "s")}" : null,
-        Entry.Kind == PluginKind.Device ? null : PluginCategories.Resolve(Entry.Category, Entry.Name, Entry.Description, Entry.Id),
+        Entry.Kind == PluginKind.Device ? T("Device plugin") : Entry.Source == PluginCatalog.StreamDeckSource ? T("Stream Deck plugin") : T("Action plugin"),
+        Entry.Author is null ? null : T($"by {Entry.Author}"),
+        Entry.ActionCount is { } count ? Plural(count, $"{count} action", $"{count} actions") : null,
+        Entry.Kind == PluginKind.Device ? null : T(PluginCategories.Resolve(Entry.Category, Entry.Name, Entry.Description, Entry.Id)),
         Entry.IsSystem ? null : SystemsText,
     }.Where(static part => part is not null));
 
     /// <summary>"for Windows · macOS" from its manifest; "systems not listed" for a Stream Deck plugin whose manifest names none.</summary>
     public string? SystemsText => Entry.Platforms is { } platforms
-        ? "for " + PluginPlatforms.Describe(platforms)
-        : Entry.Source == PluginCatalog.StreamDeckSource ? "systems not listed" : null;
+        ? T($"for {PluginPlatforms.Describe(platforms)}")
+        : Entry.Source == PluginCatalog.StreamDeckSource ? T("systems not listed") : null;
 
     /// <summary>Where it came from: a store source, "File" or "Built into DeckHost".</summary>
     public string Origin => Entry.Kind == PluginKind.Device && Entry.IsSystem ? "Built into DeckHost" : Entry.Origin ?? "File";
@@ -518,7 +517,7 @@ public partial class PluginEntryViewModel : ViewModelBase
         }
     }
 
-    public string Description => Entry.Description ?? string.Empty;
+    public string Description => T(Entry.Description) ?? string.Empty;
 
     public bool HasDescription => !string.IsNullOrWhiteSpace(Entry.Description);
 
@@ -532,7 +531,7 @@ public partial class PluginEntryViewModel : ViewModelBase
 
     public bool IsLocked => !Entry.CanDisable;
 
-    public string LockedReason => Entry.Kind == PluginKind.Device && Entry.IsSystem ? "Always on" : "Required";
+    public string LockedReason => Entry.Kind == PluginKind.Device && Entry.IsSystem ? T("Always on") : T("Required");
 
     public bool CanUninstall => Entry.CanUninstall;
 
@@ -554,7 +553,7 @@ public partial class PluginEntryViewModel : ViewModelBase
     /// <summary>"It can use the network." for DeckHost plugins that declare permissions.</summary>
     public string PermissionsText => Entry.Source == PluginCatalog.DeckHostSource && !Entry.IsSystem && Entry.Kind != PluginKind.Device
         ? PluginPermissions.Describe(Entry.Permissions)
-        : Entry.Source == PluginCatalog.StreamDeckSource ? "Runs as its own program with your user's rights." : string.Empty;
+        : Entry.Source == PluginCatalog.StreamDeckSource ? T("Runs as its own program with your user's rights.") : string.Empty;
 
     public bool HasPermissionsText => PermissionsText.Length > 0;
 
@@ -608,8 +607,8 @@ public partial class PluginEntryViewModel : ViewModelBase
     }
 
     public string InProcessWarning =>
-        $"Inside DeckHost, {Name} starts and draws a little faster, but if it crashes or hangs it takes DeckHost and your devices with it, " +
-        "and it can do everything DeckHost can. Only do this for a plugin you trust, or when its author asks you to.";
+        T($"Inside DeckHost, {Name} starts and draws a little faster, but if it crashes or hangs it takes DeckHost and your devices with it, " +
+        $"and it can do everything DeckHost can. Only do this for a plugin you trust, or when its author asks you to.");
 
     public string ProcessStatus => Entry.ProcessStatus ?? string.Empty;
 
@@ -634,7 +633,7 @@ public partial class PluginEntryViewModel : ViewModelBase
         OnPropertyChanged(nameof(RunsInOwnProcess));
     }
 
-    public string RollBackLabel => $"Back to v{Entry.PreviousVersion}";
+    public string RollBackLabel => T($"Back to v{Entry.PreviousVersion}");
 
     /// <summary>Its process crashed so often that DeckHost stopped restarting it.</summary>
     public bool HasStopped => Entry is { HasStopped: true, IsEnabled: true };
@@ -657,13 +656,13 @@ public sealed class DeviceInfoViewModel(DeviceDefinition device, string? status,
 
     public string Name => device.Name;
 
-    public string State => device.IsConnected ? "Connected" : "Not connected";
+    public string State => device.IsConnected ? T("Connected") : T("Not connected");
 
     public bool IsConnected => device.IsConnected;
 
-    public string Detail => device.Detail ?? status ?? (hasFirmware
-        ? "Plug in the device to read its serial number and firmware version."
-        : device.IsConnected ? "Connected." : "Not connected.");
+    public string Detail => T(device.Detail) ?? T(status) ?? (hasFirmware
+        ? T("Plug in the device to read its serial number and firmware version.")
+        : device.IsConnected ? T("Connected.") : T("Not connected."));
 
     /// <summary>
     /// What the device's own plugin says about its firmware (the version, and why it can't be
@@ -671,13 +670,13 @@ public sealed class DeviceInfoViewModel(DeviceDefinition device, string? status,
     /// </summary>
     public string FirmwareText => firmware is null
         ? string.Empty
-        : $"Firmware {firmware.Version}. " + (firmware.CanUpdate ? "Updates: Settings… → Firmware." : firmware.Detail ?? "DeckHost can't update it.");
+        : T($"Firmware {firmware.Version}. ") + (firmware.CanUpdate ? T("Updates: Settings… → Firmware.") : firmware.Detail ?? T("DeckHost can't update it."));
 
     public bool HasFirmwareText => FirmwareText.Length > 0;
 
     /// <summary>Maker and model from the device's descriptor: "MiraBox StreamDock N4 Pro · USB".</summary>
     public string IdentityText => device.Identity is { } identity
-        ? string.Join(" · ", new[] { string.Join(' ', new[] { identity.Manufacturer, identity.Model }.Where(static part => !string.IsNullOrWhiteSpace(part))), identity.Connection }
+        ? string.Join(" · ", new[] { string.Join(' ', new[] { identity.Manufacturer, identity.Model }.Where(static part => !string.IsNullOrWhiteSpace(part))), T(identity.Connection) }
             .Where(static part => !string.IsNullOrWhiteSpace(part)))
         : string.Empty;
 
@@ -690,14 +689,14 @@ public sealed class DeviceInfoViewModel(DeviceDefinition device, string? status,
 
     internal static string DescribeCapabilities(DeviceCapabilities capabilities) => string.Join(" · ", new (DeviceCapabilities Flag, string Text)[]
     {
-        (DeviceCapabilities.Images, "Screens"),
-        (DeviceCapabilities.AnimatedImages, "Animations on the device"),
-        (DeviceCapabilities.Touch, "Touch"),
-        (DeviceCapabilities.MultiTouch, "Multi-touch"),
-        (DeviceCapabilities.Brightness, "Brightness"),
-        (DeviceCapabilities.RgbLights, "RGB lights"),
-        (DeviceCapabilities.Haptics, "Vibration"),
-        (DeviceCapabilities.Backdrop, "Screen background"),
-        (DeviceCapabilities.Firmware, "Firmware info"),
+        (DeviceCapabilities.Images, T("Screens")),
+        (DeviceCapabilities.AnimatedImages, T("Animations on the device")),
+        (DeviceCapabilities.Touch, T("Touch")),
+        (DeviceCapabilities.MultiTouch, T("Multi-touch")),
+        (DeviceCapabilities.Brightness, T("Brightness")),
+        (DeviceCapabilities.RgbLights, T("RGB lights")),
+        (DeviceCapabilities.Haptics, T("Vibration")),
+        (DeviceCapabilities.Backdrop, T("Screen background")),
+        (DeviceCapabilities.Firmware, T("Firmware info")),
     }.Where(item => capabilities.HasFlag(item.Flag)).Select(static item => item.Text));
 }

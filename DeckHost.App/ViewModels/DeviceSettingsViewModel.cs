@@ -104,10 +104,10 @@ public sealed partial class DeviceSettingsViewModel : ViewModelBase
     public string DeviceName => _device.Name;
 
     public string ConnectionText => !HasEditor
-        ? (_device.IsConnected ? "Connected." : "Not connected.")
+        ? (_device.IsConnected ? "Connected." : T("Not connected."))
         : _device.IsConnected
-        ? "Connected. Saving applies the settings right away."
-        : "Not connected. The settings are saved and applied when the device is plugged in.";
+        ? T("Connected. Saving applies the settings right away.")
+        : T("Not connected. The settings are saved and applied when the device is plugged in.");
 
     public SettingsEditorViewModel Editor { get; private set; }
 
@@ -152,25 +152,25 @@ public sealed partial class DeviceSettingsViewModel : ViewModelBase
         if (Editor.HasErrors)
         {
             StatusIsError = true;
-            Status = "Fix the highlighted values first.";
+            Status = T("Fix the highlighted values first.");
             return false;
         }
 
         IsSaving = true;
         StatusIsError = false;
-        Status = "Applying…";
+        Status = T("Applying…");
         try
         {
             var settings = Editor.ToSettings();
             var error = await Task.Run(() => _plugin?.ApplyDeviceSettings(_device.Id, settings));
             StatusIsError = error is not null;
-            Status = error ?? (_device.IsConnected ? "Saved and applied." : "Saved. Applied when the device connects.");
+            Status = error ?? (_device.IsConnected ? T("Saved and applied.") : T("Saved. Applied when the device connects."));
             return error is null;
         }
         catch (Exception ex)
         {
             StatusIsError = true;
-            Status = $"Could not apply the settings: {ex.Message}";
+            Status = T($"Could not apply the settings: {ex.Message}");
             return false;
         }
         finally
@@ -301,13 +301,13 @@ public sealed partial class DeviceSettingActionViewModel(DeviceSettingsViewModel
     private bool _confirming;
     private bool _isRunning;
 
-    public string Label => action.Label;
+    public string Label => T(action.Label);
 
-    public string Description => action.Description ?? string.Empty;
+    public string Description => T(action.Description) ?? string.Empty;
 
     public bool HasDescription => !string.IsNullOrWhiteSpace(action.Description);
 
-    public string ConfirmText => action.Confirm ?? string.Empty;
+    public string ConfirmText => T(action.Confirm) ?? string.Empty;
 
     /// <summary>Waiting for the second click.</summary>
     public bool Confirming
@@ -349,7 +349,7 @@ public sealed partial class DeviceSettingActionViewModel(DeviceSettingsViewModel
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
         {
-            owner.ShowStatus($"{action.Label} failed: {ex.Message}", isError: true);
+            owner.ShowStatus(T($"{T(action.Label)} failed: {ex.Message}"), isError: true);
         }
         finally
         {

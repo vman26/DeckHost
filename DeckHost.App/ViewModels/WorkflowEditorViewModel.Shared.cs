@@ -52,7 +52,7 @@ public sealed partial class WorkflowEditorViewModel
         foreach (var shared in (SharedSource?.Invoke() ?? []).Where(static workflow => workflow.Id is not null).OrderBy(static workflow => workflow.Name, StringComparer.OrdinalIgnoreCase))
         {
             var callers = CallersOf?.Invoke(shared.Id!) ?? [];
-            SharedList.Add(new SharedWorkflowRow(shared.Id!, shared.Name ?? shared.Id!, callers.Count == 0 ? "not used" : "used by " + string.Join(", ", callers.Take(2)) + (callers.Count > 2 ? ", …" : string.Empty)));
+            SharedList.Add(new SharedWorkflowRow(shared.Id!, shared.Name ?? shared.Id!, callers.Count == 0 ? T("not used") : T($"used by {string.Join(", ", callers.Take(2))}{(callers.Count > 2 ? ", …" : string.Empty)}")));
         }
 
         OnPropertyChanged(nameof(HasSharedWorkflows));
@@ -66,8 +66,8 @@ public sealed partial class WorkflowEditorViewModel
             ? TypeOf(node).Settings
             :
             [
-                new(WorkflowKeys.Workflow, "Workflow", ActionSettingKind.Choice, string.Empty,
-                    (SharedSource?.Invoke() ?? []).Count == 0 ? "No shared workflows yet: build one, name it and use Save as shared in the toolbar." : "A shared workflow runs from its When node; this node goes on when it is done.",
+                new(WorkflowKeys.Workflow, T("Workflow"), ActionSettingKind.Choice, string.Empty,
+                    (SharedSource?.Invoke() ?? []).Count == 0 ? T("No shared workflows yet: build one, name it and use Save as shared in the toolbar.") : T("A shared workflow runs from its When node; this node goes on when it is done."),
                     Options: [.. (SharedSource?.Invoke() ?? []).Where(static workflow => workflow.Id is not null).Select(static workflow => new ActionSettingOption(workflow.Id!, workflow.Name ?? workflow.Id!))]),
             ];
 
@@ -85,11 +85,11 @@ public sealed partial class WorkflowEditorViewModel
         var (id, problem) = SaveShared(_workflow);
         if (id is null)
         {
-            Status = problem ?? "Couldn't save it as a shared workflow.";
+            Status = problem ?? T("Couldn't save it as a shared workflow.");
             return;
         }
 
-        Status = $"Saved {_workflow.Name} as a shared workflow. Add a Call workflow node to run it from any workflow.";
+        Status = T($"Saved {_workflow.Name} as a shared workflow. Add a Call workflow node to run it from any workflow.");
         RefreshShared();
     }
 
@@ -115,13 +115,13 @@ public sealed partial class WorkflowEditorViewModel
         var (id, problem) = SaveShared(created);
         if (id is null)
         {
-            Status = problem ?? "Couldn't make a new workflow.";
+            Status = problem ?? T("Couldn't make a new workflow.");
             return;
         }
 
         var settings = (call.Settings ?? ActionSettings.Empty).With(WorkflowKeys.Workflow, id);
-        Commit(_workflow with { Nodes = [.. _workflow.Nodes.Select(node => node.Id == call.Id ? node with { Settings = settings } : node)] }, $"New workflow {name}");
-        Status = $"Made the shared workflow {name} and set this node to call it. Choose Open workflow to build it.";
+        Commit(_workflow with { Nodes = [.. _workflow.Nodes.Select(node => node.Id == call.Id ? node with { Settings = settings } : node)] }, T($"New workflow {name}"));
+        Status = T($"Made the shared workflow {name} and set this node to call it. Choose Open workflow to build it.");
         RefreshShared();
         SelectNode(call.Id);
     }
@@ -136,7 +136,7 @@ public sealed partial class WorkflowEditorViewModel
             number++;
         }
 
-        return $"Workflow {number}";
+        return T($"Workflow {number}");
     }
 
     [RelayCommand]
@@ -165,7 +165,7 @@ public sealed partial class WorkflowEditorViewModel
             return;
         }
 
-        Status = DeleteShared(row.Id) is { } why ? $"Can't delete {row.Name}: {why}" : $"Deleted {row.Name}.";
+        Status = DeleteShared(row.Id) is { } why ? T($"Can't delete {row.Name}: {why}") : T($"Deleted {row.Name}.");
         RefreshShared();
     }
 
@@ -214,8 +214,8 @@ public sealed partial class WorkflowEditorViewModel
         }
 
         Status = Breakpoints.Toggle(DeviceId, Control.Id, KeyOf(nodeId))
-            ? $"Breakpoint in front of {SummaryOf(node)}: a run stops there until you continue."
-            : $"Breakpoint removed from {SummaryOf(node)}.";
+            ? T($"Breakpoint in front of {SummaryOf(node)}: a run stops there until you continue.")
+            : T($"Breakpoint removed from {SummaryOf(node)}.");
         RaiseChanged();
     }
 
@@ -250,7 +250,7 @@ public sealed partial class WorkflowEditorViewModel
             case WorkflowTraceKind.Paused:
                 _pausedRunId = trace.RunId;
                 _pausedKey = trace.NodeId is { } id ? WorkflowEngine.BreakpointKey(trace.WorkflowId, id) : null;
-                Status = $"Run #{trace.RunId} is held: {trace.Detail.ToLowerInvariant()}. Continue runs on, Step runs one node.";
+                Status = T($"Run #{trace.RunId} is held: {InSentence(trace.Detail)}. Continue runs on, Step runs one node.");
                 break;
             case WorkflowTraceKind.Resumed or WorkflowTraceKind.Finished or WorkflowTraceKind.Stopped when _pausedRunId == trace.RunId:
                 _pausedRunId = null;

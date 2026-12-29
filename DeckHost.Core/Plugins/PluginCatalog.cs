@@ -158,7 +158,7 @@ public sealed class PluginCatalog : IDisposable
         var slot = FindSlot(id);
         if (slot.Kind != SlotKind.Package)
         {
-            throw new PluginException($"{slot.DisplayName} isn't a DeckHost plugin package: it can't be moved.");
+            throw new PluginException(T($"{slot.DisplayName} isn't a DeckHost plugin package: it can't be moved."));
         }
 
         if (ownProcess ? !_inProcess.Remove(slot.Id) : !_inProcess.Add(slot.Id))
@@ -400,9 +400,9 @@ public sealed class PluginCatalog : IDisposable
         var list = names.ToList();
         return list.Count switch
         {
-            0 => "Devices you add yourself.",
-            <= 4 => $"Supports {string.Join(", ", list)}.",
-            _ => $"Supports {list.Count} models, such as {string.Join(", ", list.Take(3))}.",
+            0 => T("Devices you add yourself."),
+            <= 4 => T($"Supports {string.Join(", ", list)}."),
+            _ => T($"Supports {list.Count} models, such as {string.Join(", ", list.Take(3))}."),
         };
     }
 
@@ -534,7 +534,7 @@ public sealed class PluginCatalog : IDisposable
                 }
                 catch (Exception ex) when (ex is InvalidDataException or IOException or JsonException)
                 {
-                    _slots.Add(new Slot(Path.GetFileName(directory), SlotKind.StreamDeck, IsRequired: false, directory) { Error = ex is ProtectedPluginException ? ex.Message : $"Invalid plugin: {ex.Message}" });
+                    _slots.Add(new Slot(Path.GetFileName(directory), SlotKind.StreamDeck, IsRequired: false, directory) { Error = ex is ProtectedPluginException ? ex.Message : T($"Invalid plugin: {ex.Message}") });
                 }
             }
         }
@@ -552,18 +552,18 @@ public sealed class PluginCatalog : IDisposable
     {
         if (!LoadsExtraPlugins)
         {
-            throw new PluginException("Safe mode is on: plugins can't be installed until DeckHost is restarted normally.");
+            throw new PluginException(T("Safe mode is on: plugins can't be installed until DeckHost is restarted normally."));
         }
 
         if (!File.Exists(packagePath))
         {
-            throw new PluginException($"Package not found: {packagePath}");
+            throw new PluginException(T($"Package not found: {packagePath}"));
         }
 
         var stagingDirectory = Path.Combine(_rootDirectory, StagingDirectoryName, Guid.NewGuid().ToString("N"));
         try
         {
-            Report("Unpacking…");
+            Report(T("Unpacking…"));
             ExtractPackage(packagePath, stagingDirectory, depth: 0);
 
             if (File.Exists(Path.Combine(stagingDirectory, PluginManifest.FileName)))
@@ -577,7 +577,7 @@ public sealed class PluginCatalog : IDisposable
                 return InstallStreamDeckPlugin(sdPluginDirectory);
             }
 
-            throw new PluginException("This isn't a DeckHost plugin (no plugin.json) or a Stream Deck plugin (no .sdPlugin folder with a manifest.json).");
+            throw new PluginException(T("This isn't a DeckHost plugin (no plugin.json) or a Stream Deck plugin (no .sdPlugin folder with a manifest.json)."));
         }
         finally
         {
@@ -590,19 +590,19 @@ public sealed class PluginCatalog : IDisposable
         var slot = FindSlot(id);
         if (slot.Kind == SlotKind.System)
         {
-            throw new PluginException($"{slot.DisplayName} is a system plugin and can't be uninstalled. You can disable it instead.");
+            throw new PluginException(T($"{slot.DisplayName} is a system plugin and can't be uninstalled. You can disable it instead."));
         }
 
         if (slot.IsBundled)
         {
-            throw new PluginException($"{slot.DisplayName} ships with DeckHost and can't be uninstalled. You can disable it instead.");
+            throw new PluginException(T($"{slot.DisplayName} ships with DeckHost and can't be uninstalled. You can disable it instead."));
         }
 
         Unload(slot);
         _slots.Remove(slot);
         _disabled.Remove(slot.Id);
         _origins.Remove(slot.Id);
-        Report("Removing files…");
+        Report(T("Removing files…"));
         if (slot.Directory is not null && !TryDeleteDirectory(slot.Directory))
         {
             _pendingRemoval.Add(slot.Id);
@@ -619,7 +619,7 @@ public sealed class PluginCatalog : IDisposable
         var slot = FindSlot(id);
         if (slot.IsRequired && !enabled)
         {
-            throw new PluginException($"{slot.DisplayName} is required by the editor and can't be disabled.");
+            throw new PluginException(T($"{slot.DisplayName} is required by the editor and can't be disabled."));
         }
 
         if (enabled == !_disabled.Contains(slot.Id))
@@ -673,7 +673,7 @@ public sealed class PluginCatalog : IDisposable
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
         {
-            throw new PluginException($"Could not unpack the package: {ex.Message}");
+            throw new PluginException(T($"Could not unpack the package: {ex.Message}"));
         }
 
         // Some downloads wrap the real package in another archive (a single .streamDeckPlugin or .zip inside).
@@ -737,7 +737,7 @@ public sealed class PluginCatalog : IDisposable
     {
         if (_streamDeck is null)
         {
-            throw new PluginException("Stream Deck plugins aren't supported in this build.");
+            throw new PluginException(T("Stream Deck plugins aren't supported in this build."));
         }
 
         StreamDeckManifest manifest;
@@ -751,7 +751,7 @@ public sealed class PluginCatalog : IDisposable
         }
         catch (Exception ex) when (ex is InvalidDataException or JsonException or IOException)
         {
-            throw new PluginException($"The Stream Deck plugin's manifest.json can't be read: {ex.Message}");
+            throw new PluginException(T($"The Stream Deck plugin's manifest.json can't be read: {ex.Message}"));
         }
 
         EnsureNotSystem(manifest.Uuid);
@@ -775,7 +775,7 @@ public sealed class PluginCatalog : IDisposable
         if (_slots.Any(slot => slot.Kind == SlotKind.System && string.Equals(slot.Id, id, StringComparison.OrdinalIgnoreCase)) ||
             _devicePlugins.Any(plugin => string.Equals(plugin.Id, id, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new PluginException($"'{id}' is a system plugin and is already part of DeckHost.");
+            throw new PluginException(T($"'{id}' is a system plugin and is already part of DeckHost."));
         }
     }
 
@@ -814,7 +814,7 @@ public sealed class PluginCatalog : IDisposable
 
         if (Directory.Exists(targetDirectory) && !TryDeleteDirectory(targetDirectory))
         {
-            throw new PluginException("The previous version's files are in use; restart DeckHost and install again.");
+            throw new PluginException(T("The previous version's files are in use; restart DeckHost and install again."));
         }
     }
 
@@ -824,7 +824,7 @@ public sealed class PluginCatalog : IDisposable
         var previous = PreviousDirectoryOf(slot.Id, slot.Kind);
         if (slot.Kind == SlotKind.System || !Directory.Exists(previous))
         {
-            throw new PluginException($"There is no earlier version of {slot.DisplayName} to go back to.");
+            throw new PluginException(T($"There is no earlier version of {slot.DisplayName} to go back to."));
         }
 
         // Install the kept version like a package; the current one becomes the kept one.
@@ -834,12 +834,12 @@ public sealed class PluginCatalog : IDisposable
         {
             var unpacked = Path.Combine(staging, Path.GetFileName(previous));
             Directory.Move(previous, unpacked);
-            Report($"Going back to the earlier version of {slot.DisplayName}…");
+            Report(T($"Going back to the earlier version of {slot.DisplayName}…"));
             return slot.Kind == SlotKind.StreamDeck ? InstallStreamDeckPlugin(unpacked) : InstallDeckHostPackage(unpacked);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new PluginException($"Could not go back: {ex.Message}");
+            throw new PluginException(T($"Could not go back: {ex.Message}"));
         }
         finally
         {
@@ -860,7 +860,7 @@ public sealed class PluginCatalog : IDisposable
         slot.Instance = _streamDeck.CreatePlugin(manifest);
         try
         {
-            Report($"Starting {manifest.Name}…");
+            Report(T($"Starting {manifest.Name}…"));
             _streamDeck.Start(manifest);
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or System.ComponentModel.Win32Exception)
@@ -892,7 +892,7 @@ public sealed class PluginCatalog : IDisposable
                 : new PluginProcessHost(slot.Manifest, slot.Directory, launcher, PluginLog);
             try
             {
-                Report($"Starting {slot.Manifest.Name}…");
+                Report(T($"Starting {slot.Manifest.Name}…"));
                 slot.Instance = process.Start();
                 slot.Process = process;
                 process.StatusChanged += OnProcessStatusChanged;
@@ -928,7 +928,7 @@ public sealed class PluginCatalog : IDisposable
     {
         try
         {
-            Report($"Starting {slot.Manifest!.Name}…");
+            Report(T($"Starting {slot.Manifest!.Name}…"));
             var (instance, context) = LoadDeviceInProcess(slot.Directory!, slot.Manifest);
             slot.DeviceInstance = instance;
             slot.Context = context;
@@ -1024,7 +1024,7 @@ public sealed class PluginCatalog : IDisposable
             var assemblyPath = Path.Combine(directory, manifest.Assembly);
             if (!File.Exists(assemblyPath))
             {
-                throw new PluginException($"The package does not contain {manifest.Assembly}.");
+                throw new PluginException(T($"The package does not contain {manifest.Assembly}."));
             }
 
             var assembly = context.LoadPluginAssembly(manifest.Assembly);
@@ -1032,14 +1032,14 @@ public sealed class PluginCatalog : IDisposable
                 .FirstOrDefault(type => type is { IsAbstract: false, IsInterface: false } &&
                                         typeof(IDevicePlugin).IsAssignableFrom(type) &&
                                         FindDeviceConstructor(type) is not null)
-                ?? throw new PluginException($"{manifest.Assembly} contains no public IDevicePlugin with a parameterless constructor (built against this DeckHost.Contracts?).");
+                ?? throw new PluginException(T($"{manifest.Assembly} contains no public IDevicePlugin with a parameterless constructor (built against this DeckHost.Contracts?)."));
 
             var constructor = FindDeviceConstructor(pluginType)!;
             var instance = (IDevicePlugin)constructor.Invoke([.. constructor.GetParameters().Select(static parameter => parameter.DefaultValue)]);
             if (!string.Equals(instance.Id, manifest.Id, StringComparison.OrdinalIgnoreCase))
             {
                 instance.Dispose();
-                throw new PluginException($"The plugin reports id '{instance.Id}' but its manifest says '{manifest.Id}'.");
+                throw new PluginException(T($"The plugin reports id '{instance.Id}' but its manifest says '{manifest.Id}'."));
             }
 
             return (instance, context);
@@ -1047,7 +1047,7 @@ public sealed class PluginCatalog : IDisposable
         catch (Exception ex) when (ex is not PluginException)
         {
             context.TryUnload();
-            throw new PluginException($"The plugin could not be loaded: {ex.Message}", ex);
+            throw new PluginException(T($"The plugin could not be loaded: {ex.Message}"), ex);
         }
         catch
         {
@@ -1065,7 +1065,7 @@ public sealed class PluginCatalog : IDisposable
             var assemblyPath = Path.Combine(directory, manifest.Assembly);
             if (!File.Exists(assemblyPath))
             {
-                throw new PluginException($"The package does not contain {manifest.Assembly}.");
+                throw new PluginException(T($"The package does not contain {manifest.Assembly}."));
             }
 
             var assembly = context.LoadPluginAssembly(manifest.Assembly);
@@ -1073,13 +1073,13 @@ public sealed class PluginCatalog : IDisposable
                 .FirstOrDefault(type => type is { IsAbstract: false, IsInterface: false } &&
                                         typeof(IApplicationPlugin).IsAssignableFrom(type) &&
                                         type.GetConstructor(Type.EmptyTypes) is not null)
-                ?? throw new PluginException($"{manifest.Assembly} contains no public IApplicationPlugin with a parameterless constructor (built against this DeckHost.Contracts?).");
+                ?? throw new PluginException(T($"{manifest.Assembly} contains no public IApplicationPlugin with a parameterless constructor (built against this DeckHost.Contracts?)."));
 
             var instance = (IApplicationPlugin)Activator.CreateInstance(pluginType)!;
             if (!string.Equals(instance.Id, manifest.Id, StringComparison.OrdinalIgnoreCase))
             {
                 (instance as IDisposable)?.Dispose();
-                throw new PluginException($"The plugin reports id '{instance.Id}' but its manifest says '{manifest.Id}'.");
+                throw new PluginException(T($"The plugin reports id '{instance.Id}' but its manifest says '{manifest.Id}'."));
             }
 
             return (instance, context);
@@ -1087,7 +1087,7 @@ public sealed class PluginCatalog : IDisposable
         catch (Exception ex)
         {
             context.Unload();
-            var message = ex is PluginException ? ex.Message : $"Failed to load: {ex.GetBaseException().Message}";
+            var message = ex is PluginException ? ex.Message : T($"Failed to load: {ex.GetBaseException().Message}");
             throw ex as PluginException ?? new PluginException(message, ex);
         }
     }
@@ -1111,7 +1111,7 @@ public sealed class PluginCatalog : IDisposable
             case SlotKind.System:
                 return;
             case SlotKind.StreamDeck:
-                Report($"Stopping {slot.DisplayName}…");
+                Report(T($"Stopping {slot.DisplayName}…"));
                 _streamDeck?.Stop(slot.Id);
                 slot.Instance = null;
                 return;
@@ -1119,7 +1119,7 @@ public sealed class PluginCatalog : IDisposable
 
         if (slot.DeviceInstance is { } device)
         {
-            Report($"Stopping {slot.DisplayName}…");
+            Report(T($"Stopping {slot.DisplayName}…"));
             slot.DeviceInstance = null;
             if (!slot.IsTrial)
             {
@@ -1149,7 +1149,7 @@ public sealed class PluginCatalog : IDisposable
 
         if (slot.Process is { } process)
         {
-            Report($"Stopping {slot.DisplayName}…");
+            Report(T($"Stopping {slot.DisplayName}…"));
             process.StatusChanged -= OnProcessStatusChanged;
             process.Dispose();
             slot.Process = null;
@@ -1175,7 +1175,7 @@ public sealed class PluginCatalog : IDisposable
 
     private Slot FindSlot(string id) =>
         _slots.FirstOrDefault(slot => string.Equals(slot.Id, id, StringComparison.OrdinalIgnoreCase))
-        ?? throw new PluginException($"Unknown plugin '{id}'.");
+        ?? throw new PluginException(T($"Unknown plugin '{id}'."));
 
     private PluginEntry ToEntry(Slot slot)
     {
@@ -1208,8 +1208,8 @@ public sealed class PluginCatalog : IDisposable
             slot.Kind == SlotKind.Package && ProcessLauncher is not null && !isDevicePackage ? !_inProcess.Contains(slot.Id) : null,
             slot.Process is { } process ? process.Problem ?? process.Status
                 : slot.Kind == SlotKind.StreamDeck && _streamDeck is not null && !_disabled.Contains(slot.Id) ? _streamDeck.ProblemOf(slot.Id) ?? _streamDeck.StatusOf(slot.Id)
-                : slot.Kind == SlotKind.Package && ProcessLauncher is not null && slot.Instance is not null && _inProcess.Contains(slot.Id) ? "Runs inside DeckHost"
-                : isDevicePackage && slot.DeviceInstance is not null ? "Runs inside DeckHost" : null,
+                : slot.Kind == SlotKind.Package && ProcessLauncher is not null && slot.Instance is not null && _inProcess.Contains(slot.Id) ? T("Runs inside DeckHost")
+                : isDevicePackage && slot.DeviceInstance is not null ? T("Runs inside DeckHost") : null,
             slot.Manifest?.Url ?? slot.StreamDeckManifest?.Url,
             slot.Manifest?.Repository)
         {

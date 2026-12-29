@@ -113,7 +113,7 @@ public partial class WorkflowEditorView : UserControl, IWidePage
 
     // ---------------------------------------------------------------- sharing
 
-    private static readonly FilePickerFileType WorkflowFiles = new("DeckHost workflow") { Patterns = ["*.deckhostworkflow"] };
+    private static readonly FilePickerFileType WorkflowFiles = new(T("DeckHost workflow")) { Patterns = ["*.deckhostworkflow"] };
 
     private async void Export_OnClick(object? sender, RoutedEventArgs e)
     {
@@ -126,7 +126,7 @@ public partial class WorkflowEditorView : UserControl, IWidePage
         {
             var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
-                Title = "Export workflow",
+                Title = T("Export workflow"),
                 SuggestedFileName = vm.ExportFileName,
                 DefaultExtension = "deckhostworkflow",
                 FileTypeChoices = [WorkflowFiles],
@@ -140,11 +140,11 @@ public partial class WorkflowEditorView : UserControl, IWidePage
             stream.SetLength(0);
             await using var writer = new System.IO.StreamWriter(stream, new System.Text.UTF8Encoding(false));
             await writer.WriteAsync(vm.ExportText());
-            StatusText.Text = $"Exported to {file.Name}.";
+            StatusText.Text = T($"Exported to {file.Name}.");
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
-            StatusText.Text = "Couldn't save the file: " + ex.Message;
+            StatusText.Text = T($"Couldn't save the file: {ex.Message}");
         }
     }
 
@@ -159,7 +159,7 @@ public partial class WorkflowEditorView : UserControl, IWidePage
         {
             var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Import workflow",
+                Title = T("Import workflow"),
                 AllowMultiple = false,
                 FileTypeFilter = [WorkflowFiles, FilePickerFileTypes.All],
             });
@@ -171,7 +171,7 @@ public partial class WorkflowEditorView : UserControl, IWidePage
             await using var stream = await files[0].OpenReadAsync();
             if (stream.CanSeek && stream.Length > 4 * 1024 * 1024)
             {
-                StatusText.Text = "That file is too big to be a workflow.";
+                StatusText.Text = T("That file is too big to be a workflow.");
                 return;
             }
 
@@ -188,7 +188,7 @@ public partial class WorkflowEditorView : UserControl, IWidePage
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
-            StatusText.Text = "Couldn't read the file: " + ex.Message;
+            StatusText.Text = T($"Couldn't read the file: {ex.Message}");
         }
     }
 
@@ -203,11 +203,11 @@ public partial class WorkflowEditorView : UserControl, IWidePage
 
         var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = $"Select {field.Label.ToLowerInvariant()}",
+            Title = T($"Select {InSentence(field.Label)}"),
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("Programs and shortcuts") { Patterns = ["*.exe", "*.lnk", "*.bat", "*.cmd", "*.ps1", "*.url", "*.app", "*.sh"] },
+                new FilePickerFileType(T("Programs and shortcuts")) { Patterns = ["*.exe", "*.lnk", "*.bat", "*.cmd", "*.ps1", "*.url", "*.app", "*.sh"] },
                 FilePickerFileTypes.All,
             ],
         });
@@ -295,7 +295,7 @@ public partial class WorkflowEditorView : UserControl, IWidePage
         }
         else
         {
-            field.RecordingPreview = $"{key} can't be used; try another key.";
+            field.RecordingPreview = T($"{key} can't be used; try another key.");
         }
     }
 

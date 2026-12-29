@@ -83,7 +83,7 @@ public sealed partial class WorkflowEditorViewModel
 
         var cases = CasesOf(node).ToList();
         cases.Add(new WorkflowCase(WorkflowCases.NextId(cases), string.Empty));
-        ReplaceNode(WithCases(node, cases), "Added a case");
+        ReplaceNode(WithCases(node, cases), T("Added a case"));
         RebuildCases();
         RaiseChanged();
     }
@@ -102,7 +102,7 @@ public sealed partial class WorkflowEditorViewModel
         {
             Nodes = [.. _workflow.Nodes.Select(candidate => candidate.Id == node.Id ? next : candidate)],
             Links = [.. _workflow.Links.Where(link => !(link.From == node.Id && link.Port == port))],
-        }, "Removed a case");
+        }, T("Removed a case"));
         RebuildCases();
         RaiseChanged();
     }
@@ -124,7 +124,7 @@ public sealed partial class WorkflowEditorViewModel
         }
 
         (cases[index], cases[target]) = (cases[target], cases[index]);
-        ReplaceNode(WithCases(node, cases), "Moved a case");
+        ReplaceNode(WithCases(node, cases), T("Moved a case"));
         RebuildCases();
         RaiseChanged();
     }
@@ -137,7 +137,7 @@ public sealed partial class WorkflowEditorViewModel
         }
 
         var cases = CasesOf(node).Select(one => one.Id == id ? one with { Text = text } : one).ToList();
-        ReplaceNode(WithCases(node, cases), "Changed a case", mergeKey: node.Id + ":case:" + id);
+        ReplaceNode(WithCases(node, cases), T("Changed a case"), mergeKey: node.Id + ":case:" + id);
         RaiseChanged();
     }
 }

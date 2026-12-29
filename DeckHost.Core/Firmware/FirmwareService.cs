@@ -50,17 +50,17 @@ public sealed class FirmwareService(IEnumerable<IDevicePlugin> plugins, IDeviceH
         ArgumentNullException.ThrowIfNull(release);
         if (string.IsNullOrWhiteSpace(release.Sha256))
         {
-            throw new FirmwareException("The firmware comes without a checksum, so DeckHost can't check it: not installed.");
+            throw new FirmwareException(T("The firmware comes without a checksum, so DeckHost can't check it: not installed."));
         }
 
         if (release.DownloadUri.Scheme != Uri.UriSchemeHttps)
         {
-            throw new FirmwareException("Firmware is only downloaded over HTTPS.");
+            throw new FirmwareException(T("Firmware is only downloaded over HTTPS."));
         }
 
         Directory.CreateDirectory(_downloads);
         var path = Path.Combine(_downloads, $"{Sanitize(release.Version)}-{Path.GetFileName(release.DownloadUri.LocalPath)}");
-        progress?.Report(new FirmwareProgress(0, "Downloading"));
+        progress?.Report(new FirmwareProgress(0, T("Downloading")));
         try
         {
             var client = http ?? SharedHttp.Value;
@@ -75,16 +75,16 @@ public sealed class FirmwareService(IEnumerable<IDevicePlugin> plugins, IDeviceH
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException)
         {
-            throw new FirmwareException($"The download failed: {ex.Message}", ex);
+            throw new FirmwareException(T($"The download failed: {ex.Message}"), ex);
         }
 
         if (!Matches(path, release.Sha256))
         {
             File.Delete(path);
-            throw new FirmwareException("The downloaded firmware doesn't match its checksum: not installed.");
+            throw new FirmwareException(T("The downloaded firmware doesn't match its checksum: not installed."));
         }
 
-        progress?.Report(new FirmwareProgress(0, "Downloaded and checked"));
+        progress?.Report(new FirmwareProgress(0, T("Downloaded and checked")));
         return new FirmwareImage(path, release.Version);
     }
 
@@ -97,12 +97,12 @@ public sealed class FirmwareService(IEnumerable<IDevicePlugin> plugins, IDeviceH
         ArgumentNullException.ThrowIfNull(image);
         if (Find(deviceId) is not { } found)
         {
-            throw new FirmwareException("This device's plugin doesn't handle firmware.");
+            throw new FirmwareException(T("This device's plugin doesn't handle firmware."));
         }
 
         if (!found.Plugin.Devices.Any(device => string.Equals(device.Id, deviceId, StringComparison.OrdinalIgnoreCase) && device.IsConnected))
         {
-            throw new FirmwareException("Connect the device first.");
+            throw new FirmwareException(T("Connect the device first."));
         }
 
         if (GetInfo(deviceId) is not { CanUpdate: true })
@@ -112,12 +112,12 @@ public sealed class FirmwareService(IEnumerable<IDevicePlugin> plugins, IDeviceH
 
         if (!File.Exists(image.Path))
         {
-            throw new FirmwareException($"Firmware file not found: {image.Path}");
+            throw new FirmwareException(T($"Firmware file not found: {image.Path}"));
         }
 
         if (!await _oneAtATime.WaitAsync(0, cancellationToken).ConfigureAwait(false))
         {
-            throw new FirmwareException("Another firmware update is running; wait for it to finish.");
+            throw new FirmwareException(T("Another firmware update is running; wait for it to finish."));
         }
 
         host.SetDevicePaused(deviceId, paused: true);
@@ -135,7 +135,7 @@ public sealed class FirmwareService(IEnumerable<IDevicePlugin> plugins, IDeviceH
         {
             // A plugin should report errors in its result; one that throws still mustn't leave the device paused.
             host.AppendLog("Error", $"Firmware update of '{deviceId}' failed: {ex}");
-            return new FirmwareUpdateResult(false, $"The update failed: {ex.Message}");
+            return new FirmwareUpdateResult(false, T($"The update failed: {ex.Message}"));
         }
         finally
         {

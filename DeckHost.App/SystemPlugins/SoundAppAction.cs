@@ -206,7 +206,7 @@ internal sealed class SoundAppAction(SoundAppDeck deck, SoundAppOptionsStore opt
 
                 break;
             case SoundAppRole.More:
-                context.DrawTile(Icons.Apps, 0, 0, "More", context.TextColorOr(0xFFFFFFFF));
+                context.DrawTile(Icons.Apps, 0, 0, T("More"), context.TextColorOr(0xFFFFFFFF));
                 break;
             case SoundAppRole.VolumeDown:
                 context.DrawTile(Icons.VolumeDown, 0, 0, null, PickedColor);

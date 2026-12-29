@@ -46,11 +46,11 @@ public sealed class IconPackItemViewModel(IconPack pack)
     public string Title => Pack.Name;
 
     public string Detail =>
-        $"{Pack.Icons.Count} icon{(Pack.Icons.Count == 1 ? string.Empty : "s")}" +
+        Plural(Pack.Icons.Count, $"{Pack.Icons.Count} icon", $"{Pack.Icons.Count} icons") +
         (Pack.Author is null ? string.Empty : $" · {Pack.Author}") +
         (Pack.IsDownloads ? string.Empty : $" · v{Pack.Version}");
 
-    public string License => string.IsNullOrWhiteSpace(Pack.LicenseText) ? "No license file in the pack." : Pack.LicenseText.Trim();
+    public string License => string.IsNullOrWhiteSpace(Pack.LicenseText) ? T("No license file in the pack.") : Pack.LicenseText.Trim();
 }
 
 /// <summary>
@@ -105,7 +105,7 @@ public sealed partial class IconPickerViewModel : ViewModelBase
     public bool HasSelection => Selected is not null;
 
     public string SelectionText => Selected is null
-        ? "Pick an icon."
+        ? T("Pick an icon.")
         : Selected.License is null ? $"{Selected.Name} · {Selected.Source}" : $"{Selected.Name} · {Selected.Source} · {Selected.License}";
 
     /// <summary>Colored icons from packs are usually made as the whole key picture.</summary>
@@ -123,7 +123,7 @@ public sealed partial class IconPickerViewModel : ViewModelBase
         {
             var pack = await Task.Run(() => _library.Install(path));
             RefreshPacks();
-            Status = $"Installed {pack.Name} ({pack.Icons.Count} icons).";
+            Status = T($"Installed {pack.Name} ({pack.Icons.Count} icons).");
             IsOnline = false;
             SearchText = string.Empty;
             await SearchAsync();
@@ -148,7 +148,7 @@ public sealed partial class IconPickerViewModel : ViewModelBase
 
         await Task.Run(() => _library.Uninstall(item.Pack.Id));
         RefreshPacks();
-        Status = $"Removed {item.Pack.Name}. Controls that used its icons show their action's own icon again.";
+        Status = T($"Removed {item.Pack.Name}. Controls that used its icons show their action's own icon again.");
         await SearchAsync();
     }
 
@@ -180,7 +180,7 @@ public sealed partial class IconPickerViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Status = $"Couldn't keep the icon: {ex.Message}";
+            Status = T($"Couldn't keep the icon: {ex.Message}");
         }
     }
 
@@ -222,9 +222,9 @@ public sealed partial class IconPickerViewModel : ViewModelBase
 
             Selected = null;
             Status = results.Count > 0 ? null
-                : online ? string.IsNullOrWhiteSpace(query) ? "Type what you're looking for (play, microphone, spotify, ...)." : "Nothing found on Iconify."
-                : _library.Packs.Count == 0 ? "No icon packs installed yet. Install one, or search online."
-                : "No installed icon matches.";
+                : online ? string.IsNullOrWhiteSpace(query) ? T("Type what you're looking for (play, microphone, spotify, ...).") : T("Nothing found on Iconify.")
+                : _library.Packs.Count == 0 ? T("No icon packs installed yet. Install one, or search online.")
+                : T("No installed icon matches.");
         }
         catch (OperationCanceledException)
         {

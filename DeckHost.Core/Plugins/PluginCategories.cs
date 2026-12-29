@@ -24,6 +24,9 @@ public static class PluginCategories
         ("Social & web", ["twitter", "facebook", "instagram", "reddit", "browser", "chrome", "website", "web", "rss", "weather", "crypto", "stock"]),
     ];
 
+    /// <summary>Every category DeckHost derives.</summary>
+    internal static IEnumerable<string> Names => Rules.Select(static rule => rule.Category).Append(Other);
+
     /// <summary>The given category if any, else one derived from the plugin's text, else <see cref="Other"/>.</summary>
     public static string Resolve(string? category, string name, string? description, string id)
     {

@@ -55,7 +55,7 @@
 		<Grid Grid.Row="1" ColumnDefinitions="300,*" Margin="20" ColumnSpacing="16" IsVisible="{Binding IsProfilesSection}">
 			<!-- Profile list -->
 			<Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
-				<TextBlock Classes="section" Text="PROFILES (NEXT/PREVIOUS USE THIS ORDER)" />
+				<TextBlock Classes="section" TextWrapping="Wrap" Text="PROFILES (NEXT/PREVIOUS USE THIS ORDER)" />
 				<ListBox Grid.Row="1"
 						 ItemsSource="{Binding Profiles}"
 						 SelectedItem="{Binding EditingProfile, Mode=TwoWay}"

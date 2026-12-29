@@ -80,8 +80,8 @@ public partial class MissingPluginsViewModel : ViewModelBase
     public bool HasItems => Items.Count > 0;
 
     public string Title => Items.Count == 1
-        ? "This profile uses 1 plugin you don't have"
-        : $"This profile uses {Items.Count} plugins you don't have";
+        ? T("This profile uses 1 plugin you don't have")
+        : T($"This profile uses {Items.Count} plugins you don't have");
 
     /// <summary>"DeckHost can install 2 of these 4. 1 is paid, 1 isn't in the store."; empty while the store is read.</summary>
     public string Summary
@@ -299,7 +299,7 @@ public partial class MissingPluginsViewModel : ViewModelBase
     {
         var generation = _generation;
         IsLoadingStore = true;
-        StoreStatus = "Looking for them in the plugin store…";
+        StoreStatus = T("Looking for them in the plugin store…");
         try
         {
             var (entries, errors) = await Task.Run(() => _loadStore(CancellationToken.None));
@@ -316,8 +316,8 @@ public partial class MissingPluginsViewModel : ViewModelBase
             GroupItems();
             OnItemsChanged();
             StoreStatus = errors.Count == 0 ? string.Empty
-                : entries.Count == 0 ? $"The plugin store couldn't be reached ({errors[0]}). Try again when you're online."
-                : Items.Any(static item => item.State == MissingPluginState.Unchecked) ? $"A part of the plugin store couldn't be reached ({errors[0]})."
+                : entries.Count == 0 ? T($"The plugin store couldn't be reached ({errors[0]}). Try again when you're online.")
+                : Items.Any(static item => item.State == MissingPluginState.Unchecked) ? T($"A part of the plugin store couldn't be reached ({errors[0]}).")
                 : string.Empty;
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException)
@@ -331,7 +331,7 @@ public partial class MissingPluginsViewModel : ViewModelBase
 
                 GroupItems();
                 OnItemsChanged();
-                StoreStatus = $"The plugin store couldn't be reached ({ex.Message}). Try again when you're online.";
+                StoreStatus = T($"The plugin store couldn't be reached ({ex.Message}). Try again when you're online.");
             }
         }
         finally
@@ -364,17 +364,17 @@ public partial class MissingPluginsViewModel : ViewModelBase
 
         item.IsInstalling = true;
         OnItemsChanged();
-        item.Progress = "Downloading…";
+        item.Progress = T("Downloading…");
         string? package = null;
         try
         {
-            var progress = new Progress<double>(fraction => item.Progress = fraction < 0 ? "Downloading…" : $"Downloading {fraction:P0}");
+            var progress = new Progress<double>(fraction => item.Progress = fraction < 0 ? T("Downloading…") : T($"Downloading {fraction:P0}"));
             package = await Task.Run(() => _download(entry, progress));
-            item.Progress = "Installing…";
+            item.Progress = T("Installing…");
             var installed = await Task.Run(() => _catalog.Install(package, entry.Id, null, entry.Source));
             var message = installed.Error is null
-                ? "Installed. Its keys work again by themselves; you may have to sign in to its account."
-                : $"Installed, but it can't run: {installed.Error}";
+                ? T("Installed. Its keys work again by themselves; you may have to sign in to its account.")
+                : T($"Installed, but it can't run: {installed.Error}");
             foreach (var same in Items.Where(other => other.Entry?.Id.Equals(entry.Id, StringComparison.OrdinalIgnoreCase) == true).Append(item).Distinct().ToList())
             {
                 same.MarkInstalled(message);
@@ -384,7 +384,7 @@ public partial class MissingPluginsViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is PluginException or HttpRequestException or IOException or TaskCanceledException or InvalidDataException or InvalidOperationException)
         {
-            item.Progress = $"Could not install: {ex.Message}";
+            item.Progress = T($"Could not install: {ex.Message}");
             return false;
         }
         finally
@@ -454,8 +454,8 @@ public partial class MissingPluginItemViewModel : ViewModelBase
 
     public string Id => Plugin.Id;
 
-    public string Details => (Plugin.ActionUuids.Count == 1 ? "1 action" : $"{Plugin.ActionUuids.Count} actions")
-        + (_entry is { } entry ? $" · {entry.Source}" + (entry.Author is { Length: > 0 } author ? $" · by {author}" : string.Empty) : string.Empty);
+    public string Details => (Plural(Plugin.ActionUuids.Count, $"{Plugin.ActionUuids.Count} action", $"{Plugin.ActionUuids.Count} actions"))
+        + (_entry is { } entry ? $" · {entry.Source}" + (entry.Author is { Length: > 0 } author ? T($" · by {author}") : string.Empty) : string.Empty);
 
     public bool IsInStore => _entry is not null;
 
@@ -472,18 +472,18 @@ public partial class MissingPluginItemViewModel : ViewModelBase
     /// <summary>Whether DeckHost can install it, and what to do when it can't; empty while the store is read.</summary>
     public string StatusText => State switch
     {
-        MissingPluginState.Installable when _entry?.Platforms is null => $"In the store, which doesn't say whether it runs on {MissingPluginsViewModel.ThisSystem}.",
-        MissingPluginState.Installable => $"In the store, runs on {MissingPluginsViewModel.ThisSystem}.",
-        MissingPluginState.Paid => $"Paid{(_entry?.Price is { Length: > 0 } price ? $" ({price})" : string.Empty)}: buy it from its maker, then {InstallTheFile}",
-        MissingPluginState.OtherSystem => $"Made for {PluginPlatforms.List(_entry!.Platforms!)} only: it doesn't run on this computer.",
-        MissingPluginState.NoDownload => $"The store lists it without a download. If you get the file from its maker, {InstallTheFile}",
-        MissingPluginState.NotInStore => $"Not in the store. Look for “{Plugin.Name ?? Plugin.Id}” on the Elgato Marketplace. If you get a file there, {InstallTheFile}. If that file is locked to Elgato's app, use the author's own download.",
-        MissingPluginState.Unchecked => "Not checked: the store couldn't be read completely.",
-        MissingPluginState.InstallsOff => "In the store, but DeckHost is in safe mode and installs no plugins. Restart it normally first.",
+        MissingPluginState.Installable when _entry?.Platforms is null => T($"In the store, which doesn't say whether it runs on {MissingPluginsViewModel.ThisSystem}."),
+        MissingPluginState.Installable => T($"In the store, runs on {MissingPluginsViewModel.ThisSystem}."),
+        MissingPluginState.Paid => _entry?.Price is { Length: > 0 } price ? T($"Paid ({price}): buy it from its maker, then {InstallTheFile}") : T($"Paid: buy it from its maker, then {InstallTheFile}"),
+        MissingPluginState.OtherSystem => T($"Made for {PluginPlatforms.List(_entry!.Platforms!)} only: it doesn't run on this computer."),
+        MissingPluginState.NoDownload => T($"The store lists it without a download. If you get the file from its maker, {InstallTheFile}"),
+        MissingPluginState.NotInStore => T($"Not in the store. Look for “{Plugin.Name ?? Plugin.Id}” on the Elgato Marketplace. If you get a file there, {InstallTheFile}. If that file is locked to Elgato's app, use the author's own download."),
+        MissingPluginState.Unchecked => T("Not checked: the store couldn't be read completely."),
+        MissingPluginState.InstallsOff => T("In the store, but DeckHost is in safe mode and installs no plugins. Restart it normally first."),
         _ => string.Empty,
     };
 
-    private const string InstallTheFile = "install it with Plugins → Install plugin…";
+    private static string InstallTheFile => T("install it with Plugins → Install plugin…");
 
     public bool HasStatusText => StatusText.Length > 0;
 

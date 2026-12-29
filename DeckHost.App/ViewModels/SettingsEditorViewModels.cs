@@ -58,7 +58,7 @@ public sealed class SettingsEditorViewModel : ViewModelBase
                             ? condition with { Key = ControlInputs.SettingKey(condition.Key, input) }
                             : null,
                     };
-                    AddField(forThisInput, resolved.Get(definition.Key, definition.DefaultValue), controlInputs, first ? ControlInputs.Describe(input) : null);
+                    AddField(forThisInput, resolved.Get(definition.Key, definition.DefaultValue), controlInputs, first ? T(ControlInputs.Describe(input)) : null);
                     first = false;
                 }
             }
@@ -123,13 +123,13 @@ public abstract class SettingFieldViewModel(ActionSettingDefinition definition, 
 
     public ActionSettingDefinition Definition { get; } = definition;
 
-    public string Label => Definition.Label;
+    public string Label => T(Definition.Label);
 
-    public string? Description => Definition.Description;
+    public string? Description => T(Definition.Description);
 
     public bool HasDescription => !string.IsNullOrWhiteSpace(Description);
 
-    public string Placeholder => Definition.Placeholder ?? string.Empty;
+    public string Placeholder => T(Definition.Placeholder) ?? string.Empty;
 
     public string Value
     {
@@ -185,7 +185,7 @@ public sealed class SecretSettingField(ActionSettingDefinition definition, strin
 
 /// <summary>A variable's name: typed freely, or picked from the variables DeckHost knows (see <see cref="VariableSuggestions"/>).</summary>
 public sealed class VariableSettingField(ActionSettingDefinition definition, string value)
-    : SuggestionSettingField(definition, value, VariableSuggestions.Names(), "Pick one of the variables DeckHost knows (or type a new name)");
+    : SuggestionSettingField(definition, value, VariableSuggestions.Names(), T("Pick one of the variables DeckHost knows (or type a new name)"));
 
 /// <summary>An app's name: typed freely, or picked from the apps that play sound and the open ones.</summary>
 public sealed class AudioAppSettingField : SuggestionSettingField
@@ -194,7 +194,7 @@ public sealed class AudioAppSettingField : SuggestionSettingField
     internal static Func<IReadOnlyList<string>> Source { get; set; } = Platform.AppVolume.Suggestions;
 
     public AudioAppSettingField(ActionSettingDefinition definition, string value)
-        : base(definition, value, [], "Pick one of the apps that are open (or type a name)")
+        : base(definition, value, [], T("Pick one of the apps that are open (or type a name)"))
     {
         Loaded = LoadAsync();
     }
@@ -262,7 +262,7 @@ public sealed class HotkeySettingField(ActionSettingDefinition definition, strin
         set => SetProperty(ref _recordingPreview, value);
     }
 
-    public string RecordButtonText => IsRecording ? "Stop" : "Record";
+    public string RecordButtonText => IsRecording ? T("Stop") : T("Record");
 
     public bool ShowRecordingHint => IsRecording;
 
@@ -355,7 +355,7 @@ public sealed partial class NumberSettingField(ActionSettingDefinition definitio
 
     /// <summary>The value with its unit, shown next to a slider without a number box.</summary>
     public string ValueText => IsUnset
-        ? Range?.UnsetValue is { } unset ? $"Default ({Effective.Describe(unset)})" : "Default"
+        ? Range?.UnsetValue is { } unset ? T($"Default ({Effective.Describe(unset)})") : T("Default")
         : TryParse(Value, out var number) ? Effective.Describe(number) : Value;
 
     /// <summary>Above the slider: the value when there is no number box, and "Default (…)" while unset.</summary>
@@ -364,7 +364,7 @@ public sealed partial class NumberSettingField(ActionSettingDefinition definitio
     /// <summary>Placeholder of the empty number box: the value used meanwhile, if known.</summary>
     public string InputPlaceholder => Range?.UnsetValue is { } unset
         ? Effective.Format(unset)
-        : string.IsNullOrEmpty(Placeholder) ? "Default" : Placeholder;
+        : string.IsNullOrEmpty(Placeholder) ? T("Default") : Placeholder;
 
     public string UnitText => Range?.Unit ?? string.Empty;
 
@@ -373,8 +373,8 @@ public sealed partial class NumberSettingField(ActionSettingDefinition definitio
     public bool CanReset => !string.Equals(Value, Definition.DefaultValue, StringComparison.Ordinal);
 
     public string ResetToolTip => string.IsNullOrEmpty(Definition.DefaultValue)
-        ? "Back to the default"
-        : $"Back to the default ({Effective.Describe(TryParse(Definition.DefaultValue, out var fallback) ? fallback : 0)})";
+        ? T("Back to the default")
+        : T($"Back to the default ({Effective.Describe(TryParse(Definition.DefaultValue, out var fallback) ? fallback : 0)})");
 
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void Reset() => Value = Definition.DefaultValue;
@@ -390,16 +390,16 @@ public sealed partial class NumberSettingField(ActionSettingDefinition definitio
 
             if (!TryParse(Value, out var number))
             {
-                return Effective.IsWholeNumber ? "Enter a whole number." : "Enter a number.";
+                return Effective.IsWholeNumber ? T("Enter a whole number.") : T("Enter a number.");
             }
 
             if (Effective.IsWholeNumber && Math.Abs(number - Math.Round(number)) > 1e-9)
             {
-                return "Enter a whole number.";
+                return T("Enter a whole number.");
             }
 
             return Range is { } range && !range.Contains(number)
-                ? $"Use a number from {range.Format(range.Minimum)} to {range.Format(range.Maximum)}."
+                ? T($"Use a number from {range.Format(range.Minimum)} to {range.Format(range.Maximum)}.")
                 : null;
         }
     }
@@ -436,6 +436,7 @@ public sealed class ChoiceSettingField : SettingFieldViewModel
     {
         Options = (definition.Options ?? [])
             .Where(option => option.Requires == InputCapabilities.None || (controlInputs & option.Requires) != 0)
+            .Select(static option => option with { Label = T(option.Label) })
             .ToList();
 
         // A stored choice this control can't produce (e.g. "press" on the swipe bar) falls back to the first option.

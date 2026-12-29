@@ -83,7 +83,7 @@ public static class PluginPlatforms
     {
         0 => string.Empty,
         1 => DisplayName(platforms[0]),
-        _ => string.Join(", ", platforms.Take(platforms.Count - 1).Select(DisplayName)) + " and " + DisplayName(platforms[^1]),
+        _ => string.Join(", ", platforms.Take(platforms.Count - 1).Select(DisplayName)) + T(" and ") + DisplayName(platforms[^1]),
     };
 
     /// <summary>True or false when the systems are known, null when they aren't.</summary>

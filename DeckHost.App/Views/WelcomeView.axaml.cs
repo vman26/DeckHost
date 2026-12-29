@@ -102,12 +102,12 @@ public partial class WelcomeView : UserControl
 
         var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Import a Stream Deck profile",
+            Title = T("Import a Stream Deck profile"),
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("Stream Deck profiles") { Patterns = ["*.streamDeckProfile"] },
-                new FilePickerFileType("DeckHost profiles") { Patterns = ["*.deckhostprofile"] },
+                new FilePickerFileType(T("Stream Deck profiles")) { Patterns = ["*.streamDeckProfile"] },
+                new FilePickerFileType(T("DeckHost profiles")) { Patterns = ["*.deckhostprofile"] },
             ],
         });
         if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)

@@ -75,8 +75,8 @@ public sealed partial class SupportViewModel : ViewModelBase
     private void ReportNewest() => Report(NewCrashes.FirstOrDefault());
 
     public string NewCrashTitle => NewCrashes.Count == 1
-        ? $"DeckHost ran into an unexpected problem on {NewCrashes[0].When}."
-        : $"DeckHost ran into an unexpected problem {NewCrashes.Count} times (last on {NewCrashes.FirstOrDefault()?.When}).";
+        ? T($"DeckHost ran into an unexpected problem on {NewCrashes[0].When}.")
+        : T($"DeckHost ran into an unexpected problem {NewCrashes.Count} times (last on {NewCrashes.FirstOrDefault()?.When}).");
 
     /// <summary>Also put the profiles in the bundle (passwords that actions keep are in there too).</summary>
     public bool IncludeProfiles
@@ -117,7 +117,7 @@ public sealed partial class SupportViewModel : ViewModelBase
         var title = crash is null ? "Problem: " : $"Crash in DeckHost {Version}: {crash.Headline}";
         var body = CrashReports.IssueBody(Version, crash?.Report.Read(), DeviceLines());
         Open(CrashReports.IssueUri(AppInfo.UpdateRepository, title, body).AbsoluteUri);
-        Status = "The report opened in your browser: add what happened, attach a support bundle if you like, and submit it there.";
+        Status = T("The report opened in your browser: add what happened, attach a support bundle if you like, and submit it there.");
         MarkSeen();
     }
 
@@ -144,12 +144,12 @@ public sealed partial class SupportViewModel : ViewModelBase
         try
         {
             SupportBundle.Create(_dataDirectory, path, Summary(), includeProfiles: IncludeProfiles);
-            Status = $"Saved {Path.GetFileName(path)}. Look inside before you share it; your home folder and user name were replaced.";
+            Status = T($"Saved {Path.GetFileName(path)}. Look inside before you share it; your home folder and user name were replaced.");
             MarkSeen();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Status = $"Couldn't save the bundle: {ex.Message}";
+            Status = T($"Couldn't save the bundle: {ex.Message}");
         }
     }
 
@@ -187,20 +187,20 @@ public sealed partial class SupportViewModel : ViewModelBase
     public IReadOnlyList<string> DeviceDiagnostics => [.. (_host?.Devices ?? []).Select(device =>
     {
         var statistics = _host!.DeviceStatistics.FirstOrDefault(entry => string.Equals(entry.DeviceId, device.Id, StringComparison.OrdinalIgnoreCase));
-        var status = _host.ConnectionStatuses.FirstOrDefault(entry => entry.DeviceId == device.Id)?.Message;
-        var parts = new List<string> { device.IsConnected ? "connected" : "not connected" };
+        var status = T(_host.ConnectionStatuses.FirstOrDefault(entry => entry.DeviceId == device.Id)?.Message);
+        var parts = new List<string> { device.IsConnected ? T("connected") : T("not connected") };
         if (statistics is not null)
         {
-            parts.Add($"{statistics.Inputs} input(s){(statistics.LastInput is { } last ? $", last {last.ToLocalTime():T}" : string.Empty)}");
-            parts.Add($"{statistics.FramesSent} image(s) sent");
+            parts.Add(Plural(statistics.Inputs, $"{statistics.Inputs} input", $"{statistics.Inputs} inputs") + (statistics.LastInput is { } last ? T($", last {last.ToLocalTime():T}") : string.Empty));
+            parts.Add(Plural(statistics.FramesSent, $"{statistics.FramesSent} image sent", $"{statistics.FramesSent} images sent"));
             if (statistics.FrameFailures + statistics.LightFailures > 0)
             {
-                parts.Add($"{statistics.FrameFailures + statistics.LightFailures} failed, last: {statistics.LastError} ({statistics.LastErrorTime?.ToLocalTime():T})");
+                parts.Add(T($"{statistics.FrameFailures + statistics.LightFailures} failed, last: {statistics.LastError} ({statistics.LastErrorTime?.ToLocalTime():T})"));
             }
         }
         else
         {
-            parts.Add("nothing received or sent yet");
+            parts.Add(T("nothing received or sent yet"));
         }
 
         return $"{device.Name}: {string.Join(" · ", parts)}{(string.IsNullOrWhiteSpace(status) ? string.Empty : $" · {status}")}";
@@ -221,7 +221,7 @@ public sealed partial class SupportViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or PlatformNotSupportedException)
         {
-            Status = $"Couldn't open {target}: {ex.Message}";
+            Status = T($"Couldn't open {target}: {ex.Message}");
         }
     }
 }
@@ -239,7 +239,7 @@ public sealed partial class CrashItemViewModel(CrashReport report, SupportViewMo
         get
         {
             var lines = Report.Read().Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-            return lines.Skip(3).FirstOrDefault() is { } line ? (line.Length > 140 ? line[..139] + "…" : line) : "No details";
+            return lines.Skip(3).FirstOrDefault() is { } line ? (line.Length > 140 ? line[..139] + "…" : line) : T("No details");
         }
     }
 

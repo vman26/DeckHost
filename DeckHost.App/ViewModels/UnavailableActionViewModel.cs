@@ -45,14 +45,14 @@ public static class UnavailableAction
 
     /// <summary>The plugin's name as the binding remembers it, else its id.</summary>
     public static string PluginName(ActionReference action) =>
-        string.IsNullOrWhiteSpace(action.PluginName) ? action.PluginId : action.PluginName;
+        string.IsNullOrWhiteSpace(action.PluginName) ? action.PluginId : T(action.PluginName);
 
     /// <summary>The action's name as the binding remembers it, else its id.</summary>
     public static string ActionName(ActionReference action) =>
-        string.IsNullOrWhiteSpace(action.ActionName) ? action.ActionId : action.ActionName;
+        string.IsNullOrWhiteSpace(action.ActionName) ? action.ActionId : T(action.ActionName);
 
     /// <summary>What the canvas says on the control: "Needs the Discord plugin".</summary>
-    public static string Describe(ActionReference action) => $"Needs the {PluginName(action)} plugin";
+    public static string Describe(ActionReference action) => T($"Needs the {PluginName(action)} plugin");
 
     /// <summary>Whether the action's plugin is missing, turned off, or there without this action.</summary>
     public static UnavailableReason ReasonFor(ActionReference action, IEnumerable<PluginEntry> installed)
@@ -125,19 +125,19 @@ public sealed partial class UnavailableActionViewModel : ViewModelBase
 
     public string Title => Reason switch
     {
-        UnavailableReason.NotInstalled => $"{(IsStep ? "The step " : string.Empty)}“{ActionName}” needs the {PluginName} plugin",
-        UnavailableReason.TurnedOff => $"{PluginName} is turned off",
-        _ => $"{PluginName} has no “{ActionName}” action",
+        UnavailableReason.NotInstalled => IsStep ? T($"The step “{ActionName}” needs the {PluginName} plugin") : T($"“{ActionName}” needs the {PluginName} plugin"),
+        UnavailableReason.TurnedOff => T($"{PluginName} is turned off"),
+        _ => T($"{PluginName} has no “{ActionName}” action"),
     };
 
     public string Message => Reason switch
     {
-        UnavailableReason.NotInstalled when IsStep => $"The plugin isn't installed, so “{ActionName}” is skipped; the other steps still run. Install the plugin and the step works by itself. Or remove the step to edit the others now.",
-        UnavailableReason.TurnedOff when IsStep => $"The step “{ActionName}” is skipped; the other steps still run. Turn the plugin on, or remove the step to edit the others now.",
-        _ when IsStep => "The installed version doesn't have this action (it may come from another version), so the step is skipped. Remove the step to edit the others.",
-        UnavailableReason.NotInstalled => "The plugin isn't installed, so this control does nothing yet. Install it and every control with its actions works again by itself. Or drop another action on the control to replace this one, or remove it.",
-        UnavailableReason.TurnedOff => "Turn the plugin on and its actions work again. Or drop another action on the control to replace this one, or remove it.",
-        _ => "The installed version doesn't have this action (it may come from another version). Drop another action on the control to replace it, or remove it.",
+        UnavailableReason.NotInstalled when IsStep => T($"The plugin isn't installed, so “{ActionName}” is skipped; the other steps still run. Install the plugin and the step works by itself. Or remove the step to edit the others now."),
+        UnavailableReason.TurnedOff when IsStep => T($"The step “{ActionName}” is skipped; the other steps still run. Turn the plugin on, or remove the step to edit the others now."),
+        _ when IsStep => T("The installed version doesn't have this action (it may come from another version), so the step is skipped. Remove the step to edit the others."),
+        UnavailableReason.NotInstalled => T("The plugin isn't installed, so this control does nothing yet. Install it and every control with its actions works again by itself. Or drop another action on the control to replace this one, or remove it."),
+        UnavailableReason.TurnedOff => T("Turn the plugin on and its actions work again. Or drop another action on the control to replace this one, or remove it."),
+        _ => T("The installed version doesn't have this action (it may come from another version). Drop another action on the control to replace it, or remove it."),
     };
 
     /// <summary>The store lookup and Install for the plugin (only when it isn't installed).</summary>
@@ -173,15 +173,15 @@ public sealed partial class UnavailableActionViewModel : ViewModelBase
             return;
         }
 
-        Status = $"Turning {PluginName} on…";
+        Status = T($"Turning {PluginName} on…");
         try
         {
             await Task.Run(() => catalog.SetEnabled(PluginId, enabled: true));
-            Status = $"{PluginName} is on.";
+            Status = T($"{PluginName} is on.");
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
         {
-            Status = $"Couldn't turn it on: {ex.Message}";
+            Status = T($"Couldn't turn it on: {ex.Message}");
         }
     }
 }

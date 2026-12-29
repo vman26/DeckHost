@@ -97,7 +97,7 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
         {
             if (app.Length == 0)
             {
-                throw new InvalidOperationException("Choose an app in Customize.");
+                throw new InvalidOperationException(T("Choose an app in Customize."));
             }
 
             // An app without sound isn't an error: the control already says so.
@@ -146,9 +146,9 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
     protected override string? Caption(IRenderContext context) =>
         context.Settings.Get(TargetKey, ChosenApp) switch
         {
-            FocusedApp => "App in front",
-            PickedApp => "Pick an app",
-            _ => "Choose an app",
+            FocusedApp => T("App in front"),
+            PickedApp => T("Pick an app"),
+            _ => T("Choose an app"),
         };
 
     public override void Render(IRenderContext context) => Draw(context, AppVolume.Read());
@@ -176,7 +176,7 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
         var icon = ResolveIcon(context, app?.IconPath ?? (wide ? Icons.Speaker : null));
         context.DrawReading(
             ResolveDisplayText(context, app?.Name ?? name),
-            app is null ? "Silent" : app.Muted ? "Muted" : app.Level.ToString("P0", CultureInfo.CurrentCulture) + suffix,
+            app is null ? T("Silent") : app.Muted ? T("Muted") : app.Level.ToString("P0", CultureInfo.CurrentCulture) + suffix,
             app?.Level,
             app is { Muted: true } ? MutedColor : LevelColor,
             icon);

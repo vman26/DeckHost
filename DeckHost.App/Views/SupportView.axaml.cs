@@ -21,10 +21,10 @@ public partial class SupportView : UserControl
 
         var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Save support bundle",
+            Title = T("Save support bundle"),
             SuggestedFileName = vm.DefaultBundleName,
             DefaultExtension = "zip",
-            FileTypeChoices = [new FilePickerFileType("Zip file") { Patterns = ["*.zip"] }],
+            FileTypeChoices = [new FilePickerFileType(T("Zip file")) { Patterns = ["*.zip"] }],
         });
         if (file?.TryGetLocalPath() is { } path)
         {

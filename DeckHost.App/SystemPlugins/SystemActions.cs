@@ -96,7 +96,7 @@ internal sealed class LaunchAppAction() : DeckActionBase(
         {
             if (string.IsNullOrWhiteSpace(path))
             {
-                throw new InvalidOperationException("Choose a program in Customize.");
+                throw new InvalidOperationException(T("Choose a program in Customize."));
             }
 
             var startInfo = new ProcessStartInfo(path, arguments) { UseShellExecute = true };
@@ -120,14 +120,14 @@ internal sealed class LaunchAppAction() : DeckActionBase(
     }
 
     protected override string? Subtitle(IRenderContext context) =>
-        string.IsNullOrWhiteSpace(context.Settings.Get(PathKey)) ? "Not set" : null;
+        string.IsNullOrWhiteSpace(context.Settings.Get(PathKey)) ? T("Not set") : null;
 
     protected override string? Icon(IRenderContext context) => Icons.Apps;
 
     protected override (uint From, uint To) TileColors => Palette.Apps;
 
     protected override string? Caption(IRenderContext context) =>
-        string.IsNullOrWhiteSpace(context.Settings.Get(PathKey)) ? "Not set" : Title(context);
+        string.IsNullOrWhiteSpace(context.Settings.Get(PathKey)) ? T("Not set") : Title(context);
 }
 
 internal sealed class OpenUrlAction() : DeckActionBase(
@@ -151,14 +151,14 @@ internal sealed class OpenUrlAction() : DeckActionBase(
         {
             if (string.IsNullOrWhiteSpace(target))
             {
-                throw new InvalidOperationException("Enter an address in Customize.");
+                throw new InvalidOperationException(T("Enter an address in Customize."));
             }
 
             // Only web/mail links and existing files or folders: no arbitrary command lines.
             var isLink = Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" or "mailto";
             if (!isLink && !File.Exists(target) && !Directory.Exists(target))
             {
-                throw new InvalidOperationException("Not a web address or an existing file.");
+                throw new InvalidOperationException(T("Not a web address or an existing file."));
             }
 
             using var _ = Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
@@ -173,7 +173,7 @@ internal sealed class OpenUrlAction() : DeckActionBase(
             return uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
         }
 
-        return string.IsNullOrWhiteSpace(target) ? "Open" : Path.GetFileName(target.TrimEnd('\\', '/'));
+        return string.IsNullOrWhiteSpace(target) ? T("Open") : Path.GetFileName(target.TrimEnd('\\', '/'));
     }
 
     protected override string? Subtitle(IRenderContext context) => null;
@@ -326,29 +326,29 @@ internal sealed class SystemInfoAction() : DeckActionBase(
             case "memory":
                 if (SystemMetrics.Memory() is not { } memory)
                 {
-                    return ("Memory", "n/a", null);
+                    return (T("Memory"), T("n/a"), null);
                 }
 
                 var used = (double)memory.Used / memory.Total;
-                return ("Memory", used.ToString("P0", CultureInfo.CurrentCulture), used);
+                return (T("Memory"), used.ToString("P0", CultureInfo.CurrentCulture), used);
 
             case "disk":
                 var drive = settings.Get(DriveKey, Path.GetPathRoot(Environment.SystemDirectory) ?? "/");
                 if (SystemMetrics.Disk(drive) is not { } disk)
                 {
-                    return ($"Disk {drive}", "n/a", null);
+                    return (T($"Disk {drive}"), T("n/a"), null);
                 }
 
-                return ($"Free {drive.TrimEnd('\\', '/')}", SystemMetrics.FormatBytes(disk.Free), 1d - ((double)disk.Free / disk.Total));
+                return (T($"Free {drive.TrimEnd('\\', '/')}"), SystemMetrics.FormatBytes(disk.Free), 1d - ((double)disk.Free / disk.Total));
 
             case "uptime":
                 var uptime = SystemMetrics.Uptime();
-                return ("Uptime", uptime.TotalDays >= 1 ? $"{(int)uptime.TotalDays}d {uptime.Hours}h" : $"{uptime.Hours}h {uptime.Minutes:00}m", null);
+                return (T("Uptime"), uptime.TotalDays >= 1 ? $"{(int)uptime.TotalDays}d {uptime.Hours}h" : $"{uptime.Hours}h {uptime.Minutes:00}m", null);
 
             default:
                 return SystemMetrics.CpuUsage() is { } cpu
                     ? ("CPU", cpu.ToString("P0", CultureInfo.CurrentCulture), cpu)
-                    : ("CPU", "n/a", null);
+                    : ("CPU", T("n/a"), null);
         }
     }
 }

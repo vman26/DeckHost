@@ -124,8 +124,8 @@ public sealed class WebView2PluginHost : IHtmlPluginHost
             catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or COMException or InvalidOperationException or ArgumentException)
             {
                 log("Error", ex is WebView2RuntimeNotFoundException
-                    ? $"{pluginUuid} can't run: the Microsoft Edge WebView2 runtime isn't installed."
-                    : $"{pluginUuid} can't run in the built-in browser: {ex.Message}");
+                    ? T($"{pluginUuid} can't run: the Microsoft Edge WebView2 runtime isn't installed.")
+                    : T($"{pluginUuid} can't run in the built-in browser: {ex.Message}"));
             }
         }
 

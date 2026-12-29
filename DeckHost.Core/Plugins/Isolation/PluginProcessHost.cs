@@ -46,7 +46,7 @@ public sealed class SelfPluginLauncher(string executable) : IPluginProcessLaunch
             start.ArgumentList.Add(argument);
         }
 
-        var process = Process.Start(start) ?? throw new PluginException("The plugin process didn't start.");
+        var process = Process.Start(start) ?? throw new PluginException(T("The plugin process didn't start."));
         process.OutputDataReceived += (_, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) log("Information", $"{pluginId}: {e.Data}"); };
         process.ErrorDataReceived += (_, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) log("Warning", $"{pluginId}: {e.Data}"); };
         process.BeginOutputReadLine();
@@ -140,7 +140,7 @@ public sealed class PluginProcessHost : IDisposable
     public event EventHandler? StatusChanged;
 
     /// <summary>"Own process (pid 1234)", "Restarting after a crash…", "Stopped: …".</summary>
-    public string Status { get; private set; } = "Starting…";
+    public string Status { get; private set; } = T("Starting…");
 
     /// <summary>Why the plugin stopped for good; null while it runs.</summary>
     public string? Problem { get; private set; }
@@ -171,7 +171,7 @@ public sealed class PluginProcessHost : IDisposable
             var accept = listener.AcceptTcpClientAsync();
             if (!accept.Wait(StartTimeout))
             {
-                throw new PluginException($"{_manifest.Name} didn't start within {StartTimeout.TotalSeconds:0} seconds.");
+                throw new PluginException(T($"{_manifest.Name} didn't start within {StartTimeout.TotalSeconds:0} seconds."));
             }
 
             client = accept.Result;
@@ -181,18 +181,18 @@ public sealed class PluginProcessHost : IDisposable
             var hello = ReadWithin(reader, StartTimeout);
             if (hello is not { Type: Message.Hello } || !CryptographicOperations.FixedTimeEquals(System.Text.Encoding.UTF8.GetBytes(hello.Token ?? string.Empty), System.Text.Encoding.UTF8.GetBytes(token)))
             {
-                throw new PluginException("The plugin process didn't identify itself.");
+                throw new PluginException(T("The plugin process didn't identify itself."));
             }
 
             var ready = ReadWithin(reader, StartTimeout);
             if (ready is { Type: Message.Failed })
             {
-                throw new PluginException(ready.Text ?? "The plugin failed to load.");
+                throw new PluginException(ready.Text ?? T("The plugin failed to load."));
             }
 
             if (ready is not { Type: Message.Ready, Plugin: { } descriptor })
             {
-                throw new PluginException($"{_manifest.Name} didn't load within {StartTimeout.TotalSeconds:0} seconds.");
+                throw new PluginException(T($"{_manifest.Name} didn't load within {StartTimeout.TotalSeconds:0} seconds."));
             }
 
             var connection = new Connection(process, client, reader, Wire.Writer(stream));
@@ -203,7 +203,7 @@ public sealed class PluginProcessHost : IDisposable
 
             Interlocked.Exchange(ref _lastPong, Environment.TickCount64);
             _connectedAt = Environment.TickCount64;
-            Status = process.ProcessId is { } pid ? $"Runs in its own process (pid {pid})" : "Runs in its own process";
+            Status = process.ProcessId is { } pid ? T($"Runs in its own process (pid {pid})") : T("Runs in its own process");
             _ = Task.Run(() => ReadLoopAsync(connection));
             return descriptor;
         }
@@ -211,7 +211,7 @@ public sealed class PluginProcessHost : IDisposable
         {
             client?.Dispose();
             process.Dispose();
-            throw new PluginException($"Could not start {_manifest.Name} in its own process: {ex.GetBaseException().Message}", ex);
+            throw new PluginException(T($"Could not start {_manifest.Name} in its own process: {ex.GetBaseException().Message}"), ex);
         }
         catch
         {
@@ -575,7 +575,7 @@ public sealed class PluginProcessHost : IDisposable
 
         Problem = null;
         _restarts = 0;
-        Status = "Starting…";
+        Status = T("Starting…");
         StatusChanged?.Invoke(this, EventArgs.Empty);
         Redraw();
         _ = Task.Run(Restart);
@@ -591,8 +591,8 @@ public sealed class PluginProcessHost : IDisposable
 
         if (_restarts >= RestartDelays.Count)
         {
-            Problem = $"{_manifest.Name} stopped {_restarts + 1} times, so DeckHost stopped restarting it. Use Restart plugin to try again; the log has the details.";
-            Status = "Stopped";
+            Problem = T($"{_manifest.Name} stopped {_restarts + 1} times, so DeckHost stopped restarting it. Use Restart plugin to try again; the log has the details.");
+            Status = T("Stopped");
             _log("Error", Problem);
             StatusChanged?.Invoke(this, EventArgs.Empty);
             Redraw();
@@ -600,7 +600,7 @@ public sealed class PluginProcessHost : IDisposable
         }
 
         var delay = RestartDelays[_restarts++];
-        Status = $"Stopped unexpectedly; restarting ({_restarts} of {RestartDelays.Count})…";
+        Status = T($"Stopped unexpectedly; restarting ({_restarts} of {RestartDelays.Count})…");
         _log("Warning", $"{_manifest.Name}'s process ended unexpectedly; restarting in {delay.TotalSeconds:0} s.");
         StatusChanged?.Invoke(this, EventArgs.Empty);
         Redraw();
@@ -619,7 +619,7 @@ public sealed class PluginProcessHost : IDisposable
             Connect();
             if (_restarts > 0)
             {
-                Status += $", restarted {_restarts}×";
+                Status += T($", restarted {_restarts}×");
             }
 
             List<(string ActionId, WireContext Context)> appeared;

@@ -182,7 +182,7 @@ public sealed class WorkflowCanvas : Control
 
         if (vm.IsEmpty)
         {
-            var hint = Text("Add a When node from the palette to start, then link actions to it.", 14, HintBrush, Regular);
+            var hint = Text(T("Add a When node from the palette to start, then link actions to it."), 14, HintBrush, Regular);
             context.DrawText(hint, new Point((bounds.Width - hint.Width) / 2, (bounds.Height - hint.Height) / 2));
         }
     }
@@ -291,7 +291,7 @@ public sealed class WorkflowCanvas : Control
         context.DrawText(summary, new Point(node.X + 12, node.Y + WorkflowEditorViewModel.HeaderHeight + 3));
         if (missing)
         {
-            var note = Text("not loaded", 10, MissingBrush, Regular);
+            var note = Text(T("not loaded"), 10, MissingBrush, Regular);
             context.DrawText(note, new Point(node.X + width - note.Width - 10, node.Y + WorkflowEditorViewModel.HeaderHeight + 6));
         }
 
@@ -313,7 +313,7 @@ public sealed class WorkflowCanvas : Control
         {
             var (ox, oy) = WorkflowEditorViewModel.OutputPoint(node, port);
             var color = PortColor(port);
-            var label = Text(Fit(WorkflowPorts.Describe(port, node), 22), 11, HintBrush, Regular);
+            var label = Text(Fit(T(WorkflowPorts.Describe(port, node)), 22), 11, HintBrush, Regular);
             context.DrawText(label, new Point(ox - label.Width - 14, oy - (label.Height / 2)));
             var linked = vm.Workflow.LinksFrom(node.Id, port).Any();
             context.DrawEllipse(linked ? new SolidColorBrush(color) : NodeFill, new Pen(new SolidColorBrush(color), 2), new Point(ox, oy), PortRadius, PortRadius);
@@ -321,7 +321,7 @@ public sealed class WorkflowCanvas : Control
 
         if (WorkflowNodeKinds.OutputsOf(node.Kind).Count == 0)
         {
-            var end = Text("ends the run", 11, HintBrush, Regular);
+            var end = Text(T("ends the run"), 11, HintBrush, Regular);
             context.DrawText(end, new Point(node.X + 12, node.Y + WorkflowEditorViewModel.HeaderHeight + WorkflowEditorViewModel.SummaryHeight + 2));
         }
     }
@@ -822,27 +822,27 @@ public sealed class WorkflowCanvas : Control
         {
             if (node.Kind == WorkflowNodeKinds.Trigger)
             {
-                items.Add(Item("▶ Run from here", () => vm.RunCommand.Execute(null)));
+                items.Add(Item(T("▶ Run from here"), () => vm.RunCommand.Execute(null)));
                 items.Add(new Separator());
             }
 
-            items.Add(Item(vm.HasBreakpoint(node) ? "Remove breakpoint" : "Add breakpoint", () => vm.ToggleBreakpoint(node.Id), "F9"));
-            items.Add(Item("Duplicate", () => vm.DuplicateSelection(), "Ctrl+D"));
-            items.Add(Item("Take off its links", () => vm.DisconnectSelection(), enabled: vm.SelectedHasLinks));
+            items.Add(Item(vm.HasBreakpoint(node) ? T("Remove breakpoint") : T("Add breakpoint"), () => vm.ToggleBreakpoint(node.Id), "F9"));
+            items.Add(Item(T("Duplicate"), () => vm.DuplicateSelection(), "Ctrl+D"));
+            items.Add(Item(T("Take off its links"), () => vm.DisconnectSelection(), enabled: vm.SelectedHasLinks));
             items.Add(new Separator());
-            items.Add(Item("Remove", () => vm.DeleteSelection(), "Delete"));
-            items.Add(Item("Remove and take off its links", () => vm.DeleteSelectionAndDisconnect(), "Shift+Delete"));
+            items.Add(Item(T("Remove"), () => vm.DeleteSelection(), "Delete"));
+            items.Add(Item(T("Remove and take off its links"), () => vm.DeleteSelectionAndDisconnect(), "Shift+Delete"));
         }
         else if (link is not null)
         {
-            items.Add(Item("Remove link", () => vm.DeleteSelection(), "Delete"));
+            items.Add(Item(T("Remove link"), () => vm.DeleteSelection(), "Delete"));
         }
         else
         {
-            items.Add(Item("Fit to view", FitToView));
-            items.Add(Item("Arrange", () => vm.ArrangeCommand.Execute(null)));
-            items.Add(Item("Undo", () => vm.UndoCommand.Execute(null), "Ctrl+Z", vm.CanUndo));
-            items.Add(Item("Redo", () => vm.RedoCommand.Execute(null), "Ctrl+Y", vm.CanRedo));
+            items.Add(Item(T("Fit to view"), FitToView));
+            items.Add(Item(T("Arrange"), () => vm.ArrangeCommand.Execute(null)));
+            items.Add(Item(T("Undo"), () => vm.UndoCommand.Execute(null), "Ctrl+Z", vm.CanUndo));
+            items.Add(Item(T("Redo"), () => vm.RedoCommand.Execute(null), "Ctrl+Y", vm.CanRedo));
         }
 
         new ContextMenu { ItemsSource = items }.Open(this);

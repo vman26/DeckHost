@@ -47,7 +47,7 @@ public sealed partial class WhatsNewViewModel : ViewModelBase
     /// <summary>The version without its build metadata ("1.3.0-alpha.3").</summary>
     public string Version { get; }
 
-    public string Title => $"New in DeckHost {Version}";
+    public string Title => T($"New in DeckHost {Version}");
 
     /// <summary>The changelog's notes for this version (Markdown), or null when the changelog has none.</summary>
     public string? Notes { get; }
