@@ -1634,7 +1634,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             foreach (var kept in result.PluginSettings)
             {
                 // Before the keys appear, so the plugins get them with the first willAppear.
-                _pluginState?.SetControlSettings(new ControlSlot(SelectedDevice!.Id, kept.LayoutId, kept.ControlId), kept.ActionUuid, kept.Settings);
+                _pluginState?.SetControlSettings(new ControlSlot(SelectedDevice!.Id, kept.LayoutId, kept.ControlId), kept.ActionUuid, kept.Settings, kept.Step);
             }
 
             layouts = result.Layouts;

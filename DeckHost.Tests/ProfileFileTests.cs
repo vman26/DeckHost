@@ -665,4 +665,60 @@ public sealed class ProfileFileTests : IDisposable
         Assert.That(result.Keys.Single(key => key.ControlId is null).State, Is.EqualTo(StreamDeckKeyState.NotPlaced));
         Assert.That(result.Keys.Single(key => key.Name == "Tools").State, Is.EqualTo(StreamDeckKeyState.Ready), "the folder's own keys don't change its key");
     }
+
+    /// <summary>An installed Stream Deck plugin's action, which can be a Multi Action step.</summary>
+    private sealed class LightsAction : DeckHost.Contracts.Interfaces.IDeckAction
+    {
+        public string Id => PluginAction;
+
+        public string Name => "Toggle";
+
+        public InputCapabilities RequiredInputs => InputCapabilities.None;
+
+        public OutputCapabilities RequiredOutputs => OutputCapabilities.None;
+
+        public bool CanBeMultiActionStep => true;
+
+        public void Execute(ActionContext context)
+        {
+        }
+
+        public void Render(DeckHost.Contracts.Interfaces.IRenderContext context)
+        {
+        }
+    }
+
+    [Test]
+    public void Import_TheSamePluginActionTwiceInAMultiAction_KeepsEachStepsSettings()
+    {
+        // Arrange
+        var file = StreamDeckProfile(("P.sdProfile/manifest.json", $$"""
+            { "Name": "Steps", "Actions": { "0,0": { "UUID": "com.elgato.streamdeck.multiactions.routine", "States": [ {} ], "Actions": [ { "Actions": [
+                { "UUID": "{{PluginAction}}", "Settings": { "room": "Office" } },
+                { "UUID": "{{PluginAction}}", "Settings": { "room": "Kitchen" } } ] } ] } } }
+            """));
+        ActionItemViewModel[] installed = [.. Actions, ActionItemViewModel.Create("com.example.lights", "Lights", new LightsAction())];
+
+        // Act
+        var result = StreamDeckProfileImporter.Import(file, Dev, Controls, installed, AssetsPath);
+
+        // Assert
+        var steps = Expect.Single(result.Layouts[0].Bindings).Steps;
+        var rooms = steps.Select(step => result.PluginSettings.Single(kept => kept.Step == step.Action.Settings.Get(DeckHost.Core.Plugins.StepInstance.Key)).Settings["room"]?.GetValue<string>());
+        Assert.That(rooms, Is.EqualTo(new[] { "Office", "Kitchen" }));
+        Assert.That(Expect.Single(result.Keys).State, Is.EqualTo(StreamDeckKeyState.Ready));
+    }
+
+    [TestCase("""{ "PageIndex": 2 }""", "specific", "3", StreamDeckKeyState.Ready)]
+    [TestCase("{}", "next", "1", StreamDeckKeyState.NeedsAttention)]
+    public void Import_AGoToPageKey_OpensItsPageOrAsksForIt(string settings, string mode, string page, StreamDeckKeyState state)
+    {
+        // Act
+        var result = ImportKey($$"""{ "UUID": "com.elgato.streamdeck.page.goto", "Settings": {{settings}}, "States": [ {} ] }""");
+
+        // Assert
+        var stored = Expect.Single(result.Layouts[0].Bindings).Action.Settings;
+        Assert.That((stored.Get("mode"), stored.Get("page", "1")), Is.EqualTo((mode, page)));
+        Assert.That(Expect.Single(result.Keys).State, Is.EqualTo(state));
+    }
 }

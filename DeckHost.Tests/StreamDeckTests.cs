@@ -541,6 +541,49 @@ public sealed class StreamDeckTests : IDisposable
         Assert.That(CountLog(logs, "got willDisappear p1"), Is.Zero, string.Join(" | ", Snapshot(logs)));
     }
 
+    private const string StepSettingsScript = """
+        const args = process.argv.slice(2);
+        const value = name => args[args.indexOf(name) + 1];
+        const socket = new WebSocket(`ws://127.0.0.1:${value('-port')}`);
+        const send = message => socket.send(JSON.stringify(message));
+        socket.onopen = () => send({ event: value('-registerEvent'), uuid: value('-pluginUUID') });
+        socket.onmessage = message => {
+          const data = JSON.parse(message.data);
+          if (data.event === 'willAppear') send({ event: 'setTitle', context: data.context, payload: { title: 'Ready' } });
+          if (data.event === 'keyDown') send({ event: 'logMessage', payload: { message: `pressed in ${data.payload.settings.room}` } });
+        };
+        """;
+
+    [Test]
+    public async Task Press_AMultiActionWithTheSameActionTwice_SendsEachStepsOwnSettings()
+    {
+        // Arrange
+        Assume.That(NodeJs.IsAvailable, "Node.js isn't installed on this machine; the protocol can't be exercised end to end");
+        const string Profile = "steps";
+        string[] rooms = ["Office", "Kitchen"];
+        var logs = new List<string>();
+        using var runtime = NewRuntime((_, message) => { lock (logs) { logs.Add(message); } });
+        using var catalog = NewCatalog(runtime);
+        await using var running = await StartNodePluginAsync(StepSettingsScript, runtime, catalog);
+        var steps = rooms.Select((room, index) =>
+        {
+            runtime.SetControlSettings(new ControlSlot(FakeDevicePlugin.DeviceId, Profile, KeyId), ActionUuid, new System.Text.Json.Nodes.JsonObject { ["room"] = room }, room);
+            return new MultiActionStep(index, new ActionReference(PluginUuid, "Test", ActionUuid, "Test action", InputCapabilities.None, OutputCapabilities.None,
+                ActionSettings.Empty.With(StepInstance.Key, room)));
+        }).ToList();
+        running.Host.SetProfiles([new DeviceProfile(Profile, "Steps", FakeDevicePlugin.DeviceId,
+            [new ControlBinding(KeyId, ProfileActionKind.MultiAction, new ActionReference("none", "None", "none", "None", InputCapabilities.None, OutputCapabilities.None), new ControlAppearance(), steps)])]);
+        running.Host.SetActiveProfile(Profile);
+        await running.Host.WhenIdleAsync();
+
+        // Act
+        PressKey(running.Host);
+        await WaitForLogAsync(logs, line => line.EndsWith("pressed in " + rooms[^1], StringComparison.Ordinal));
+
+        // Assert
+        Assert.That(rooms.Select(room => CountLog(logs, "pressed in " + room)), Is.EqualTo(new[] { 1, 1 }), string.Join(" | ", Snapshot(logs)));
+    }
+
     [Test]
     public async Task SetActiveProfile_AwayLongerThanTheKeepAlive_TellsThePluginTheKeyIsGone()
     {

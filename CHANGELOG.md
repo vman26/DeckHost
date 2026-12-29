@@ -23,7 +23,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 ### Changed
 
 - A Stream Deck profile import keeps more of what you set up: the key combinations of hotkeys, the settings of plugins' keys
-  (also of plugins you install later), the steps and waits of Multi Actions, and the arguments of programs.
+  (also of plugins you install later), the steps and waits of Multi Actions (each step with its own plugin settings), the page of Go to Page keys,
+  and the arguments of programs.
 - After DeckHost starts, the keys of Stream Deck plugins show their last picture, dimmed with the loading dots, until the plugin
   sends a new one, instead of the action's standard icon.
 - Keys of DeckHost plugins such as OBS show the loading dots too when their first picture takes a moment, or while the plugin restarts.

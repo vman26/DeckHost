@@ -54,7 +54,8 @@ public enum StreamDeckKeyState
 public sealed record StreamDeckImportedKey(string LayoutId, string? ControlId, string Name, StreamDeckKeyState State, string? Note = null);
 
 /// <summary>What a plugin's action on a control was set to.</summary>
-public sealed record StreamDeckPluginSettings(string LayoutId, string ControlId, string ActionUuid, JsonObject Settings);
+/// <param name="Step">The Multi Action step it belongs to (<see cref="Core.Plugins.StepInstance"/>); null for the control's own action.</param>
+public sealed record StreamDeckPluginSettings(string LayoutId, string ControlId, string ActionUuid, JsonObject Settings, string? Step = null);
 
 /// <summary>An action a Stream Deck profile uses, as the profile names it.</summary>
 /// <param name="ActionUuid">The action's UUID (<c>&lt;plugin uuid&gt;.&lt;action&gt;</c> by Stream Deck convention).</param>
@@ -366,7 +367,7 @@ public static class StreamDeckProfileImporter
             // An installed Stream Deck plugin's action stays that action, with the settings the plugin saved for the key.
             if (actions.FirstOrDefault(item => item.Id.Equals(uuid, StringComparison.OrdinalIgnoreCase)) is { } plugin && plugin.FitsControl(control))
             {
-                KeepPluginSettings(layoutId, control, plugin.Id, settings);
+                _pluginSettings.Add(PluginSettings(layoutId, control, plugin.Id, settings));
                 return new ControlBinding(control.Id, ProfileActionKind.Single, plugin.ToActionReference(plugin.DefaultSettings), appearance, []);
             }
 
@@ -383,7 +384,7 @@ public static class StreamDeckProfileImporter
                 }
                 else
                 {
-                    KeepPluginSettings(layoutId, control, uuid, settings);
+                    _pluginSettings.Add(PluginSettings(layoutId, control, uuid, settings));
                     _notes.Add($"Needs the {use.PluginName ?? pluginId} plugin.");
                 }
 
@@ -407,12 +408,21 @@ public static class StreamDeckProfileImporter
             "com.elgato.streamdeck.system.multimedia" => new(Media, MediaAction(settings), []),
             "com.elgato.streamdeck.page.next" => new(BuiltIn, "builtin.page", [("mode", "next")]),
             "com.elgato.streamdeck.page.previous" => new(BuiltIn, "builtin.page", [("mode", "previous")]),
-            "com.elgato.streamdeck.page.goto" => new(BuiltIn, "builtin.page", [("mode", "next")], "Goes to the next page for now. Pick its page in the key's settings."),
+            "com.elgato.streamdeck.page.goto" => GoToPage(settings),
             "com.elgato.streamdeck.page.indicator" => new(BuiltIn, "builtin.page", [("mode", "next")]),
             "com.elgato.streamdeck.profile.backtoparent" => new(BuiltIn, FolderBackAction.ActionId, []),
             "com.elgato.streamdeck.profile.rotate" => new(BuiltIn, "builtin.switch-profile", [("mode", "next")]),
             _ => null,
         };
+
+        /// <summary>The app counts pages from 0, the Pages action from 1.</summary>
+        private static MappedAction GoToPage(JsonObject? settings) =>
+            settings?["PageIndex"] is JsonValue value && value.TryGetValue<int>(out var index) && index is >= 0 and < LastPage
+                ? new(BuiltIn, "builtin.page", [("mode", "specific"), ("page", (index + 1).ToString(CultureInfo.InvariantCulture))])
+                : new(BuiltIn, "builtin.page", [("mode", "next")], "The file doesn't say which page, so it goes to the next one. Pick the page in the key's settings.");
+
+        /// <summary>The highest page the Pages action can be set to.</summary>
+        private const int LastPage = 20;
 
         /// <summary>The Open action's path; the app writes a program with arguments as <c>"C:\app.exe" --flag</c>.</summary>
         private static (string, string)[] Program(string? path)
@@ -483,22 +493,8 @@ public static class StreamDeckProfileImporter
             }
         }
 
-        /// <summary>
-        /// Keeps what a plugin's action was set to. DeckHost holds one set of settings per control and action, so a second
-        /// step with the same action and other settings can't keep its own.
-        /// </summary>
-        private void KeepPluginSettings(string layoutId, PhysicalControl control, string actionUuid, JsonObject? settings)
-        {
-            var known = _pluginSettings.FirstOrDefault(kept => kept.LayoutId == layoutId && kept.ControlId == control.Id && kept.ActionUuid.Equals(actionUuid, StringComparison.OrdinalIgnoreCase));
-            if (known is null)
-            {
-                _pluginSettings.Add(new StreamDeckPluginSettings(layoutId, control.Id, actionUuid, settings?.DeepClone() as JsonObject ?? []));
-            }
-            else if (!JsonNode.DeepEquals(known.Settings, settings ?? []))
-            {
-                _notes.Add("Two of its steps use the same plugin action with different settings. DeckHost uses the first step's settings for both.");
-            }
-        }
+        private static StreamDeckPluginSettings PluginSettings(string layoutId, PhysicalControl control, string actionUuid, JsonObject? settings, string? step = null) =>
+            new(layoutId, control.Id, actionUuid, settings?.DeepClone() as JsonObject ?? [], step);
 
         /// <summary>
         /// A Multi Action's steps: the app writes them as sets on the action itself (<c>Actions[0].Actions</c>, a switch's
@@ -567,8 +563,10 @@ public static class StreamDeckProfileImporter
                     }
                     else if (actions.FirstOrDefault(item => item.Id.Equals(uuid, StringComparison.OrdinalIgnoreCase)) is { CanBeMultiActionStep: true } plugin)
                     {
-                        KeepPluginSettings(layoutId, control, plugin.Id, settings);
-                        Add(plugin.ToActionReference(plugin.DefaultSettings));
+                        // Each step has settings of its own, also when the same action comes back in the Multi Action.
+                        var name = (steps.Count + 1).ToString(CultureInfo.InvariantCulture);
+                        _pluginSettings.Add(PluginSettings(layoutId, control, plugin.Id, settings, name));
+                        Add(plugin.ToActionReference(plugin.DefaultSettings.With(Core.Plugins.StepInstance.Key, name)));
                     }
                     else
                     {

@@ -819,7 +819,7 @@ public partial class ControlCustomizationViewModel : ViewModelBase
             : _primaryAction.ToActionReference(ActionSettings.ToSettings());
 
         IReadOnlyList<MultiActionStep> steps = IsMultiAction
-            ? [.. Steps.Select((step, index) => new MultiActionStep(index, step.Action.ToActionReference(step.Settings?.ToSettings()))
+            ? [.. Steps.Select((step, index) => new MultiActionStep(index, step.Action.ToActionReference(step.ToSettings()))
             {
                 Group = step.Group?.Value,
                 DelayMs = step.DelayMilliseconds,
@@ -947,6 +947,7 @@ public partial class MultiActionStepEditorViewModel : ViewModelBase
     public MultiActionStepEditorViewModel(ControlCustomizationViewModel owner, ActionItemViewModel action, ActionSettings settings)
     {
         _owner = owner;
+        _stored = settings;
         Action = action;
         if (action.HasSettings)
         {
@@ -956,6 +957,11 @@ public partial class MultiActionStepEditorViewModel : ViewModelBase
     }
 
     public event EventHandler? Changed;
+
+    private readonly ActionSettings _stored;
+
+    /// <summary>The step's settings; an action without fields keeps what was stored (a Stream Deck plugin's step name).</summary>
+    public ActionSettings ToSettings() => Settings?.ToSettings() ?? _stored;
 
     private ActionSettingOption? _group;
     private int _delayMilliseconds;

@@ -46,7 +46,7 @@ public sealed class StreamDeckImportPreviewTests
         {
         }
 
-        public void SetControlSettings(ControlSlot control, string actionUuid, JsonObject settings) =>
+        public void SetControlSettings(ControlSlot control, string actionUuid, JsonObject settings, string? step = null) =>
             Kept.Add(new KeptSettings(control, actionUuid, settings.ToJsonString()));
     }
 
