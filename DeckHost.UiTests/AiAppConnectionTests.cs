@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.IO.Compression;
 using System.IO.Pipelines;
 using System.Net;
@@ -353,45 +352,6 @@ public sealed class AiAppConnectionTests
         Assert.That(server.ReadToEnd(), Does.Contain(@"spawn(program, [""--mcp"", ""a1""]"));
         Assert.That(zip.GetEntry(ClaudeExtension.ManifestEntry), Is.Not.Null);
         Assert.That(zip.Entries, Has.All.Matches<ZipArchiveEntry>(static entry => entry.CompressedLength == entry.Length), "Claude can hang on compressed files");
-    }
-
-    [Test]
-    public async Task Extension_ClaudeAsksNothing_ClosesDeckHostAndStartsItForTheNextQuestion()
-    {
-        // Arrange
-        const string Greeting = """{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"Claude","version":"1"}}}""";
-        const string ListTools = """{"jsonrpc":"2.0","id":1,"method":"tools/list"}""";
-        var folder = Directory.CreateTempSubdirectory("deckhost-extension-").FullName;
-        var program = Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "DeckHost.App.exe" : "DeckHost.App");
-        var programFile = Path.Combine(folder, ClaudeExtension.ProgramFile);
-        await File.WriteAllTextAsync(programFile, program);
-        var script = Path.Combine(folder, "index.js");
-        await File.WriteAllTextAsync(script, ClaudeExtension.Server(programFile, "a1", quiet: TimeSpan.FromMilliseconds(1)));
-        using var claude = Process.Start(new ProcessStartInfo("node", [script]) { RedirectStandardInput = true, RedirectStandardOutput = true })!;
-        using var patience = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-        await claude.StandardInput.WriteLineAsync(Greeting);
-        var greeted = await claude.StandardOutput.ReadLineAsync(patience.Token);
-        await claude.StandardInput.WriteLineAsync("""{"jsonrpc":"2.0","method":"notifications/initialized"}""");
-
-        // Act: with a program that isn't there it can only answer by starting DeckHost again, from where it is noted.
-        await File.WriteAllTextAsync(programFile, program + "-gone");
-        string? refused;
-        do
-        {
-            await claude.StandardInput.WriteLineAsync(ListTools);
-            refused = await claude.StandardOutput.ReadLineAsync(patience.Token);
-        }
-        while (JsonNode.Parse(refused!)!["error"] is null);
-        await File.WriteAllTextAsync(programFile, program);
-        await claude.StandardInput.WriteLineAsync(ListTools);
-        var answered = await claude.StandardOutput.ReadLineAsync(patience.Token);
-        claude.StandardInput.Close();
-        await claude.WaitForExitAsync(patience.Token);
-
-        // Assert
-        Assert.That((string?)JsonNode.Parse(greeted!)!["result"]!["serverInfo"]!["name"], Is.EqualTo("DeckHost"));
-        Assert.That((string?)JsonNode.Parse(refused!)!["error"]!["message"], Does.Contain("couldn't be started"));
-        Assert.That(JsonNode.Parse(answered!)!["result"]!["tools"]!.AsArray(), Is.Not.Empty);
     }
 
     [Test]

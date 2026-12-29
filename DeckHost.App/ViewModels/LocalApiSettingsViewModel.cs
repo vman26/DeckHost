@@ -181,6 +181,8 @@ public sealed partial class LocalApiSettingsViewModel : ViewModelBase
     /// <summary>What an AI app starts: the AppImage when DeckHost runs from one, since its unpacked files are gone after it closes.</summary>
     internal static string ProgramPath => AppImage.Path ?? Environment.ProcessPath ?? "DeckHost";
 
+    /// <summary>What an AI app starts.</summary>
+    internal static string ProgramForAiApps(LocalApiService api) => Mcp.McpBridge.ProgramFor(api.Folder, ProgramPath);
 
     internal void Copy(string text, string notice)
     {

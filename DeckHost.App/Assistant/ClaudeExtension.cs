@@ -27,9 +27,6 @@ internal static class ClaudeExtension
     internal const string ServerEntry = "server/index.js";
     private const string IconEntry = "icon.png";
 
-    /// <summary>Longer than Claude usually thinks between two calls, shorter than going from Claude to a build.</summary>
-    private static readonly TimeSpan Quiet = TimeSpan.FromSeconds(10);
-
     private static readonly DateTimeOffset VersionsCountFrom = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
     private static readonly JsonSerializerOptions Readable = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -38,7 +35,7 @@ internal static class ClaudeExtension
     {
         var programFile = Path.Combine(Path.GetDirectoryName(path)!, ProgramFile);
         WriteProgram(programFile, program);
-        var server = Server(programFile, appId, Quiet);
+        var server = Server(programFile, appId);
         if (ServerIn(path) == server)
         {
             return false;
@@ -79,7 +76,7 @@ internal static class ClaudeExtension
         }
     }
 
-    private static void WriteProgram(string path, string program)
+    internal static void WriteProgram(string path, string program)
     {
         if (File.Exists(path) && File.ReadAllText(path) == program)
         {
@@ -91,118 +88,29 @@ internal static class ClaudeExtension
         File.Move(path + ".tmp", path, overwrite: true);
     }
 
-    /// <summary>
-    /// Passes everything between Claude and DeckHost on, unchanged. Claude keeps this script open as long as it runs
-    /// itself, so the script only has DeckHost open while Claude asks something and <paramref name="quiet"/> after:
-    /// Windows locks a running program's files, and DeckHost couldn't be built or replaced until Claude was closed.
-    /// A DeckHost started again first gets Claude's greeting, which it needs, and its second answer to that stays here.
-    /// </summary>
-    internal static string Server(string programFile, string appId, TimeSpan quiet) => $$"""
-        // Starts DeckHost when Claude needs it and connects the two. Written by DeckHost.
+    /// <summary>Passes everything between Claude and DeckHost on, unchanged.</summary>
+    internal static string Server(string programFile, string appId) => $$"""
+        // Starts DeckHost and connects it to Claude. Written by DeckHost.
         const { spawn } = require("node:child_process");
         const { readFileSync } = require("node:fs");
-        const { createInterface } = require("node:readline");
 
-        const quiet = {{(int)quiet.TotalMilliseconds}};
-        const greetingAgain = "deckhost-greeting";
-        const unanswered = new Set();
-        let greeting;
-        let greeted = false;
-        let deckHost;
-        let timer;
-
-        const toClaude = (message) => process.stdout.write(JSON.stringify(message) + "\n");
-
-        function stop(problem) {
-          console.error(problem);
-          for (const id of unanswered) {
-            toClaude({ jsonrpc: "2.0", id, error: { code: -32000, message: problem } });
-          }
-          unanswered.clear();
+        let program;
+        try {
+          program = readFileSync({{JsonSerializer.Serialize(programFile)}}, "utf8").trim();
+        } catch (error) {
+          console.error(`DeckHost wasn't found. Start DeckHost once and try again. (${error.message})`);
+          process.exit(1);
         }
 
-        function start() {
-          let program;
-          try {
-            program = readFileSync({{JsonSerializer.Serialize(programFile)}}, "utf8").trim();
-          } catch (error) {
-            stop(`DeckHost wasn't found. Start DeckHost once and try again. (${error.message})`);
-            return undefined;
-          }
-          const child = spawn(program, [{{JsonSerializer.Serialize(Mcp.McpHost.Argument)}}, {{JsonSerializer.Serialize(appId)}}], { stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
-          const started = { child, waiting: greeted ? [] : undefined };
-          const ended = (problem) => {
-            if (deckHost === started) {
-              deckHost = undefined;
-              stop(problem);
-            }
-          };
-          child.on("error", (error) => ended(`DeckHost couldn't be started: ${error.message}`));
-          child.on("close", () => ended("DeckHost closed before it answered. Try again."));
-          child.stdin.on("error", () => {});
-          createInterface({ input: child.stdout }).on("line", (line) => {
-            const message = JSON.parse(line);
-            if (message.id === greetingAgain) {
-              child.stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n");
-              started.waiting.forEach((held) => child.stdin.write(held + "\n"));
-              started.waiting = undefined;
-              return;
-            }
-            process.stdout.write(line + "\n");
-            if (message.method === undefined) {
-              unanswered.delete(message.id);
-              rest();
-            }
-          });
-          if (greeted) {
-            child.stdin.write(JSON.stringify({ ...greeting, id: greetingAgain }) + "\n");
-          }
-          return started;
-        }
-
-        function rest() {
-          clearTimeout(timer);
-          if (unanswered.size === 0 && deckHost) {
-            timer = setTimeout(close, quiet);
-          }
-        }
-
-        // It ends by itself when nothing can come anymore.
-        function close() {
-          clearTimeout(timer);
-          deckHost?.child.stdin.end();
-          deckHost = undefined;
-        }
-
-        createInterface({ input: process.stdin }).on("line", (line) => {
-          if (line.trim() === "") {
-            return;
-          }
-          const message = JSON.parse(line);
-          const asks = message.method !== undefined && message.id !== undefined;
-          if (message.method === "ping") {
-            // Claude asks whether the connection still works. That is no reason to start DeckHost.
-            toClaude({ jsonrpc: "2.0", id: message.id, result: {} });
-            return;
-          }
-          if (message.method === "initialize") {
-            greeting = message;
-            greeted = false;
-          }
-          if (asks) {
-            clearTimeout(timer);
-            unanswered.add(message.id);
-            deckHost ??= start();
-          }
-          if (deckHost?.waiting) {
-            deckHost.waiting.push(line);
-          } else {
-            deckHost?.child.stdin.write(line + "\n");
-          }
-          if (message.method === "notifications/initialized") {
-            greeted = true;
-          }
-        }).on("close", close);
+        const deckHost = spawn(program, [{{JsonSerializer.Serialize(Mcp.McpHost.Argument)}}, {{JsonSerializer.Serialize(appId)}}], { stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
+        deckHost.on("error", (error) => {
+          console.error(`DeckHost couldn't be started: ${error.message}`);
+          process.exit(1);
+        });
+        deckHost.on("close", (code) => process.exit(code ?? 1));
+        deckHost.stdin.on("error", () => {});
+        process.stdin.pipe(deckHost.stdin);
+        deckHost.stdout.pipe(process.stdout);
 
         """;
 
