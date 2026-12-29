@@ -10,12 +10,13 @@ namespace DeckHost.Core.StreamDeck;
 /// </summary>
 public sealed class StreamDeckManifest
 {
+    private const string FolderExtension = ".sdPlugin";
+
     private StreamDeckManifest(string directory, JsonObject json)
     {
         Directory = directory;
-        Uuid = Path.GetFileName(directory.TrimEnd('\\', '/')) is { } folder && folder.EndsWith(".sdPlugin", StringComparison.OrdinalIgnoreCase)
-            ? folder[..^".sdPlugin".Length]
-            : Get(json, "UUID") ?? Path.GetFileName(directory);
+        var folder = Path.GetFileName(directory.TrimEnd('\\', '/'));
+        Uuid = folder.EndsWith(FolderExtension, StringComparison.OrdinalIgnoreCase) ? UuidOf(directory) : Get(json, "UUID") ?? folder;
         Name = Get(json, "Name") ?? Uuid;
         Author = Get(json, "Author");
         Version = Get(json, "Version") ?? "1.0";
@@ -92,12 +93,24 @@ public sealed class StreamDeckManifest
 
     public List<StreamDeckActionManifest> Actions { get; } = [];
 
+    /// <summary>How a manifest.json starts that the Elgato Marketplace encrypted (then a version byte and the data).</summary>
+    private static ReadOnlySpan<byte> ProtectedHeader => "ELGATO"u8;
+
+    /// <summary>Reads the manifest of a plugin folder.</summary>
+    /// <exception cref="ProtectedPluginException">The Elgato Marketplace encrypted it (DRM).</exception>
+    /// <exception cref="InvalidDataException">There is no manifest.json, or it isn't a JSON object.</exception>
+    /// <exception cref="JsonException">It isn't valid JSON.</exception>
     public static StreamDeckManifest Load(string directory)
     {
         var path = Path.Combine(directory, "manifest.json");
         if (!File.Exists(path))
         {
             throw new InvalidDataException("manifest.json not found.");
+        }
+
+        if (IsProtected(path))
+        {
+            throw new ProtectedPluginException(UuidOf(directory));
         }
 
         var text = File.ReadAllText(path).TrimStart('﻿');
@@ -140,6 +153,20 @@ public sealed class StreamDeckManifest
         return null;
     }
 
+    private static bool IsProtected(string manifestPath)
+    {
+        using var stream = File.OpenRead(manifestPath);
+        Span<byte> start = stackalloc byte[ProtectedHeader.Length];
+        return stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false) == start.Length && start.SequenceEqual(ProtectedHeader);
+    }
+
+    /// <summary>The plugin's id from its folder's name ("&lt;uuid&gt;.sdPlugin").</summary>
+    private static string UuidOf(string directory)
+    {
+        var folder = Path.GetFileName(directory.TrimEnd('\\', '/'));
+        return folder.EndsWith(FolderExtension, StringComparison.OrdinalIgnoreCase) ? folder[..^FolderExtension.Length] : folder;
+    }
+
     private static string? SelectCodePath(JsonObject json, out string? unsupported)
     {
         unsupported = null;
@@ -172,6 +199,17 @@ public sealed class StreamDeckManifest
     private static bool? GetBool(JsonObject json, string name) => Find(json, name) is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : null;
 
     private static IEnumerable<JsonNode?> GetArray(JsonObject json, string name) => Find(json, name) as JsonArray ?? [];
+}
+
+/// <summary>
+/// The Elgato Marketplace encrypted the plugin (DRM), so only Elgato's own app can read it. DeckHost
+/// recognizes such a plugin to say so; it doesn't try to open it.
+/// </summary>
+public sealed class ProtectedPluginException(string pluginId) : IOException(
+    $"{pluginId} is locked by the Elgato Marketplace's copy protection (DRM), so only Elgato's Stream Deck app can open it. " +
+    "Look for the author's own download, on their website or GitHub, and install that file instead.")
+{
+    public string PluginId { get; } = pluginId;
 }
 
 public sealed record StreamDeckState(string? Image, string? Title);
