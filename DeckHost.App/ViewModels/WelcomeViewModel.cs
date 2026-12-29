@@ -414,7 +414,24 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         private set => SetProperty(ref _importStatus, value);
     }
 
-    /// <summary>Imports a Stream Deck (or DeckHost) profile the view's file picker chose, for the device the starter would fill.</summary>
+    private StreamDeckImportPreviewViewModel? _importPreview;
+
+    /// <summary>The Stream Deck profile waiting for Import or Cancel.</summary>
+    public StreamDeckImportPreviewViewModel? ImportPreview
+    {
+        get => _importPreview;
+        private set
+        {
+            if (SetProperty(ref _importPreview, value))
+            {
+                OnPropertyChanged(nameof(HasImportPreview));
+            }
+        }
+    }
+
+    public bool HasImportPreview => ImportPreview is not null;
+
+    /// <summary>Takes the profile the view's file picker chose, for the device the starter would fill: a Stream Deck one is shown first.</summary>
     public void ImportProfile(string path)
     {
         if (_main is null)
@@ -425,9 +442,41 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         try
         {
             _main.SwitchToDeviceForStarter(StarterTarget);
+            if (path.EndsWith(Profiles.StreamDeckProfileImporter.Extension, StringComparison.OrdinalIgnoreCase))
+            {
+                var preview = _main.PreviewStreamDeckProfile(path);
+                preview.ImportRequested += (_, _) =>
+                {
+                    ImportPreview = null;
+                    ImportNow(path);
+                };
+                preview.CancelRequested += (_, _) => ImportPreview = null;
+                ImportStatus = string.Empty;
+                ImportPreview = preview;
+                return;
+            }
+        }
+        catch (Exception ex) when (IsImportProblem(ex))
+        {
+            ImportPreview = null;
+            ImportStatus = $"Couldn't import it: {ex.Message}";
+            return;
+        }
+
+        ImportNow(path);
+    }
+
+    private static bool IsImportProblem(Exception ex) =>
+        ex is Core.Profiles.ProfileBundleException or System.IO.IOException or System.IO.InvalidDataException or System.Text.Json.JsonException or UnauthorizedAccessException;
+
+    private void ImportNow(string path)
+    {
+        try
+        {
+            _main!.SwitchToDeviceForStarter(StarterTarget);
             ImportStatus = _main.ImportProfile(path);
         }
-        catch (Exception ex) when (ex is Core.Profiles.ProfileBundleException or System.IO.IOException or System.IO.InvalidDataException or System.Text.Json.JsonException or UnauthorizedAccessException)
+        catch (Exception ex) when (IsImportProblem(ex))
         {
             ImportStatus = $"Couldn't import it: {ex.Message}";
         }

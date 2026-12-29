@@ -382,6 +382,12 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         running.Connection = null;
         NotifyDevicePluginGone(running);
         FlushPictures(pluginUuid);
+        foreach (var layout in _layouts.Keys.Where(key => string.Equals(key.Plugin, pluginUuid, StringComparison.OrdinalIgnoreCase)))
+        {
+            // Another version of the plugin may bring other layouts.
+            _layouts.TryRemove(layout, out _);
+        }
+
         foreach (var key in _instances.Where(pair => string.Equals(pair.Value.PluginUuid, pluginUuid, StringComparison.OrdinalIgnoreCase)).Select(static pair => pair.Key).ToList())
         {
             _instances.TryRemove(key, out _);
@@ -407,7 +413,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     internal void Appear(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext context)
     {
-        var state = GetOrCreateInstance(manifest, action, context.DeviceId, context.ProfileId, context.ControlId, context.Host);
+        var state = GetOrCreateInstance(manifest, action, context);
         state.Visible = true;
         state.Hidden = false;
         if (_plugins.TryGetValue(manifest.Uuid, out var running))
@@ -479,7 +485,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             return;
         }
 
-        var states = places.Select(place => GetOrCreateInstance(manifest, action, place.DeviceId, place.ProfileId, place.ControlId, place.Host)).ToList();
+        var states = places.Select(place => GetOrCreateInstance(manifest, action, place)).ToList();
         var contexts = states.Select(static state => state.Context).ToHashSet(StringComparer.Ordinal);
         DropHidden(running, state => state.ActionUuid == action.Uuid && !contexts.Contains(state.Context));
         lock (running.TurnLock)
@@ -551,7 +557,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     /// <summary>The layout went out of view: the plugin hears about it (willDisappear) only when the user stays away.</summary>
     internal void Hide(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext context)
     {
-        if (!_instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, context.ControlId, action.Uuid), out var state)
+        if (!_instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, Plugins.StepInstance.Slot(context.ControlId, context.Settings), action.Uuid), out var state)
             || !_plugins.TryGetValue(manifest.Uuid, out var running)
             || running.Connection is not { } connection)
         {
@@ -641,7 +647,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     internal void Disappear(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext context)
     {
-        if (_instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, context.ControlId, action.Uuid), out var state))
+        if (_instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, Plugins.StepInstance.Slot(context.ControlId, context.Settings), action.Uuid), out var state))
         {
             if (_plugins.TryGetValue(manifest.Uuid, out var running))
             {
@@ -788,7 +794,14 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                 return;
             }
 
-            await Task.Delay(TimeSpan.FromMilliseconds(waitingForAnswer ? Math.Min(wait, AnswerPollMilliseconds) : wait)).ConfigureAwait(false);
+            if (waitingForAnswer)
+            {
+                await running.Heard.WaitAsync(TimeSpan.FromMilliseconds(wait)).ConfigureAwait(false);
+            }
+            else
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(wait)).ConfigureAwait(false);
+            }
         }
     }
 
@@ -807,19 +820,18 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             var now = Environment.TickCount64;
             var heard = Volatile.Read(ref running.LastMessageAt);
             firstHeard ??= heard > sentAt ? heard : null;
-            if (now >= deadline || now >= firstHeard + (long)AppearMaxWait.TotalMilliseconds)
+            var until = firstHeard is { } first ? Math.Min(deadline, first + (long)AppearMaxWait.TotalMilliseconds) : deadline;
+            if (now >= until)
             {
                 break;
             }
 
-            await Task.Delay(TimeSpan.FromMilliseconds(AnswerPollMilliseconds)).ConfigureAwait(false);
+            await running.Heard.WaitAsync(TimeSpan.FromMilliseconds(until - now)).ConfigureAwait(false);
         }
 
         running.WarmedUp = connection;
         return firstHeard is null && instance is not { AnsweredThisTime: true } ? sentAt : Volatile.Read(ref running.LastMessageAt) - 1;
     }
-
-    private const long AnswerPollMilliseconds = 10;
 
     /// <summary>
     /// How long a key that went out to its plugin still shows as loading when the plugin sends
@@ -897,7 +909,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     internal void Execute(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext context)
     {
-        var state = GetOrCreateInstance(manifest, action, context.DeviceId, context.ProfileId, context.ControlId, context.Host);
+        var state = GetOrCreateInstance(manifest, action, context);
         var encoder = IsDial(state.Controller);
         // Inputs wait behind the willAppears still being handed over (SendInTurn): plugins such as
         // Audio Mixer reset what a press selected whenever another key appears, so a tap while a
@@ -927,7 +939,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     internal void Render(StreamDeckManifest manifest, StreamDeckActionManifest action, IRenderContext context)
     {
-        _instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, context.ControlId, action.Uuid), out var state);
+        _instances.TryGetValue(ContextId(context.DeviceId, context.ProfileId, Plugins.StepInstance.Slot(context.ControlId, context.Settings), action.Uuid), out var state);
         // Until the plugin sends something new: what the key showed before DeckHost restarted.
         var last = state?.Last;
         var stateIndex = Math.Clamp(last?.State ?? state?.State ?? 0, 0, Math.Max(0, action.States.Count - 1));
@@ -939,17 +951,23 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             ? ownText
             : null;
 
-        if (state is not null && (state.Feedback ?? last?.Feedback) is { } feedback && IsDial(state.Controller))
+        // The user's own image (Customize) replaces the plugin's image. A strip is too low for one.
+        var hasOwnImage = context.Variables.TryGetValue<string>(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.AppearanceImage), out var ownImage) &&
+                          !string.IsNullOrWhiteSpace(ownImage);
+
+        if (state is not null && context is Rendering.SkiaRenderContext canvas && SceneOf(manifest, action, state) is { } scene)
         {
             // A dial action: what it shows on its touch-strip segment on a Stream Deck +, drawn where
             // DeckHost shows the knob (the touch zone above it).
-            context.DrawReading(ownTitle ?? feedback.Title ?? state.Title ?? last?.Title ?? manifestState?.Title ?? action.Name, feedback.Value ?? string.Empty, feedback.Indicator);
+            var title = scene.Items.FirstOrDefault(static item => item is { Key: "title", Type: DialItemTypes.Text });
+            DialRenderer.Draw(canvas, scene, new DialContent(
+                ownTitle ?? (title is { ValueSent: true } ? title.Value : null) ?? state.Title ?? last?.Title ?? title?.Value ?? manifestState?.Title ?? action.Name,
+                state.Image ?? last?.Image ?? DefaultImage(manifest, manifestState?.Image) ?? DefaultImage(manifest, action.EncoderIcon) ?? DefaultImage(manifest, action.Icon),
+                DefaultImage(manifest, action.EncoderBackground),
+                hasOwnImage));
         }
         else
         {
-            // The user's own image (Customize) replaces the plugin's image. A strip is too low for one.
-            var hasOwnImage = context.Variables.TryGetValue<string>(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.AppearanceImage), out var ownImage) &&
-                              !string.IsNullOrWhiteSpace(ownImage);
             var picture = hasOwnImage ? null : state?.Image ?? last?.Image ?? DefaultImage(manifest, manifestState?.Image ?? action.Icon);
 
             // A knob's strip on a shared touch zone is too low for a key picture, but a wide one (an
@@ -996,7 +1014,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             return null;
         }
 
-        var state = GetOrCreateInstance(manifest, action, context.DeviceId, context.ProfileId, context.ControlId, context.Host);
+        var state = GetOrCreateInstance(manifest, action, context);
         return new Uri($"http://127.0.0.1:{Port}/pi/{Uri.EscapeDataString(state.Context)}");
     }
 
@@ -1038,9 +1056,10 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             foreach (var (context, settings) in _instanceSettings.ToList())
             {
                 var parts = context.Split(ContextSeparator);
-                if (parts.Length == 4 && parts[0] == source.DeviceId && parts[1] == source.ProfileId && parts[2] == source.ControlId)
+                if (parts.Length == 4 && parts[0] == source.DeviceId && parts[1] == source.ProfileId &&
+                    Plugins.StepInstance.Move(parts[2], source.ControlId, target.ControlId) is { } slot)
                 {
-                    _instanceSettings[string.Join(ContextSeparator, target.DeviceId, target.ProfileId, target.ControlId, parts[3])] = settings?.DeepClone();
+                    _instanceSettings[string.Join(ContextSeparator, target.DeviceId, target.ProfileId, slot, parts[3])] = settings?.DeepClone();
                     if (!copy)
                     {
                         _instanceSettings.Remove(context);
@@ -1065,6 +1084,10 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         DropHidden(target);
     }
 
+    /// <summary>Sets the plugin settings of an action on a control before it appears (a profile import).</summary>
+    public void SetControlSettings(Plugins.ControlSlot control, string actionUuid, JsonObject settings, string? step = null) =>
+        SaveInstanceSettings(ContextId(control.DeviceId, control.ProfileId, Plugins.StepInstance.Slot(control.ControlId, step), actionUuid), settings);
+
     /// <summary>The plugin's default image (PNG/JPG/GIF, or SVG rendered to PNG), cached.</summary>
     /// <summary>Pictures at least this many times wider than high are drawn in a knob's strip (see <see cref="IsWidePicture"/>).</summary>
     internal const double WidePictureAspect = 3;
@@ -1079,6 +1102,66 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             using var codec = SkiaSharp.SKCodec.Create(data);
             return codec is { Info.Height: > 0 } && codec.Info.Width >= codec.Info.Height * WidePictureAspect;
         });
+
+    /// <summary>Layouts read from plugins' folders, by plugin, controller and name; a file that can't be used is null.</summary>
+    private readonly ConcurrentDictionary<(string Plugin, string Controller, string Name), DialLayout?> _layouts = new();
+
+    /// <summary>
+    /// The touch-strip layout a dial (or Neo info bar) action shows, filled with what the plugin
+    /// sent; null for a key, and for a dial action that has no layout and sent nothing (it shows its picture).
+    /// </summary>
+    private DialScene? SceneOf(StreamDeckManifest manifest, StreamDeckActionManifest action, InstanceState state)
+    {
+        if (!IsDial(state.Controller) && !DialLayout.IsInfoBar(state.Controller))
+        {
+            return null;
+        }
+
+        var feedback = state.Feedback ?? state.Last?.Feedback;
+        var name = feedback?.Layout ?? (IsDial(state.Controller) ? action.EncoderLayout : null);
+        if (name is null && feedback is null)
+        {
+            return null;
+        }
+
+        var layout = FindLayout(manifest, state.Controller, name) ?? DialLayout.BestFor(feedback);
+        if (state.Scene is { } cached && ReferenceEquals(cached.Feedback, feedback) && ReferenceEquals(cached.Scene.Layout, layout))
+        {
+            return cached.Scene;
+        }
+
+        var scene = DialScene.Create(layout, feedback, (source, size) => DecodeImage(source, size) ?? DefaultImage(manifest, source), state.Scene?.Scene);
+        state.Scene = new DrawnFeedback(feedback, scene);
+        return scene;
+    }
+
+    private DialLayout? FindLayout(StreamDeckManifest manifest, string controller, string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return null;
+        }
+
+        return DialLayout.FindBuiltIn(name) ?? _layouts.GetOrAdd((manifest.Uuid, controller, name), key =>
+        {
+            try
+            {
+                var file = Path.Combine(manifest.Directory, key.Name.Replace('/', Path.DirectorySeparatorChar));
+                if (DialLayout.Parse(File.ReadAllText(file), key.Name, key.Controller) is { } layout)
+                {
+                    return layout;
+                }
+
+                _log("Warn", $"{manifest.Name}: the layout {key.Name} has no items DeckHost can draw; a built-in layout is used.");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                _log("Warn", $"{manifest.Name}: the layout {key.Name} can't be read ({ex.Message}); a built-in layout is used.");
+            }
+
+            return null;
+        });
+    }
 
     private byte[]? DefaultImage(StreamDeckManifest manifest, string? relativePath)
     {
@@ -1178,6 +1261,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                     }
 
                     HandlePluginMessage(pluginUuid, eventName, message);
+                    sender?.SignalHeard();
                 }
                 else if (inspectorContext is not null)
                 {
@@ -1241,6 +1325,12 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             case "setTitle" when state is not null:
                 state.Title = payload?["title"]?.GetValue<string>();
                 state.Last = state.Last is { } before ? before with { Title = null } : null;
+                if (!string.IsNullOrEmpty(state.Title))
+                {
+                    // The newest title wins, whichever way it was sent.
+                    state.Feedback = state.Feedback?.WithoutValue("title");
+                }
+
                 PictureChanged(state);
                 state.RequestRender();
                 break;
@@ -1252,8 +1342,11 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                 break;
             case "setFeedback" when state is not null:
                 state.Feedback = DialFeedback.Merge(state.Feedback ?? state.Last?.Feedback, payload);
-                PictureChanged(state);
-                state.RequestRender();
+                FeedbackChanged(state);
+                break;
+            case "setFeedbackLayout" when state is not null:
+                state.Feedback = (state.Feedback ?? state.Last?.Feedback ?? new DialFeedback()).WithLayout(payload?["layout"]?.GetValue<string>());
+                FeedbackChanged(state);
                 break;
             case "setState" when state is not null:
                 state.State = payload?["state"]?.GetValue<int>() ?? 0;
@@ -1306,6 +1399,18 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
                 _log("Debug", $"[{pluginUuid}] {payload?["message"]?.GetValue<string>()}");
                 break;
         }
+    }
+
+    private void FeedbackChanged(InstanceState state)
+    {
+        // Pictures are decoded here, on the plugin's connection, not on the host's drawing thread.
+        if (_plugins.TryGetValue(state.PluginUuid, out var running) && running.Manifest.Actions.Find(action => action.Uuid == state.ActionUuid) is { } action)
+        {
+            SceneOf(running.Manifest, action, state);
+        }
+
+        PictureChanged(state);
+        state.RequestRender();
     }
 
     private void HandleInspectorMessage(string context, string? eventName, JsonObject message)
@@ -1375,15 +1480,16 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     // ---------------------------------------------------------------- helpers
 
-    private InstanceState GetOrCreateInstance(StreamDeckManifest manifest, StreamDeckActionManifest action, string deviceId, string profileId, string controlId, IActionHost host)
+    private InstanceState GetOrCreateInstance(StreamDeckManifest manifest, StreamDeckActionManifest action, ActionContext place)
     {
-        var context = ContextId(deviceId, profileId, controlId, action.Uuid);
+        var (deviceId, profileId, controlId) = (place.DeviceId, place.ProfileId, place.ControlId);
+        var context = ContextId(deviceId, profileId, Plugins.StepInstance.Slot(controlId, place.Settings), action.Uuid);
         var state = _instances.GetOrAdd(context, _ =>
         {
             var (row, column, controller) = Coordinates(controlId, action);
             return new InstanceState(context, manifest.Uuid, action.Uuid, deviceId, profileId, controlId, controller, row, column) { Last = _pictures.Load(context) };
         });
-        state.Host = host;
+        state.Host = place.Host;
         return state;
     }
 
@@ -1609,7 +1715,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     /// Decodes a setImage payload: a data: URL (base64 or URL-encoded) with PNG/JPG/GIF/WebP or SVG,
     /// or raw SVG markup. SVG is rendered to PNG.
     /// </summary>
-    internal static byte[]? DecodeImage(string? image)
+    internal static byte[]? DecodeImage(string? image, int svgSize = Rendering.SvgRasterizer.DefaultSize)
     {
         if (string.IsNullOrWhiteSpace(image))
         {
@@ -1643,7 +1749,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             }
         }
 
-        return Rendering.SvgRasterizer.IsSvg(data) ? Rendering.SvgRasterizer.ToPng(data) : data;
+        return Rendering.SvgRasterizer.IsSvg(data) ? Rendering.SvgRasterizer.ToPng(data, svgSize) : data;
     }
 
     private void OpenUrl(string? url)
@@ -1815,7 +1921,15 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         /// <summary>The hidden browser page of an HTML plugin.</summary>
         public IDisposable? Html { get; set; }
 
-        public Connection? Connection { get; set; }
+        public Connection? Connection
+        {
+            get;
+            set
+            {
+                field = value;
+                SignalHeard();
+            }
+        }
 
         public bool Stopping { get; set; }
 
@@ -1835,6 +1949,21 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
         /// <summary>When the plugin last sent a message (<see cref="Environment.TickCount64"/>).</summary>
         public long LastMessageAt;
+
+        /// <summary>Released when the plugin sent something or its connection changed, for the turn that waits for an answer.</summary>
+        public SemaphoreSlim Heard { get; } = new(0, 1);
+
+        public void SignalHeard()
+        {
+            try
+            {
+                Heard.Release();
+            }
+            catch (SemaphoreFullException)
+            {
+                // Signalled already.
+            }
+        }
 
         /// <summary>The willAppear / willDisappear messages and inputs, sent one after another (<see cref="SendInTurn"/>).</summary>
         public Task Turns = Task.CompletedTask;
@@ -1862,6 +1991,8 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         /// <summary>When the last willAppear went out (<see cref="Environment.TickCount64"/>).</summary>
         public long LastAppearSentAt = long.MinValue / 2;
     }
+
+    private sealed record DrawnFeedback(DialFeedback? Feedback, DialScene Scene);
 
     private sealed class InstanceState(string context, string pluginUuid, string actionUuid, string deviceId, string profileId, string controlId, string controller, int row, int column)
     {
@@ -1891,8 +2022,11 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
         public byte[]? Image { get; set; }
 
-        /// <summary>What a dial action sent with setFeedback; null until it does.</summary>
+        /// <summary>What a dial action sent with setFeedback and setFeedbackLayout; null until it does.</summary>
         public DialFeedback? Feedback { get; set; }
+
+        /// <summary>The layout filled with <see cref="Feedback"/>, kept until that changes.</summary>
+        public volatile DrawnFeedback? Scene;
 
         public int State { get; set; }
 

@@ -2,6 +2,7 @@
 		xmlns="https://github.com/avaloniaui"
 		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 		xmlns:vm="using:DeckHost.App.ViewModels"
+		xmlns:local="using:DeckHost.App.Views"
 		x:Class="DeckHost.App.Views.WelcomeView"
 		x:DataType="vm:WelcomeViewModel">
 
@@ -166,6 +167,11 @@
 							<TextBlock Classes="subheading" Text="Coming from the Stream Deck app?" />
 							<TextBlock Classes="hint" Text="Bring your .streamDeckProfile files along: the keys and dials land where they were. Install your Stream Deck plugins from Plugins → Store." />
 							<Button Content="Import a Stream Deck profile…" Click="ImportProfile_OnClick" IsEnabled="{Binding CanImport}" HorizontalAlignment="Left" />
+							<ContentControl Content="{Binding ImportPreview}" IsVisible="{Binding HasImportPreview}" HorizontalContentAlignment="Stretch">
+								<ContentControl.ContentTemplate>
+									<DataTemplate x:DataType="vm:StreamDeckImportPreviewViewModel"><local:StreamDeckImportPreviewView /></DataTemplate>
+								</ContentControl.ContentTemplate>
+							</ContentControl>
 							<TextBlock Classes="status" Text="{Binding ImportStatus}" />
 						</StackPanel>
 					</Border>

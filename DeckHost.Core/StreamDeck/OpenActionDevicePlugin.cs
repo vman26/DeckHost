@@ -23,7 +23,7 @@ namespace DeckHost.Core.StreamDeck;
 /// (<c>devices/openaction-known.json</c>).
 /// </para>
 /// </summary>
-public sealed class OpenActionDevicePlugin : IDevicePlugin, IDeviceOutput, IConfigurableDevicePlugin, IDeviceSettingActions, IDeviceModelCatalog
+public sealed class OpenActionDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceBacklightOutput, IConfigurableDevicePlugin, IDeviceSettingActions, IDeviceModelCatalog
 {
     public const string IdPrefix = "openaction.";
     public const string BrightnessSetting = "brightness";
@@ -45,6 +45,7 @@ public sealed class OpenActionDevicePlugin : IDevicePlugin, IDeviceOutput, IConf
     private readonly Lock _sync = new();
     private readonly Dictionary<string, Registered> _devices = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<(string DeviceId, string ControlId), Timer> _longPressTimers = new();
+    private readonly ConcurrentDictionary<string, int> _backlights = new(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyCollection<DeviceDefinition> _definitions = [];
     private IDevicePluginContext? _context;
     private bool _disposed;
@@ -452,9 +453,22 @@ public sealed class OpenActionDevicePlugin : IDevicePlugin, IDeviceOutput, IConf
         return null;
     }
 
+    /// <summary>The brightness setting, scaled down.</summary>
+    public bool TrySetBacklight(string deviceId, int percent, out string? error)
+    {
+        _backlights[deviceId] = Math.Clamp(percent, 0, 100);
+        if (!TryGet(deviceId, out var device, out error))
+        {
+            return false;
+        }
+
+        ApplyBrightness(device);
+        return true;
+    }
+
     private void ApplyBrightness(Registered device)
     {
-        var brightness = Math.Clamp(GetDeviceSettings(device.DeviceId).GetInt(BrightnessSetting, 100), 0, 100);
+        var brightness = Math.Clamp(GetDeviceSettings(device.DeviceId).GetInt(BrightnessSetting, 100), 0, 100) * _backlights.GetValueOrDefault(device.DeviceId, 100) / 100;
         _send(device.PluginUuid, new JsonObject
         {
             ["event"] = "setBrightness",
@@ -488,6 +502,7 @@ public sealed class OpenActionDevicePlugin : IDevicePlugin, IDeviceOutput, IConf
             }
 
             _devices.Remove(deviceId);
+            _backlights.TryRemove(deviceId, out _);
             Volatile.Write(ref _definitions, BuildDefinitions());
         }
 

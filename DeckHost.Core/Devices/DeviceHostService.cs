@@ -108,7 +108,10 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
     private int _changedKeysScheduled;
     private int _renderingThreadId;
     private readonly Dictionary<string, string> _eventValues = new(StringComparer.Ordinal);
-    private readonly Dictionary<(string DeviceId, string ControlId, string NodeId), DateTime> _timerLastStart = [];
+    private readonly Dictionary<(string DeviceId, string ControlId, string NodeId), DateTimeOffset> _timerLastStart = [];
+
+    /// <summary>Goes off when the next timer trigger is due; null until the host started.</summary>
+    private ITimer? _nextTimer;
     private IDisposable? _variableChanges;
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
     private Dictionary<string, (IDeckAction Action, ActionContext Context)> _appeared = new(StringComparer.Ordinal);
@@ -185,10 +188,15 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         if (variableStore is State.VariableStore observable)
         {
             _variableChanges = observable.Changes
-                .Where(change => IsEventVariable(change.Key) || IsControlVariable(change.Key) || _backgroundKeys.Contains(change.Key))
+                .Where(change => IsListedVariable(change.Key) || IsControlVariable(change.Key) || _backgroundKeys.Contains(change.Key))
                 .Subscribe(change =>
                 {
                     var key = change.Key;
+                    if (IsListedVariable(key))
+                    {
+                        SafeInvoke(() => VariablesChanged?.Invoke());
+                    }
+
                     if (_backgroundKeys.Contains(key))
                     {
                         RequestBackgroundRedraw();
@@ -264,7 +272,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
     public void ReportInput(DeviceInputEvent inputEvent)
     {
         ArgumentNullException.ThrowIfNull(inputEvent);
-        Enqueue(() => HandleInput(inputEvent));
+        Enqueue(() => HandleInput(inputEvent, simulated: false));
     }
 
     public void SetDeviceLight(string deviceId, LightStyle? style) => Enqueue(() =>
@@ -281,20 +289,32 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         ApplyIdleLights(deviceId);
     });
 
-    public void SimulateInput(DeviceInputEvent inputEvent) => ReportInput(inputEvent);
+    public void SimulateInput(DeviceInputEvent inputEvent)
+    {
+        ArgumentNullException.ThrowIfNull(inputEvent);
+        Enqueue(() => HandleInput(inputEvent, simulated: true));
+    }
 
     private readonly HashSet<string> _pausedDevices = new(StringComparer.OrdinalIgnoreCase);
 
     public void SetDevicePaused(string deviceId, bool paused) => Enqueue(() =>
     {
+        if (paused)
+        {
+            // Nothing can be sent while it is paused: bring it back first.
+            NoteUse(deviceId);
+        }
+
         if (paused ? _pausedDevices.Add(deviceId) : _pausedDevices.Remove(deviceId))
         {
             Log("Information", paused ? $"Paused '{deviceId}' (firmware update)." : $"Resumed '{deviceId}'.");
             if (!paused)
             {
+                NoteUse(deviceId);
                 ForgetFrames(deviceId);
                 _dirty.MarkDevice(deviceId);
                 ApplyIdleLights(deviceId);
+                ApplyBacklight(deviceId);
             }
         }
     });
@@ -320,7 +340,14 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         UpdateBackgroundKeys();
         foreach (var deviceId in _devicesById.Keys)
         {
+            if (screen is null)
+            {
+                // Somebody signed in again: a device that went to sleep meanwhile comes back too.
+                NoteUse(deviceId);
+            }
+
             _dirty.MarkDevice(deviceId);
+            ApplyBacklight(deviceId);
             ApplyIdleLights(deviceId);
         }
     });
@@ -345,6 +372,17 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         _dirty.MarkDevice(deviceId);
     });
 
+    public void RedrawDevices() => Enqueue(() =>
+    {
+        foreach (var deviceId in _devicesById.Keys)
+        {
+            ForgetFrames(deviceId);
+            _dirty.MarkDevice(deviceId);
+            ApplyIdleLights(deviceId);
+            BlankAgainIfAsleep(deviceId);
+        }
+    });
+
     public void AppendLog(string level, string message) => Log(level, message);
 
     public void SetVariable(string key, string value) => Enqueue(() => _variableStore.Publish(key, value));
@@ -355,6 +393,8 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 .Select(static pair => new KeyValuePair<string, string>(WorkflowScopes.Describe(pair.Key), pair.Value?.ToString() ?? string.Empty))
                 .OrderBy(static pair => pair.Key, StringComparer.Ordinal)]
             : [];
+
+    public event Action? VariablesChanged;
 
     public IReadOnlyList<State.VariableInfo> Variables()
     {
@@ -481,7 +521,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         SafeInvoke(() => WorkflowTraced?.Invoke(trace));
     }
 
-    public Task<Uri?> GetActionSettingsPageAsync(string deviceId, string controlId)
+    public Task<Uri?> GetActionSettingsPageAsync(string deviceId, string controlId, ActionReference? step = null)
     {
         var completion = new TaskCompletionSource<Uri?>(TaskCreationOptions.RunContinuationsAsynchronously);
         if (!_work.Writer.TryWrite(() =>
@@ -489,11 +529,12 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 Uri? uri = null;
                 if (GetActiveProfile(deviceId) is { } profile &&
                     profile.Bindings.FirstOrDefault(candidate => string.Equals(candidate.ControlId, controlId, StringComparison.OrdinalIgnoreCase)) is { } binding &&
-                    _actionRouter.FindAction(binding.Action) is { HasSettingsPage: true } action)
+                    (step ?? binding.Action) is var reference &&
+                    _actionRouter.FindAction(reference) is { HasSettingsPage: true } action)
                 {
                     SafeInvoke(() => uri = action.GetSettingsPageUri(new ActionContext(deviceId, controlId, _variableStore)
                     {
-                        Settings = binding.Action.EffectiveSettings,
+                        Settings = reference.EffectiveSettings,
                         Host = _actionHost,
                         ProfileId = profile.Id,
                     }));
@@ -545,7 +586,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 await InitializePluginsAsync(cancellationToken).ConfigureAwait(false);
                 _ = RunLiveRefreshAsync(_refreshCancellation.Token);
                 _ = RunLightLoopAsync(_refreshCancellation.Token);
-                _ = RunTimerLoopAsync(_refreshCancellation.Token);
+                StartTimers();
                 FireEvent(WorkflowTriggers.ProfileShown, null);
                 completion.TrySetResult();
             }
@@ -594,6 +635,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 {
                     if (entry.Device.IsConnected)
                     {
+                        RestoreBacklight(deviceId, entry.Plugin);
                         entry.Plugin.Output.Clear(deviceId);
                     }
                 }
@@ -602,6 +644,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             return ValueTask.CompletedTask;
         });
         _refreshCancellation.Cancel();
+        _nextTimer?.Dispose();
         _variableChanges?.Dispose();
         _work.Writer.TryComplete();
 
@@ -696,6 +739,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         {
             _dirty.MarkDevice(deviceId);
             ApplyIdleLights(deviceId);
+            ApplyBacklight(deviceId);
         }
     }
 
@@ -710,6 +754,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             ForgetFrames(deviceId);
             _dirty.MarkDevice(deviceId);
             ApplyIdleLights(deviceId);
+            BlankAgainIfAsleep(deviceId);
         }),
         () => _devicePlugins);
         try
@@ -763,6 +808,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             {
                 _dirty.MarkDevice(deviceId);
                 ApplyIdleLights(deviceId);
+                ApplyBacklight(deviceId);
             }
         });
     }
@@ -788,6 +834,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 {
                     try
                     {
+                        RestoreBacklight(deviceId, plugin);
                         plugin.Output.Clear(deviceId);
                     }
                     catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -828,9 +875,15 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
     }
 
 
-    private void HandleInput(DeviceInputEvent inputEvent)
+    private void HandleInput(DeviceInputEvent inputEvent, bool simulated)
     {
         if (_pausedDevices.Contains(inputEvent.DeviceId))
+        {
+            return;
+        }
+
+        var woke = NoteUse(inputEvent.DeviceId);
+        if (!simulated && OnlyWakes(inputEvent, woke))
         {
             return;
         }
@@ -1089,6 +1142,13 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
 
     private void ApplyProfiles(IReadOnlyList<DeviceProfile> profiles)
     {
+        // Somebody edited a layout: its device shows it, also when it slept. The same layouts come again when
+        // another profile is picked (or follows the app in front), which isn't use of the device.
+        var edited = profiles.Where(profile => !_profilesById.TryGetValue(profile.Id, out var before) || !LooksTheSame(before, profile))
+            .Select(static profile => profile.DeviceId)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
         _hiddenPlacesChanged = true;
         _profilesById.Clear();
         foreach (var profile in profiles)
@@ -1114,7 +1174,19 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
 
         _profilesSnapshot = [.. profiles];
         OnActiveProfilesChanged();
+        TickTimers();
+
+        foreach (var deviceId in edited.Where(_devicesById.ContainsKey))
+        {
+            NoteUse(deviceId);
+        }
     }
+
+    private static bool LooksTheSame(DeviceProfile before, DeviceProfile after) =>
+        before.Bindings.SequenceEqual(after.Bindings) &&
+        before.Background?.Color == after.Background?.Color &&
+        before.Background?.ImagePath == after.Background?.ImagePath &&
+        (before.Background?.Layers ?? []).SequenceEqual(after.Background?.Layers ?? []);
 
     private void ActivateProfile(string profileId)
     {
@@ -1141,6 +1213,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             _timerLastStart.Remove(key);
         }
 
+        TickTimers();
         FireEvent(WorkflowTriggers.ProfileShown, null, profile.DeviceId);
     }
 
@@ -1254,13 +1327,20 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         }
     }
 
-    /// <summary>Starts every timer trigger that is due (a timer counts from when its profile was shown).</summary>
-    internal void TickTimers(DateTime now)
+    /// <summary>
+    /// Starts every timer trigger that is due (a timer counts from when its profile was shown) and sets
+    /// <see cref="_nextTimer"/> for the next one. Runs again when the profiles or devices change; without a timer trigger nothing wakes.
+    /// </summary>
+    private void TickTimers()
     {
-        if (_actionRouter is not ActionRouter router)
+        if (_nextTimer is null || _actionRouter is not ActionRouter router)
         {
             return;
         }
+
+        var now = TimerClock.GetUtcNow();
+        TimeSpan? next = null;
+        void Due(TimeSpan delay) => next = next is { } earlier && earlier <= delay ? earlier : delay;
 
         foreach (var deviceId in _devicesById.Keys.ToList())
         {
@@ -1280,18 +1360,22 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                              node.EffectiveSettings.Get(WorkflowKeys.On, WorkflowTriggers.Down) == WorkflowTriggers.Timer))
                 {
                     var key = (deviceId, binding.ControlId, node.Id);
+                    var every = WorkflowEvents.EveryOf(node);
                     if (!_timerLastStart.TryGetValue(key, out var last))
                     {
                         _timerLastStart[key] = now;
+                        Due(every);
                         continue;
                     }
 
-                    if (now - last < WorkflowEvents.EveryOf(node))
+                    if (now - last < every)
                     {
+                        Due(last + every - now);
                         continue;
                     }
 
                     _timerLastStart[key] = now;
+                    Due(every);
                     if (router.Workflows.Fire(profile, binding, WorkflowTriggers.Timer, new DeviceInputEvent(deviceId, binding.ControlId, InputCapabilities.Press, 1), _actionHost, candidate => candidate.Id == node.Id))
                     {
                         MarkControlDirty(deviceId, binding.ControlId);
@@ -1299,28 +1383,17 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 }
             }
         }
+
+        _nextTimer.Change(next is { } delay ? TimeSpan.FromTicks(Math.Max(0, delay.Ticks)) : Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
-    /// <summary>Runs <see cref="TickTimers"/> on the worker at a given time (tests).</summary>
-    internal Task TickTimersAsync(DateTime now)
-    {
-        Enqueue(() => TickTimers(now));
-        return WhenIdleAsync();
-    }
+    /// <summary>What the timer triggers go by (tests).</summary>
+    internal TimeProvider TimerClock { get; init; } = TimeProvider.System;
 
-    private async Task RunTimerLoopAsync(CancellationToken cancellationToken)
+    private void StartTimers()
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
-        try
-        {
-            while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
-            {
-                Enqueue(() => TickTimers(DateTime.UtcNow));
-            }
-        }
-        catch (OperationCanceledException)
-        {
-        }
+        _nextTimer = TimerClock.CreateTimer(_ => Enqueue(TickTimers), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        TickTimers();
     }
 
     private void ActivateProfileByIdOrName(string deviceId, string profileIdOrName)
@@ -1498,6 +1571,11 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 // Only the devices the user has in the list are used; the others wait on the Devices page.
                 var listing = _roster?.Decide(device.Id, device.IsConnected) ?? DeviceListing.Listed;
                 entries.Add(new DeviceRosterEntry(device.Id, device.Name, plugin.Name, device.IsConnected, listing));
+                if (listing != DeviceListing.Listed)
+                {
+                    RestoreBacklight(device.Id, plugin);
+                }
+
                 ReleaseUnlisted(plugin, device.Id, listing != DeviceListing.Listed);
                 if (listing != DeviceListing.Listed)
                 {
@@ -1515,11 +1593,17 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
                 _devicesById[device.Id] = new DeviceEntry(device, plugin);
                 ForgetFrames(device.Id);
                 PublishHardwareIds(device);
+                if (existing?.Device.IsConnected != device.IsConnected)
+                {
+                    NoteUse(device.Id);
+                }
 
                 if (_pluginsInitialized && device.IsConnected)
                 {
                     _dirty.MarkDevice(device.Id);
                     ApplyIdleLights(device.Id);
+                    ApplyBacklight(device.Id);
+                    BlankAgainIfAsleep(device.Id);
                 }
             }
         }
@@ -1538,6 +1622,10 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         {
             changed = true;
             _devicesById.Remove(removed);
+            _asleep.Remove(removed);
+            _dimmed.Remove(removed);
+            _backlights.Remove(removed);
+            _lastUse.Remove(removed);
             ForgetFrames(removed);
         }
 
@@ -1554,6 +1642,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         }
 
         _devicesSnapshot = [.. _devicesById.Values.Select(static entry => entry.Device)];
+        TickTimers();
         if (raiseEvent)
         {
             SafeInvoke(() => DevicesChanged?.Invoke());
@@ -1843,6 +1932,9 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
 
     // ---------------------------------------------------------------- what to draw again
 
+    /// <summary>One that <see cref="Variables"/> lists.</summary>
+    private static bool IsListedVariable(string key) => key.StartsWith("system.", StringComparison.Ordinal) || key.StartsWith("vars.", StringComparison.Ordinal);
+
     private static bool IsControlVariable(string key) => key.StartsWith("devices.", StringComparison.Ordinal);
 
     /// <summary>A variable changed on any thread: the worker marks what shows it (one drain at a time).</summary>
@@ -1953,7 +2045,8 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         }
 
         // Rendered even while the device is unplugged: the editor shows the same frames as a preview.
-        var connected = entry.Device.IsConnected && !_pausedDevices.Contains(deviceId);
+        // The same goes for a device that sleeps: its own screen stays black.
+        var connected = entry.Device.IsConnected && !_pausedDevices.Contains(deviceId) && !_asleep.Contains(deviceId);
         var profile = ShownProfile(deviceId);
         var layoutBounds = ControlRenderer.LayoutBounds(entry.Device);
         var clock = _clock.Elapsed;
@@ -2199,6 +2292,11 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
         var animating = false;
         foreach (var (deviceId, entry) in _devicesById)
         {
+            if (refreshSteady && _asleep.Contains(deviceId))
+            {
+                SendDarkLights(deviceId, entry);
+            }
+
             List<(string, (byte, byte, byte))>? lights = null;
             foreach (var control in entry.Device.Controls)
             {
@@ -2313,9 +2411,28 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             }
         }
 
+        if (!_asleep.Contains(deviceId))
+        {
+            SendLights(deviceId, entry, changed);
+        }
+    }
+
+    private void SendLights(string deviceId, DeviceEntry entry, IReadOnlyList<LightColor> changed)
+    {
         if (changed.Count == 0 || !entry.Device.IsConnected || _pausedDevices.Contains(deviceId))
         {
             return;
+        }
+
+        var backlight = _backlights.GetValueOrDefault(deviceId, 100);
+        if (backlight < 100)
+        {
+            changed = [.. changed.Select(light => light with
+            {
+                Red = (byte)(light.Red * backlight / 100),
+                Green = (byte)(light.Green * backlight / 100),
+                Blue = (byte)(light.Blue * backlight / 100),
+            })];
         }
 
         if (entry.Plugin.Output is IDeviceLightBatchOutput batch && changed.Count > 1)
@@ -2338,6 +2455,234 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             }
         }
     }
+
+    // ---------------------------------------------------------------- sleep when unused
+
+    private IdleBehavior _idle = IdleBehavior.AlwaysOn;
+
+    /// <summary>The devices whose backlight and lights are dimmed because nobody uses them.</summary>
+    private readonly HashSet<string> _dimmed = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The backlight each device was last given (percent of its own brightness); not listed: 100.</summary>
+    private readonly Dictionary<string, int> _backlights = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The devices that sleep: black screen, dark lights. They are still drawn for the editor.</summary>
+    private readonly HashSet<string> _asleep = new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly Dictionary<string, DateTimeOffset> _lastUse = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The controls whose press woke their device: the rest of that press does nothing either.</summary>
+    private readonly HashSet<(string DeviceId, string ControlId)> _wokenBy = [];
+
+    public void SetIdleBehavior(IdleBehavior behavior) => Enqueue(() =>
+    {
+        if (_idle != behavior)
+        {
+            _idle = behavior;
+            NoteUseOfEveryDevice();
+        }
+    });
+
+    public void WakeDevices() => Enqueue(NoteUseOfEveryDevice);
+
+    private void NoteUseOfEveryDevice()
+    {
+        foreach (var deviceId in _devicesById.Keys)
+        {
+            NoteUse(deviceId);
+        }
+    }
+
+    /// <summary>The device is used now. True when that woke it (not when it was only dimmed: its keys could be seen).</summary>
+    private bool NoteUse(string deviceId)
+    {
+        _lastUse[deviceId] = DateTimeOffset.UtcNow;
+        var woke = _asleep.Remove(deviceId);
+        if (woke)
+        {
+            Log("Information", $"'{deviceId}' is awake again.");
+            ForgetFrames(deviceId);
+            _dirty.MarkDevice(deviceId);
+        }
+
+        // The backlight first: the lights go out scaled to it.
+        if (_dimmed.Remove(deviceId) || woke)
+        {
+            ApplyBacklight(deviceId);
+            ApplyIdleLights(deviceId);
+        }
+
+        return woke;
+    }
+
+    /// <summary>
+    /// Whether an input from the device only wakes it: nobody can see what a dark key does, so the press that
+    /// wakes the device (up to its release) runs nothing. A key held since before it slept still ends its press.
+    /// </summary>
+    private bool OnlyWakes(DeviceInputEvent inputEvent, bool woke)
+    {
+        var key = (inputEvent.DeviceId, inputEvent.ControlId);
+        if (woke)
+        {
+            if (inputEvent.EventType == InputCapabilities.Release && _pressedOn.ContainsKey(key))
+            {
+                return false;
+            }
+
+            if (inputEvent.EventType == InputCapabilities.Press)
+            {
+                _wokenBy.Add(key);
+            }
+
+            return true;
+        }
+
+        switch (inputEvent.EventType)
+        {
+            case InputCapabilities.LongPress:
+                return _wokenBy.Contains(key);
+            case InputCapabilities.Release:
+                return _wokenBy.Remove(key);
+            case InputCapabilities.Press:
+                // A new press: this control never reported the release of the one before.
+                _wokenBy.Remove(key);
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>How bright the device's screen and lights should be now, as a share of its own brightness.</summary>
+    private int WantedBacklight(string deviceId)
+    {
+        if (_asleep.Contains(deviceId) || _lockScreen is { LightsOff: true })
+        {
+            return 0;
+        }
+
+        return Math.Clamp(Math.Min(_lockScreen?.Backlight ?? 100, _dimmed.Contains(deviceId) ? _idle.DimPercent : 100), 0, 100);
+    }
+
+    private void ApplyBacklight(string deviceId)
+    {
+        var wanted = WantedBacklight(deviceId);
+        if (!_pluginsInitialized || _backlights.GetValueOrDefault(deviceId, 100) == wanted ||
+            !_devicesById.TryGetValue(deviceId, out var entry) || !entry.Device.IsConnected || _pausedDevices.Contains(deviceId))
+        {
+            return;
+        }
+
+        _backlights[deviceId] = wanted;
+        SendBacklight(deviceId, entry.Plugin, wanted);
+
+        // The lights follow: the same colors go out again, dimmed or not.
+        foreach (var control in entry.Device.Controls)
+        {
+            _lightsShown.Remove((deviceId, control.Id));
+        }
+
+        ApplyIdleLights(deviceId);
+    }
+
+    /// <summary>DeckHost lets go of the device: its screen is as bright as the user set it, whoever uses it next.</summary>
+    private void RestoreBacklight(string deviceId, IDevicePlugin plugin)
+    {
+        if (_backlights.Remove(deviceId, out var last) && last != 100)
+        {
+            SendBacklight(deviceId, plugin, 100);
+        }
+    }
+
+    private void SendBacklight(string deviceId, IDevicePlugin plugin, int percent)
+    {
+        if (plugin.Output is IDeviceBacklightOutput output && !output.TrySetBacklight(deviceId, percent, out var error))
+        {
+            Log("Warning", $"Could not set the backlight of '{deviceId}': {error}");
+        }
+    }
+
+    /// <summary>Dims the devices nobody used for a while, and puts them to sleep later (<see cref="_idle"/>).</summary>
+    private void RestUnusedDevices(DateTimeOffset now)
+    {
+        if (_idle is { DimAfter: null, SleepAfter: null })
+        {
+            return;
+        }
+
+        foreach (var (deviceId, entry) in _devicesById)
+        {
+            if (!entry.Device.IsConnected || _asleep.Contains(deviceId) || _pausedDevices.Contains(deviceId))
+            {
+                continue;
+            }
+
+            if (_lastUse.TryAdd(deviceId, now))
+            {
+                continue;
+            }
+
+            var unused = now - _lastUse[deviceId];
+            if (_idle.SleepAfter is not { } after || unused < after)
+            {
+                if (unused >= _idle.DimAfter && _dimmed.Add(deviceId))
+                {
+                    ApplyBacklight(deviceId);
+                }
+
+                continue;
+            }
+
+            _asleep.Add(deviceId);
+            Log("Information", $"'{deviceId}' wasn't used for {after.TotalMinutes:0.#} min and sleeps until it is.");
+            Blank(deviceId, entry);
+            ApplyBacklight(deviceId);
+        }
+    }
+
+    /// <summary>The device's screen or lights were overwritten or may have changed while it sleeps.</summary>
+    private void BlankAgainIfAsleep(string deviceId)
+    {
+        if (_asleep.Contains(deviceId) && _devicesById.TryGetValue(deviceId, out var entry) && entry.Device.IsConnected)
+        {
+            Blank(deviceId, entry);
+        }
+    }
+
+    /// <summary>
+    /// Black images and dark lights, on the device only. Not <see cref="IDeviceOutput.Clear"/>: that brings
+    /// back a picture the device stores itself (the N4 Pro's idle screen).
+    /// </summary>
+    private void Blank(string deviceId, DeviceEntry entry)
+    {
+        if (_pausedDevices.Contains(deviceId))
+        {
+            return;
+        }
+
+        if (entry.Plugin.Output is IDeviceBackdropOutput backdrop && !backdrop.TrySetBackdrop(deviceId, 0, 0, 0, out var backdropError))
+        {
+            Log("Warning", $"Could not turn the background of '{deviceId}' off: {backdropError}");
+        }
+
+        foreach (var control in entry.Device.Controls.Where(static control => control.HasImageOutput))
+        {
+            var black = new byte[control.RenderWidth * control.RenderHeight * 4];
+            for (var alpha = 3; alpha < black.Length; alpha += 4)
+            {
+                black[alpha] = byte.MaxValue;
+            }
+
+            if (!entry.Plugin.Output.TryPushImage(deviceId, control.Id, black, control.RenderWidth, control.RenderHeight, out var error))
+            {
+                Log("Warning", $"Could not turn '{deviceId}/{control.Id}' off: {error}");
+            }
+        }
+
+        SendDarkLights(deviceId, entry);
+    }
+
+    private void SendDarkLights(string deviceId, DeviceEntry entry) =>
+        SendLights(deviceId, entry, [.. entry.Device.Controls.Where(static control => control.HasLight).Select(static control => new LightColor(control.Id, 0, 0, 0))]);
 
     // ---------------------------------------------------------------- variables, status, log
 
@@ -2483,6 +2828,8 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
     /// <summary>Marks the live controls that are due and notes when the next one is (<see cref="LiveRefreshDelay"/>).</summary>
     private void MarkDueLiveControlsDirty(DateTimeOffset now)
     {
+        RestUnusedDevices(now);
+
         DateTimeOffset? next = null;
         void Due(DateTimeOffset at) => next = next is { } earlier && earlier <= at ? earlier : at;
 

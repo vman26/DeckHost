@@ -30,7 +30,7 @@ public class UnavailableActionTests
     public void ReasonFor_NoSuchPluginInstalled_IsNotInstalled()
     {
         // Act
-        var reason = UnavailableAction.ReasonFor(Missing(), [Installed("com.example.other", enabled: true)]);
+        var reason = UnavailableAction.ReasonFor(Missing().Action, [Installed("com.example.other", enabled: true)]);
 
         // Assert
         Assert.That(reason, Is.EqualTo(UnavailableReason.NotInstalled));
@@ -40,7 +40,7 @@ public class UnavailableActionTests
     public void ReasonFor_ThePluginIsTurnedOff_IsTurnedOff()
     {
         // Act
-        var reason = UnavailableAction.ReasonFor(Missing(), [Installed(PluginId, enabled: false)]);
+        var reason = UnavailableAction.ReasonFor(Missing().Action, [Installed(PluginId, enabled: false)]);
 
         // Assert
         Assert.That(reason, Is.EqualTo(UnavailableReason.TurnedOff));
@@ -50,7 +50,7 @@ public class UnavailableActionTests
     public void ReasonFor_ThePluginIsOnWithoutTheAction_IsActionMissing()
     {
         // Act
-        var reason = UnavailableAction.ReasonFor(Missing(), [Installed(PluginId.ToUpperInvariant(), enabled: true)]);
+        var reason = UnavailableAction.ReasonFor(Missing().Action, [Installed(PluginId.ToUpperInvariant(), enabled: true)]);
 
         // Assert
         Assert.That(reason, Is.EqualTo(UnavailableReason.ActionMissing));
@@ -60,7 +60,7 @@ public class UnavailableActionTests
     public void Describe_ABindingWithoutAPluginName_NamesThePluginById()
     {
         // Act
-        var text = UnavailableAction.Describe(Missing(pluginName: null));
+        var text = UnavailableAction.Describe(Missing(pluginName: null).Action);
 
         // Assert
         Assert.That(text, Is.EqualTo($"Needs the {PluginId} plugin"));
@@ -70,7 +70,7 @@ public class UnavailableActionTests
     public void AsMissingPlugin_ABinding_AsksTheStoreForItsPluginAndAction()
     {
         // Act
-        var plugin = UnavailableAction.AsMissingPlugin(Missing());
+        var plugin = UnavailableAction.AsMissingPlugin(Missing().Action);
 
         // Assert
         Assert.That((plugin.Id, plugin.Name, plugin.ActionUuids.Single()), Is.EqualTo((PluginId, PluginName, ActionId)));
@@ -126,5 +126,50 @@ public class UnavailableActionTests
 
         // Assert
         Assert.That(removed, Is.EqualTo("key.0"));
+    }
+
+    private static readonly ActionReference Scaffold = new("built-in", "Built-ins", "multi-action", "Multi Action", InputCapabilities.None, OutputCapabilities.None);
+
+    private static ControlBinding MultiAction(params ActionReference[] steps) => new("key.0", ProfileActionKind.MultiAction, Scaffold, new ControlAppearance(),
+        [.. steps.Select(static (step, index) => new MultiActionStep(index, step))]);
+
+    private static ActionReference Loaded(string id) => new("loaded", "Loaded", id, id, InputCapabilities.None, OutputCapabilities.None);
+
+    private static bool IsLoaded(ActionReference action) => action.PluginId != PluginId;
+
+    [Test]
+    public void Find_AStepWhosePluginIsMissing_IsThatStepsAction()
+    {
+        // Arrange
+        var missing = Missing().Action;
+
+        // Act
+        var found = UnavailableAction.Find(MultiAction(Loaded("first"), missing), IsLoaded);
+
+        // Assert
+        Assert.That(found, Is.EqualTo(missing));
+    }
+
+    [Test]
+    public void Find_TheControlsOwnActionIsMissing_IsTheControlsAction()
+    {
+        // Act
+        var found = UnavailableAction.Find(Missing(), IsLoaded);
+
+        // Assert
+        Assert.That(found, Is.EqualTo(Missing().Action));
+    }
+
+    [Test]
+    public void WithoutSteps_AMissingStepBetweenTwo_KeepsTheOthersInOrder()
+    {
+        // Arrange
+        var missing = Missing().Action;
+
+        // Act
+        var steps = UnavailableAction.WithoutSteps(MultiAction(Loaded("first"), missing, Loaded("second")), missing).Steps;
+
+        // Assert
+        Assert.That(steps.Select(static step => (step.Order, step.Action.ActionId)), Is.EqualTo(new[] { (0, "first"), (1, "second") }));
     }
 }

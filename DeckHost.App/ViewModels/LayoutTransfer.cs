@@ -41,6 +41,108 @@ internal static class LayoutTransfer
         return controls.FirstOrDefault(control => !isTaken(control.Id) && fits(control))?.Id;
     }
 
+    /// <summary>
+    /// Where several controls go when one of them (<paramref name="grabbed"/>) goes to <paramref name="target"/>:
+    /// the ones of its kind keep their shape around it. When the shape runs off the device they go on
+    /// <paramref name="target"/> and the controls after it in reading order (with <paramref name="flow"/>), else the
+    /// answer is null. Without <paramref name="grabbed"/> (copied on another device) there is no shape to keep. Controls of another kind (knobs selected with keys) keep their own number.
+    /// </summary>
+    /// <returns>Each source's id with the id of its place; sources of another kind the device doesn't have are left out.</returns>
+    public static IReadOnlyDictionary<string, string>? PlanPlaces(
+        IReadOnlyList<PhysicalControl> controls, IReadOnlyList<PhysicalControl> sources, PhysicalControl? grabbed, PhysicalControl target, bool flow)
+    {
+        ArgumentNullException.ThrowIfNull(controls);
+        ArgumentNullException.ThrowIfNull(sources);
+        ArgumentNullException.ThrowIfNull(target);
+
+        if (grabbed is not null && grabbed.Type != target.Type)
+        {
+            return null;
+        }
+
+        var places = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var other in sources.Where(source => source.Type != target.Type))
+        {
+            if (controls.FirstOrDefault(control => control.Type == other.Type && string.Equals(control.Id, other.Id, StringComparison.OrdinalIgnoreCase)) is { } same)
+            {
+                places[other.Id] = same.Id;
+            }
+        }
+
+        var moving = sources.Where(source => source.Type == target.Type).ToList();
+        var candidates = controls.Where(control => control.Type == target.Type).ToList();
+        var (fromX, fromY) = CenterOf(grabbed ?? target);
+        var (toX, toY) = CenterOf(target);
+        List<string> shaped = grabbed is null ? [] : moving.Select(source => NearestTo(candidates, source, toX - fromX, toY - fromY)).OfType<PhysicalControl>()
+            .Select(static control => control.Id).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (shaped.Count < moving.Count)
+        {
+            var start = candidates.FindIndex(control => string.Equals(control.Id, target.Id, StringComparison.OrdinalIgnoreCase));
+            if (!flow || start < 0 || candidates.Count - start < moving.Count)
+            {
+                return null;
+            }
+
+            shaped = [.. candidates.Skip(start).Take(moving.Count).Select(static control => control.Id)];
+        }
+
+        foreach (var (source, place) in moving.Zip(shaped))
+        {
+            places[source.Id] = place;
+        }
+
+        return places;
+    }
+
+    /// <summary>The control a source lands on when it's shifted; null when there is none under its center.</summary>
+    private static PhysicalControl? NearestTo(IEnumerable<PhysicalControl> candidates, PhysicalControl source, double shiftX, double shiftY)
+    {
+        var (sourceX, sourceY) = CenterOf(source);
+        return candidates
+            .Select(control => (Control: control, Center: CenterOf(control)))
+            .Select(item => (item.Control, X: Math.Abs(item.Center.X - sourceX - shiftX), Y: Math.Abs(item.Center.Y - sourceY - shiftY)))
+            .Where(item => item.X < item.Control.Bounds.Width / 2 && item.Y < item.Control.Bounds.Height / 2)
+            .OrderBy(static item => item.X + item.Y)
+            .FirstOrDefault().Control;
+    }
+
+    private static (double X, double Y) CenterOf(PhysicalControl control) =>
+        (control.Bounds.X + (control.Bounds.Width / 2), control.Bounds.Y + (control.Bounds.Height / 2));
+
+    /// <summary>
+    /// The controls in the box between two controls (Shift+click), both included: those whose center is inside it.
+    /// </summary>
+    public static IReadOnlyList<PhysicalControl> Between(IEnumerable<PhysicalControl> controls, PhysicalControl first, PhysicalControl last)
+    {
+        ArgumentNullException.ThrowIfNull(controls);
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(last);
+
+        var left = Math.Min(first.Bounds.X, last.Bounds.X);
+        var top = Math.Min(first.Bounds.Y, last.Bounds.Y);
+        var right = Math.Max(first.Bounds.X + first.Bounds.Width, last.Bounds.X + last.Bounds.Width);
+        var bottom = Math.Max(first.Bounds.Y + first.Bounds.Height, last.Bounds.Y + last.Bounds.Height);
+        return [.. controls.Where(control => CenterOf(control) is var (x, y) && x > left && x < right && y > top && y < bottom)];
+    }
+
+    /// <summary>
+    /// Where the binding that <paramref name="places"/> pushes off <paramref name="place"/> goes: back along the moves
+    /// to the first control that ends up free (two controls swap; a row that shifts one to the right sends the one it covers to its start).
+    /// </summary>
+    public static string VacatedFor(string place, IReadOnlyDictionary<string, string> places)
+    {
+        ArgumentNullException.ThrowIfNull(places);
+
+        var comingFrom = places.ToDictionary(static pair => pair.Value, static pair => pair.Key, StringComparer.OrdinalIgnoreCase);
+        var home = comingFrom[place];
+        while (comingFrom.TryGetValue(home, out var earlier))
+        {
+            home = earlier;
+        }
+
+        return home;
+    }
+
     /// <summary>A folder's id and the ids of every folder inside it (through their parents).</summary>
     public static IReadOnlySet<string> Subtree(string folderId, IEnumerable<DeviceProfile> layouts)
     {
