@@ -172,9 +172,12 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
 
         var shown = _main.SelectedProfile;
         var expanded = hasChildren && !(_folded.TryGetValue(key, out var folded) ? folded : kind == ProfileTreeKind.Profile && shown?.RootProfile != layout);
-        var inside = kind == ProfileTreeKind.Profile ? shown?.RootProfile == layout : shown != layout && IsInside(shown, layout);
-        row.Update(level, number, hasChildren, expanded, isCurrent: kind != ProfileTreeKind.Profile && shown == layout, containsCurrent: inside && !expanded,
-            isShownProfile: kind == ProfileTreeKind.Profile && shown?.RootProfile == layout);
+        var isShown = kind == ProfileTreeKind.Profile ? shown?.RootProfile == layout : shown == layout;
+
+        // Setup shows either the profile or a control on the page: that row is filled, and the shown page keeps its color.
+        var isCurrent = isShown && (kind == ProfileTreeKind.Profile) == _main.ShowsProfile;
+        var inside = kind == ProfileTreeKind.Profile ? isShown && !expanded : (isShown && !isCurrent) || (!isShown && !expanded && IsInside(shown, layout));
+        row.Update(level, number, hasChildren, expanded, isCurrent, containsCurrent: inside && !isCurrent, isShownProfile: kind == ProfileTreeKind.Profile && isShown);
         return row;
     }
 
@@ -214,7 +217,7 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
     private void OnMainChanged(object? sender, PropertyChangedEventArgs e)
     {
         // FolderTrail is raised whenever the pages are read again (another layout, a moved folder).
-        if (e.PropertyName is nameof(MainViewModel.SelectedProfile) or nameof(MainViewModel.FolderTrail))
+        if (e.PropertyName is nameof(MainViewModel.SelectedProfile) or nameof(MainViewModel.FolderTrail) or nameof(MainViewModel.ShowsProfile))
         {
             Refresh();
         }
@@ -282,10 +285,10 @@ public sealed partial class ProfileTreeRowViewModel : ViewModelBase
 
     public bool IsExpanded { get; private set; }
 
-    /// <summary>The page or folder on the canvas.</summary>
+    /// <summary>What Setup is about: the page or folder on the canvas, or the profile while its own settings show.</summary>
     public bool IsCurrent { get; private set; }
 
-    /// <summary>Collapsed, with the page or folder on the canvas inside it.</summary>
+    /// <summary>The page or folder on the canvas while the profile's settings show, or a collapsed row around it.</summary>
     public bool ContainsCurrent { get; private set; }
 
     /// <summary>The profile the device shows.</summary>

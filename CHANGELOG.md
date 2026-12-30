@@ -17,6 +17,9 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   A button at the top right keeps Setup and Actions open side by side.
 - Your profiles are in a list on the left, with their pages and folders under them. Every level collapses, and right-click renames, copies,
   moves or deletes. Drag a key onto a page or folder in the list to move it there.
+- A **knob and its touch screen** are set up next to each other: two buttons at the top of Setup go from one to the other, and a dashed line on the deck shows that they belong together. A screen shows the knob, or an action of its own with the knob in a strip along the edge if you like.
+- The bar for **swiping** says what a swipe does. **Try** in Setup runs a control right away.
+- Click a **profile** in the list and its name, background, apps, copying and exporting are in Setup. **+** adds a profile or imports one.
 - Pages can have a **name**.
 - Deleting a profile, page or folder, and replacing or clearing a key, offers **Undo** right away. Undo brings a deleted profile back with everything on it.
 - **A new look**, dark and light: calm grays, blue only for what is selected, larger text, and the same cards, buttons and fields on every page.
@@ -35,7 +38,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   Hold a key to hide its app, or set one app to always keep its key. With more apps than keys, the last key shows the next ones.
   On a knob, turn and press change the app directly. DeckHost settings → **Sound apps** has the options and the hidden apps.
   Choose there what a key shows: the app's icon, its name, a volume bar, a border that fills with the volume, and the percentage, below the icon or over it, in any combination.
-  A profile can have a look of its own (Profiles → Sound App keys on this profile).
+  A profile can have a look of its own (click the profile in the list, then Sound App keys).
 - Importing a Stream Deck profile shows a preview first: each page and folder on your device, and a list of the keys that
   aren't ready yet with the reason. Nothing is added until you click **Import**.
 - Steps of a Multi Action that run a Stream Deck plugin have a **Plugin settings…** button, so you can set up each step's plugin

@@ -843,6 +843,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             if (SetProperty(ref _editor, value))
             {
                 OnPropertyChanged(nameof(HasEditor));
+                OnPropertyChanged(nameof(ShowsProfile));
             }
         }
     }
@@ -1302,7 +1303,10 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         var linkedDisplayName = controlItem.Control.DisplayControlId is { } displayId && _controlsById.TryGetValue(displayId, out var display)
             ? display.DisplayName
             : null;
-        return new ControlCustomizationViewModel(controlItem, SelectedProfile?.GetBinding(controlId), _actionsByKey.Values, displayContent, linkedDisplayName);
+        return new ControlCustomizationViewModel(controlItem, SelectedProfile?.GetBinding(controlId), _actionsByKey.Values, displayContent, linkedDisplayName)
+        {
+            Place = new ControlPlaceViewModel(this, controlItem),
+        };
     }
 
     public void SelectControl(PhysicalControl control)

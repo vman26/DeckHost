@@ -212,6 +212,22 @@ public class ControlItemViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The other half of the selected knob or screen: a dashed line shows that they belong together.</summary>
+    public bool IsLinked
+    {
+        get;
+        set => SetProperty(ref field, value);
+    }
+
+    /// <summary>The rounding of the dashed line, the same as the card's.</summary>
+    public double CornerSize => CornerRadius.TopLeft;
+
+    /// <summary>The bar that stands for a swipe over the whole touch strip: it has no picture of its own.</summary>
+    public bool IsSwipe => Control.Inputs.HasFlag(InputCapabilities.Swipe) && !Control.Inputs.HasFlag(InputCapabilities.Press) && Control.Outputs == OutputCapabilities.None;
+
+    /// <summary>What a control without a picture says on the canvas: its name, or what a swipe does.</summary>
+    public string CardText => !IsSwipe ? DisplayName : AssignedBinding is { } binding ? T($"Swipe: {binding.DisplayName}") : IsUnavailable ? DisplayName : T("Swipe: pages");
+
     public string AssignmentLabel => AssignedBinding?.DisplayName ?? (MissingAction is { } missing ? T($"{T(missing.ActionName)} (unavailable)") : T("Drop action here"));
 
     /// <summary>
@@ -367,6 +383,7 @@ public class ControlItemViewModel : ViewModelBase
         OnPropertyChanged(nameof(SurfaceBrush));
         OnPropertyChanged(nameof(OutlineBrush));
         OnPropertyChanged(nameof(PreviewText));
+        OnPropertyChanged(nameof(CardText));
         OnPropertyChanged(nameof(PreviewImageLabel));
         OnPropertyChanged(nameof(HasPreviewImage));
         OnPropertyChanged(nameof(ToolTipText));

@@ -206,8 +206,8 @@ msgstr ""
 msgid "A .wav or .mp3 file"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "A DeckHost profile (.deckhostprofile) or a Stream Deck profile (.streamDeckProfile)"
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "A DeckHost profile, or one from the Stream Deck app"
 msgstr ""
 
 #: DeckHost.App/Views/PluginManagerView.axaml
@@ -251,7 +251,7 @@ msgstr ""
 msgid "A common shortcut, with the right keys on every system (Ctrl on Windows and Linux, Cmd on macOS)."
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "A copy of this profile for another device: keys keep their place where they fit, the rest go on added pages"
 msgstr ""
 
@@ -338,6 +338,10 @@ msgstr ""
 #. {0} = errors[0]
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
 msgid "A part of the plugin store couldn't be reached ({0})."
+msgstr ""
+
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "A picture runs behind all keys and screens together, so each shows its own part."
 msgstr ""
 
 #: DeckHost.App/Views/AssistantView.axaml
@@ -428,7 +432,6 @@ msgstr ""
 msgid "API key"
 msgstr ""
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 #: workflow nodes
 msgid "Action"
@@ -458,16 +461,12 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Active app:"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Active on the device"
-msgstr ""
-
 #: DeckHost.App/Views/DeviceManagerView.axaml
-#: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 #: workflow nodes
 msgid "Add"
 msgstr ""
@@ -506,12 +505,8 @@ msgstr ""
 msgid "Add a script or a webhook"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Add a window title after a bar to switch on it: chrome | *YouTube* (only YouTube tabs), * | *Zoom Meeting* (any app). * matches any text and ? one character, also in app names: steam_app_* for every Steam game. A rule with a title wins over one without. Window titles are read on Windows and Linux (X11)."
-msgstr ""
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Add an app"
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
@@ -911,6 +906,7 @@ msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Background"
 msgstr ""
 
@@ -918,16 +914,8 @@ msgstr ""
 msgid "Background and pictures"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Background of this profile"
-msgstr ""
-
 #: DeckHost.App/Views/MainWindow.axaml
-msgid "Background, apps and export…"
-msgstr ""
-
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Backgrounds, import and backups"
+msgid "Background, apps and export"
 msgstr ""
 
 #: DeckHost.App/Views/ProfileManagerView.axaml
@@ -995,6 +983,7 @@ msgstr ""
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Browse…"
 msgstr ""
@@ -1027,6 +1016,10 @@ msgstr ""
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Buy…"
+msgstr ""
+
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "By name or window title"
 msgstr ""
 
 #: built-in actions
@@ -1129,6 +1122,14 @@ msgstr ""
 msgid "Center down"
 msgstr ""
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Change the background"
+msgstr ""
+
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "Change the default…"
+msgstr ""
+
 #: built-in actions
 msgid "Change the volume of"
 msgstr ""
@@ -1149,10 +1150,6 @@ msgstr ""
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "Changes"
-msgstr ""
-
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Changes show on the device right away."
 msgstr ""
 
 #: built-in actions
@@ -1217,6 +1214,10 @@ msgstr ""
 msgid "Checking…"
 msgstr ""
 
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "Choose a file…"
+msgstr ""
+
 #: DeckHost.App/Views/DeviceSettingsView.axaml.cs
 msgid "Choose a firmware file"
 msgstr ""
@@ -1250,6 +1251,10 @@ msgstr ""
 
 #: DeckHost.App/Views/IconPickerWindow.axaml
 msgid "Choose an icon"
+msgstr ""
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Choose something else"
 msgstr ""
 
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
@@ -1287,6 +1292,7 @@ msgstr ""
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 #: workflow nodes
 msgid "Clear"
@@ -1315,10 +1321,6 @@ msgstr ""
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Click a node to set it up, click a link to select it; Delete removes, Ctrl+D duplicates, Ctrl+Z undoes. Changes reach the device right away."
-msgstr ""
-
-#: DeckHost.App/ViewModels/ProfileManagerViewModel.cs
-msgid "Click again to delete"
 msgstr ""
 
 #: DeckHost.App/Simulator/SimulatorWindow.cs
@@ -1361,6 +1363,7 @@ msgstr ""
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/LightStyleEditor.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 #: lists
 msgid "Color"
 msgstr ""
@@ -1547,6 +1550,7 @@ msgstr ""
 #: DeckHost.App/ViewModels/StarterLayouts.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/WelcomeView.axaml
 #: built-in actions
 msgid "Copy"
@@ -1586,8 +1590,8 @@ msgstr ""
 msgid "Copy them, to paste them on another place, page or folder (Ctrl+C)"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Copy to"
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "Copy to another device"
 msgstr ""
 
 #: DeckHost.App/ViewModels/StarterLayouts.cs
@@ -1962,6 +1966,7 @@ msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "DeckHost dark blue"
 msgstr ""
 
@@ -2050,7 +2055,7 @@ msgstr ""
 msgid "DeckHost plugins come from the sources below, one per line: a catalog URL, a local catalog file, or a local folder (for example your plugin projects). Folders are searched for packages (.zip, .dhplugin, .streamDeckPlugin) and built plugin folders (plugin.json next to the plugin's .dll). A catalog is a JSON object keyed by plugin id, or an array, with name, author, description, version, category, download_url, repository and icon. The official DeckHost catalog is always included; add your own here."
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml.cs
+#: DeckHost.App/Views/ProfilePanelView.axaml.cs
 msgid "DeckHost profile"
 msgstr ""
 
@@ -2153,6 +2158,11 @@ msgstr ""
 msgid "Default background"
 msgstr ""
 
+#: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/MainWindow.axaml.cs
+msgid "Default background and backups"
+msgstr ""
+
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Default background for all profiles"
 msgstr ""
@@ -2171,8 +2181,8 @@ msgstr ""
 msgid "Default{0}: {1}. Type or pick a color to change it."
 msgstr ""
 
-#: DeckHost.App/ViewModels/ProfileManagerViewModel.cs
 #: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Delete"
 msgstr ""
@@ -2493,7 +2503,7 @@ msgid "Drop action here"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
-#: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/WorkflowCanvas.cs
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Duplicate"
@@ -2687,10 +2697,6 @@ msgstr ""
 msgid "Every {0}"
 msgstr ""
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Everything about your profiles: their background and apps, importing and exporting, and backups"
-msgstr ""
-
 #: DeckHost.App/ViewModels/VariablesViewModel.cs
 msgid "Everywhere"
 msgstr ""
@@ -2713,7 +2719,7 @@ msgstr ""
 msgid "Expand all"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml.cs
+#: DeckHost.App/Views/ProfilePanelView.axaml.cs
 msgid "Export the profile"
 msgstr ""
 
@@ -2732,7 +2738,7 @@ msgstr ""
 msgid "Exported {0} to {1}."
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Export…"
 msgstr ""
@@ -2874,6 +2880,10 @@ msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "For a phone or a smart home hub, with the key of an app that may only call webhooks. Everything else stays on this computer."
+msgstr ""
+
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "For all profiles at once"
 msgstr ""
 
 #: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
@@ -3247,8 +3257,13 @@ msgstr ""
 msgid "Import a Stream Deck profile…"
 msgstr ""
 
+#: DeckHost.App/Views/MainWindow.Panels.cs
 #: DeckHost.App/Views/ProfileManagerView.axaml.cs
 msgid "Import a profile"
+msgstr ""
+
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Import a profile…"
 msgstr ""
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml.cs
@@ -3270,7 +3285,6 @@ msgstr ""
 msgid "Imported {0}: {1}"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Import…"
 msgstr ""
@@ -3499,6 +3513,10 @@ msgstr ""
 msgid "It becomes a new profile. Your other profiles stay as they are."
 msgstr ""
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "It can also change the track, switch profiles, count or run a workflow."
+msgstr ""
+
 #. {0} = string.Join(", ", known.Take(known.Count - 1))
 #. {1} = known[^1]
 #: DeckHost.Core/Plugins/PluginDiagnostics.cs
@@ -3577,6 +3595,14 @@ msgstr ""
 msgid "Its catalog doesn't say which systems it runs on: it may not run here. Stream Deck plugins are often made for Windows and macOS only."
 msgstr ""
 
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "Its own"
+msgstr ""
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Its own action"
+msgstr ""
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Its own light (instead of the Knob lights in Device Settings)"
 msgstr ""
@@ -3623,6 +3649,11 @@ msgstr ""
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Keep this workflow (it needs a name) so other workflows can run it with a Call workflow node"
+msgstr ""
+
+#. {0} = KnobName
+#: DeckHost.App/ViewModels/ControlPlaceViewModel.cs
+msgid "Keep {0} in a strip along the edge"
 msgstr ""
 
 #: DeckHost.App/ViewModels/ControlItemViewModel.cs
@@ -3718,6 +3749,10 @@ msgstr ""
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "Layers"
+msgstr ""
+
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "Layers and effects"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
@@ -4074,7 +4109,6 @@ msgid "More ▾"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
-#: DeckHost.App/Views/ProfileManagerView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Move down"
 msgstr ""
@@ -4088,7 +4122,6 @@ msgid "Move them: paste them on another place, page or folder (Ctrl+X)"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
-#: DeckHost.App/Views/ProfileManagerView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Move up"
 msgstr ""
@@ -4189,7 +4222,7 @@ msgstr ""
 
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
-#: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/VariablesView.axaml
 msgid "Name"
 msgstr ""
@@ -4244,14 +4277,6 @@ msgstr ""
 msgid "Never"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "New"
-msgstr ""
-
-#: DeckHost.App/ViewModels/ProfileManagerViewModel.cs
-msgid "New Profile"
-msgstr ""
-
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "New chat"
 msgstr ""
@@ -4274,6 +4299,7 @@ msgid "New pairing code"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.Panels.cs
+#: DeckHost.App/Views/MainWindow.axaml
 msgid "New profile"
 msgstr ""
 
@@ -4647,6 +4673,11 @@ msgstr ""
 msgid "On top"
 msgstr ""
 
+#. {0} = page
+#: DeckHost.App/ViewModels/ControlPlaceViewModel.cs
+msgid "On {0}"
+msgstr ""
+
 #: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
 msgid "On. DeckHost has to be open for the apps to reach it."
 msgstr ""
@@ -4815,6 +4846,7 @@ msgstr ""
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Optional image file"
 msgstr ""
 
@@ -4828,10 +4860,6 @@ msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Or choose an action"
-msgstr ""
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Or type a process name or a rule: obs64, chrome | *YouTube*, steam_app_*"
 msgstr ""
 
 #: lists
@@ -4892,10 +4920,6 @@ msgstr ""
 
 #: built-in actions
 msgid "POST"
-msgstr ""
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "PROFILES (NEXT/PREVIOUS USE THIS ORDER)"
 msgstr ""
 
 #: built-in actions
@@ -5000,7 +5024,7 @@ msgstr ""
 msgid "Pick a color from the screen (click, or Space; Esc cancels)"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Pick a running app"
 msgstr ""
 
@@ -5035,6 +5059,10 @@ msgstr ""
 
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Pick the device on the left, then click Add key and press a key on it. Add each key and knob the same way, then drag them where they sit on the device."
+msgstr ""
+
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "Picture (PNG, JPG, SVG or animated GIF)"
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
@@ -5211,31 +5239,27 @@ msgstr ""
 #: DeckHost.App/SystemPlugins/BuiltInActions.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 #: DeckHost.App/ViewModels/ProfileTreeViewModel.cs
-#: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Profile"
-msgstr ""
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Profile Manager"
 msgstr ""
 
 #: built-in actions
 msgid "Profile name"
 msgstr ""
 
+#. {0} = pages
+#: DeckHost.App/ViewModels/ProfileManagerViewModel.cs
+msgid "Profile with {0} page"
+msgid_plural "Profile with {0} pages"
+msgstr[0] ""
+msgstr[1] ""
+
 #: DeckHost.App/SystemPlugins/BuiltInActions.cs
 #: DeckHost.App/Views/MainWindow.axaml
-#: DeckHost.App/Views/MainWindow.axaml.cs
-#: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Profiles"
 msgstr ""
 
 #: DeckHost.App/Views/ProfileManagerView.axaml.cs
 msgid "Profiles (DeckHost, Stream Deck)"
-msgstr ""
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Profiles are the pages of your device. Give a profile one or more apps and it turns on by itself while that app is in front."
 msgstr ""
 
 #: DeckHost.App/Views/WelcomeView.axaml
@@ -5265,7 +5289,7 @@ msgid "Push {0} now."
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Put back how this control was when you selected it"
+msgid "Put back how this control was when you selected it. Changes show on the device right away."
 msgstr ""
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -5365,7 +5389,7 @@ msgstr ""
 msgid "Refresh"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Refresh the list"
 msgstr ""
 
@@ -5397,7 +5421,7 @@ msgstr ""
 #: DeckHost.App/Views/IconPickerWindow.axaml
 #: DeckHost.App/Views/LightStyleEditor.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
-#: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/VariablesView.axaml
 #: DeckHost.App/Views/WorkflowCanvas.cs
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -5767,6 +5791,10 @@ msgstr ""
 msgid "Runs inside DeckHost"
 msgstr ""
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Runs it now, as if it was pressed or swiped on the device. Double-clicking the control does the same."
+msgstr ""
+
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Runs its action as if the control was pressed (or swiped), like a double-click"
 msgstr ""
@@ -5990,11 +6018,7 @@ msgstr ""
 msgid "Select a control on the canvas"
 msgstr ""
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Select a key, knob or touch zone to set it up."
-msgstr ""
-
-#: DeckHost.App/Views/ProfileManagerView.axaml.cs
+#: DeckHost.App/Views/ProfilePanelView.axaml.cs
 msgid "Select a profile background"
 msgstr ""
 
@@ -6206,6 +6230,10 @@ msgstr ""
 msgid "Show the plugin's README"
 msgstr ""
 
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "Show the profile"
+msgstr ""
+
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Show the steps in the documentation"
 msgstr ""
@@ -6225,10 +6253,6 @@ msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Show tips"
-msgstr ""
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Shown behind every control of this profile. An image spans the whole device, so each key shows its own part of it. Animated GIFs play (about 10 frames per second)."
 msgstr ""
 
 #: built-in actions
@@ -6261,6 +6285,16 @@ msgstr ""
 
 #: built-in actions
 msgid "Shows the current time and date."
+msgstr ""
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Shows the profile's settings here"
+msgstr ""
+
+#. {0} = KnobName
+#. {1} = _linked.AssignedBinding.DisplayName
+#: DeckHost.App/ViewModels/ControlPlaceViewModel.cs
+msgid "Shows what {0} does: {1}. A tap works like pressing the knob."
 msgstr ""
 
 #: built-in actions
@@ -6321,11 +6355,11 @@ msgstr ""
 msgid "Sound App"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Sound App keys on this profile"
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "Sound App keys"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Sound App keys show what DeckHost settings, Sound apps say. Tick the box to choose something else for this profile, its pages and its folders."
 msgstr ""
 
@@ -6644,6 +6678,15 @@ msgstr ""
 msgid "Swipe left for the previous track, right for the next."
 msgstr ""
 
+#: DeckHost.App/ViewModels/ControlItemViewModel.cs
+msgid "Swipe: pages"
+msgstr ""
+
+#. {0} = binding.DisplayName
+#: DeckHost.App/ViewModels/ControlItemViewModel.cs
+msgid "Swipe: {0}"
+msgstr ""
+
 #: built-in actions
 #: workflow nodes
 msgid "Swiped left"
@@ -6676,7 +6719,7 @@ msgstr ""
 msgid "Switch on {0}"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Switch profiles automatically"
 msgstr ""
 
@@ -6688,12 +6731,12 @@ msgstr ""
 msgid "Switch to"
 msgstr ""
 
-#: DeckHost.App/ViewModels/UpdateViewModel.cs
-msgid "Switch to the new installer"
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "Switch to it by itself"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Switch to this profile when these apps are in front"
+#: DeckHost.App/ViewModels/UpdateViewModel.cs
+msgid "Switch to the new installer"
 msgstr ""
 
 #: devices
@@ -6926,6 +6969,10 @@ msgstr ""
 msgid "The background covers all keys while the PC is locked. The keys and knobs do nothing until you sign in again."
 msgstr ""
 
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "The background of profiles without one of their own, and the backups of all profiles"
+msgstr ""
+
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "The backup is empty."
 msgstr ""
@@ -6944,6 +6991,14 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
 msgid "The color follows the variable."
+msgstr ""
+
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "The default"
+msgstr ""
+
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "The default is the same for every profile without a background of its own."
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
@@ -7053,6 +7108,10 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 msgid "The keys and lights go dark while the PC is locked, and the keys and knobs do nothing until you sign in again."
+msgstr ""
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "The knob"
 msgstr ""
 
 #: workflow nodes
@@ -7372,12 +7431,12 @@ msgstr ""
 msgid "This control can't send: {0}."
 msgstr ""
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "This control has no display and no light."
-msgstr ""
-
 #: DeckHost.Core/StreamDeck/StreamDeckManifest.cs
 msgid "This control has no display, so its picture isn't shown."
+msgstr ""
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "This control has no picture and no light of its own. The background of the profile runs behind all keys and screens."
 msgstr ""
 
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
@@ -7424,8 +7483,8 @@ msgstr ""
 msgid "This plugin needs Node.js 20 or newer on the PATH (nodejs.org)."
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "This profile shows the default background (Default background, above). Tick the box to give it its own; what you set stays when you untick it."
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "This profile"
 msgstr ""
 
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
@@ -7437,7 +7496,7 @@ msgstr ""
 msgid "This profile uses {0} plugins you don't have"
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "This profile with its pages, folders and images, to share or keep"
 msgstr ""
 
@@ -7531,6 +7590,10 @@ msgstr ""
 msgid "True/false"
 msgstr ""
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Try"
+msgstr ""
+
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Try again"
@@ -7619,6 +7682,10 @@ msgstr ""
 
 #: built-in actions
 msgid "Turns it up"
+msgstr ""
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Turns the page: to the left for the next one, to the right for the one before."
 msgstr ""
 
 #: built-in actions
@@ -7844,12 +7911,8 @@ msgstr ""
 msgid "Use Install plugin… to add a plugin package (.zip). Plugins run with your user's rights, so only install packages you trust."
 msgstr ""
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Use a background of its own (override the default)"
-msgstr ""
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Use a look of its own (override the default)"
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "Use a look of its own"
 msgstr ""
 
 #. {0} = range.Format(range.Minimum)
@@ -7871,11 +7934,7 @@ msgid "Use my phone"
 msgstr ""
 
 #: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Use now"
-msgstr ""
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Used by every profile that does not use a background of its own. Set it once here; a profile can override it (Profiles, Background of this profile)."
+msgid "Used by every profile that does not use a background of its own. A profile gets its own in Setup: click the profile in the list on the left."
 msgstr ""
 
 #: built-in actions
@@ -8091,6 +8150,10 @@ msgstr ""
 msgid "What it sends"
 msgstr ""
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "What it shows"
+msgstr ""
+
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 msgid "What the LEDs show while idle, in every profile. A knob can have a light of its own under How it looks. Changes show right away."
 msgstr ""
@@ -8111,12 +8174,20 @@ msgstr ""
 msgid "What the plugin does, its actions, links and README"
 msgstr ""
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "What the screen next to the knob shows, and what a tap does"
+msgstr ""
+
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "What the selected control does and how it looks"
 msgstr ""
 
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "What the starter puts on the device"
+msgstr ""
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "What turning and pressing the knob does"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
@@ -8145,6 +8216,10 @@ msgstr ""
 msgid "When held down"
 msgstr ""
 
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "When one of these apps is in front. With another app in front, DeckHost goes back to the profile you picked."
+msgstr ""
+
 #: inputs
 msgid "When pressed"
 msgstr ""
@@ -8163,10 +8238,6 @@ msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "When the PC locks"
-msgstr ""
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "When the focused app isn't listed in any profile, DeckHost goes back to the profile you picked yourself. DeckHost's own windows never trigger a switch."
 msgstr ""
 
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
@@ -8330,6 +8401,10 @@ msgstr ""
 msgid "You are editing a shared workflow: every change is kept and applies wherever a Call workflow node runs it."
 msgstr ""
 
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "You can import a profile of DeckHost (.deckhostprofile) or of the Stream Deck app (.streamDeckProfile). It becomes a new profile, so nothing you have now changes."
+msgstr ""
+
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "You can set everything up without a device; it shows up as soon as you plug it in."
 msgstr ""
@@ -8432,6 +8507,13 @@ msgstr ""
 msgid "and"
 msgstr ""
 
+#. {0} = folders
+#: DeckHost.App/ViewModels/ProfileManagerViewModel.cs
+msgid "and {0} folder"
+msgid_plural "and {0} folders"
+msgstr[0] ""
+msgstr[1] ""
+
 #: workflow nodes
 msgid "any device"
 msgstr ""
@@ -8466,6 +8548,10 @@ msgstr ""
 
 #: lists
 msgid "change system settings (volume, power, displays)"
+msgstr ""
+
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "chrome | *YouTube*"
 msgstr ""
 
 #: DeckHost.App/ViewModels/SupportViewModel.cs
@@ -8822,6 +8908,10 @@ msgstr ""
 msgid "the id of a shared workflow"
 msgstr ""
 
+#: DeckHost.App/ViewModels/MainViewModel.Links.cs
+msgid "the knob on its screen"
+msgstr ""
+
 #: DeckHost.App/ViewModels/MainViewModel.ApiLayouts.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "the move"
@@ -9112,6 +9202,11 @@ msgstr ""
 msgid "{0} didn't start within {1:0} seconds."
 msgstr ""
 
+#. {0} = KnobName
+#: DeckHost.App/ViewModels/ControlPlaceViewModel.cs
+msgid "{0} does nothing yet. Give it an action and this screen shows it."
+msgstr ""
+
 #. {0} = local
 #: DeckHost.Core/Plugins/PluginStore.cs
 msgid "{0} doesn't exist anymore."
@@ -9141,6 +9236,11 @@ msgstr ""
 #. {1} = asset.Name
 #: DeckHost.Core/Updates/UpdateChecker.cs
 msgid "{0} doesn't list {1}."
+msgstr ""
+
+#. {0} = KnobName
+#: DeckHost.App/ViewModels/ControlPlaceViewModel.cs
+msgid "{0} doesn't show itself here. Turn that on under How it looks of the knob."
 msgstr ""
 
 #. {0} = fileName
@@ -9347,6 +9447,12 @@ msgstr[1] ""
 msgid "{0} of {1}"
 msgstr ""
 
+#. {0} = item.DisplayName
+#. {1} = page
+#: DeckHost.App/ViewModels/ControlPlaceViewModel.cs
+msgid "{0} on {1}"
+msgstr ""
+
 #. {0} = app.Name
 #: DeckHost.App/Assistant/AiAppConnection.cs
 msgid "{0} opens with a question filled in. Send it, and ask there from now on; your deck changes here."
@@ -9421,6 +9527,12 @@ msgstr ""
 #. {0} = slot.DisplayName
 #: DeckHost.Core/Plugins/PluginCatalog.cs
 msgid "{0} ships with DeckHost and can't be uninstalled. You can disable it instead."
+msgstr ""
+
+#. {0} = screen.DisplayName
+#. {1} = knob.DisplayName
+#: DeckHost.App/ViewModels/MainViewModel.Links.cs
+msgid "{0} shows {1} now."
 msgstr ""
 
 #. {0} = clip.Name

@@ -26,11 +26,12 @@ internal sealed class TestEditor(MainViewModel main, DeviceHostService host, Var
     public string Shown => Main.SelectedProfile!.Id;
 
     /// <param name="saves">Keeps the profiles in a file in <see cref="Root"/>, so there is something to back up.</param>
-    public static async Task<TestEditor> OpenAsync(bool saves = false)
+    /// <param name="withKnobs">Adds two knobs that show themselves on two touch zones, and a swipe over those zones.</param>
+    public static async Task<TestEditor> OpenAsync(bool saves = false, bool withKnobs = false)
     {
         var root = Path.Combine(Path.GetTempPath(), "deckhost-editor-" + Guid.NewGuid().ToString("N"));
         var store = new VariableStore();
-        var devices = new TwoDevices();
+        var devices = new TwoDevices(withKnobs);
         var catalog = new PluginCatalog(root, [devices], SystemPluginSet.Create(), SystemPluginSet.RequiredPluginIds);
         var host = new DeviceHostService([devices], catalog.EnabledApplicationPlugins, store);
         await host.StartAsync(CancellationToken.None);
@@ -50,18 +51,31 @@ internal sealed class TestEditor(MainViewModel main, DeviceHostService host, Var
         }
     }
 
-    private sealed class TwoDevices : IDevicePlugin, IDeviceOutput
+    private sealed class TwoDevices(bool withKnobs) : IDevicePlugin, IDeviceOutput
     {
         public string Id => "test.two";
 
         public string Name => "Two devices";
 
-        public IReadOnlyCollection<DeviceDefinition> Devices { get; } = [Keys(EditedDevice), Keys(OtherDevice)];
+        public IReadOnlyCollection<DeviceDefinition> Devices { get; } = [Device(EditedDevice, withKnobs ? Knobs() : []), Device(OtherDevice, [])];
 
-        private static DeviceDefinition Keys(string id) => new(id, id,
+        private static DeviceDefinition Device(string id, IEnumerable<PhysicalControl> more) => new(id, id,
             [.. Enumerable.Range(0, 2).Select(static index => new PhysicalControl($"key.{index}", $"Key {index + 1}", ControlType.Key,
-                new Rect(index * 10, 0, 10, 10), InputCapabilities.Press | InputCapabilities.Release, OutputCapabilities.ColorImage | OutputCapabilities.Text, 8, 8))],
+                new Rect(index * 10, 0, 10, 10), InputCapabilities.Press | InputCapabilities.Release, OutputCapabilities.ColorImage | OutputCapabilities.Text, 8, 8)),
+                .. more],
             true);
+
+        private static IEnumerable<PhysicalControl> Knobs() =>
+        [
+            .. Enumerable.Range(0, 2).Select(static index => new PhysicalControl($"touch.{index}", $"Touch {index + 1}", ControlType.TouchSurface,
+                new Rect(index * 20, 12, 20, 10), InputCapabilities.Press | InputCapabilities.Release, OutputCapabilities.ColorImage | OutputCapabilities.Text, 16, 8)),
+            new PhysicalControl("touch.swipe", "Swipe", ControlType.TouchSurface, new Rect(0, 23, 40, 4), InputCapabilities.Swipe, OutputCapabilities.None),
+            .. Enumerable.Range(0, 2).Select(static index => new PhysicalControl($"encoder.{index}", $"Knob {index + 1}", ControlType.Encoder,
+                new Rect(index * 20, 30, 10, 10), InputCapabilities.Press | InputCapabilities.Release | InputCapabilities.Rotate, OutputCapabilities.None)
+            {
+                DisplayControlId = $"touch.{index}",
+            }),
+        ];
 
         public IDeviceOutput Output => this;
 

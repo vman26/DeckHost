@@ -195,11 +195,11 @@ Media keys, hotkeys, typing and locking use Windows `SendInput`, the tools liste
 - **Folders:** drop the **Folder** action on a key and it gets a layout of its own, with a **Back** key in its first key. Press it on the device, double-click it, or use **Open folder** in its editor to fill it; **Back** above the device (or the Back key) returns. Folders can hold folders. Removing the Folder key removes its folder.
 - Profile switching (Switch Profile, apps) always lands on a profile's first page; pages and folders use the profile's background unless they get their own.
 
-**Sharing and backups** (Profiles page):
+**Sharing and backups** (a profile's settings: click it in the list on the left):
 
-- **Export…** writes the profile with its pages, folders and images to a `.deckhostprofile` file; **Import…** adds one as a new profile (it never replaces one you have).
-- **Import…** also takes an Elgato **`.streamDeckProfile`**. Keys and dials keep their place (as far as the device has room), their title and image; pages and folders come along. Elgato's own actions become DeckHost's (hotkey, website, open, text, multimedia, pages, folders, Multi Action, Multi Action Switch), with their settings such as key combinations and Multi Action waits. Plugins' keys keep their settings too, also when you install the plugin later (sign in to its account again: that isn't in the file). Anything DeckHost doesn't have keeps its look. A preview shows every page and what isn't ready before anything is added.
-- **Backups:** all profiles are backed up once a day (14 days kept) in `backups/` next to `profiles.json`; **Back up now** and **Restore** are on the Profiles page.
+- **Export…** writes the profile with its pages, folders and images to a `.deckhostprofile` file; **+ → Import a profile…** adds one as a new profile (it never replaces one you have).
+- **Import a profile…** also takes an Elgato **`.streamDeckProfile`**. Keys and dials keep their place (as far as the device has room), their title and image; pages and folders come along. Elgato's own actions become DeckHost's (hotkey, website, open, text, multimedia, pages, folders, Multi Action, Multi Action Switch), with their settings such as key combinations and Multi Action waits. Plugins' keys keep their settings too, also when you install the plugin later (sign in to its account again: that isn't in the file). Anything DeckHost doesn't have keeps its look. A preview shows every page and what isn't ready before anything is added.
+- **Backups:** all profiles are backed up once a day (14 days kept) in `backups/` next to `profiles.json`; **Back up now** and **Restore** are under **More → Default background and backups**.
 
 **Key logic**, also like the Stream Deck app:
 
@@ -215,9 +215,9 @@ Drag a mapped control onto another control to move it (the two swap if the targe
 
 ## Profiles
 
-Profiles are the pages of a device. **More → Backgrounds, import and backups** and the list on the left create, duplicate, rename, reorder and delete them. The order is also what the Next/Previous Profile actions follow.
+Profiles are what a device shows. The list on the left creates, duplicates, renames, reorders and deletes them, and a click on one shows its settings in **Setup**: name, background, apps, copying and exporting. The order is also what the Next/Previous Profile actions follow.
 
-**Automatic switching (Windows, macOS, Linux on X11):** give a profile one or more apps (process names such as `obs64` or `chrome`, or pick a running app) and it becomes active while that app's window is in front. When the focused app isn't listed anywhere, DeckHost returns to the profile you picked yourself. DeckHost's own windows never trigger a switch. Turn it off with the switch on the Profiles page or under **More**.
+**Automatic switching (Windows, macOS, Linux on X11):** give a profile one or more apps (process names such as `obs64` or `chrome`, or pick a running app) and it becomes active while that app's window is in front. When the focused app isn't listed anywhere, DeckHost returns to the profile you picked yourself. DeckHost's own windows never trigger a switch. Turn it off with **Switch profiles automatically** there.
 
 Duplicating a profile copies everything: bindings, action settings, Stream Deck plugin settings, apps and background.
 
@@ -260,7 +260,7 @@ The N4 Pro's knobs have no screen of their own, so like on a Stream Deck +, each
 
 - **Touch zone empty:** the knob's action fills the zone, for example the Volume Knob shows the volume and a level bar. Tapping the zone then works like pressing the knob.
 - **Touch zone has its own action, text or image:** the zone keeps it, and the knob gets a one-line strip along its bottom edge. A tap stays with the zone. A background color alone doesn't count: the knob then fills the zone on that color.
-- **Show this on Touch N** (the knob's editor) turns this off for a knob, leaving the zone to its own action.
+- **What it shows** (select the zone) switches between **The knob** and **Its own action**, and keeps or drops the knob's strip. **Show this on Touch N** (the knob, How it looks) does the same from the knob's side. A knob and its zone stay two controls; the two buttons at the top of Setup go from one to the other.
 
 Text, image and text style set on a knob are used there too. Actions that show a value (Volume Knob, Clock, Counter, System Info, and Stream Deck dial actions with their icon and bar) draw it as a compact one-liner in the strip.
 
@@ -328,7 +328,7 @@ The Plugin Manager shows these paths and has **Plugins folder** and **Logs folde
 
 ### Backgrounds, live preview and test mode
 
-- **Backgrounds:** a profile can have a background color and an image or animated GIF that spans all keys (Profile Manager). Each control can have its own background color, and its image can be an animated GIF (the control editor). GIFs play at about 10 frames per second. The profile's background color also fills the screen between the keys, as a temporary background that covers the device's idle screen while DeckHost runs; the idle screen comes back when DeckHost exits. A background *image* is drawn on the keys and zones only.
+- **Backgrounds:** a profile can have a background color and an image or animated GIF that spans all keys (the profile's settings). Each control can have its own background color, and its image can be an animated GIF (the control editor). GIFs play at about 10 frames per second. The profile's background color also fills the screen between the keys, as a temporary background that covers the device's idle screen while DeckHost runs; the idle screen comes back when DeckHost exits. A background *image* is drawn on the keys and zones only.
 - **Live preview:** the canvas shows the exact images that are on the device, even when it's unplugged, and lights up controls as you press them.
 - **Test mode** (canvas header): click controls to press them, use the mouse wheel to turn knobs, and click the left or right half of the swipe bar to swipe. The real actions run.
 

@@ -68,14 +68,6 @@
 		<Style Selector="ToggleButton.groupHeader:pointerover /template/ ContentPresenter, ToggleButton.groupHeader:checked /template/ ContentPresenter">
 			<Setter Property="Background" Value="{DynamicResource C.1E222B}" />
 		</Style>
-		<!-- A choice of two or three in one bar (Setup, Actions, Ask): the current one is filled. -->
-		<Style Selector="Border.segments">
-			<Setter Property="Padding" Value="3" />
-			<Setter Property="CornerRadius" Value="10" />
-			<Setter Property="Background" Value="{DynamicResource C.0B0D12}" />
-			<Setter Property="BorderBrush" Value="{DynamicResource C.262B36}" />
-			<Setter Property="BorderThickness" Value="1" />
-		</Style>
 		<!-- The list on the left. -->
 		<Style Selector="Border.treeRow">
 			<Setter Property="Background" Value="Transparent" />
@@ -286,7 +278,13 @@
 										<Viewbox Width="16" Height="16" IsVisible="{Binding !AnyExpanded}"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M12 12L18 6L16.6 4.6L12 9.2L7.4 4.6L6 6Z M12 20L18 14L16.6 12.6L12 17.2L7.4 12.6L6 14Z" /></Canvas></Viewbox>
 									</Panel>
 								</Button>
-								<Button Grid.Column="2" x:Name="AddProfileButton" Classes="tool" Padding="6" Click="AddProfile_OnClick" ToolTip.Tip="Add a profile">
+								<Button Grid.Column="2" x:Name="AddProfileButton" Classes="tool" Padding="6" ToolTip.Tip="Add a profile">
+									<Button.Flyout>
+										<MenuFlyout Placement="BottomEdgeAlignedRight">
+											<MenuItem Header="New profile" Click="AddProfile_OnClick" />
+											<MenuItem Header="Import a profile…" Click="ImportProfile_OnClick" ToolTip.Tip="A DeckHost profile, or one from the Stream Deck app" />
+										</MenuFlyout>
+									</Button.Flyout>
 									<Viewbox Width="16" Height="16"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7Z" /></Canvas></Viewbox>
 								</Button>
 							</Grid>
@@ -306,7 +304,7 @@
 														<MenuItem Header="Duplicate" Command="{Binding DuplicateCommand}" IsVisible="{Binding CanDuplicate}" />
 														<MenuItem Header="Move up" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}" IsVisible="{Binding !IsFolder}" />
 														<MenuItem Header="Move down" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}" IsVisible="{Binding !IsFolder}" />
-														<MenuItem Header="Background, apps and export…" Click="OpenProfileManager_OnClick" IsVisible="{Binding IsProfile}" />
+														<MenuItem Header="Background, apps and export" Click="TreeRowSettings_OnClick" IsVisible="{Binding IsProfile}" />
 														<Separator />
 														<MenuItem Header="Collapse all" Command="{Binding CollapseAllCommand}" />
 														<MenuItem Header="Expand all" Command="{Binding ExpandAllCommand}" />
@@ -365,7 +363,7 @@
 								<Button.Flyout>
 									<Flyout Placement="TopEdgeAlignedLeft">
 										<StackPanel Width="260" Spacing="2" Margin="0,2">
-											<Button Classes="nav" Content="Backgrounds, import and backups" Click="OpenProfileManager_OnClick" ToolTip.Tip="Everything about your profiles: their background and apps, importing and exporting, and backups" />
+											<Button Classes="nav" Content="Default background and backups" Click="OpenProfileManager_OnClick" ToolTip.Tip="The background of profiles without one of their own, and the backups of all profiles" />
 											<Button Classes="nav" Content="Desktop deck" Click="OpenDesktopDeck_OnClick" ToolTip.Tip="A deck in a small window on your desktop, on top of other windows: click its keys like a Stream Deck" />
 											<Button Classes="nav" Content="Device simulator" Click="OpenSimulator_OnClick" IsVisible="{Binding ShowDeviceSimulator}" ToolTip.Tip="Open a window that acts like any device DeckHost supports, without the hardware" />
 											<Button Classes="nav" Content="Help and support" Click="OpenSupport_OnClick" />
@@ -519,7 +517,7 @@
 														  RowSpacing="4"
 														  Margin="8,7"
 														  IsVisible="{Binding !HasPreview}">
-														<TextBlock Text="{Binding DisplayName}"
+														<TextBlock Text="{Binding CardText}"
 																   IsVisible="{Binding ShowName}"
 																   FontSize="11"
 																   FontWeight="SemiBold"
@@ -547,6 +545,10 @@
 															BorderThickness="{Binding OutlineThickness}"
 															CornerRadius="{Binding CornerRadius}"
 															IsHitTestVisible="False" />
+
+													<!-- The other half of the selected knob or screen. -->
+													<Rectangle IsVisible="{Binding IsLinked}" Stroke="{DynamicResource C.93C5FD}" StrokeThickness="2.5" StrokeDashArray="3,2.5"
+															   RadiusX="{Binding CornerSize}" RadiusY="{Binding CornerSize}" IsHitTestVisible="False" />
 
 													<!-- Press feedback from the device or a double-click. -->
 													<Border Background="{DynamicResource C.66FFFFFF}"
@@ -765,14 +767,8 @@
 								<!-- Filled in code: a new view per control (see ShowEditor). -->
 								<ContentControl Grid.Row="1" x:Name="EditorHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 							</Grid>
-							<TextBlock IsVisible="{Binding !HasEditor}"
-									   Text="Select a key, knob or touch zone to set it up."
-									   Foreground="{DynamicResource C.94A3B8}"
-									   TextWrapping="Wrap"
-									   TextAlignment="Center"
-									   Margin="24"
-									   HorizontalAlignment="Center"
-									   VerticalAlignment="Center" />
+							<!-- Nothing selected: the profile itself (filled in code, see ShowEditor). -->
+							<ContentControl x:Name="ProfileHost" IsVisible="{Binding ShowsProfile}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 						</Panel>
 					</Border>
 

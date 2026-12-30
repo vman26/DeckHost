@@ -4,9 +4,11 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using DeckHost.App.ViewModels;
 using System;
+using System.Threading.Tasks;
 
 namespace DeckHost.App.Views;
 
+/// <summary>Importing a profile, and what goes for all of them: the default background and the backups.</summary>
 public partial class ProfileManagerView : UserControl
 {
     public ProfileManagerView()
@@ -28,12 +30,16 @@ public partial class ProfileManagerView : UserControl
 
     private async void ImportProfile_OnClick(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not ProfileManagerViewModel vm)
+        if (await PickProfileAsync(this) is { } path)
         {
-            return;
+            (DataContext as ProfileManagerViewModel)?.Import(path);
         }
+    }
 
-        var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+    /// <summary>Asks for a profile of DeckHost or of the Stream Deck app; null when cancelled.</summary>
+    internal static async Task<string?> PickProfileAsync(Visual from)
+    {
+        var files = await TopLevel.GetTopLevel(from)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = T("Import a profile"),
             AllowMultiple = false,
@@ -42,51 +48,10 @@ public partial class ProfileManagerView : UserControl
                 new FilePickerFileType(T("Profiles (DeckHost, Stream Deck)")) { Patterns = ["*.deckhostprofile", "*.streamDeckProfile"] },
             ],
         });
-        if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
-        {
-            vm.Import(path);
-        }
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
 
-    private async void ExportProfile_OnClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not ProfileManagerViewModel { EditingProfile: { } profile } vm)
-        {
-            return;
-        }
-
-        var file = await TopLevel.GetTopLevel(this)!.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = T("Export the profile"),
-            SuggestedFileName = profile.Name + Core.Profiles.ProfileBundle.Extension,
-            DefaultExtension = Core.Profiles.ProfileBundle.Extension,
-            FileTypeChoices = [new FilePickerFileType(T("DeckHost profile")) { Patterns = ["*.deckhostprofile"] }],
-        });
-        if (file?.TryGetLocalPath() is { } path)
-        {
-            vm.Export(path);
-        }
-    }
-
-    private async void BrowseBackground_OnClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not ProfileManagerViewModel vm)
-        {
-            return;
-        }
-
-        var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = T("Select a profile background"),
-            AllowMultiple = false,
-            FileTypeFilter = [FilePickerFileTypes.ImageAll],
-        });
-
-        if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
-        {
-            vm.EditingBackgroundImage = path;
-        }
-    }
+    private void ShowImported_OnClick(object? sender, RoutedEventArgs e) => (TopLevel.GetTopLevel(this) as MainWindow)?.GoHome();
 
     private async void BrowseDefaultBackground_OnClick(object? sender, RoutedEventArgs e)
     {

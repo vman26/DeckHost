@@ -25,6 +25,16 @@
                 <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#3A3D45" />
                 <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#565A63" />
                 <SolidColorBrush x:Key="ButtonBackground" Color="#2B2D33" />
+                <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#24262B" />
+                <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#2B2D33" />
+                <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#2B2D33" />
+                <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#3A3D45" />
+                <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#3A3D45" />
+                <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#3A3D45" />
+                <SolidColorBrush x:Key="ExpanderContentBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#3A3D45" />
+                <SolidColorBrush x:Key="ExpanderDropDownBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="ExpanderDropDownBorderBrush" Color="#3A3D45" />
                 <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#363941" />
                 <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#1F2025" />
                 <SolidColorBrush x:Key="RepeatButtonBackgroundDisabled" Color="#1F2025" />
@@ -48,6 +58,16 @@
                 <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#C9CBD2" />
                 <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#A3A7B1" />
                 <SolidColorBrush x:Key="ButtonBackground" Color="#E7E8EC" />
+                <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#F0F1F4" />
+                <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#E7E8EC" />
+                <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#E7E8EC" />
+                <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#DADBE0" />
+                <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#DADBE0" />
+                <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#DADBE0" />
+                <SolidColorBrush x:Key="ExpanderContentBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#DADBE0" />
+                <SolidColorBrush x:Key="ExpanderDropDownBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="ExpanderDropDownBorderBrush" Color="#DADBE0" />
                 <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#DCDDE3" />
                 <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#F2F2F5" />
                 <SolidColorBrush x:Key="RepeatButtonBackgroundDisabled" Color="#F2F2F5" />
@@ -83,6 +103,14 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Foreground" Value="{DynamicResource C.FCA5A5}" />
         <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <!-- A bar of two or three choices (Setup, Actions, Ask), around buttons with the SegmentTheme. -->
+    <Style Selector="Border.segments">
+        <Setter Property="Padding" Value="3" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="{DynamicResource C.0B0D12}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C.262B36}" />
+        <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="Border.card">
         <Setter Property="Background" Value="{DynamicResource C.0F172A}" />

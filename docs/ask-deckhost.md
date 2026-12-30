@@ -61,7 +61,7 @@ The list of changes and the **Undo** button below are only in the panel; Ctrl+Z 
 
 It can look at your layouts, put actions, texts, icons, colors and workflows on controls, change part of a workflow, move, copy, swap or clear controls, and make, rename, reorder, copy or delete profiles and pages. It can also tell what a key would do without running it, and find what uses a variable before removing it.
 
-- **Every change is listed** above the answer, and **Undo** under the answer takes them all back. Something you changed yourself in the meantime stays as you made it. Ctrl+Z works for changes to controls too. A deleted profile, page or folder comes back from the backup that DeckHost makes first (**Profiles** → backups).
+- **Every change is listed** above the answer, and **Undo** under the answer takes them all back. Something you changed yourself in the meantime stays as you made it. Ctrl+Z works for changes to controls too. A deleted profile, page or folder comes back from the backup that DeckHost makes first (**More → Default background and backups**).
 - **It asks you first** before it presses a key for real, sets or deletes a variable, deletes a profile, page or folder, restores a backup, undoes a change, or puts something on a control that runs a program, opens a file or address, types, or starts by itself. You see exactly what would run.
 - **Stop** ends an answer half way. What it already changed stays, with the Undo button.
 

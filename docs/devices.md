@@ -8,7 +8,7 @@ DeckHost shows every device it knows in the device picker at the top. Each devic
 
 Ten keys, a touch strip with four zones and swipes, four knobs with LED rings. Everything works on Windows, Linux and macOS: keys, touch zones, knobs, lights, brightness, vibration, the boot video and the idle screen (**Device settings**).
 
-- A knob without a display of its own shows its action on the touch zone above it. Turn this off per knob in its editor (**Show this on Touch …**).
+- A knob without a display of its own shows its action on the touch zone above it. Click the touch zone and choose whether it shows **The knob** or **Its own action**; next to an action of its own the knob can keep a strip along the edge.
 - A swipe over the strip without an action of its own flips through the profile's pages.
 
 ### Other StreamDock models (preview)
@@ -113,7 +113,7 @@ input like the real thing.
   **Device settings** for the simulated device has its brightness, and vibration on models that
   vibrate (the window shakes).
 - A simulated device has its **own profiles**. To try your real device's profile on it, use
-  **Profiles → Copy to**.
+  **Copy to another device** in the profile's settings.
 - Open as many simulators as you like, each its own device. Closing one removes the device from the
   picker; its profiles are kept, and opening the same model again brings them back. It reconnects by
   itself when DeckHost restarts. Turning the setting off closes every simulator's connection.

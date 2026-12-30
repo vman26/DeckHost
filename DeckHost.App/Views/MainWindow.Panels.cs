@@ -146,6 +146,19 @@ public partial class MainWindow
                 EditorHost.Content = null;
                 break;
         }
+
+        // The profile's own settings while nothing is selected; its view lets go of the view model when it is taken out.
+        if (_workflowSource is { ShowsProfile: true } main)
+        {
+            if (ProfileHost.Content is not ProfilePanelView)
+            {
+                ProfileHost.Content = new ProfilePanelView { DataContext = TryResolve<ProfileManagerViewModel>() ?? new ProfileManagerViewModel(main) };
+            }
+        }
+        else
+        {
+            ProfileHost.Content = null;
+        }
     }
 
     // ---------------------------------------------------------------- the list on the left
@@ -181,8 +194,52 @@ public partial class MainWindow
         {
             // Opening a profile expands it: a double-click turns around what it was before the first click.
             _pressedRow = (row, row.IsExpanded);
+            OpenRow(row);
+        }
+    }
+
+    /// <summary>A page or folder opens on the canvas; a profile does too, and Setup shows its own settings.</summary>
+    private void OpenRow(ProfileTreeRowViewModel row)
+    {
+        GoHome();
+        row.Open();
+        if (row.IsProfile && DataContext is MainViewModel vm)
+        {
+            vm.ShowProfile();
+            ShowSetup();
+        }
+    }
+
+    private void TreeRowSettings_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: ProfileTreeRowViewModel row })
+        {
+            OpenRow(row);
+        }
+    }
+
+    /// <summary>Asks for a profile file. A Stream Deck profile opens a page that shows it first; one of DeckHost is there at once.</summary>
+    private async void ImportProfile_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (await ProfileManagerView.PickProfileAsync(this) is { } path && TryResolve<ProfileManagerViewModel>() is { } profiles)
+        {
+            ShowImport(profiles, path);
+        }
+    }
+
+    /// <summary>Imports a profile file and shows the page for it when there is something to look at.</summary>
+    internal void ShowImport(ProfileManagerViewModel profiles, string path)
+    {
+        profiles.Section = ProfileManagerViewModel.ManagerSection.Import;
+        profiles.Import(path);
+        if (profiles.HasImportPreview || !profiles.HasImported)
+        {
             GoHome();
-            row.Open();
+            OpenPage(T("Import a profile"), new ProfileManagerView { DataContext = profiles });
+        }
+        else
+        {
+            profiles.Detach();
         }
     }
 
@@ -214,8 +271,7 @@ public partial class MainWindow
         switch (e.Key)
         {
             case Key.Enter or Key.Space:
-                GoHome();
-                row.Open();
+                OpenRow(row);
                 break;
             case Key.F2:
                 row.StartRename();

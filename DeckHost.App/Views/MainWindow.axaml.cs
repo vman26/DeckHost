@@ -110,7 +110,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private void OnMainViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(MainViewModel.Editor) or nameof(MainViewModel.MultiEditor))
+        if (e.PropertyName is nameof(MainViewModel.Editor) or nameof(MainViewModel.MultiEditor) or nameof(MainViewModel.ShowsProfile))
         {
             ShowEditor();
         }
@@ -655,11 +655,14 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
     }
 
-    private void OpenProfileManager_OnClick(object? sender, RoutedEventArgs e)
+    private void OpenProfileManager_OnClick(object? sender, RoutedEventArgs e) => OpenDefaultBackground();
+
+    /// <summary>The page with what goes for all profiles: the default background, and the backups.</summary>
+    internal void OpenDefaultBackground()
     {
         if (TryResolve<ProfileManagerViewModel>() is { } profiles)
         {
-            OpenSingle(T("Profiles"), () => new ProfileManagerView { DataContext = profiles });
+            OpenSingle(T("Default background and backups"), () => new ProfileManagerView { DataContext = profiles });
         }
     }
 
@@ -1452,19 +1455,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
-        var inputs = controlItem.Control.Inputs;
-        if (inputs.HasFlag(InputCapabilities.Press))
-        {
-            vm.Simulate(controlItem, InputCapabilities.Press, 1);
-            if (inputs.HasFlag(InputCapabilities.Release))
-            {
-                vm.Simulate(controlItem, InputCapabilities.Release, 0);
-            }
-        }
-        else if (inputs.HasFlag(InputCapabilities.Swipe))
-        {
-            vm.Simulate(controlItem, InputCapabilities.Swipe, 1);
-        }
+        vm.TryControl(controlItem);
     }
 
     private void ControlDocs_OnClick(object? sender, RoutedEventArgs e)

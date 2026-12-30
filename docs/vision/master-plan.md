@@ -2464,7 +2464,8 @@ product and are kept as it grows.
   USB devices), so another app can open it while DeckHost runs.
 - **Main window:** the device in the middle, a list of profiles with their pages and folders on the left,
   and one panel on the right (Setup with What it does and How it looks, Actions, Ask), optionally with
-  the actions side by side. The window, the panel and what is collapsed are remembered.
+  the actions side by side. The window, the panel and what is collapsed are remembered. A knob and its
+  screen stay two controls with a button from one to the other; a profile's settings are in Setup too.
 - **Desktop deck:** a window (the header, **More**, tray) that shows a device's keys as rendered and presses them on
   click, optionally on top of other windows; the Web Deck by default.
 - **Device simulator:** a window (`DeckHost --simulator`) that acts as any model a device plugin

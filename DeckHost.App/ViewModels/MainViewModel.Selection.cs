@@ -32,6 +32,7 @@ public partial class MainViewModel
             if (SetProperty(ref _multiEditor, value))
             {
                 OnPropertyChanged(nameof(HasEditor));
+                OnPropertyChanged(nameof(ShowsProfile));
             }
         }
     }
@@ -126,6 +127,7 @@ public partial class MainViewModel
         }
 
         OnPropertyChanged(nameof(HasMultiSelection));
+        MarkLinkedControl();
         RebuildEditor();
         OnPropertyChanged(nameof(SelectedControlName));
         OnPropertyChanged(nameof(SelectedControlType));

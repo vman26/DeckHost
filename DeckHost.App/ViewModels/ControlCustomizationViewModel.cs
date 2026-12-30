@@ -131,6 +131,9 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     public string ControlId { get; }
 
+    /// <summary>Which control this is, and the knob or screen that belongs to it (null outside the main window).</summary>
+    public ControlPlaceViewModel? Place { get; init; }
+
     public string DisplayName { get; }
 
     public string ControlType { get; }
