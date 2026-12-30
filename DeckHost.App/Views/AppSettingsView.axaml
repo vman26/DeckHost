@@ -8,7 +8,8 @@
 
 	<UserControl.Styles>
 		<!-- Under a check box, in line with its text. -->
-		<Style Selector="TextBlock.hint">
+		<!-- Under a checkbox of this page; not in the views it shows, such as a device's settings. -->
+		<Style Selector="StackPanel#Sections TextBlock.hint">
 			<Setter Property="Margin" Value="28,0,0,0" />
 		</Style>
 		<Style Selector="Button.settingsPage">
@@ -29,7 +30,7 @@
 
 	<Grid ColumnDefinitions="Auto,*">
 		<!-- What there is to set: the devices and DeckHost itself. The search leaves only what has the words. -->
-		<Border Background="{DynamicResource C.111318}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="0,0,1,0" Width="230">
+		<Border Background="{DynamicResource C.111318}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="0,0,1,0" Width="270">
 			<Grid RowDefinitions="Auto,*">
 				<TextBox x:Name="SearchBox" PlaceholderText="Search settings" Margin="12,14,12,6" TextChanged="Search_OnTextChanged" AutomationProperties.Name="Search settings" />
 				<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
@@ -41,7 +42,7 @@
 									<StackPanel>
 										<TextBlock Classes="hint" Margin="10,12,10,4" Text="{Binding Group}" IsVisible="{Binding StartsGroup}" />
 										<Button Classes="settingsPage" Classes.current="{Binding IsCurrent}" Click="Page_OnClick" AutomationProperties.Name="{Binding Title}">
-											<TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+											<TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
 										</Button>
 									</StackPanel>
 								</DataTemplate>

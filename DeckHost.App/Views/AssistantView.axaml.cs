@@ -41,9 +41,6 @@ public partial class AssistantView : UserControl
         };
     }
 
-    /// <summary>The user wants the actions back.</summary>
-    public event Action? CloseRequested;
-
     /// <summary>Puts the cursor in the question box.</summary>
     public void FocusQuestion() => Dispatcher.UIThread.Post(() => QuestionBox.Focus());
 
@@ -76,8 +73,6 @@ public partial class AssistantView : UserControl
             chat.AskCommand.Execute(null);
         }
     }
-
-    private void Close_OnClick(object? sender, RoutedEventArgs e) => CloseRequested?.Invoke();
 
     private void GetKey_OnClick(object? sender, RoutedEventArgs e) => OpenPage(_shown?.KeyPage);
 

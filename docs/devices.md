@@ -1,6 +1,6 @@
 # Devices
 
-DeckHost shows every device it knows in the device picker at the top. Each device has its own profiles. You can set a device up while it's unplugged; it picks up its profile as soon as it's connected.
+DeckHost shows every device it knows in the device button at the top left. Each device has its own profiles. You can set a device up while it's unplugged; it picks up its profile as soon as it's connected.
 
 ## MiraBox / StreamDock
 

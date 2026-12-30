@@ -6,6 +6,8 @@
 
 Every level collapses: with the arrow in front of it, a double-click, or **←** and **→**. The button above the list, and the right-click menu, collapse or expand all. DeckHost remembers it. Deleted a profile, page or folder by mistake? **Undo** brings it back with everything on it.
 
+![A profile clicked in the list on the left: its name, background and the apps that switch to it are on the right](images/profiles.png)
+
 ## Switching by app
 
 Give a profile one or more apps (click it in the list, then **Switch to it by itself**): it turns on by itself while one of them is in front, and DeckHost goes back to the profile you chose by hand when you leave it. **Switch profiles automatically** there turns this on or off for all profiles. On Linux this works for X11 and XWayland apps and needs `xprop`.

@@ -60,4 +60,24 @@ public sealed class SoundAppLookTests
         // Assert
         Assert.That(copy.SoundAppLook, Is.EqualTo(profile.SoundAppLook));
     }
+
+    [AvaloniaTest]
+    public async Task IsSoundApp_SelectedKey_OnlyTrueForTheSoundAppAction()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        var actions = editor.Main.ActionGroups.SelectMany(static group => group.Actions).ToList();
+        var key = editor.Main.ControlItems.First().Control;
+        editor.Main.SelectControl(key);
+
+        // Act
+        editor.Main.PlaceAction(key, actions.First(static action => action.Id == "builtin.counter").Action);
+        var counter = editor.Main.Editor!.IsSoundApp;
+        editor.Main.PlaceAction(key, actions.First(static action => action.Id == SoundAppAction.ActionId).Action);
+        var soundApp = editor.Main.Editor!.IsSoundApp;
+
+        // Assert
+        Assert.That(counter, Is.False);
+        Assert.That(soundApp, Is.True);
+    }
 }

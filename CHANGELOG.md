@@ -31,6 +31,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - **One Settings page** for everything: a page for each device with its brightness, lights and firmware, and DeckHost's own sections. **Search settings** finds
   the page by any word on it. Device settings apply by themselves; there is no Save button any more.
 - The bar for **swiping** says what a swipe does. **Try** in Setup runs a control right away.
+- Setup of a **Sound App** key has a button to what all Sound App keys show.
 - Click a **profile** in the list and its name, background, apps, copying and exporting are in Setup. **+** adds a profile or imports one.
 - Pages can have a **name**.
 - Deleting a profile, page or folder, and replacing or clearing a key, offers **Undo** right away. Undo brings a deleted profile back with everything on it.
@@ -98,6 +99,10 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Fixed
 
+- After you choose another language, **Restart now** brings you back to the same page in Settings.
+- Windows: a window that a Stream Deck plugin's settings page opens, for example to sign in, opens as a window that can report back to the page instead of a tab in your browser.
+- The workflow editor shows the whole workflow when it opens, and its buttons fit on one row; exporting, importing and going back to the start are under **⋯**.
+- The notice about safe mode no longer covers the top of the window.
 - Plugin documentation is readable in the light theme.
 - After the PC wakes from sleep, every device gets its keys, background and lights again, also when its USB connection only comes
   back a moment later. Keys could stay blank or show an old picture.

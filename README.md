@@ -16,7 +16,7 @@ DeckHost is a free, open-source host for physical control surfaces (macro pads, 
 - **Languages:** English, Dutch, German and French; [add or improve one](docs/translating.md) without building anything.
 - **Documentation:** [vman26.github.io/DeckHost](https://vman26.github.io/DeckHost/).
 
-<p align="center"><img src="docs/images/editor.png" width="860" alt="The DeckHost editor with an N4 Pro profile: keys, touch strip and knobs on top, the selected key's settings below, actions grouped by plugin on the right"></p>
+<p align="center"><img src="docs/images/editor.png" width="860" alt="The DeckHost editor with an N4 Pro profile: the profiles with their pages on the left, the deck in the middle, and what the selected key does on the right"></p>
 
 <table>
   <tr>
@@ -25,7 +25,7 @@ DeckHost is a free, open-source host for physical control surfaces (macro pads, 
   </tr>
   <tr>
     <td width="50%"><a href="docs/images/lights.png"><img src="docs/images/lights.png" alt="Knob light settings with a breathing effect"></a><br><sub><b>Lights:</b> an effect per device or per knob.</sub></td>
-    <td width="50%"><a href="docs/images/plugins.png"><img src="docs/images/plugins.png" alt="The Plugins page with devices and plugins"></a><br><sub><b>Plugins:</b> DeckHost, Stream Deck and OpenAction plugins, with a store.</sub></td>
+    <td width="50%"><a href="docs/images/plugins.png"><img src="docs/images/plugins.png" alt="The Plugins page: your plugins as cards, each with a switch"></a><br><sub><b>Plugins:</b> DeckHost, Stream Deck and OpenAction plugins, with a store.</sub></td>
   </tr>
 </table>
 
@@ -182,7 +182,7 @@ Media keys, hotkeys, typing and locking use Windows `SendInput`, the tools liste
 ### The main window
 
 
-- **On the left:** the device (pick another one, its settings, all devices), its **profiles** with their pages and folders, and Variables, Plugins, Settings and **More**. Every level of the list collapses; right-click a profile, page or folder to rename, copy, move or delete it.
+- **On the left:** the device (pick another one, its settings, all devices), its **profiles** with their pages and folders, and Automations, Plugins, Settings and **More**. Every level of the list collapses; right-click a profile, page or folder to rename, copy, move or delete it.
 - **The device** in the middle, as large as the window allows, with the profile's pages above it.
 - **On the right:** **Setup** for the control you select (**What it does** and **How it looks**; changes show on the device right away, and **Revert** puts the control back as it was when you selected it), **Actions**, grouped by plugin with a search, and **Ask**, a chat that sets up your deck. Click an action to put it on the selected control, or drag it onto any control. **Side by side** at the top right keeps Setup and Actions open together.
 - DeckHost remembers the window's size and place, the panel's width and what you collapsed.
@@ -246,7 +246,7 @@ The icon picker (editor → Icon → **Choose…**) searches two places:
 
 ### Knob lights
 
-The N4 Pro has an LED ring around each knob. **Device Settings → Knob lights** sets what they show while idle, in every profile, with a live preview next to the effect:
+The N4 Pro has an LED ring around each knob. **Knob lights** on the device's page in **Settings** sets what they show while idle, in every profile, with a live preview next to the effect:
 
 - **Off**, **Steady color**, **Breathing**, **Heartbeat** (two beats and a rest), **Blink**, **Color cycle** (fades through a list of colors you pick), **Rainbow**, **Wave** (a band of light running across the knobs), **Chase** (a light with a fading tail running from knob to knob), **Candle** (a warm flicker) and **Sparkle** (random twinkles).
 - **Custom** is an effect composer: a list of steps, each a color with how long to fade to it and how long to hold it, played in order and then from the start. Start from a preset (Police, Sunset, Ocean, Traffic light, Fire, Alert) or add your own steps, and reorder them with the arrows.
@@ -327,11 +327,11 @@ Only one DeckHost runs at a time: starting it again shows the running one. (Two 
 
 **⋯** on the Plugins page opens the plugin and log folders.
 
-### Backgrounds, live preview and test mode
+### Backgrounds, live preview and trying things out
 
 - **Backgrounds:** a profile can have a background color and an image or animated GIF that spans all keys (the profile's settings). Each control can have its own background color, and its image can be an animated GIF (the control editor). GIFs play at about 10 frames per second. The profile's background color also fills the screen between the keys, as a temporary background that covers the device's idle screen while DeckHost runs; the idle screen comes back when DeckHost exits. A background *image* is drawn on the keys and zones only.
 - **Live preview:** the canvas shows the exact images that are on the device, even when it's unplugged, and lights up controls as you press them.
-- **Test mode** (canvas header): click controls to press them, use the mouse wheel to turn knobs, and click the left or right half of the swipe bar to swipe. The real actions run.
+- **Try a control** without touching the device: **Try** in Setup, or double-click the control. The real action runs. The deck in a window of its own (at the top right) works like the real one: click to press, the mouse wheel to turn knobs.
 
 ### Installable plugins
 

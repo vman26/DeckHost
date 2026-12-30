@@ -235,6 +235,8 @@
 						</StackPanel>
 						<Button Content="Open folder" Classes="accent" Command="{Binding OpenFolderCommand}" IsVisible="{Binding IsFolder}" HorizontalAlignment="Left"
 								ToolTip.Tip="Show the folder's keys here (and on the device); Back above the device returns" />
+						<Button Content="What all Sound App keys show…" Click="SoundApps_OnClick" IsVisible="{Binding IsSoundApp}" HorizontalAlignment="Left"
+								ToolTip.Tip="Settings, Sound apps: icon, name, bar and percentage, and the apps you hid" />
 						<TextBlock Classes="hint" IsVisible="{Binding WorksAlone}" Text="This action works alone: it can't share a control with other actions." />
 						<TextBlock Classes="hint" IsVisible="{Binding HasSettingsPage}"
 								   Text="This plugin has its own settings, shown below. They are saved straight to the plugin." />

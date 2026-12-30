@@ -66,6 +66,8 @@ public partial class ControlCustomizationView : UserControl
         }
     }
 
+    private void SoundApps_OnClick(object? sender, RoutedEventArgs e) => (TopLevel.GetTopLevel(this) as MainWindow)?.OpenAppSettings(SettingsPage.Sound);
+
     private void Wider_OnClick(object? sender, RoutedEventArgs e) => (TopLevel.GetTopLevel(this) as MainWindow)?.ToggleWidePanel();
 
     // ---------------------------------------------------------------- Multi Action steps: drag and drop

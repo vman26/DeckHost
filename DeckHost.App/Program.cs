@@ -19,6 +19,11 @@ sealed class Program
     /// <summary>True when Windows started DeckHost at sign-in (start minimized if enabled).</summary>
     internal static bool StartedAtLogin { get; private set; }
 
+    /// <summary>Followed by a page of Settings to show at start: where the previous DeckHost was when it restarted.</summary>
+    internal const string SettingsPageArgument = "--settings-page";
+
+    internal static string? SettingsPage { get; private set; }
+
     // Initialization code. Don't use any Avalonia, third-party APIs or any
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.
@@ -138,6 +143,8 @@ sealed class Program
         var decision = guard.BeginRun(forceSafeMode: Array.Exists(args, static arg => string.Equals(arg, Platform.SafeMode.Argument, StringComparison.OrdinalIgnoreCase)));
         Platform.SafeMode.Set(decision.SafeMode, decision.Reason);
 
+        var page = Array.IndexOf(args, SettingsPageArgument);
+        SettingsPage = page >= 0 && page + 1 < args.Length ? args[page + 1] : null;
         StartedAtLogin = Array.Exists(args, static arg => string.Equals(arg, Platform.AppSettings.StartupArgument, StringComparison.OrdinalIgnoreCase));
 
         // Windows: a named event. Elsewhere named events don't exist; a named pipe (a Unix socket) sets a local one.

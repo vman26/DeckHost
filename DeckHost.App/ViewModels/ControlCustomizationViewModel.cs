@@ -327,6 +327,9 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     public bool IsFolder => FolderId is not null;
 
+    /// <summary>What its keys show and which apps are hidden is set for all of them, in Settings.</summary>
+    public bool IsSoundApp => _original?.Action.ActionId == SystemPlugins.SoundAppAction.ActionId;
+
     /// <summary>Show the folder in the editor (its keys can then be set up).</summary>
     public event EventHandler<string>? OpenFolderRequested;
 

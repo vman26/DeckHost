@@ -182,9 +182,11 @@ public partial class App : Application
 
             // The safety net's notice, and the way out of safe mode: forget the failures and start again.
             Platform.CrashReporter.Recovered += _ => Avalonia.Threading.Dispatcher.UIThread.Post(mainViewModel.ShowRecoveredNotice);
-            mainViewModel.RestartNormallyRequested += RestartApplication;
-            AppSettingsViewModel.RestartRequested += RestartApplication;
-            void RestartApplication()
+            mainViewModel.RestartNormallyRequested += () => RestartApplication();
+            
+            // Another language: DeckHost comes back on the page where it was chosen.
+            AppSettingsViewModel.RestartRequested += () => RestartApplication(SettingsPage.Look);
+            void RestartApplication(string? settingsPage = null)
             {
                 Platform.CrashReporter.Guard?.ClearFailures();
                 if (Environment.ProcessPath is { } executable)
@@ -192,6 +194,12 @@ public partial class App : Application
                     var start = new System.Diagnostics.ProcessStartInfo(executable) { UseShellExecute = false };
                     start.ArgumentList.Add("--after-exit");
                     start.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    if (settingsPage is not null)
+                    {
+                        start.ArgumentList.Add(Program.SettingsPageArgument);
+                        start.ArgumentList.Add(settingsPage);
+                    }
+
                     System.Diagnostics.Process.Start(start)?.Dispose();
                 }
 
@@ -240,6 +248,10 @@ public partial class App : Application
                 {
                     startPagesShown = true;
                     mainWindow.ShowStartPages();
+                    if (Program.SettingsPage is { } settingsPage)
+                    {
+                        mainWindow.OpenAppSettings(settingsPage);
+                    }
 
                     // Staying up for a while is what makes a run "healthy" (safe mode counts runs that didn't).
                     Avalonia.Threading.DispatcherTimer.RunOnce(() => Platform.CrashReporter.Guard?.MarkHealthy(), Platform.StartupGuard.HealthyAfter);

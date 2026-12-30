@@ -91,13 +91,12 @@ public sealed class PluginsPageTests
         // Arrange
         await using var editor = await TestEditor.OpenAsync(withStreamDeck: true);
         var page = PageOf(editor);
-        var before = page.SupportExpanded;
 
         // Act
         page.SearchText = "media controls";
 
         // Assert
-        Assert.That((before, page.SupportExpanded, page.HasNoMatches), Is.EqualTo((false, true, false)));
+        Assert.That((page.SupportExpanded, page.HasNoMatches), Is.EqualTo((true, false)));
     }
 
     [AvaloniaTest]

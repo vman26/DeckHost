@@ -117,6 +117,9 @@ public sealed class WorkflowCanvas : Control
     /// <summary>Where a screen point is on the canvas (before pan and zoom).</summary>
     public Point ToCanvas(Point screen) => new((screen.X - _offset.X) / _zoom, (screen.Y - _offset.Y) / _zoom);
 
+    /// <summary>Smaller than this, the words on the nodes can't be read.</summary>
+    private const double MinFitZoom = 0.45;
+
     /// <summary>Pans and zooms so every node is in view.</summary>
     public void FitToView()
     {
@@ -132,7 +135,7 @@ public sealed class WorkflowCanvas : Control
         var top = vm.Workflow.Nodes.Min(static node => node.Y) - 40;
         var right = vm.Workflow.Nodes.Max(static node => node.X + WorkflowEditorViewModel.NodeWidth) + 40;
         var bottom = vm.Workflow.Nodes.Max(static node => node.Y + WorkflowEditorViewModel.HeightOf(node)) + 40;
-        _zoom = Math.Clamp(Math.Min(Bounds.Width / (right - left), Bounds.Height / (bottom - top)), 0.6, 1.25);
+        _zoom = Math.Clamp(Math.Min(Bounds.Width / (right - left), Bounds.Height / (bottom - top)), MinFitZoom, 1.25);
         _offset = new Vector(-left * _zoom, -top * _zoom);
         InvalidateVisual();
     }

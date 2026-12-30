@@ -2,7 +2,7 @@
 
 A workflow is what a control does, drawn as nodes linked on a canvas. Drop the **Workflow** action on a control (or use **Turn into a workflow…** in its editor), then **Open workflow editor**.
 
-![A workflow in the editor: a tap checks a variable, then either clears it and plays, or sets it, waits five seconds (the node fills up while a run waits) and mutes](images/workflow.png)
+![A workflow in the editor: a tap checks a variable, then plays or pauses, or mutes the microphone, waits and sets the variable; the run log on the right shows each step](images/workflow.png)
 
 ## How a run goes
 

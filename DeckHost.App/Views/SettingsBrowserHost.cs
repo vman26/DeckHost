@@ -190,6 +190,13 @@ public sealed class SettingsBrowserHost : ContentControl
         Content = panel;
     }
 
+    /// <summary>
+    /// A window the plugin's own settings page opens (to sign in, or a larger editor), not a website: it reports back to the page
+    /// that opened it, which a tab in the browser can't.
+    /// </summary>
+    internal static bool IsPluginWindow(Uri? address) =>
+        address is not null && (address.IsLoopback || address.Scheme == "about");
+
     private NativeWebView CreateBrowser()
     {
         var browser = new NativeWebView { IsVisible = !_covered };
@@ -211,7 +218,13 @@ public sealed class SettingsBrowserHost : ContentControl
         };
         browser.NewWindowRequested += (_, e) =>
         {
-            // Links that open a window go to the browser.
+            if (OperatingSystem.IsWindows() && IsPluginWindow(e.Request))
+            {
+                // Not handled: WebView2 opens a window of its own that can still talk to the settings page.
+                return;
+            }
+
+            // Links to websites go to the browser.
             e.Handled = true;
             if (e.Request is { Scheme: "http" or "https" } uri)
             {

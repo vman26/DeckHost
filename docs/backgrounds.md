@@ -13,7 +13,7 @@ The color and image are the bottom of the picture; **Layers** adds more on top:
 
 Each layer has an **Opacity** and a **Show** switch (a hidden layer is kept, not drawn), and moves up or down with the arrows. A layer of a kind this version of DeckHost doesn't know (from a newer version) is kept as it is and not drawn.
 
-![The layers of a profile's background in its settings: a gradient and a solid layer that follows the CPU load](images/backgrounds-studio.png)
+![The layers of a profile's background in its settings: a gradient from blue to violet behind every key](images/backgrounds-studio.png)
 
 ![An N4 Pro profile with a violet gradient and a red layer that follows the CPU load: the keys, the touch strip and the screen between them show it](images/backgrounds-keys.png)
 

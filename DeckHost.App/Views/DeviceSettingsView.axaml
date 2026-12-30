@@ -174,8 +174,6 @@
 						</TabControl>
 					</StackPanel>
 				</Border>
-				<TextBlock Classes="hint" IsVisible="{Binding HasEditor}"
-						   Text="&quot;Device default&quot; leaves a setting as the device has it. The idle screen is what the device shows when DeckHost isn't running; choose Black to remove an old image that is stuck on the display." />
 			</StackPanel>
 		</ScrollViewer>
 

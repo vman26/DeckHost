@@ -108,7 +108,6 @@ public partial class MainWindow
         if (ask && AssistantArea.Child is null && TryResolve<AssistantViewModel>() is { } assistant)
         {
             var view = new AssistantView { DataContext = assistant };
-            view.CloseRequested += ShowSetup;
             AssistantArea.Child = view;
         }
 

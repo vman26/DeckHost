@@ -18,12 +18,10 @@
 	</UserControl.Styles>
 
 	<Grid RowDefinitions="Auto,*,Auto">
-		<Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6" Margin="14,12,10,8">
-			<TextBlock Text="Ask DeckHost" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" VerticalAlignment="Center" />
-			<Button Grid.Column="1" Content="New chat" FontSize="13" Command="{Binding NewChatCommand}" IsVisible="{Binding IsChatting}" />
-			<Button Grid.Column="2" Content="Connection" FontSize="13" Command="{Binding SetUpCommand}" IsVisible="{Binding IsChatting}" ToolTip.Tip="Choose which AI answers" />
-			<Button Grid.Column="3" Content="✕" FontSize="13" Click="Close_OnClick" ToolTip.Tip="Close and show the actions again" />
-		</Grid>
+		<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6" Margin="14,4,14,8" IsVisible="{Binding IsChatting}">
+			<Button Content="New chat" FontSize="13" Command="{Binding NewChatCommand}" />
+			<Button Content="Connection" FontSize="13" Command="{Binding SetUpCommand}" ToolTip.Tip="Choose which AI answers" />
+		</StackPanel>
 
 		<!-- The connection -->
 		<ScrollViewer Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsSettingUp}" HorizontalScrollBarVisibility="Disabled">

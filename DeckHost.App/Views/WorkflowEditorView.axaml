@@ -118,22 +118,28 @@
 			<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
 				<TextBox Width="220" Text="{Binding WorkflowName, Mode=TwoWay}" PlaceholderText="Name this workflow" VerticalAlignment="Center"
 						 ToolTip.Tip="A name for the workflow; it shows in the title and is the file name when you export it" />
-				<TextBlock Grid.Column="1" Text="{Binding Overview}" Foreground="{DynamicResource C.CBD5E1}" VerticalAlignment="Center" TextWrapping="Wrap" />
+				<TextBlock Grid.Column="1" Text="{Binding Overview}" Foreground="{DynamicResource C.CBD5E1}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Overview}" />
 				<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-					<Button Content="Export…" Click="Export_OnClick" ToolTip.Tip="Save this workflow as a file to share or keep" />
-					<Button Content="Import…" Click="Import_OnClick" ToolTip.Tip="Replace this workflow with one from a file (Undo brings yours back)" />
-					<Button Content="Save as shared" Command="{Binding SaveAsSharedCommand}" IsVisible="{Binding CanSaveAsShared}" ToolTip.Tip="Keep this workflow (it needs a name) so other workflows can run it with a Call workflow node" />
-					<Border Width="1" Background="{DynamicResource C.334155}" Margin="4,2" />
 					<Button Content="↶ Undo" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="Undo (Ctrl+Z)" />
 					<Button Content="↷ Redo" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="Redo (Ctrl+Y)" />
 					<Button Content="Arrange" Command="{Binding ArrangeCommand}" ToolTip.Tip="Lay the nodes out from left to right" />
 					<Button Content="Fit" Click="Fit_OnClick" ToolTip.Tip="Show every node (Ctrl + wheel zooms, drag the background to pan)" />
-					<Button Content="Revert" Command="{Binding RevertAllCommand}" ToolTip.Tip="Put back the workflow as it was when you opened the editor" />
 					<Border Width="1" Background="{DynamicResource C.334155}" Margin="4,2" />
 					<Button Content="⏵ Continue" Classes="accent" Command="{Binding ContinueCommand}" IsVisible="{Binding IsPaused}" ToolTip.Tip="Let the held run go on until the next breakpoint" />
 					<Button Content="⤵ Step" Command="{Binding StepCommand}" IsVisible="{Binding IsPaused}" ToolTip.Tip="Run the next node, then hold again" />
 					<Button Content="▶ Run" Classes="accent" Command="{Binding RunCommand}" ToolTip.Tip="Start the workflow as if the control was used: the selected When node, else the first" />
 					<Button Content="■ Stop" Command="{Binding StopCommand}" ToolTip.Tip="Stop every run of this workflow" />
+					<Button Content="⋯" ToolTip.Tip="More">
+						<Button.Flyout>
+							<MenuFlyout Placement="BottomEdgeAlignedRight">
+								<MenuItem Header="Save as shared" Command="{Binding SaveAsSharedCommand}" IsVisible="{Binding CanSaveAsShared}" ToolTip.Tip="Keep this workflow (it needs a name) so other workflows can run it with a Call workflow node" />
+								<MenuItem Header="Export…" Click="Export_OnClick" ToolTip.Tip="Save this workflow as a file to share or keep" />
+								<MenuItem Header="Import…" Click="Import_OnClick" ToolTip.Tip="Replace this workflow with one from a file (Undo brings yours back)" />
+								<Separator />
+								<MenuItem Header="Revert" Command="{Binding RevertAllCommand}" ToolTip.Tip="Put back the workflow as it was when you opened the editor" />
+							</MenuFlyout>
+						</Button.Flyout>
+					</Button>
 				</StackPanel>
 			</Grid>
 		</Border>

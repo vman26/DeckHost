@@ -7,10 +7,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: DeckHost.App/Views/DeviceSettingsView.axaml
-msgid "\"Device default\" leaves a setting as the device has it. The idle screen is what the device shows when DeckHost isn't running; choose Black to remove an old image that is stuck on the display."
-msgstr "« Par défaut de l'appareil » laisse le réglage tel qu'il est sur l'appareil. L'écran de veille est ce que l'appareil affiche quand DeckHost ne tourne pas ; choisissez Noir pour retirer une ancienne image restée à l'écran."
-
 #: devices
 msgid "\"This computer\" gives an on-screen deck in a browser window; \"Phones and tablets\" lets devices on your network open it and connect with the pairing code."
 msgstr "« Cet ordinateur » affiche un deck dans une fenêtre du navigateur ; « Téléphones et tablettes » permet aux appareils de votre réseau de l'ouvrir et de se connecter avec le code d'appairage."
@@ -798,10 +794,6 @@ msgstr "Demander"
 msgid "Ask ChatGPT, Claude or another assistant to look at your deck and set up keys. Choose the app; DeckHost connects it and says what is left to do."
 msgstr "Demandez à ChatGPT, Claude ou un autre assistant de regarder votre deck et de configurer des touches. Choisissez l'application ; DeckHost la connecte et indique ce qu'il reste à faire."
 
-#: DeckHost.App/Views/AssistantView.axaml
-msgid "Ask DeckHost"
-msgstr "Demander à DeckHost"
-
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Ask DeckHost: say what you want on your deck"
 msgstr "Demander à DeckHost : dites ce que vous voulez sur votre deck"
@@ -1380,10 +1372,6 @@ msgstr "Horloge"
 #: DeckHost.App/Views/WhatsNewView.axaml
 msgid "Close"
 msgstr "Fermer"
-
-#: DeckHost.App/Views/AssistantView.axaml
-msgid "Close and show the actions again"
-msgstr "Fermer et réafficher les actions"
 
 #: DeckHost.App/ViewModels/MultiActionStepEditorViewModel.cs
 msgid "Close plugin settings"
@@ -4218,6 +4206,7 @@ msgstr "Modèle"
 #: DeckHost.App/Views/AutomationsView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "More"
 msgstr "Plus"
 
@@ -6432,6 +6421,10 @@ msgstr "Règle un niveau"
 msgid "Settings"
 msgstr "Réglages"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Settings, Sound apps: icon, name, bar and percentage, and the apps you hid"
+msgstr "Réglages, Apps sonores : icône, nom, barre et pourcentage, et les apps que vous avez masquées"
+
 #: DeckHost.App/App.axaml.cs
 #: DeckHost.App/Views/DeviceManagerView.axaml
 msgid "Settings…"
@@ -8529,6 +8522,10 @@ msgstr "Ce qu'une touche affiche"
 #: devices
 msgid "What a phone enters to connect (dashes and upper or lower case don't matter). New pairing code below makes another one and disconnects every phone."
 msgstr "Ce qu'un téléphone saisit pour se connecter (tirets et majuscules sont sans importance). Nouveau code d'appairage, ci-dessous, en crée un autre et déconnecte tous les téléphones."
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "What all Sound App keys show…"
+msgstr "Ce que montrent toutes les touches App sonore…"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "What it does"

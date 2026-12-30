@@ -7,10 +7,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: DeckHost.App/Views/DeviceSettingsView.axaml
-msgid "\"Device default\" leaves a setting as the device has it. The idle screen is what the device shows when DeckHost isn't running; choose Black to remove an old image that is stuck on the display."
-msgstr "\"Standaard van het apparaat\" laat een instelling zoals het apparaat die heeft. Het rustscherm is wat het apparaat toont wanneer DeckHost niet draait; kies Zwart om een oude afbeelding te verwijderen die op het scherm blijft staan."
-
 #: devices
 msgid "\"This computer\" gives an on-screen deck in a browser window; \"Phones and tablets\" lets devices on your network open it and connect with the pairing code."
 msgstr "\"Deze computer\" geeft een deck op het scherm in een browservenster; met \"Telefoons en tablets\" kunnen apparaten in je netwerk het openen en verbinden met de koppelcode."
@@ -798,10 +794,6 @@ msgstr "Vragen"
 msgid "Ask ChatGPT, Claude or another assistant to look at your deck and set up keys. Choose the app; DeckHost connects it and says what is left to do."
 msgstr "Laat ChatGPT, Claude of een andere assistent naar je deck kijken en toetsen instellen. Kies de app; DeckHost koppelt hem en zegt wat jij nog moet doen."
 
-#: DeckHost.App/Views/AssistantView.axaml
-msgid "Ask DeckHost"
-msgstr "Vraag het DeckHost"
-
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Ask DeckHost: say what you want on your deck"
 msgstr "Vraag het DeckHost: zeg wat je op je deck wilt"
@@ -1380,10 +1372,6 @@ msgstr "Klok"
 #: DeckHost.App/Views/WhatsNewView.axaml
 msgid "Close"
 msgstr "Sluiten"
-
-#: DeckHost.App/Views/AssistantView.axaml
-msgid "Close and show the actions again"
-msgstr "Sluiten en de acties weer tonen"
 
 #: DeckHost.App/ViewModels/MultiActionStepEditorViewModel.cs
 msgid "Close plugin settings"
@@ -4218,6 +4206,7 @@ msgstr "Model"
 #: DeckHost.App/Views/AutomationsView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "More"
 msgstr "Meer"
 
@@ -6432,6 +6421,10 @@ msgstr "Stelt een niveau in"
 msgid "Settings"
 msgstr "Instellingen"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Settings, Sound apps: icon, name, bar and percentage, and the apps you hid"
+msgstr "Instellingen, Geluidsapps: pictogram, naam, balk en percentage, en de apps die je hebt verborgen"
+
 #: DeckHost.App/App.axaml.cs
 #: DeckHost.App/Views/DeviceManagerView.axaml
 msgid "Settings…"
@@ -8529,6 +8522,10 @@ msgstr "Wat een toets toont"
 #: devices
 msgid "What a phone enters to connect (dashes and upper or lower case don't matter). New pairing code below makes another one and disconnects every phone."
 msgstr "Wat een telefoon invoert om te verbinden (streepjes en hoofdletters maken niet uit). Nieuwe koppelcode hieronder maakt een andere en verbreekt elke telefoon."
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "What all Sound App keys show…"
+msgstr "Wat alle Geluidsapp-toetsen tonen…"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "What it does"

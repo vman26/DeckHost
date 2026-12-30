@@ -33,6 +33,9 @@ public partial class ColorField : UserControl
 
     private readonly ColorPickerPanel _panel = new();
 
+    /// <summary>Narrower than this, the opacity slider needs the room of the Transparent button (0 % and the picker do the same).</summary>
+    private const double RoomForTransparent = 300;
+
     private bool _syncing;
 
     /// <summary>The text <see cref="Sync"/> last put in the box (the value, or the default while unset).</summary>
@@ -41,6 +44,7 @@ public partial class ColorField : UserControl
     public ColorField()
     {
         InitializeComponent();
+        SizeChanged += (_, e) => TransparentButton.IsVisible = e.NewSize.Width >= RoomForTransparent;
 
         // TextChanged and ColorChanged can arrive after Sync has returned, so _syncing alone doesn't
         // tell them apart from the user. Without the comparison with what Sync showed, opening a

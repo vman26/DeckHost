@@ -2,7 +2,7 @@
 
 Say what you want, and DeckHost sets it up: "Put media controls on the empty keys", "Make a page with a clock, a timer and a counter", "What does key 5 do?". You stay in DeckHost and see each change on the device picture as it happens.
 
-![The Ask DeckHost panel next to the device: a question, the changes it made, the answer and an Undo button](images/ask-deckhost.png)
+![The Ask DeckHost panel next to the device: a question, the change it made and the answer](images/ask-deckhost.png)
 
 Click **Ask** at the top of the panel on the right.
 

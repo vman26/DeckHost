@@ -1,6 +1,6 @@
 # The editor
 
-Your device is in the middle of the window. On the left are the device, its profiles with their pages and folders, and DeckHost's own pages (Variables, Plugins, Settings and **More**). On the right is a panel with three tabs:
+Your device is in the middle of the window. On the left are the device, its profiles with their pages and folders, and DeckHost's own pages (Automations, Plugins, Settings and **More**). On the right is a panel with three tabs:
 
 - **Setup**: the control you selected. **What it does** has its action and settings, **How it looks** its text, icon, background and light. The tab you chose stays when you select another control.
 - **Actions**: everything you can put on a control, grouped by plugin.
@@ -60,7 +60,7 @@ Click a control. **Setup** opens on the right, and every change shows on the dev
 
 **Undo and redo** (the arrows in the header, or Ctrl+Z and Ctrl+Y; ⌘ on macOS) step back and forth through what you did to controls: drops, moves and swaps, removes and edits. Typing in a field counts as one step. Undo covers the controls of the device you're editing, and the profiles, pages and folders you delete.
 
-- **What it does**: what a press, pressing twice and holding run, each with its steps and their settings ([Several actions on one control](multi-actions.md)). Some Stream Deck plugins bring their own settings page, shown under it; **Wider** gives it more room.
+- **What it does**: what a press, pressing twice and holding run, each with its steps and their settings ([Several actions on one control](multi-actions.md)). Some Stream Deck plugins bring their own settings page, shown under it; **Wider** gives it more room, and on Windows a window it opens (to sign in, for example) works as in the Elgato app.
 - **Display**: text (font, size, color, alignment), an icon (from your icon packs or Iconify's free sets), an image or animated GIF, and the background: transparent, the action's colored tile, or a color.
 - **Light** (controls with an LED): its color when pressed, and its idle effect.
 

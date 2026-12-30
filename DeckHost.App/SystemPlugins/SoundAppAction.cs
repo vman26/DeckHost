@@ -17,12 +17,13 @@ namespace DeckHost.App.SystemPlugins;
 /// follows the pick; hold to hide the app. On a knob: turn and press change the app directly.
 /// </summary>
 internal sealed class SoundAppAction(SoundAppDeck deck, SoundAppOptionsStore options) : DeckActionBase(
-    "media.sound-app",
+    ActionId,
     "Sound App",
     InputCapabilities.None,
     OutputCapabilities.Text,
     "Fills itself with an open app that has sound; put it on several keys. The master volume and, on Windows, its alert sounds get a key too. Tap an app to pick it and the keys next to it become volume down, mute and up; tap it again to let go. Hold it to hide the app. On a knob, turn for the volume and press to mute. More in DeckHost settings → Sound apps. Windows and Linux."), IDeckAction
 {
+    internal const string ActionId = "media.sound-app";
     internal const string PinnedKey = "app";
     private const uint FreeColor = 0x40FFFFFF;
     private const uint PickedColor = 0xFF38BDF8;
