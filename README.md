@@ -205,7 +205,7 @@ Media keys, hotkeys, typing and locking use Windows `SendInput`, the tools liste
 
 - **Press, Press twice, Hold:** each has its own action, or several steps that run in order. With something under Press twice, a single press waits 0.3 s to see whether a second one follows; without it, it runs at once, or when you let go if there is something under Hold.
 - **Take turns:** the first press runs the first set of steps, the next press the second, and so on (mute, then unmute), with your own title per set if you like.
-- **Wait first:** every step can wait before it runs. The device keeps working meanwhile.
+- **Set delay** (between two steps): a step can wait before it runs. The device keeps working meanwhile.
 - The Multi Action, Multi Action Switch and Key Logic keys you have, or import from a Stream Deck profile, open in the same list and work as before.
 
 **Testing in the editor:** double-click a control to press it (it runs the real action, as the device would), and scroll over a knob to turn it. Double-clicking the left or right half of the swipe bar swipes it.

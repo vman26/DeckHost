@@ -18,9 +18,10 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - Your profiles are in a list on the left, with their pages and folders under them. Every level collapses, and right-click renames, copies,
   moves or deletes. Drag a key onto a page or folder in the list to move it there.
 - A **knob and its touch screen** are set up next to each other: two buttons at the top of Setup go from one to the other, and a dashed line on the deck shows that they belong together. A screen shows the knob, or an action of its own with the knob in a strip along the edge if you like.
-- **What a key does is one list**: **Press**, **Press twice** and **Hold**, each with one action or several steps, on every key and knob. Steps can wait, and **Take turns** makes
+- **What a key does is one list**: **Press**, **Press twice** and **Hold**, each with one action or several steps, on every key and knob. Point between two steps to **set a delay**, and **Take turns** makes
   each press run the other of two sets. This takes the place of the separate Multi Action, Multi Action Switch and Key Logic actions; the keys you have with them keep working and open in the same list.
 - Drag an action and **hold it over a key that is in use**: Setup shows where it can go (Press, Then, Press twice, Hold), and you drop it on one.
+- Hold a **key of the deck over another key** in the same way: they switch places, or the dragged one becomes a step there, or what pressing twice or holding does.
 - **Search for anything** with **Ctrl+K** (⌘K on macOS) or the box at the top: actions for the key you selected, your profiles, pages and folders, and DeckHost's own pages.
   Enter puts an action on the key. When nothing fits, the same words go to the plugin store or to Ask DeckHost. An empty key also shows the actions most people use.
 - **Automations** in the list on the left shows every workflow of every device: what it does, what starts it and when it last ran. A switch turns one off
@@ -34,6 +35,9 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   of the page in one go. Keys that have an action keep it, and a full page gets a new page. **Undo** takes it off again.
 - The bar for **swiping** says what a swipe does. **Try** in Setup runs a control right away.
 - Click a **profile** in the list and its name, background, apps, copying and exporting are in Setup. **+** adds a profile or imports one.
+- Click a **page or folder** and its name and background are in Setup too. Each can now have a background, and a look for its sound app keys, of its own.
+- An **empty page** has buttons for Media, Streaming and Work, to fill it in one click.
+- **Right-click the undo or redo arrow** for a list of what you did, and go back several steps at once.
 - Pages can have a **name**. They are in the list on the left, where **New page** adds one: type its name right away, or drop a key on New page to make a page for it.
 - **The device looks like the real thing**: a body with depth, black glass around the screens, and knobs with a glowing light ring and a mark that turns along. This goes for every model, also in the
   desktop deck and the device simulator. A white line around a key shows that it is selected.

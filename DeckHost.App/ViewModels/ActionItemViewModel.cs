@@ -224,6 +224,9 @@ public class ActionItemViewModel : ViewModelBase
     /// <summary>Whether these settings make it work alone on a control (App Volume that fills itself).</summary>
     public bool WorksAloneWith(ActionSettings settings) => Action is SystemPlugins.DeckActionBase own && own.WorksAloneWith(settings);
 
+    /// <summary>What these settings make of it ("Copy" for a Hotkey), else its name.</summary>
+    public string NameWith(ActionSettings settings) => Action is SystemPlugins.DeckActionBase own ? own.NameWith(settings) : Name;
+
     /// <summary>
     /// The settings of a new step with this action: an action with its own settings page gets a step name, so the same
     /// action twice in a Multi Action has settings of its own each time (<see cref="Core.Plugins.StepInstance"/>).

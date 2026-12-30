@@ -73,9 +73,26 @@ public partial class MainViewModel
     }
 
     /// <summary>Nothing on the device is selected, so Setup shows the profile itself: its name, background and apps.</summary>
-    public bool ShowsProfile => !HasEditor && SelectedRootProfile is not null;
+    public bool ShowsProfile => !HasEditor && !_setupIsPage && SelectedRootProfile is not null;
+
+    /// <summary>The same for the page or folder on the canvas (<see cref="ShowPage"/>).</summary>
+    public bool ShowsPage => !HasEditor && _setupIsPage && SelectedProfile is not null;
+
+    private bool _setupIsPage;
 
     /// <summary>Shows the profile being edited in Setup, in place of a control.</summary>
     [RelayCommand]
-    public void ShowProfile() => SetSelection([], null);
+    public void ShowProfile() => ShowInSetup(page: false);
+
+    /// <summary>Shows the page or folder on the canvas in Setup, in place of a control.</summary>
+    [RelayCommand]
+    public void ShowPage() => ShowInSetup(page: true);
+
+    private void ShowInSetup(bool page)
+    {
+        _setupIsPage = page;
+        SetSelection([], null);
+        OnPropertyChanged(nameof(ShowsProfile));
+        OnPropertyChanged(nameof(ShowsPage));
+    }
 }

@@ -35,9 +35,9 @@ public partial class MainViewModel
 
     public bool CanRedo => _redo.Count > 0;
 
-    public string UndoTip => _undo.Count > 0 ? T($"Undo {_undo[^1].Description} (Ctrl+Z)") : T("Nothing to undo");
+    public string UndoTip => _undo.Count > 0 ? T($"Undo {_undo[^1].Description} (Ctrl+Z). Right-click for the list.") : T("Nothing to undo");
 
-    public string RedoTip => _redo.Count > 0 ? T($"Redo {_redo[^1].Description} (Ctrl+Y)") : T("Nothing to redo");
+    public string RedoTip => _redo.Count > 0 ? T($"Redo {_redo[^1].Description} (Ctrl+Y). Right-click for the list.") : T("Nothing to redo");
 
     /// <summary>Records the change ApplyBinding is about to make (before it makes it).</summary>
     private static readonly System.Text.Json.JsonSerializerOptions BindingComparison = new()
@@ -91,7 +91,7 @@ public partial class MainViewModel
             SameAction(last.After, after) && now - previous.Time < UndoMergeWindow && _redo.Count == 0)
         {
             // Typing in a field: one step from the first value to the last.
-            _undo[^1] = previous with { Changes = [last with { After = after }], Time = now };
+            _undo[^1] = previous with { Changes = [last with { After = after }], Time = now, DoneAt = now };
             return;
         }
 
@@ -138,7 +138,7 @@ public partial class MainViewModel
                 if (mergeKey is not null && _redo.Count == 0 && _undo.Count > 0 && _undo[^1] is { Removed.Count: 0 } previous &&
                     previous.MergeKey == mergeKey && step.Time - previous.Time < UndoMergeWindow)
                 {
-                    _undo[^1] = previous with { Changes = Merge(previous.Changes, group), Time = step.Time };
+                    _undo[^1] = previous with { Changes = Merge(previous.Changes, group), Time = step.Time, DoneAt = step.Time };
                 }
                 else
                 {
@@ -245,7 +245,7 @@ public partial class MainViewModel
 
     private void Push(UndoStep step)
     {
-        _undo.Add(step);
+        _undo.Add(step with { DoneAt = step.Time });
         if (_undo.Count > UndoLimit)
         {
             _undo.RemoveAt(0);
@@ -254,6 +254,40 @@ public partial class MainViewModel
         _redo.Clear();
         DismissUndoOffer();
         RaiseUndoChanged();
+    }
+
+    /// <summary>What can be undone, the newest first, to go back several steps at once.</summary>
+    public UndoListViewModel UndoSteps() => new(this, isRedo: false, [.. _undo.AsEnumerable().Reverse().Select(Item)]);
+
+    /// <summary>What can be redone, in the order it comes back.</summary>
+    public UndoListViewModel RedoSteps() => new(this, isRedo: true, [.. _redo.AsEnumerable().Reverse().Select(Item)]);
+
+    private UndoListItemViewModel Item(UndoStep step, int index)
+    {
+        var description = step.Description;
+        return new UndoListItemViewModel(index + 1, string.Concat(description[..1].ToUpper(System.Globalization.CultureInfo.CurrentCulture), description.AsSpan(1)), UndoClock() - step.DoneAt);
+    }
+
+    /// <summary>Undoes the last <paramref name="count"/> steps.</summary>
+    public void Undo(int count) => Repeat(count, _undo, _redo, undo: true);
+
+    /// <summary>Redoes the last <paramref name="count"/> undone steps.</summary>
+    public void Redo(int count) => Repeat(count, _redo, _undo, undo: false);
+
+    private void Repeat(int count, List<UndoStep> from, List<UndoStep> to, bool undo)
+    {
+        var steps = Math.Min(count, from.Count);
+        Batched(() =>
+        {
+            for (var step = 0; step < steps; step++)
+            {
+                Restore(from, to, undo);
+            }
+        });
+        if (steps > 1)
+        {
+            StatusMessage = undo ? T($"Undid {steps} steps.") : T($"Redid {steps} steps.");
+        }
     }
 
     [RelayCommand]
@@ -404,6 +438,9 @@ public partial class MainViewModel
 
     private sealed record UndoStep(IReadOnlyList<BindingChange> Changes, string Description, DateTimeOffset Time)
     {
+        /// <summary>When it was done, for the list (<see cref="Time"/> only decides what merges).</summary>
+        public DateTimeOffset DoneAt { get; init; }
+
         /// <summary>Folders hung from another layout in this step (a Folder key moved to another page).</summary>
         public IReadOnlyList<ParentChange> Parents { get; init; } = [];
 

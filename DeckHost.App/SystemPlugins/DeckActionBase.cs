@@ -76,6 +76,9 @@ internal abstract class DeckActionBase(
     /// <summary>Whether these settings make it work alone on a control, although the action can be a step with others.</summary>
     public virtual bool WorksAloneWith(ActionSettings settings) => false;
 
+    /// <summary>What these settings make of it, for telling two of the same action apart ("Copy" for a Hotkey); its name when they say nothing.</summary>
+    public virtual string NameWith(ActionSettings settings) => T(Name);
+
     /// <summary>The settings the action gets when it is put on a control by itself; a step gets <paramref name="defaults"/>.</summary>
     public virtual ActionSettings NewControlSettings(ActionSettings defaults) => defaults;
 

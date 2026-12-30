@@ -39,8 +39,8 @@ namespace DeckHost.Contracts.Models
         public bool? OverridesBackground { get; init; }
 
         /// <summary>
-        /// What keys with sound apps show on this profile and its pages and folders; null for what DeckHost's settings say.
-        /// Only read on a profile itself, not on a page or folder.
+        /// What keys with sound apps show on this profile, and on its pages and folders without a look of their own; null for the
+        /// profile's look (on a page or folder) or what DeckHost's settings say.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("soundAppLook")]
         public SoundAppParts? SoundAppLook { get; init; }

@@ -58,7 +58,7 @@ public partial class MultiActionStepEditorViewModel : ViewModelBase
             {
                 OnPropertyChanged(nameof(Delay));
                 OnPropertyChanged(nameof(HasDelay));
-                OnPropertyChanged(nameof(DelayText));
+                RefreshDelay();
                 Changed?.Invoke(this, EventArgs.Empty);
             }
         }
@@ -68,12 +68,59 @@ public partial class MultiActionStepEditorViewModel : ViewModelBase
     public decimal? Delay
     {
         get => _delayMilliseconds / 1000m;
-        set => DelayMilliseconds = (int)Math.Round((value ?? 0) * 1000m);
+        set
+        {
+            // An empty box is one being typed in, not a wait of nothing.
+            if (value is { } seconds)
+            {
+                DelayMilliseconds = (int)Math.Round(seconds * 1000m);
+            }
+        }
     }
 
     public bool HasDelay => _delayMilliseconds > 0;
 
-    public string DelayText => T($"Wait {_delayMilliseconds / 1000m:0.##} s");
+    // Keeps the box open while a 0 is on its way to 0.5.
+    private bool _editsDelay;
+
+    /// <summary>The wait stands above the step: it has one, or one is being typed.</summary>
+    public bool ShowsDelay => HasDelay || _editsDelay;
+
+    /// <summary>One can be set: with only one action there is nothing to wait for.</summary>
+    public bool CanSetDelay => !ShowsDelay && !_owner.IsOneAction;
+
+    /// <summary>The place between this step and the one before it offers to set one.</summary>
+    public bool OffersDelayBetween => CanSetDelay && Position > 1;
+
+    [RelayCommand]
+    private void SetDelay()
+    {
+        const int FirstDelay = 1000;
+        _editsDelay = true;
+        DelayMilliseconds = FirstDelay;
+    }
+
+    [RelayCommand]
+    private void RemoveDelay()
+    {
+        _editsDelay = false;
+        DelayMilliseconds = 0;
+        RefreshDelay();
+    }
+
+    /// <summary>The box was left: a wait of 0 is none.</summary>
+    internal void EndDelay()
+    {
+        _editsDelay = false;
+        RefreshDelay();
+    }
+
+    private void RefreshDelay()
+    {
+        OnPropertyChanged(nameof(ShowsDelay));
+        OnPropertyChanged(nameof(CanSetDelay));
+        OnPropertyChanged(nameof(OffersDelayBetween));
+    }
 
     public ActionItemViewModel Action { get; }
 
@@ -114,9 +161,6 @@ public partial class MultiActionStepEditorViewModel : ViewModelBase
 
     /// <summary>The page of a control's one action is always shown; a step's opens with a button.</summary>
     public bool OffersSettingsPage => HasSettingsPage && !_owner.IsOneAction;
-
-    /// <summary>Waiting is for steps; a control's one action just runs.</summary>
-    public bool OffersWait => !_owner.IsOneAction || DelayMilliseconds > 0;
 
     /// <summary>The step's settings page is shown below the steps.</summary>
     public bool IsSettingsPageOpen

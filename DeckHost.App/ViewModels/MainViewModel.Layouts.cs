@@ -157,6 +157,7 @@ public partial class MainViewModel
             var isTop = copy.Id == ids[page.Id];
             var item = new ProfileItemViewModel(copy.Id, isTop ? T($"{title} copy") : copy.Name, root.DeviceId, null, copy.Background, copy.OverridesBackground)
             {
+                SoundAppLook = copy.SoundAppLook,
                 ParentId = copy.ParentId,
                 Kind = isTop ? ProfileKinds.Page : ProfileKinds.Folder,
                 PageName = isTop && page.PageName is not null ? T($"{title} copy") : null,

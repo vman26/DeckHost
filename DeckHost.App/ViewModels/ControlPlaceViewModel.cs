@@ -178,5 +178,16 @@ public sealed partial class ControlPlaceViewModel : ViewModelBase
     private void Try() => _main.TryControl(Item);
 
     [RelayCommand]
-    private void ChangeBackground() => _main.ShowProfile();
+    private void ChangeBackground()
+    {
+        // Where the background comes from: this page's own, or its profile.
+        if (_main.SelectedProfile is { IsRoot: false, OverridesBackground: true })
+        {
+            _main.ShowPage();
+        }
+        else
+        {
+            _main.ShowProfile();
+        }
+    }
 }

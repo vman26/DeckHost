@@ -273,4 +273,198 @@ public sealed class KeyListEditorTests
         Assert.That((Saved(editor)!.ActionKind, Saved(editor)!.Action.ActionId), Is.EqualTo((ProfileActionKind.Single, Lock)));
         Assert.That(editor.Main.UndoOffer, Is.Not.Empty);
     }
+
+    // ---------------------------------------------------------------- a key of the deck, dragged onto another one
+
+    /// <summary>Holds a key of the shown layout over <see cref="Key"/>.</summary>
+    private static DraggedKey Hold(TestEditor editor, string controlId = OtherKey)
+    {
+        var layout = editor.Main.SelectedProfile!;
+        var dragged = new DraggedKey(layout, controlId, layout.GetBinding(controlId)!);
+        editor.Main.SelectedControl = editor.Main.ControlItems.First(static item => item.Id == Key);
+        editor.Main.DraggedKey = dragged;
+        return dragged;
+    }
+
+    [AvaloniaTest]
+    public async Task DraggedKey_HeldOverAKeyInUse_OffersToSwitchAndEveryWayToRunIt()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, Key, Mute);
+        Put(editor, OtherKey, Next);
+
+        // Act
+        Hold(editor);
+
+        // Assert
+        Assert.That(editor.Main.DropPlaces.Select(static place => place.Place), Is.EqualTo(new[] { KeyPlace.Switch, KeyPlace.Press, KeyPlace.PressTwice, KeyPlace.Hold }));
+    }
+
+    [AvaloniaTest]
+    public async Task DraggedKey_WithSeveralSteps_OnlyOffersToSwitch()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, Key, Mute);
+        Put(editor, OtherKey, Next);
+        editor.Main.PlaceOnKey(KeyPlace.Then, Action(editor, Lock));
+
+        // Act
+        Hold(editor);
+
+        // Assert
+        Assert.That(editor.Main.DropPlaces.Select(static place => place.Place), Is.EqualTo(new[] { KeyPlace.Switch }));
+    }
+
+    [AvaloniaTest]
+    public async Task DraggedKey_OverItself_OffersNothing()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, Key, Mute);
+
+        // Act
+        Hold(editor, Key);
+
+        // Assert
+        Assert.That(editor.Main.HasDropPlaces, Is.False);
+    }
+
+    [AvaloniaTest]
+    public async Task PlaceOnKey_ADraggedKeyUnderPress_AddsItAsAStepAndEmptiesItsOwnKey()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, Key, Mute);
+        Put(editor, OtherKey, Next);
+        var dragged = Hold(editor);
+
+        // Act
+        editor.Main.PlaceOnKey(KeyPlace.Press, dragged, copy: false);
+
+        // Assert
+        Assert.That(KeyList.Of(Saved(editor)!)!.Press.Select(static step => step.Action.ActionId), Is.EqualTo(new[] { Mute, Next }));
+        Assert.That(Saved(editor, OtherKey), Is.Null);
+    }
+
+    [AvaloniaTest]
+    public async Task PlaceOnKey_ADraggedKeyWithCtrl_StaysOnItsOwnKeyToo()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, Key, Mute);
+        Put(editor, OtherKey, Next);
+        var dragged = Hold(editor);
+
+        // Act
+        editor.Main.PlaceOnKey(KeyPlace.Hold, dragged, copy: true);
+
+        // Assert
+        Assert.That(KeyList.Of(Saved(editor)!)!.Hold[0].Action.ActionId, Is.EqualTo(Next));
+        Assert.That(Saved(editor, OtherKey)?.Action.ActionId, Is.EqualTo(Next));
+    }
+
+    [AvaloniaTest]
+    public async Task PlaceOnKey_ADraggedKey_IsOneStepToUndo()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, Key, Mute);
+        Put(editor, OtherKey, Next);
+        var dragged = Hold(editor);
+        editor.Main.PlaceOnKey(KeyPlace.PressTwice, dragged, copy: false);
+
+        // Act
+        editor.Main.Undo();
+
+        // Assert
+        Assert.That((Saved(editor)?.Action.ActionId, Saved(editor, OtherKey)?.Action.ActionId), Is.EqualTo((Mute, Next)));
+    }
+
+    [AvaloniaTest]
+    public async Task PlaceOnKey_ADraggedKeyFromAnotherPage_LeavesThatPage()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, OtherKey, Next);
+        var first = editor.Main.SelectedProfile!;
+        var dragged = new DraggedKey(first, OtherKey, first.GetBinding(OtherKey)!);
+        editor.Main.AddPage();
+        Put(editor, Key, Mute);
+        editor.Main.DraggedKey = dragged;
+
+        // Act
+        editor.Main.PlaceOnKey(KeyPlace.Hold, dragged, copy: false);
+
+        // Assert
+        Assert.That(KeyList.Of(Saved(editor)!)!.Hold[0].Action.ActionId, Is.EqualTo(Next));
+        Assert.That(first.GetModel(OtherKey), Is.Null);
+    }
+
+    [AvaloniaTest]
+    public async Task PlaceOnKey_Switch_TradesPlaces()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, Key, Mute);
+        Put(editor, OtherKey, Next);
+        var dragged = Hold(editor);
+
+        // Act
+        editor.Main.PlaceOnKey(KeyPlace.Switch, dragged, copy: false);
+
+        // Assert
+        Assert.That((Saved(editor)?.Action.ActionId, Saved(editor, OtherKey)?.Action.ActionId), Is.EqualTo((Next, Mute)));
+    }
+
+    // ---------------------------------------------------------------- a delay between two steps
+
+    [AvaloniaTest]
+    public async Task SetDelay_OnTheNextStep_IsSavedWithIt()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        var setup = Put(editor, Key, Mute);
+        editor.Main.PlaceOnKey(KeyPlace.Then, Action(editor, Next));
+
+        // Act
+        setup.Steps[1].SetDelayCommand.Execute(null);
+        setup.Steps[1].Delay = 2;
+
+        // Assert
+        Assert.That(KeyList.Of(Saved(editor)!)!.Press[1].DelayMs, Is.EqualTo(2000));
+        Assert.That((setup.Steps[1].ShowsDelay, setup.Steps[1].CanSetDelay), Is.EqualTo((true, false)));
+    }
+
+    [AvaloniaTest]
+    public async Task RemoveDelay_OnAStepWithOne_RunsItRightAway()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        var setup = Put(editor, Key, Mute);
+        editor.Main.PlaceOnKey(KeyPlace.Then, Action(editor, Next));
+        setup.Steps[1].SetDelayCommand.Execute(null);
+
+        // Act
+        setup.Steps[1].RemoveDelayCommand.Execute(null);
+
+        // Assert
+        Assert.That(KeyList.Of(Saved(editor)!)!.Press[1].DelayMs, Is.Zero);
+        Assert.That(setup.Steps[1].ShowsDelay, Is.False);
+    }
+
+    [AvaloniaTest]
+    public async Task OffersDelayBetween_OnTheFirstStep_IsFalse()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        var setup = Put(editor, Key, Mute);
+
+        // Act
+        editor.Main.PlaceOnKey(KeyPlace.Then, Action(editor, Next));
+
+        // Assert
+        Assert.That(setup.Steps.Select(static step => step.OffersDelayBetween), Is.EqualTo(new[] { false, true }));
+    }
 }

@@ -162,7 +162,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private void OnMainViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(MainViewModel.Editor) or nameof(MainViewModel.MultiEditor) or nameof(MainViewModel.ShowsProfile))
+        if (e.PropertyName is nameof(MainViewModel.Editor) or nameof(MainViewModel.MultiEditor) or nameof(MainViewModel.ShowsProfile) or nameof(MainViewModel.ShowsPage))
         {
             ShowEditor();
         }
@@ -968,8 +968,8 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
                         return ("layout:" + layout.Id, card, () => vm.SelectedProfile = layout);
                     }
 
-                    // An action from the list held over a control that does something shows where it can go there.
-                    return sourceIds is [""] && controlItem.HasAssignment && !(SetupArea.IsVisible && controlItem == vm.SelectedControl)
+                    // An action or another control held over a control that does something shows where it can go there.
+                    return sourceIds.Count == 1 && controlItem.HasAssignment && !(SetupArea.IsVisible && controlItem == vm.SelectedControl)
                         ? ("places:" + controlItem.Id, card, () =>
                         {
                             vm.SelectControl(controlItem.Control);
@@ -1124,6 +1124,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         {
             // Setup shows where it can go on the selected control.
             main.DraggedAction = pending.Action;
+            main.IsDragging = true;
         }
 
         try
@@ -1135,6 +1136,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             if (main is not null)
             {
                 main.DraggedAction = null;
+                main.IsDragging = false;
             }
 
             HideGhost();
@@ -1346,14 +1348,16 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
         var dataTransfer = new DataTransfer();
         dataTransfer.Add(DataTransferItem.Create(DragFormats.Control, controlItem.Id));
-        var ghost = binding.DisplayName;
+        var ghost = binding.Called;
+        var isSeveral = false;
         if (DataContext is MainViewModel main && main.IsInMultiSelection(controlItem))
         {
             var together = main.SelectedControls.Where(item => main.SelectedProfile?.GetModel(item.Id) is not null).Select(static item => item.Id).ToArray();
             if (together.Length > 1)
             {
                 dataTransfer.Add(DataTransferItem.Create(DragFormats.Controls, together));
-                ghost = $"{together.Length} controls";
+                ghost = T($"{together.Length} controls");
+                isSeveral = true;
             }
         }
 
@@ -1368,12 +1372,25 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         // dropped where there is no control. A cancelled drag (Esc, outside the window) changes nothing.
         ShowGhost(ghost, binding.PrimaryAction.Action);
         MoveGhost(e.GetPosition(this));
+        var vm = DataContext as MainViewModel;
+        if (vm is not null)
+        {
+            vm.IsDragging = true;
+            vm.DraggedKey = !isSeveral && vm.SelectedProfile is { } from ? new DraggedKey(from, controlItem.Id, binding) : null;
+        }
+
         try
         {
             await DragDrop.DoDragDropAsync(pending.Press, dataTransfer, DragDropEffects.Copy | DragDropEffects.Move);
         }
         finally
         {
+            if (vm is not null)
+            {
+                vm.DraggedKey = null;
+                vm.IsDragging = false;
+            }
+
             HideGhost();
         }
     }
@@ -1539,7 +1556,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         var fromControl = TryGetDraggedSourceControl(e, out var sourceId);
-        var overPlace = fromControl ? null : DropPlaceAt(e);
+        var overPlace = DropPlaceAt(e);
         foreach (var place in vm.DropPlaces)
         {
             place.IsOver = place == overPlace;
@@ -1548,7 +1565,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         if (overPlace is not null)
         {
             StopHover();
-            e.DragEffects = DragDropEffects.Copy;
+            e.DragEffects = fromControl && !IsCopyRequested(e) ? DragDropEffects.Move : DragDropEffects.Copy;
             return;
         }
 
@@ -1569,6 +1586,11 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             // Onto a page in the list, a Folder key, a Back key or the Back button: to that page or folder.
             // Allowed even when it's full, so the drop arrives and says why it stays where it was.
             e.DragEffects = layout is null ? DragDropEffects.None : IsCopyRequested(e) ? DragDropEffects.Copy : DragDropEffects.Move;
+            return;
+        }
+
+        if (fromControl && vm.HasDropPlaces && IsInside(e, DropPlacesArea))
+        {
             return;
         }
 
@@ -1613,9 +1635,23 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         var fromControl = TryGetDraggedSourceControl(e, out var sourceId);
-        if (!fromControl && DropPlaceAt(e) is { } place)
+        if (DropPlaceAt(e) is { } place)
         {
-            vm.PlaceOnKey(place.Place, action);
+            if (!fromControl)
+            {
+                vm.PlaceOnKey(place.Place, action);
+            }
+            else if (vm.DraggedKey is { } key)
+            {
+                vm.PlaceOnKey(place.Place, key, copy: IsCopyRequested(e));
+            }
+
+            return;
+        }
+
+        if (fromControl && vm.HasDropPlaces && IsInside(e, DropPlacesArea))
+        {
+            // Beside the places: not a place to remove it.
             return;
         }
 
@@ -1882,9 +1918,26 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
     }
 
+    /// <summary>Right-click on Undo or Redo: the steps, to take several at once.</summary>
+    private void Undo_OnContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm || sender is not Button button)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        var list = new UndoListView { DataContext = button == RedoButton ? vm.RedoSteps() : vm.UndoSteps() };
+        var flyout = new Flyout { Content = list, Placement = PlacementMode.BottomEdgeAlignedRight };
+        list.Taken += (_, _) => flyout.Hide();
+        flyout.ShowAt(button);
+    }
+
     /// <summary>The place in Setup under a dragged action.</summary>
     private static DropPlaceViewModel? DropPlaceAt(DragEventArgs e) =>
         (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Control>().FirstOrDefault(static control => control.Tag is "DropPlace")?.DataContext as DropPlaceViewModel;
+
+    private static bool IsInside(DragEventArgs e, Visual area) => e.Source is Visual visual && (visual == area || area.IsVisualAncestorOf(visual));
 
     private static bool TryGetDraggedAction(DragEventArgs e, out IDeckAction action)
     {

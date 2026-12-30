@@ -47,7 +47,7 @@ public partial class MainViewModel
     private DeckChangeLog? _changeLog;
 
     /// <summary>Who the status line says made a change.</summary>
-    private string ApiActor => _changeLog is null ? "The local API" : "Ask DeckHost";
+    private string ApiActor => _changeLog is null ? T("The local API") : T("Ask DeckHost");
 
     /// <summary>The editor for the assistant: its changes also go into the log it is using.</summary>
     internal IDeckEditor EditorFor(Func<DeckChangeLog?> log) => new LoggedEditor(this, log);
@@ -89,7 +89,7 @@ public partial class MainViewModel
     internal int TakeBack(DeckChangeLog log)
     {
         var left = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        Grouped("what Ask DeckHost changed", () =>
+        Grouped(T("what Ask DeckHost changed"), () =>
         {
             foreach (var change in log.Changes.Reverse())
             {
@@ -128,7 +128,7 @@ public partial class MainViewModel
             }
         }
 
-        StatusMessage = "Took back what Ask DeckHost changed.";
+        StatusMessage = T("Took back what Ask DeckHost changed.");
         return left.Count;
     }
 

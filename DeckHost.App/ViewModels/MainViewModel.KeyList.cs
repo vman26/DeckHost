@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Interfaces;
 using DeckHost.Contracts.Models;
+using DeckHost.Core.Plugins;
 using DeckHost.Core.Workflows;
 
 namespace DeckHost.App.ViewModels;
@@ -19,7 +21,13 @@ public enum KeyPlace
     PressTwice,
 
     Hold,
+
+    /// <summary>A dragged key trades places with the control, as when it is dropped on the control itself.</summary>
+    Switch,
 }
+
+/// <summary>A control that is being dragged, with the layout it is on: holding the drag can show another one.</summary>
+public sealed record DraggedKey(ProfileItemViewModel Layout, string ControlId, ControlBindingViewModel Binding);
 
 /// <summary>A place to drop an action on in Setup, while one is dragged.</summary>
 public sealed class DropPlaceViewModel(KeyPlace place, string title, ActionItemViewModel? now, string text, string hint) : ViewModelBase
@@ -52,6 +60,8 @@ public partial class MainViewModel
 {
     private KeyRow? _pickRow;
     private ActionItemViewModel? _draggedAction;
+    private DraggedKey? _draggedKey;
+    private bool _isDragging;
     private IReadOnlyList<DropPlaceViewModel> _dropPlaces = [];
 
     /// <summary>"Add an action" was pressed in Setup: the next action from the list goes to this row.</summary>
@@ -122,6 +132,26 @@ public partial class MainViewModel
         }
     }
 
+    /// <summary>The one control of the deck that is being dragged: held over another one, Setup shows what can become of it there.</summary>
+    public DraggedKey? DraggedKey
+    {
+        get => _draggedKey;
+        set
+        {
+            if (SetProperty(ref _draggedKey, value))
+            {
+                UpdateDropPlaces();
+            }
+        }
+    }
+
+    /// <summary>An action or a control is being dragged: what is drawn over the device lets it through.</summary>
+    public bool IsDragging
+    {
+        get => _isDragging;
+        set => SetProperty(ref _isDragging, value);
+    }
+
     public IReadOnlyList<DropPlaceViewModel> DropPlaces
     {
         get => _dropPlaces;
@@ -131,16 +161,22 @@ public partial class MainViewModel
             {
                 OnPropertyChanged(nameof(HasDropPlaces));
                 OnPropertyChanged(nameof(DropPlacesText));
+                OnPropertyChanged(nameof(DropPlacesHint));
             }
         }
     }
 
     public bool HasDropPlaces => _dropPlaces.Count > 0;
 
-    public string DropPlacesText => _draggedAction is { } action ? T($"Drop {action.Name} on one of these") : string.Empty;
+    public string DropPlacesText => (_draggedAction?.Name ?? _draggedKey?.Binding.Called) is { } name ? T($"Drop {name} on one of these") : string.Empty;
+
+    /// <summary>What else dropping can do, below the places.</summary>
+    public string DropPlacesHint => _draggedKey is not { } key ? T("Or drop it on the deck: on this control to replace what it does, on another one to put it there.")
+        : _dropPlaces.Count > 1 ? T($"{key.Binding.Called} leaves its own key. Hold Ctrl to keep it there too.")
+        : T("These two can't be combined on one control. Hold Ctrl to keep it on its own key too.");
 
     private void UpdateDropPlaces() =>
-        DropPlaces = _draggedAction is { } action && Editor is { } editor && SelectedControl is { } control && action.FitsControl(control.Control)
+        DropPlaces = _draggedKey is { } key ? PlacesFor(key) : _draggedAction is { } action && Editor is { } editor && SelectedControl is { } control && action.FitsControl(control.Control)
             ? PlacesFor(action, editor, control)
             : [];
 
@@ -191,6 +227,107 @@ public partial class MainViewModel
         }
 
         return places;
+    }
+
+    /// <summary>Where a dragged key can go on the selected control, when that is another one that does something.</summary>
+    private IReadOnlyList<DropPlaceViewModel> PlacesFor(DraggedKey key)
+    {
+        if (Editor is not { } editor || SelectedControl is not { AssignedBinding: { } target } control ||
+            (key.Layout == SelectedProfile && SameId(key.ControlId, control.Id)))
+        {
+            return [];
+        }
+
+        var name = key.Binding.Called;
+        var places = new List<DropPlaceViewModel>
+        {
+            new(KeyPlace.Switch, T("Switch places"), target.IsDisplayContentOnly ? null : target.PrimaryAction, T($"With {target.Called}"), T("The same as letting go on the control")),
+        };
+        if (!CanBeStep(key, editor))
+        {
+            return places;
+        }
+
+        foreach (var (place, row) in new[] { (KeyPlace.Press, KeyRow.Press), (KeyPlace.PressTwice, KeyRow.PressTwice), (KeyPlace.Hold, KeyRow.Hold) })
+        {
+            if (editor.ShowsRow(row))
+            {
+                var last = editor.RowOf(row).Steps.LastOrDefault();
+                places.Add(new DropPlaceViewModel(place, editor.TitleOf(row), last?.Action,
+                    last is null ? T("Empty") : T($"After {last.Action.NameWith(last.ToSettings())}"),
+                    last is null ? T($"{name} goes here") : T("Add as the next step")));
+            }
+        }
+
+        return places;
+    }
+
+    /// <summary>Whether a dragged key is one action that can be a step on the control in Setup.</summary>
+    private static bool CanBeStep(DraggedKey key, ControlCustomizationViewModel editor) =>
+        key.Binding is { Model.ActionKind: ProfileActionKind.Single, IsDisplayContentOnly: false, WorksAlone: false } binding && editor.CanInsertStep(binding.PrimaryAction.Action);
+
+    /// <summary>
+    /// Puts a dragged key at a place on the selected control: as a step with its settings, after which its own key is
+    /// empty (with <paramref name="copy"/> it stays there too), or in trade for what the control does.
+    /// </summary>
+    public void PlaceOnKey(KeyPlace place, DraggedKey key, bool copy)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        if (SelectedControl is not { } control || SelectedProfile is not { } layout || SelectedDevice is not { } device || Editor is not { } editor)
+        {
+            return;
+        }
+
+        if (place == KeyPlace.Switch)
+        {
+            if (key.Layout == layout)
+            {
+                MoveBinding(key.ControlId, control.Id, copy);
+            }
+            else
+            {
+                MoveFromLayout(key.Layout, key.ControlId, control.Id, copy);
+            }
+
+            return;
+        }
+
+        if (!CanBeStep(key, editor))
+        {
+            return;
+        }
+
+        var action = key.Binding.PrimaryAction;
+        var settings = key.Binding.Settings;
+        var own = settings;
+        if (action.Action.HasSettingsPage)
+        {
+            // The plugin keeps its settings itself: the step gets a name of its own there, with a copy of them. The ones
+            // of the key stay, so they are still there after an undo.
+            own = settings.With(StepInstance.Key, StepInstance.NewName());
+            _pluginState?.TransferControlSettings(
+                new ControlSlot(device.Id, key.Layout.Id, StepInstance.Slot(key.ControlId, settings)),
+                new ControlSlot(device.Id, layout.Id, StepInstance.Slot(control.Id, own)),
+                copy: true);
+        }
+
+        var row = place switch
+        {
+            KeyPlace.PressTwice => KeyRow.PressTwice,
+            KeyPlace.Hold => KeyRow.Hold,
+            _ => KeyRow.Press,
+        };
+        var title = editor.TitleOf(row);
+        var name = key.Binding.Called;
+        Grouped(T($"putting {name} on {control.DisplayName}"), () => Batched(() =>
+        {
+            if (editor.InsertStep(action.Action, row, settings: own) && !copy)
+            {
+                SetOn(key.Layout, key.ControlId, null);
+                SyncProfilesToHost();
+            }
+        }));
+        OfferUndo(T($"{name} is on {title} now"));
     }
 
     /// <summary>Puts an action at a place on the selected control. What was there is replaced, with an undo.</summary>

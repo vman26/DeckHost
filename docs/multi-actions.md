@@ -14,10 +14,11 @@ For conditions, loops and branches, use a [workflow](workflows.md).
 
 - **Add a step** or **Add an action** in a row opens the search; the action you choose goes in that row. **Show all actions** there has the whole list.
 - Or drag an action from **Actions** and **hold it over the key** for 3 seconds. Setup then shows the places it can go: **Press** (replaces what a press does), **Then** (runs after it), **Press twice** and **Hold**. Drop it on one. Dropping it on the key itself replaces everything the key did, and a message offers **Undo**.
+- Or drag a **key of your deck** and hold it over another one: **Switch places**, or run it from that key under **Press**, **Press twice** or **Hold**. It leaves its own key, unless you hold **Ctrl** when you let go.
 
 ## Steps
 
-A row can have several steps, which run in order. Click a step to see its settings. Drag **⠿** to put it at another place or in another row, or use **⋯** next to it. **Wait first** lets a step wait before it runs; the device keeps working meanwhile. A Stream Deck plugin's step has **Plugin settings…** for the plugin's own page, and each step has settings of its own, also when the same action is there twice.
+A row can have several steps, which run in order. Click a step to see its settings. Drag **⠿** to put it at another place or in another row, or use **⋯** next to it. Point between two steps and choose **Set delay** to let the second one wait (also in its **⋯** menu); the device keeps working meanwhile. A Stream Deck plugin's step has **Plugin settings…** for the plugin's own page, and each step has settings of its own, also when the same action is there twice.
 
 ## Taking turns
 

@@ -228,8 +228,8 @@ public partial class ControlCustomizationViewModel
     private ActionItemViewModel? StepAction(IDeckAction action) =>
         _control is { } control ? _listActions.FirstOrDefault(item => ReferenceEquals(item.Action, action) && item.FitsControl(control)) : null;
 
-    /// <summary>Adds an action to a row, at <paramref name="index"/> or at the end; with <paramref name="replace"/> in place of what the row had.</summary>
-    public bool InsertStep(IDeckAction action, KeyRow row, int? index = null, bool replace = false)
+    /// <summary>Adds an action to a row, at <paramref name="index"/> or at the end; with <paramref name="replace"/> in place of what the row had, with <paramref name="settings"/> of its own when it had some already.</summary>
+    public bool InsertStep(IDeckAction action, KeyRow row, int? index = null, bool replace = false, ActionSettings? settings = null)
     {
         if (!CanGrow || StepAction(action) is not { } item)
         {
@@ -246,7 +246,7 @@ public partial class ControlCustomizationViewModel
 
         // The first action keeps a plugin's settings under the control's own name, the next ones under their own.
         var isFirst = Steps.Count == 0;
-        var step = CreateStep(item, isFirst && row == KeyRow.Press && _kindBefore == ProfileActionKind.Single ? item.NewControlSettings : isFirst ? item.DefaultSettings : item.NewStepSettings(), row, 0, asLongPress: false);
+        var step = CreateStep(item, settings ?? (isFirst && row == KeyRow.Press && _kindBefore == ProfileActionKind.Single ? item.NewControlSettings : isFirst ? item.DefaultSettings : item.NewStepSettings()), row, 0, asLongPress: false);
         foreach (var other in Steps)
         {
             other.IsExpanded = false;

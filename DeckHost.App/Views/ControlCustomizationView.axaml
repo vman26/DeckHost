@@ -15,6 +15,30 @@
 		</ResourceDictionary>
 	</UserControl.Resources>
 
+	<UserControl.Styles>
+		<!-- The line between two steps that sets a delay: only seen while the pointer or the keyboard is on it. -->
+		<Style Selector="Button.setDelay">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="MinHeight" Value="0" />
+			<Setter Property="Margin" Value="0,-4" />
+			<Setter Property="HorizontalAlignment" Value="Stretch" />
+			<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+			<Setter Property="Opacity" Value="0" />
+		</Style>
+		<Style Selector="Panel.delayGap:pointerover Button.setDelay, Button.setDelay:focus-visible">
+			<Setter Property="Opacity" Value="1" />
+		</Style>
+		<Style Selector="Border.delay TextBox">
+			<Setter Property="MinHeight" Value="0" />
+			<Setter Property="Padding" Value="6,0" />
+		</Style>
+		<Style Selector="Button.setDelay:pointerover /template/ ContentPresenter">
+			<Setter Property="Background" Value="Transparent" />
+		</Style>
+	</UserControl.Styles>
+
 	<UserControl.DataTemplates>
 		<!-- One editor per setting kind; the fields come from the action's setting definitions. -->
 		<DataTemplate DataType="vm:TextSettingField">
@@ -274,11 +298,32 @@
 													<StackPanel Tag="KeyStep">
 														<!-- Where a dragged step lands. -->
 														<Border Height="3" Margin="4,1" CornerRadius="2" Background="{DynamicResource C.3B82F6}" IsVisible="{Binding IsDropBefore}" />
-														<StackPanel Orientation="Horizontal" Spacing="6" Margin="36,4,0,2" IsVisible="{Binding HasDelay}">
-															<Viewbox Width="13" Height="13"><Canvas Width="24" Height="24"><Path Fill="{DynamicResource C.94A3B8}" Data="F0 M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18ZM12 5a7 7 0 1 1 0 14a7 7 0 1 1 0-14ZM11 7h2v5l3.5 2.1l-1 1.7L11 13Z" /></Canvas></Viewbox>
-															<TextBlock Classes="hint" Text="{Binding DelayText}" />
-														</StackPanel>
-														<Border Background="{DynamicResource C.111827}" BorderBrush="{DynamicResource C.334155}" BorderThickness="1" CornerRadius="10" Margin="0,3">
+														<!-- Between two steps: a delay that is set always shows; else the pointer (or Tab) brings up the button to set one. -->
+														<Panel ZIndex="1">
+															<Panel Classes="delayGap" Height="14" Background="Transparent" IsVisible="{Binding OffersDelayBetween}">
+																<Button Classes="setDelay" Command="{Binding SetDelayCommand}" Click="SetDelay_OnClick" ToolTip.Tip="Wait before the next step">
+																	<Grid ColumnDefinitions="*,Auto,*">
+																		<Rectangle Height="1" Stroke="{DynamicResource C.3B82F6}" StrokeThickness="1" StrokeDashArray="4,3" VerticalAlignment="Center" />
+																		<Border Grid.Column="1" CornerRadius="11" Height="22" Padding="10,0" Background="{DynamicResource C.1E3A8A}">
+																			<TextBlock Text="+ Set delay" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource C.93C5FD}" VerticalAlignment="Center" />
+																		</Border>
+																		<Rectangle Grid.Column="2" Height="1" Stroke="{DynamicResource C.3B82F6}" StrokeThickness="1" StrokeDashArray="4,3" VerticalAlignment="Center" />
+																	</Grid>
+																</Button>
+															</Panel>
+															<Border Classes="delay" CornerRadius="15" Padding="10,2,4,2" Margin="0,3" HorizontalAlignment="Center" Background="{DynamicResource C.1E293B}" IsVisible="{Binding ShowsDelay}">
+																<StackPanel Orientation="Horizontal" Spacing="6">
+																	<Viewbox Width="13" Height="13"><Canvas Width="24" Height="24"><Path Fill="{DynamicResource C.94A3B8}" Data="F0 M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18ZM12 5a7 7 0 1 1 0 14a7 7 0 1 1 0-14ZM11 7h2v5l3.5 2.1l-1 1.7L11 13Z" /></Canvas></Viewbox>
+																	<TextBlock Text="Wait" FontSize="13" Foreground="{DynamicResource C.CBD5E1}" VerticalAlignment="Center" />
+																	<NumericUpDown Name="DelayBox" Value="{Binding Delay, Mode=TwoWay}" Minimum="0" Maximum="60" Increment="0.5" FormatString="0.##" ShowButtonSpinner="False"
+																				   Width="52" MinWidth="0" MinHeight="24" Height="26" Padding="6,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="13"
+																				   AutomationProperties.Name="Seconds to wait before this step" ToolTip.Tip="The device keeps working meanwhile" LostFocus="Delay_OnLostFocus" />
+																	<TextBlock Text="seconds" FontSize="13" Foreground="{DynamicResource C.CBD5E1}" VerticalAlignment="Center" />
+																	<Button Classes="stepMore" Content="✕" FontSize="11" Padding="7,3" Command="{Binding RemoveDelayCommand}" ToolTip.Tip="Remove the delay" />
+																</StackPanel>
+															</Border>
+														</Panel>
+														<Border Background="{DynamicResource C.111827}" BorderBrush="{DynamicResource C.334155}" BorderThickness="1" CornerRadius="10">
 															<StackPanel>
 																<Grid ColumnDefinitions="Auto,*,Auto" Background="Transparent">
 																	<TextBlock Text="⠿" FontSize="16" Foreground="{DynamicResource C.64748B}" VerticalAlignment="Center" Cursor="SizeAll" Padding="8,8,4,8"
@@ -293,7 +338,7 @@
 																			</Panel>
 																		</Grid>
 																	</Button>
-																	<Button Grid.Column="2" Classes="stepMore" Content="⋯" ToolTip.Tip="Move or remove this step">
+																	<Button Grid.Column="2" Classes="stepMore" Content="⋯" ToolTip.Tip="Move or remove this step, or set a delay">
 																		<Button.Flyout>
 																			<MenuFlyout Placement="BottomEdgeAlignedRight">
 																				<MenuItem Header="Move up" Command="{Binding MoveUpCommand}" IsVisible="{Binding CanMoveUp}" />
@@ -302,6 +347,7 @@
 																				<MenuItem Header="Move to 2nd press" Command="{Binding MoveToSecondPressCommand}" IsVisible="{Binding CanMoveToSecondPress}" />
 																				<MenuItem Header="Move to Press twice" Command="{Binding MoveToPressTwiceCommand}" IsVisible="{Binding CanMoveToPressTwice}" />
 																				<MenuItem Header="Move to Hold" Command="{Binding MoveToHoldCommand}" IsVisible="{Binding CanMoveToHold}" />
+																				<MenuItem Header="Set delay" Command="{Binding SetDelayCommand}" Click="SetDelay_OnClick" IsVisible="{Binding CanSetDelay}" />
 																				<Separator />
 																				<MenuItem Header="Remove" Command="{Binding RemoveCommand}" />
 																			</MenuFlyout>
@@ -313,11 +359,6 @@
 																	<ContentControl Content="{Binding Settings}" IsVisible="{Binding HasSettings}" />
 																	<!-- A Stream Deck plugin's step: its own page, shown below the list. -->
 																	<Button Content="{Binding SettingsPageLabel}" Command="{Binding ToggleSettingsPageCommand}" IsVisible="{Binding OffersSettingsPage}" />
-																	<Grid ColumnDefinitions="*,130" ColumnSpacing="8" IsVisible="{Binding OffersWait}">
-																		<TextBlock Text="Wait first (seconds)" Classes="label" VerticalAlignment="Center" />
-																		<NumericUpDown Grid.Column="1" Value="{Binding Delay, Mode=TwoWay}" Minimum="0" Maximum="60" Increment="0.5"
-																					   FormatString="0.##" ToolTip.Tip="Waits this long before the step runs; the device keeps working meanwhile" />
-																	</Grid>
 																</StackPanel>
 															</StackPanel>
 														</Border>

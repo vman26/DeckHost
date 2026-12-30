@@ -157,6 +157,10 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
     /// <summary>The row of a page or folder, when the levels above it are open.</summary>
     public ProfileTreeRowViewModel? RowOf(ProfileItemViewModel layout) => Rows.FirstOrDefault(row => (row.IsPage || row.IsFolder) && row.Layout == layout);
 
+    /// <summary>A page or folder as a row of its own, also when the levels above it are collapsed: for what the list can do with it.</summary>
+    internal ProfileTreeRowViewModel RowFor(ProfileItemViewModel layout) =>
+        RowOf(layout) ?? new ProfileTreeRowViewModel(this, _main, layout.IsFolder ? ProfileTreeKind.Folder : ProfileTreeKind.Page, layout, KeyOf(ProfileTreeKind.Page, layout));
+
     public void Toggle(ProfileTreeRowViewModel row)
     {
         ArgumentNullException.ThrowIfNull(row);

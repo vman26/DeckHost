@@ -45,21 +45,7 @@
 							<TextBlock Classes="hint" Text="The default is the same for every profile without a background of its own." />
 							<Button Content="Change the default…" Click="ChangeDefault_OnClick" />
 						</StackPanel>
-						<StackPanel Spacing="10" IsVisible="{Binding EditingOverridesBackground}">
-							<TextBlock Classes="label" Text="Color" />
-							<local:ColorField Hex="{Binding EditingBackgroundColor, Mode=TwoWay}" DefaultHex="#0B1220" Placeholder="DeckHost dark blue" />
-							<TextBlock Classes="error" Text="{Binding BackgroundColorError}" IsVisible="{Binding HasBackgroundColorError}" />
-							<TextBlock Classes="label" Text="Picture (PNG, JPG, SVG or animated GIF)" />
-							<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-								<TextBox Text="{Binding EditingBackgroundImage, Mode=TwoWay}" PlaceholderText="Optional image file" />
-								<Button Grid.Column="1" Content="Browse…" Click="BrowseBackground_OnClick" />
-								<Button Grid.Column="2" Content="Clear" Command="{Binding ClearBackgroundCommand}" />
-							</Grid>
-							<TextBlock Classes="hint" Text="A picture runs behind all keys and screens together, so each shows its own part." />
-							<Expander Header="Layers and effects" HorizontalAlignment="Stretch">
-								<local:BackgroundLayersEditor DataContext="{Binding ProfileLayers}" />
-							</Expander>
-						</StackPanel>
+						<local:LayoutBackgroundEditor IsVisible="{Binding EditingOverridesBackground}" />
 					</StackPanel>
 				</Border>
 

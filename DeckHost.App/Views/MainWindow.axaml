@@ -203,10 +203,10 @@
 						<ToggleButton x:Name="SideBySideButton" Classes="tool" IsCheckedChanged="SideBySide_OnChanged" ToolTip.Tip="Keep the actions open next to Setup">
 							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M3 4h18v16H3Z M5 6v12h6V6Z M13 6v12h6V6Z" /></Canvas></Viewbox>
 						</ToggleButton>
-						<Button Classes="tool" ToolTip.Tip="{Binding UndoTip}" IsEnabled="{Binding CanUndo}" Command="{Binding UndoCommand}">
+						<Button x:Name="UndoButton" Classes="tool" ContextRequested="Undo_OnContextRequested" ToolTip.Tip="{Binding UndoTip}" IsEnabled="{Binding CanUndo}" Command="{Binding UndoCommand}">
 							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M9 4 3 10l6 6v-4.5h5a4.5 4.5 0 0 1 0 9h-3V23h3a7 7 0 0 0 0-14H9Z" /></Canvas></Viewbox>
 						</Button>
-						<Button Classes="tool" ToolTip.Tip="{Binding RedoTip}" IsEnabled="{Binding CanRedo}" Command="{Binding RedoCommand}">
+						<Button x:Name="RedoButton" Classes="tool" ContextRequested="Undo_OnContextRequested" ToolTip.Tip="{Binding RedoTip}" IsEnabled="{Binding CanRedo}" Command="{Binding RedoCommand}">
 							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M15 4l6 6-6 6v-4.5h-5a4.5 4.5 0 0 0 0 9h3V23h-3a7 7 0 0 1 0-14h5Z" /></Canvas></Viewbox>
 						</Button>
 						<Button Classes="tool" ToolTip.Tip="Desktop deck: your keys in a small window on top of other windows" Click="OpenDesktopDeck_OnClick">
@@ -605,21 +605,36 @@
 							</Border>
 						</Canvas>
 						<!-- Nothing on the layout yet: point at the action list. Drops go through to the controls under it. -->
-						<Border IsVisible="{Binding ShowEmptyDeckHint}"
-								IsHitTestVisible="False"
-								HorizontalAlignment="Center"
-								VerticalAlignment="Center"
-								Margin="0,0,0,48"
-								Padding="16,10"
-								CornerRadius="12"
-								Background="{DynamicResource C.E61E222B}"
-								BorderBrush="{DynamicResource C.3B82F6}"
-								BorderThickness="1">
-							<StackPanel Spacing="2">
-								<TextBlock Text="Drag an action here" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource C.F8FAFC}" />
-								<TextBlock Text="from Actions on the right, or fill the page at once with Ready-made there" FontSize="13" HorizontalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
+						<Panel x:Name="EmptyDeckHint" IsVisible="{Binding ShowEmptyDeckHint}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,48">
+							<Border IsHitTestVisible="False"
+									CornerRadius="12"
+									Background="{DynamicResource C.E61E222B}"
+									BorderBrush="{DynamicResource C.3B82F6}"
+									BorderThickness="1" />
+							<StackPanel Spacing="10" Margin="22,16">
+								<StackPanel Spacing="2" IsHitTestVisible="False">
+									<TextBlock Text="Drag an action here" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource C.F8FAFC}" />
+									<TextBlock Text="or fill it at once" IsVisible="{Binding ReadyMade.HasFitting}" FontSize="13" HorizontalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
+								</StackPanel>
+								<ItemsControl ItemsSource="{Binding ReadyMade.Fitting}" IsVisible="{Binding ReadyMade.HasFitting}" IsHitTestVisible="{Binding !IsDragging}" HorizontalAlignment="Center">
+									<ItemsControl.ItemsPanel>
+										<ItemsPanelTemplate>
+											<StackPanel Orientation="Horizontal" Spacing="8" />
+										</ItemsPanelTemplate>
+									</ItemsControl.ItemsPanel>
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="vm:ReadyMadeItemViewModel">
+											<Button Command="{Binding PutCommand}" Padding="12,6" ToolTip.Tip="{Binding Description}" AutomationProperties.Name="{Binding Name}">
+												<StackPanel Orientation="Horizontal" Spacing="8">
+													<local:ActionIconView DataContext="{Binding Icon}" Width="20" Height="20" />
+													<TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+												</StackPanel>
+											</Button>
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
 							</StackPanel>
-						</Border>
+						</Panel>
 						<!-- What just happened: a refused drop, something to undo, or the last message. -->
 						<StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="20,0,20,10" Spacing="6">
 							<!-- A refused drop or paste (a full folder, a control it doesn't fit): it stays where it was, and this says why. -->
@@ -738,7 +753,7 @@
 											</DataTemplate>
 										</ItemsControl.ItemTemplate>
 									</ItemsControl>
-									<TextBlock Classes="hint" Text="Or drop it on the deck: on this control to replace what it does, on another one to put it there." />
+									<TextBlock Classes="hint" Text="{Binding DropPlacesHint}" />
 								</StackPanel>
 							</Border>
 							<Grid RowDefinitions="Auto,*" IsVisible="{Binding HasEditor}">
@@ -806,7 +821,7 @@
 								<ContentControl Grid.Row="1" x:Name="EditorHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 							</Grid>
 							<!-- Nothing selected: the profile itself (filled in code, see ShowEditor). -->
-							<ContentControl x:Name="ProfileHost" IsVisible="{Binding ShowsProfile}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+							<ContentControl x:Name="ProfileHost" IsVisible="{Binding !HasEditor}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 						</Panel>
 					</Border>
 

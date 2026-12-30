@@ -712,7 +712,13 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// target is taken the two swap places; with <paramref name="copy"/> the source keeps its binding.
     /// </summary>
     public void MoveBinding(string sourceControlId, string targetControlId, bool copy) =>
-        Grouped(copy ? T("the copy") : T("the move"), () => MoveBindingCore(sourceControlId, targetControlId, copy));
+        Grouped(DescribeMove(sourceControlId, targetControlId, copy), () => MoveBindingCore(sourceControlId, targetControlId, copy));
+
+    private string DescribeMove(string sourceControlId, string targetControlId, bool copy)
+    {
+        var what = SelectedProfile?.GetBinding(sourceControlId)?.Called ?? NameOfControl(sourceControlId);
+        return copy ? T($"copying {what} to {NameOfControl(targetControlId)}") : T($"moving {what} to {NameOfControl(targetControlId)}");
+    }
 
     private void MoveBindingCore(string sourceControlId, string targetControlId, bool copy)
     {
@@ -830,6 +836,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             {
                 OnPropertyChanged(nameof(HasEditor));
                 OnPropertyChanged(nameof(ShowsProfile));
+                OnPropertyChanged(nameof(ShowsPage));
                 PickRow = null;
                 UpdateDropPlaces();
             }
@@ -1525,6 +1532,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             {
                 var copy = new ProfileItemViewModel(ids[layout.Id], layout.Name, profile.DeviceId, null, layout.ToModel().Background, layout.OverridesBackground)
                 {
+                    SoundAppLook = layout.SoundAppLook,
                     ParentId = layout.ParentId is { } parent && ids.TryGetValue(parent, out var newParent) ? newParent : profile.Id,
                     Kind = layout.Kind,
                     PageName = layout.PageName,
@@ -2176,7 +2184,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     {
         // Pages and folders look like their profile unless they have a background of their own.
         var model = profile.ToModel();
-        var inherited = profile.IsRoot ? null : profile.RootProfile.ToModel().Background;
+        var inherited = profile.IsRoot || !profile.RootProfile.OverridesBackground ? null : profile.RootProfile.ToModel().Background;
         var effective = DeckHost.App.Profiles.ProfileBackgrounds.Effective(model.Background, inherited, DefaultBackground, model.OverridesBackground ?? true);
         return ReferenceEquals(effective, model.Background) ? model : model with { Background = effective };
     }
@@ -2211,13 +2219,13 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// <summary>The Automations page is shown (or closed): CPU and memory are published for it.</summary>
     public void WantSystemValues(bool shown) => _systemData.WantWhileShown(shown);
 
-    /// <summary>Tells App Volume which layouts have a look of their own: a profile's, on its pages and folders too.</summary>
+    /// <summary>Tells App Volume which layouts have a look of their own: a page's or folder's, else its profile's.</summary>
     private void ShareSoundAppLooks()
     {
         var looks = new Dictionary<string, SoundAppParts>(StringComparer.Ordinal);
         foreach (var layout in EveryLayout)
         {
-            if (layout.RootProfile.SoundAppLook is { } look)
+            if ((layout.SoundAppLook ?? layout.RootProfile.SoundAppLook) is { } look)
             {
                 looks[layout.Id] = look;
             }
@@ -2662,7 +2670,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         ArgumentNullException.ThrowIfNull(starter);
         SwitchToDeviceForStarter(device);
         var filled = 0;
-        Grouped(T("the starter layout"), () => filled = ApplyStarterLayoutCore(starter));
+        Grouped(T($"filling the empty controls with {starter.Name}"), () => filled = ApplyStarterLayoutCore(starter));
         return filled;
     }
 

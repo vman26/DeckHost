@@ -9,12 +9,6 @@
 			<Setter Property="FontWeight" Value="SemiBold" />
 			<Setter Property="Margin" Value="0,6,0,0" />
 		</Style>
-		<Style Selector="Button.link">
-			<Setter Property="Background" Value="Transparent" />
-			<Setter Property="Padding" Value="0" />
-			<Setter Property="FontSize" Value="13" />
-			<Setter Property="Foreground" Value="{DynamicResource C.93C5FD}" />
-		</Style>
 	</UserControl.Styles>
 
 	<Grid RowDefinitions="Auto,*,Auto">

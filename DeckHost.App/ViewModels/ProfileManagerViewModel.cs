@@ -22,12 +22,14 @@ public partial class ProfileManagerViewModel : ViewModelBase
     private string? _selectedRunningApp;
 
     /// <param name="missingPlugins">What a Stream Deck import lacks; one with the app's plugin catalog (if any) when null.</param>
-    public ProfileManagerViewModel(MainViewModel main, Core.State.VariableStore? variables = null, MissingPluginsViewModel? missingPlugins = null)
+    /// <param name="forPage">Follows the page or folder on the canvas instead of its profile (ProfileManagerViewModel.Page.cs).</param>
+    public ProfileManagerViewModel(MainViewModel main, Core.State.VariableStore? variables = null, MissingPluginsViewModel? missingPlugins = null, bool forPage = false)
     {
         _main = main;
+        _forPage = forPage;
         MissingPlugins = missingPlugins ?? new MissingPluginsViewModel(TryResolveCatalog());
         _main.PropertyChanged += OnMainPropertyChanged;
-        _editingProfile = main.SelectedRootProfile ?? main.Profiles.FirstOrDefault();
+        _editingProfile = Shown ?? main.Profiles.FirstOrDefault();
         ProfileLayers = new BackgroundLayersViewModel(_editingProfile?.BackgroundLayers, layers =>
         {
             if (EditingProfile is { } profile)
@@ -41,7 +43,11 @@ public partial class ProfileManagerViewModel : ViewModelBase
             () => EditingProfile is { } profile ? _main.DeviceOf(profile.DeviceId) : _main.SelectedDevice,
             () => EditingProfile is { } profile ? _main.EffectiveBackground(profile) : null);
         DefaultPreview = new BackgroundPreviewViewModel(variables, () => _main.SelectedDevice, () => _main.DefaultBackground);
-        RefreshRunningApps();
+        RefreshPage();
+        if (!forPage)
+        {
+            RefreshRunningApps();
+        }
     }
 
     /// <summary>The edited profile's background on its device, as the device shows it.</summary>
@@ -81,6 +87,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
                 OnPropertyChanged(nameof(HasBackgroundColorError));
                 OnPropertyChanged(nameof(HasEditingProfile));
                 OnPropertyChanged(nameof(CanDelete));
+                RefreshPage();
             }
         }
     }
@@ -154,6 +161,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
             EditingProfile.OverridesBackground = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(UsesDefaultBackground));
+            OnPropertyChanged(nameof(ShowsOwnBackground));
             _main.NotifyProfilesEdited();
             ProfilePreview.Invalidate();
         }
@@ -183,15 +191,16 @@ public partial class ProfileManagerViewModel : ViewModelBase
                 return;
             }
 
-            SetSoundLook(value ? SoundAppOptionsStore.Shared.Current.Shown : null);
+            SetSoundLook(value ? InheritedSoundLook : null);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(UsesProfileSoundLook));
             SoundParts.Refresh();
         }
     }
 
     /// <summary>What keys with sound apps show on the edited profile.</summary>
     public SoundAppPartsViewModel SoundParts => field ??= new(
-        () => EditingProfile?.SoundAppLook ?? SoundAppOptionsStore.Shared.Current.Shown,
+        () => EditingProfile?.SoundAppLook ?? InheritedSoundLook,
         SetSoundLook);
 
     /// <summary>macOS has no volume per app, so no keys with sound apps.</summary>
@@ -208,9 +217,15 @@ public partial class ProfileManagerViewModel : ViewModelBase
 
     public string EditingName
     {
-        get => EditingProfile?.Name ?? string.Empty;
+        get => _forPage ? PageName : EditingProfile?.Name ?? string.Empty;
         set
         {
+            if (_forPage)
+            {
+                RenamePage(value);
+                return;
+            }
+
             if (EditingProfile is null || string.IsNullOrWhiteSpace(value) || value.Trim() == EditingProfile.Name)
             {
                 return;
@@ -610,12 +625,14 @@ public partial class ProfileManagerViewModel : ViewModelBase
                 OnPropertyChanged(nameof(AutoSwitchEnabled));
                 break;
             case nameof(MainViewModel.SelectedProfile):
-                EditingProfile = _main.SelectedRootProfile;
+                EditingProfile = Shown;
                 OnPropertyChanged(nameof(ProfileSummary));
                 OnPropertyChanged(nameof(CanDelete));
                 break;
             case nameof(MainViewModel.ShownLayoutPath):
+            case nameof(MainViewModel.SelectedRootProfile):
                 OnPropertyChanged(nameof(ProfileSummary));
+                RefreshPage();
                 break;
             case nameof(MainViewModel.CanvasBackground):
             case nameof(MainViewModel.SelectedDevice):

@@ -88,6 +88,10 @@ msgstr "+ Nouveau"
 msgid "+ Radial"
 msgstr "+ Radial"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "+ Set delay"
+msgstr "+ Régler une attente"
+
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "+ Solid"
 msgstr "+ Uni"
@@ -126,6 +130,13 @@ msgstr ", redémarré {0}×"
 #: DeckHost.App/ViewModels/ControlItemViewModel.cs
 msgid ", scroll to turn it"
 msgstr ", faites défiler pour tourner"
+
+#. {0} = used
+#: DeckHost.App/ViewModels/ProfileManagerViewModel.Page.cs
+msgid ", {0} control in use"
+msgid_plural ", {0} controls in use"
+msgstr[0] ", {0} commande utilisée"
+msgstr[1] ", {0} commandes utilisées"
 
 #. {0} = result.NotPlaced
 #: DeckHost.App/ViewModels/MainViewModel.cs
@@ -296,6 +307,7 @@ msgid "A few preferences"
 msgstr "Quelques préférences"
 
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
 msgid "A folder can't go inside itself."
 msgstr "Un dossier ne peut pas aller dans lui-même."
 
@@ -345,7 +357,7 @@ msgstr "Un plugin payant : achetez-le sur sa page, puis installez le fichier obt
 msgid "A part of the plugin store couldn't be reached ({0})."
 msgstr "Une partie du store de plugins est injoignable ({0})."
 
-#: DeckHost.App/Views/ProfilePanelView.axaml
+#: DeckHost.App/Views/LayoutBackgroundEditor.axaml
 msgid "A picture runs behind all keys and screens together, so each shows its own part."
 msgstr "Une image passe derrière toutes les touches et tous les écrans, chacun en montre sa partie."
 
@@ -643,6 +655,11 @@ msgstr "Après un plantage, proposer de le signaler"
 msgid "After a crash, offer to report it when DeckHost starts"
 msgstr "Après un plantage, proposer de le signaler au démarrage de DeckHost"
 
+#. {0} = last.Action.NameWith(last.ToSettings())
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "After {0}"
+msgstr "Après {0}"
+
 #. {0} = minutes
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 msgid "After {0} minutes"
@@ -786,6 +803,10 @@ msgstr "Demander"
 msgid "Ask ChatGPT, Claude or another assistant to look at your deck and set up keys. Choose the app; DeckHost connects it and says what is left to do."
 msgstr "Demandez à ChatGPT, Claude ou un autre assistant de regarder votre deck et de configurer des touches. Choisissez l'application ; DeckHost la connecte et indique ce qu'il reste à faire."
 
+#: DeckHost.App/ViewModels/MainViewModel.Assistant.cs
+msgid "Ask DeckHost"
+msgstr "Demander à DeckHost"
+
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Ask DeckHost: say what you want on your deck"
 msgstr "Demander à DeckHost : dites ce que vous voulez sur votre deck"
@@ -851,6 +872,7 @@ msgid "Automatic"
 msgstr "Automatique"
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 msgid "Automatic (fill, or whole when the shape differs)"
 msgstr "Automatique (remplir, ou entière si la forme diffère)"
 
@@ -918,6 +940,7 @@ msgstr "Tous les profils sont sauvegardés."
 
 #: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
+#: DeckHost.App/Views/PagePanelView.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Background"
 msgstr "Arrière-plan"
@@ -925,6 +948,10 @@ msgstr "Arrière-plan"
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Background and pictures"
 msgstr "Fond et images"
+
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
+msgid "Background color"
+msgstr "Couleur de fond"
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Background, apps and export"
@@ -1001,8 +1028,8 @@ msgstr "Apportez vos fichiers .streamDeckProfile : les touches et molettes retro
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/DeviceSettingsView.axaml
+#: DeckHost.App/Views/LayoutBackgroundEditor.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
-#: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Browse…"
 msgstr "Parcourir…"
@@ -1317,8 +1344,8 @@ msgstr "Modèle Claude"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/ControlLooksView.axaml
+#: DeckHost.App/Views/LayoutBackgroundEditor.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
-#: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 #: workflow nodes
 msgid "Clear"
@@ -1392,11 +1419,12 @@ msgid "Collapse all"
 msgstr "Tout replier"
 
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/ControlLooksView.axaml
+#: DeckHost.App/Views/LayoutBackgroundEditor.axaml
 #: DeckHost.App/Views/LightStyleEditor.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
-#: DeckHost.App/Views/ProfilePanelView.axaml
 #: lists
 msgid "Color"
 msgstr "Couleur"
@@ -1566,13 +1594,18 @@ msgid "Copied {0} to {1} on {2}."
 msgstr "{0} copié vers {1} sur {2}."
 
 #. {0} = source.DisplayName
+#. {0} = what
 #. {1} = targetControl.DisplayName
+#. {1} = toLayout
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Copied {0} to {1}."
 msgstr "{0} copié vers {1}."
 
 #. {0} = title
+#. {0} = what
 #: DeckHost.App/ViewModels/MainViewModel.Layouts.cs
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
 msgid "Copied {0}."
 msgstr "{0} copié."
 
@@ -1580,6 +1613,11 @@ msgstr "{0} copié."
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
 msgid "Copied {0}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste."
 msgstr "{0} copié. Sélectionnez une commande (sur n'importe quelle page ou dans un dossier) et collez avec Ctrl+V ou clic droit → Coller."
+
+#. {0} = ClipboardName
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "Copied {0}. Select where the first one goes (on any page or in a folder) and paste with Ctrl+V."
+msgstr "{0} : copié. Choisissez où va le premier (sur n'importe quelle page ou dans un dossier) et collez avec Ctrl+V."
 
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Copied. Paste them into a terminal."
@@ -1931,6 +1969,11 @@ msgstr "Couper"
 msgid "Cut {0}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste; Esc cancels."
 msgstr "{0} coupé. Sélectionnez une commande (sur n'importe quelle page ou dans un dossier) et collez avec Ctrl+V ou clic droit → Coller ; Échap annule."
 
+#. {0} = ClipboardName
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "Cut {0}. Select where the first one goes (on any page or in a folder) and paste with Ctrl+V; Esc cancels."
+msgstr "{0} : coupé. Choisissez où va le premier (sur n'importe quelle page ou dans un dossier) et collez avec Ctrl+V ; Échap annule."
+
 #: built-in actions
 msgid "DELETE"
 msgstr "DELETE"
@@ -2008,8 +2051,8 @@ msgid "DeckHost couldn't start your browser. The page's address is copied, so yo
 msgstr "DeckHost n’a pas pu démarrer votre navigateur. L’adresse de la page est copiée, vous pouvez l’y coller : {0}"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/LayoutBackgroundEditor.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
-#: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "DeckHost dark blue"
 msgstr "Bleu foncé DeckHost"
 
@@ -2204,6 +2247,7 @@ msgstr "Par défaut{0} : {1}. Tapez ou choisissez une couleur pour la modifier.
 
 #: DeckHost.App/ViewModels/AutomationsViewModel.cs
 #: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/PagePanelView.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Delete"
@@ -2296,6 +2340,10 @@ msgstr "Appareils…"
 #: devices
 msgid "Dial"
 msgstr "Molette"
+
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
+msgid "Different"
+msgstr "Différent"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Dim it"
@@ -2523,12 +2571,13 @@ msgstr "Déposez une action compatible sur la commande sélectionnée."
 msgid "Drop action here"
 msgstr "Déposez l'action ici"
 
-#. {0} = action.Name
+#. {0} = name
 #: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 msgid "Drop {0} on one of these"
 msgstr "Déposez {0} sur l'un de ces emplacements"
 
 #: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/PagePanelView.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/WorkflowCanvas.cs
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -2787,6 +2836,7 @@ msgstr "Expression"
 msgid "Fade"
 msgstr "Fondu"
 
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 #: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Fades to"
 msgstr "Fondu vers"
@@ -2809,6 +2859,7 @@ msgid "Fill a page in one go: media, streaming or work"
 msgstr "Remplir une page d'un coup : médias, streaming ou travail"
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 msgid "Fill the control (crop the edges)"
 msgstr "Remplir la commande (rogner les bords)"
 
@@ -2905,6 +2956,11 @@ msgstr "Inverser {0}"
 msgid "Folder"
 msgstr "Dossier"
 
+#. {0} = profile
+#: DeckHost.App/ViewModels/ProfileManagerViewModel.Page.cs
+msgid "Folder in {0}"
+msgstr "Dossier dans {0}"
+
 #: built-in actions
 msgid "Folder name"
 msgstr "Nom du dossier"
@@ -2913,6 +2969,17 @@ msgstr "Nom du dossier"
 msgid "Follows a variable"
 msgstr "Suit une variable"
 
+#. {0} = layout.RootProfile.Name
+#: DeckHost.App/ViewModels/ProfileManagerViewModel.Page.cs
+msgid "Follows {0}. Choose Its own to give only this folder another color or picture."
+msgstr "Suit {0}. Choisissez Le sien pour donner une autre couleur ou image à ce dossier seulement."
+
+#. {0} = layout.RootProfile.Name
+#: DeckHost.App/ViewModels/ProfileManagerViewModel.Page.cs
+msgid "Follows {0}. Choose Its own to give only this page another color or picture."
+msgstr "Suit {0}. Choisissez Le sien pour donner une autre couleur ou image à cette page seulement."
+
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 #: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Font"
 msgstr "Police"
@@ -3678,6 +3745,7 @@ msgstr "Italique"
 msgid "Its catalog doesn't say which systems it runs on: it may not run here. Stream Deck plugins are often made for Windows and macOS only."
 msgstr "Son catalogue n'indique pas sur quels systèmes il tourne : il se peut qu'il ne marche pas ici. Les plugins Stream Deck sont souvent faits pour Windows et macOS seulement."
 
+#: DeckHost.App/Views/PagePanelView.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Its own"
 msgstr "Le sien"
@@ -3778,6 +3846,7 @@ msgstr "Touches en grille, molettes sur une rangée en dessous ; chacune garde 
 msgid "Keys per row for Arrange"
 msgstr "Touches par rangée pour Ranger"
 
+#: DeckHost.App/Views/PagePanelView.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Keys with sound apps"
 msgstr "Touches avec apps sonores"
@@ -3848,7 +3917,7 @@ msgstr "Calque d'un type que cette version ne connaît pas ({0}) ; conservé te
 msgid "Layers"
 msgstr "Calques"
 
-#: DeckHost.App/Views/ProfilePanelView.axaml
+#: DeckHost.App/Views/LayoutBackgroundEditor.axaml
 msgid "Layers and effects"
 msgstr "Calques et effets"
 
@@ -3925,6 +3994,10 @@ msgstr "Clair"
 #: lists
 msgid "Lighting & smart home"
 msgstr "Éclairage et maison connectée"
+
+#: DeckHost.App/Views/PagePanelView.axaml
+msgid "Like the profile"
+msgstr "Comme le profil"
 
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Line up their bottom edges"
@@ -4214,6 +4287,7 @@ msgstr "Autres endroits où trouver des plugins"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/PagePanelView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Move down"
 msgstr "Descendre"
@@ -4223,8 +4297,8 @@ msgid "Move down in the picture (drawn earlier)"
 msgstr "Descendre dans l'image (dessiné plus tôt)"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Move or remove this step"
-msgstr "Déplacer ou supprimer cette étape"
+msgid "Move or remove this step, or set a delay"
+msgstr "Déplacer ou retirer cette étape, ou régler une attente"
 
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Move them: paste them on another place, page or folder (Ctrl+X)"
@@ -4248,6 +4322,7 @@ msgstr "Déplacer vers Double appui"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/PagePanelView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Move up"
 msgstr "Monter"
@@ -4272,10 +4347,18 @@ msgid "Moved {0} to {1} on {2}."
 msgstr "{0} déplacé vers {1} sur {2}."
 
 #. {0} = source.DisplayName
+#. {0} = what
 #. {1} = targetControl.DisplayName
+#. {1} = toLayout
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Moved {0} to {1}."
 msgstr "{0} déplacé vers {1}."
+
+#. {0} = what
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "Moved {0}."
+msgstr "{0} : déplacé."
 
 #. {0} = plugin.Name
 #: DeckHost.App/ViewModels/PluginViewModels.cs
@@ -4348,6 +4431,7 @@ msgstr "Mes packs"
 
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/PagePanelView.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/VariablesView.axaml
 msgid "Name"
@@ -5022,8 +5106,10 @@ msgstr "Ouvrir le workflow"
 msgid "Open workflow editor"
 msgstr "Ouvrir l'éditeur de workflow"
 
+#. {0} = EditingProfile?.RootProfile.Name
 #. {0} = app.Name
 #: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
+#: DeckHost.App/ViewModels/ProfileManagerViewModel.Page.cs
 msgid "Open {0}"
 msgstr "Ouvrir {0}"
 
@@ -5061,8 +5147,8 @@ msgstr "Dossier facultatif"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/ControlLooksView.axaml
+#: DeckHost.App/Views/LayoutBackgroundEditor.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
-#: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Optional image file"
 msgstr "Fichier image facultatif"
 
@@ -5078,7 +5164,7 @@ msgstr "Facultatif ; remplace le libellé de l'action. Entrée pour une nouvell
 msgid "Or"
 msgstr "Ou"
 
-#: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 msgid "Or drop it on the deck: on this control to replace what it does, on another one to put it there."
 msgstr "Ou déposez-la sur le deck : sur cette commande pour remplacer ce qu'elle fait, sur une autre pour la placer là."
 
@@ -5174,6 +5260,12 @@ msgstr "Page"
 msgid "Page {0}"
 msgstr "Page {0}"
 
+#. {0} = layout.PageNumber
+#. {1} = profile
+#: DeckHost.App/ViewModels/ProfileManagerViewModel.Page.cs
+msgid "Page {0} of {1}"
+msgstr "Page {0} sur {1}"
+
 #: DeckHost.App/SystemPlugins/NavigationActions.cs
 #: built-in actions
 msgid "Pages"
@@ -5210,11 +5302,26 @@ msgstr "Coller"
 msgid "Paste {0}"
 msgstr "Coller {0}"
 
+#. {0} = NameOf(clips)
+#. {1} = target.DisplayName
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "Pasted {0} from {1} on."
+msgstr "{0} : collé à partir de {1}."
+
 #. {0} = clip.Name
+#. {1} = Count(fitting.Count)
 #. {1} = target.DisplayName
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
 msgid "Pasted {0} on {1}."
 msgstr "{0} collé sur {1}."
+
+#. {0} = clip.Name
+#. {1} = Count(fitting.Count)
+#. {2} = targets.Count - fitting.Count
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "Pasted {0} on {1}; it doesn't fit on the other {2}."
+msgstr "{0} collé sur {1} ; il ne va pas sur les {2} autres."
 
 #: DeckHost.App/SystemPlugins/ToolActions.cs
 msgid "Paused"
@@ -5283,7 +5390,7 @@ msgstr "Choisissez l'appareil dans la liste. Branchez-le d'abord ; il apparaît
 msgid "Pick the device on the left, then click Add key and press a key on it. Add each key and knob the same way, then drag them where they sit on the device."
 msgstr "Choisissez l'appareil à gauche, puis cliquez sur Ajouter une touche et appuyez sur l'une des siennes. Ajoutez ainsi chaque touche et molette, puis glissez-les là où elles se trouvent sur l'appareil."
 
-#: DeckHost.App/Views/ProfilePanelView.axaml
+#: DeckHost.App/Views/LayoutBackgroundEditor.axaml
 msgid "Picture (PNG, JPG, SVG or animated GIF)"
 msgstr "Image (PNG, JPG, SVG ou GIF animé)"
 
@@ -5386,6 +5493,10 @@ msgstr "Des plugins qui ajoutent d'autres actions"
 #: DeckHost.App/Views/ColorPickerPanel.axaml.cs
 msgid "Point at a color anywhere on the screen, then click (or press Space). Esc cancels."
 msgstr "Pointez une couleur n'importe où à l'écran, puis cliquez (ou appuyez sur Espace). Échap annule."
+
+#: DeckHost.App/ViewModels/UndoListViewModel.cs
+msgid "Point at a step"
+msgstr "Pointez une étape"
 
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Police"
@@ -5544,6 +5655,10 @@ msgstr "Appuyez maintenant sur {0}."
 msgid "Put a key that fills itself in several places. Tap an app and the keys next to it become volume down, mute and up; hold it to hide the app."
 msgstr "Mettez une touche qui se remplit seule à plusieurs endroits. Touchez une app et les touches à côté deviennent moins fort, muet et plus fort ; maintenez-la pour masquer l'app."
 
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
+msgid "Put actions on these controls first; then you can style them together here."
+msgstr "Mettez d'abord des actions sur ces commandes ; vous pourrez ensuite les mettre en forme ensemble ici."
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Put back how this control was when you selected it. Changes show on the device right away."
 msgstr "Remet la commande comme elle était quand vous l'avez sélectionnée. Les changements sont tout de suite visibles sur l'appareil."
@@ -5648,6 +5763,11 @@ msgstr "Recommandé : un plugin qui plante ou se bloque n'entraîne alors ni De
 msgid "Record"
 msgstr "Enregistrer la combinaison"
 
+#. {0} = steps
+#: DeckHost.App/ViewModels/MainViewModel.Undo.cs
+msgid "Redid {0} steps."
+msgstr "{0} étapes rétablies."
+
 #. {0} = step.Description
 #: DeckHost.App/ViewModels/MainViewModel.Undo.cs
 msgid "Redid {0}."
@@ -5662,10 +5782,21 @@ msgstr "Rétablir"
 msgid "Redo (Ctrl+Y)"
 msgstr "Rétablir (Ctrl+Y)"
 
+#: DeckHost.App/ViewModels/UndoListViewModel.cs
+msgid "Redo up to…"
+msgstr "Rétablir jusqu'à…"
+
 #. {0} = _redo[^1].Description
 #: DeckHost.App/ViewModels/MainViewModel.Undo.cs
-msgid "Redo {0} (Ctrl+Y)"
-msgstr "Rétablir : {0} (Ctrl+Y)"
+msgid "Redo {0} (Ctrl+Y). Right-click for the list."
+msgstr "Rétablir : {0} (Ctrl+Y). Clic droit pour la liste."
+
+#. {0} = _marked
+#: DeckHost.App/ViewModels/UndoListViewModel.cs
+msgid "Redo {0} step"
+msgid_plural "Redo {0} steps"
+msgstr[0] "Rétablir {0} étape"
+msgstr[1] "Rétablir {0} étapes"
 
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Redone"
@@ -5753,6 +5884,10 @@ msgstr "Retirer l'action de cette commande (Suppr)"
 msgid "Remove the actions from these controls (Delete)"
 msgstr "Retirer les actions de ces commandes (Suppr)"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Remove the delay"
+msgstr "Retirer l'attente"
+
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Remove this case and its links"
 msgstr "Retirer ce cas et ses liens"
@@ -5794,6 +5929,17 @@ msgstr "Lien retiré"
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Removed page {0}."
 msgstr "Page {0} retirée."
+
+#. {0} = Count(models.Count)
+#. {1} = LayoutName(layout)
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "Removed the actions from {0} of {1}."
+msgstr "Actions retirées de {0} de {1}."
+
+#. {0} = Count(models.Count)
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "Removed the actions from {0}."
+msgstr "Actions retirées de {0}."
 
 #. {0} = Numbered(control.DisplayName)
 #: DeckHost.App/ViewModels/MainViewModel.cs
@@ -5967,6 +6113,7 @@ msgid "Rotate"
 msgstr "Rotation"
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 msgid "Round"
 msgstr "Rond"
 
@@ -6311,6 +6458,10 @@ msgstr "Rechercher…"
 msgid "Seconds"
 msgstr "Secondes"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Seconds to wait before this step"
+msgstr "Secondes à attendre avant cette étape"
+
 #: DeckHost.App/Assistant/ClaudeExtension.cs
 msgid "See and change the keys, knobs and workflows of your deck."
 msgstr "Voir et modifier les touches, les molettes et les workflows de votre deck."
@@ -6323,6 +6474,10 @@ msgstr "Voir ce que l’API peut faire"
 msgid "SegmentLed"
 msgstr "LED à segments"
 
+#: DeckHost.App/Views/LayoutBackgroundEditor.axaml.cs
+msgid "Select a background"
+msgstr "Choisir un fond"
+
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml.cs
 msgid "Select a background image"
 msgstr "Sélectionner une image d'arrière-plan"
@@ -6330,10 +6485,6 @@ msgstr "Sélectionner une image d'arrière-plan"
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Select a control on the canvas"
 msgstr "Sélectionnez une commande sur le canevas"
-
-#: DeckHost.App/Views/ProfilePanelView.axaml.cs
-msgid "Select a profile background"
-msgstr "Sélectionner un arrière-plan de profil"
 
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Select a profile, then drag plugin actions onto the device."
@@ -6422,6 +6573,10 @@ msgstr "Adresse du serveur"
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Set"
 msgstr "Définir"
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Set delay"
+msgstr "Régler une attente"
 
 #: workflow nodes
 msgid "Set it with a Set variable node; names ignore case."
@@ -6588,6 +6743,7 @@ msgid "Show the tips over this window again: where the actions are, where they g
 msgstr "Revoir les conseils sur cette fenêtre : où sont les actions, où elles vont, et où choisir profils et appareils"
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 msgid "Show the whole picture"
 msgstr "Afficher l'image entière"
 
@@ -6676,6 +6832,7 @@ msgstr "Fenêtre du simulateur ouverte."
 msgid "Size"
 msgstr "Taille"
 
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 #: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Size (px)"
 msgstr "Taille (px)"
@@ -6744,6 +6901,7 @@ msgid "Spread down"
 msgstr "Répartir verticalement"
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 msgid "Square"
 msgstr "Carré"
 
@@ -6971,6 +7129,7 @@ msgid "Streaming"
 msgstr "Streaming"
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 msgid "Stretch to the control's shape"
 msgstr "Étirer à la forme de la commande"
 
@@ -7065,6 +7224,10 @@ msgstr "Selon"
 msgid "Switch on {0}"
 msgstr "Selon {0}"
 
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "Switch places"
+msgstr "Échanger les places"
+
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Switch profiles automatically"
 msgstr "Changer de profil automatiquement"
@@ -7098,6 +7261,10 @@ msgstr "Passé à {0} car {1} est active."
 #: built-in actions
 msgid "Switches the device to another profile. On a knob each input can do something else: for example pressed a specific profile, turned left the previous one, turned right the next."
 msgstr "Fait passer l'appareil à un autre profil. Sur une molette, chaque entrée peut faire autre chose : par exemple l'appui un profil précis, tourner à gauche le précédent, tourner à droite le suivant."
+
+#: DeckHost.App/Views/PagePanelView.axaml
+msgid "Switching with an app is set on the profile."
+msgstr "Le changement selon l'application se règle sur le profil."
 
 #: lists
 msgid "System"
@@ -7351,6 +7518,10 @@ msgstr "Le fond par défaut est le même pour tous les profils qui n'ont pas le 
 msgid "The device"
 msgstr "L'appareil"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "The device keeps working meanwhile"
+msgstr "L'appareil continue de fonctionner pendant ce temps"
+
 #: DeckHost.App/Platform/DeviceSetupHelp.cs
 msgid "The device rule is installed and a device is plugged in. If it doesn't show up, unplug it and plug it in again, directly rather than through a hub, and make sure no other program (such as a vendor app) uses it."
 msgstr "La règle d'appareil est installée et un appareil est branché. S'il n'apparaît pas, débranchez-le et rebranchez-le directement plutôt que sur un hub, et vérifiez qu'aucun autre programme (comme l'application du fabricant) ne l'utilise."
@@ -7427,6 +7598,11 @@ msgstr "Le firmware est fourni sans somme de contrôle, DeckHost ne peut donc pa
 msgid "The first 4000 characters of what it prints, for Show Variable and workflows."
 msgstr "Les 4000 premiers caractères de sa sortie, pour Afficher une variable et les workflows."
 
+#. {0} = layout.Name
+#: DeckHost.App/ViewModels/ProfileManagerViewModel.Page.cs
+msgid "The first page looks like its profile. Change the background of {0} there."
+msgstr "La première page ressemble à son profil. Changez-y le fond de {0}."
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "The first press runs one set of steps, the next press the other: on, then off"
 msgstr "Le premier appui exécute un groupe d'étapes, le suivant l'autre : activer, puis désactiver"
@@ -7467,6 +7643,10 @@ msgstr "La molette"
 #: workflow nodes
 msgid "The last part of its address: letters, digits, - and _. Turn on DeckHost settings → Local API and AI, where you also find the address and its key."
 msgstr "La dernière partie de son adresse : lettres, chiffres, - et _. Activez Réglages de DeckHost → API locale et IA, où vous trouverez aussi l'adresse et sa clé."
+
+#: DeckHost.App/ViewModels/MainViewModel.Assistant.cs
+msgid "The local API"
+msgstr "L'API locale"
 
 #: DeckHost.Core/StreamDeck/StreamDeckManifest.cs
 msgid "The manifest has no CodePath for this system."
@@ -7607,6 +7787,10 @@ msgstr "La version en cours « {0} » n'est pas un numéro de version."
 msgid "The runtime host has not started yet."
 msgstr "Le moteur n'a pas encore démarré."
 
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "The same as letting go on the control"
+msgstr "Comme si vous relâchiez sur la commande"
+
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 msgid "The screen and lights dim first; the keys keep working then. After that the device turns off."
 msgstr "L'écran et les lumières s'assombrissent d'abord ; les touches fonctionnent toujours. Ensuite, l'appareil s'éteint."
@@ -7622,6 +7806,11 @@ msgstr "L'écran et les lumières s'éteignent."
 #: DeckHost.App/Views/ColorPickerPanel.axaml.cs
 msgid "The screen can't be read here."
 msgstr "L'écran ne peut pas être lu ici."
+
+#. {0} = over.DisplayName
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "The selected controls don't fit on {0}, so they stay where they were."
+msgstr "Les commandes choisies ne vont pas sur {0}, elles restent donc où elles étaient."
 
 #. {0} = id
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
@@ -7697,6 +7886,12 @@ msgstr "Le workflow de {0} est retiré"
 msgid "The workflow starts again this many seconds after it last started, while its profile is shown on the device."
 msgstr "Le workflow redémarre ce nombre de secondes après son dernier démarrage, tant que son profil est affiché sur l'appareil."
 
+#. {0} = moving.Count
+#. {1} = over.DisplayName
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "The {0} selected controls don't fit around {1}, so they stay where they were."
+msgstr "Les {0} commandes choisies ne tiennent pas autour de {1}, elles restent donc où elles étaient."
+
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Their keys kept their title and image and are marked on the device. Install a plugin and its keys work again by themselves."
 msgstr "Leurs touches ont gardé titre et image et sont marquées sur l'appareil. Installez un plugin et ses touches refonctionnent toutes seules."
@@ -7752,6 +7947,12 @@ msgstr "Il n'y a pas de profil à exporter."
 msgid "There is no profile to put it in."
 msgstr "Il n'y a pas de profil où le mettre."
 
+#. {0} = NameOf(clips)
+#. {1} = target.DisplayName
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "There's no room for {0} from {1} on. Select an earlier one."
+msgstr "Il n'y a pas de place pour {0} à partir de {1}. Choisissez-en une plus tôt."
+
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "These come with DeckHost: its own actions, and what connects your devices. You can turn off what you don't need."
 msgstr "Ceux-ci sont fournis avec DeckHost : ses propres actions et ce qui connecte vos appareils. Vous pouvez désactiver ce dont vous n'avez pas besoin."
@@ -7760,6 +7961,10 @@ msgstr "Ceux-ci sont fournis avec DeckHost : ses propres actions et ce qui conne
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "These profiles were saved by a newer DeckHost (format {0}). Anything this version doesn't know is dropped when it saves; the original is kept in the backups folder."
 msgstr "Ces profils ont été enregistrés par un DeckHost plus récent (format {0}). Ce que cette version ne connaît pas est perdu à l'enregistrement ; l'original est conservé dans le dossier backups."
+
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "These two can't be combined on one control. Hold Ctrl to keep it on its own key too."
+msgstr "Ces deux-là ne peuvent pas se combiner sur une commande. Maintenez Ctrl pour la garder aussi sur sa touche."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "They open in your browser. Download a plugin there, then install it with From a file at the top."
@@ -7835,6 +8040,10 @@ msgstr "Le plugin de cet appareil ne gère pas le firmware."
 msgid "This device's settings (what it offers: brightness, lights, idle screen, pairing, firmware, …)"
 msgstr "Les réglages de cet appareil (ce qu'il propose : luminosité, lumières, écran de veille, appairage, firmware, …)"
 
+#: DeckHost.App/ViewModels/ProfileManagerViewModel.Page.cs
+msgid "This folder"
+msgstr "Ce dossier"
+
 #: DeckHost.Core/Plugins/PluginCatalog.cs
 msgid "This isn't a DeckHost plugin (no plugin.json) or a Stream Deck plugin (no .sdPlugin folder with a manifest.json)."
 msgstr "Ce n'est ni un plugin DeckHost (pas de plugin.json) ni un plugin Stream Deck (pas de dossier .sdPlugin avec un manifest.json)."
@@ -7842,6 +8051,10 @@ msgstr "Ce n'est ni un plugin DeckHost (pas de plugin.json) ni un plugin Stream 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "This node continues on several branches. What should the nodes before it do?"
 msgstr "Ce nœud continue sur plusieurs branches. Que doivent faire les nœuds qui le précèdent ?"
+
+#: DeckHost.App/ViewModels/ProfileManagerViewModel.Page.cs
+msgid "This page"
+msgstr "Cette page"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "This plugin has its own settings, shown below. They are saved straight to the plugin."
@@ -7931,6 +8144,10 @@ msgstr "Aujourd'hui {0}"
 #: workflow nodes
 msgid "Toggle"
 msgstr "Basculer"
+
+#: DeckHost.App/ViewModels/MainViewModel.Assistant.cs
+msgid "Took back what Ask DeckHost changed."
+msgstr "Annulé ce que Demander à DeckHost avait changé."
 
 #: lists
 msgid "Top"
@@ -8139,6 +8356,11 @@ msgstr "Non attribué"
 msgid "Uncategorized"
 msgstr "Sans catégorie"
 
+#. {0} = steps
+#: DeckHost.App/ViewModels/MainViewModel.Undo.cs
+msgid "Undid {0} steps."
+msgstr "{0} étapes annulées."
+
 #. {0} = step.Description
 #: DeckHost.App/ViewModels/MainViewModel.Undo.cs
 msgid "Undid {0}."
@@ -8157,10 +8379,21 @@ msgstr "Annuler"
 msgid "Undo (Ctrl+Z)"
 msgstr "Annuler (Ctrl+Z)"
 
+#: DeckHost.App/ViewModels/UndoListViewModel.cs
+msgid "Undo back to…"
+msgstr "Annuler jusqu'à…"
+
 #. {0} = _undo[^1].Description
 #: DeckHost.App/ViewModels/MainViewModel.Undo.cs
-msgid "Undo {0} (Ctrl+Z)"
-msgstr "Annuler : {0} (Ctrl+Z)"
+msgid "Undo {0} (Ctrl+Z). Right-click for the list."
+msgstr "Annuler : {0} (Ctrl+Z). Clic droit pour la liste."
+
+#. {0} = _marked
+#: DeckHost.App/ViewModels/UndoListViewModel.cs
+msgid "Undo {0} step"
+msgid_plural "Undo {0} steps"
+msgstr[0] "Annuler {0} étape"
+msgstr[1] "Annuler {0} étapes"
 
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Undone"
@@ -8478,22 +8711,18 @@ msgstr "Pas du volume en pourcentage"
 msgid "Volume steps per click"
 msgstr "Pas de volume par cran"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
 #: workflow nodes
 msgid "Wait"
 msgstr "Attendre"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Wait before the next step"
+msgstr "Attendre avant l'étape suivante"
+
 #: workflow nodes
 msgid "Wait between rounds"
 msgstr "Attendre entre les tours"
-
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Wait first (seconds)"
-msgstr "Attendre d'abord (secondes)"
-
-#. {0} = _delayMilliseconds / 1000m
-#: DeckHost.App/ViewModels/MultiActionStepEditorViewModel.cs
-msgid "Wait {0:0.##} s"
-msgstr "Attendre {0:0.##} s"
 
 #. {0} = WorkflowEngine.FormatDuration(Math.Clamp(settings.GetInt(WorkflowKeys.Milliseconds, 500), 0, WorkflowKeys.MaxWaitMs))
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
@@ -8516,10 +8745,6 @@ msgstr "En attente de l'application. Dès qu'elle est connectée, vous le voyez 
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 msgid "Waiting {0}"
 msgstr "Attente {0}"
-
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Waits this long before the step runs; the device keeps working meanwhile"
-msgstr "Attend ce temps avant l'étape ; l'appareil continue de fonctionner pendant ce temps"
 
 #: workflow nodes
 msgid "Waits, then continues."
@@ -8638,6 +8863,15 @@ msgstr "Ce que la disposition de départ met sur l'appareil"
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "What turning and pressing the knob does"
 msgstr "Ce que fait la molette quand on la tourne ou qu'on appuie"
+
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
+msgid "What you change here goes to all of them; everything else stays as it is."
+msgstr "Ce que vous changez ici s'applique à toutes ; le reste ne change pas."
+
+#. {0} = _styled.Count
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
+msgid "What you change here goes to the ones with an action and a display ({0}); everything else stays as it is."
+msgstr "Ce que vous changez ici s'applique à celles qui ont une action et un écran ({0}) ; le reste ne change pas."
 
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml.cs
@@ -8811,6 +9045,11 @@ msgstr "Windows se réserve claviers et souris, DeckHost ne peut donc pas lire c
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "With an API key of an AI service, or a model on your own computer. Which one should answer?"
 msgstr "Avec une clé API d'un service d'IA, ou un modèle sur votre ordinateur. Lequel doit répondre ?"
+
+#. {0} = target.Called
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "With {0}"
+msgstr "Avec {0}"
 
 #: DeckHost.App/ViewModels/StarterLayouts.cs
 msgid "Work"
@@ -9068,9 +9307,19 @@ msgstr "contient {0}"
 msgid "control"
 msgstr "commande"
 
+#. {0} = what
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "copying {0}"
+msgstr "copie de {0}"
+
 #. {0} = binding.DisplayName
+#. {0} = what
 #. {1} = LayoutName(target)
+#. {1} = NameOfControl(targetControlId)
+#. {1} = toLayout
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+#: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "copying {0} to {1}"
 msgstr "copier {0} vers {1}"
 
@@ -9139,6 +9388,11 @@ msgstr "égal à…"
 msgid "every workflow"
 msgstr "tous les workflows"
 
+#. {0} = starter.Name
+#: DeckHost.App/ViewModels/MainViewModel.cs
+msgid "filling the empty controls with {0}"
+msgstr "remplissage des commandes vides avec {0}"
+
 #: DeckHost.App/Views/ControlLooksView.axaml
 msgid "for (ms)"
 msgstr "pendant (ms)"
@@ -9147,10 +9401,6 @@ msgstr "pendant (ms)"
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "for {0}"
 msgstr "pour {0}"
-
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "from Actions on the right, or fill the page at once with Ready-made there"
-msgstr "depuis Actions à droite, ou remplissez-y toute la page avec Prêt à l'emploi"
 
 #: workflow nodes
 msgid "greater than"
@@ -9234,14 +9484,22 @@ msgstr "manifest.json introuvable."
 msgid "menu bar"
 msgstr "barre des menus"
 
+#. {0} = NameOf(clips)
 #. {0} = clip.Name
+#. {0} = what
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
 msgid "moving {0}"
 msgstr "déplacer {0}"
 
 #. {0} = binding.DisplayName
+#. {0} = what
 #. {1} = LayoutName(target)
+#. {1} = NameOfControl(targetControlId)
+#. {1} = toLayout
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+#: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "moving {0} to {1}"
 msgstr "déplacer {0} vers {1}"
 
@@ -9282,6 +9540,10 @@ msgstr "non utilisé"
 msgid "nothing received or sent yet"
 msgstr "rien reçu ni envoyé pour l'instant"
 
+#: DeckHost.App/ViewModels/UndoListViewModel.cs
+msgid "now"
+msgstr "maintenant"
+
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "off"
 msgstr "désactivé"
@@ -9303,14 +9565,26 @@ msgstr "une couleur (ou le dégradé de l'action)"
 msgid "only while this profile, page or folder is shown"
 msgstr "seulement pendant que ce profil, cette page ou ce dossier est affiché"
 
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "or fill it at once"
+msgstr "ou remplissez tout d'un coup"
+
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 msgid "paid"
 msgstr "payant"
 
+#. {0} = NameOf(clips)
 #. {0} = clip.Name
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
 msgid "pasting {0}"
 msgstr "coller {0}"
+
+#. {0} = clip.Name
+#. {1} = Count(fitting.Count)
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "pasting {0} on {1}"
+msgstr "collage de {0} sur {1}"
 
 #: DeckHost.App/ViewModels/DeviceManagerViewModel.cs
 msgid "plugged in"
@@ -9321,7 +9595,10 @@ msgid "press keys and move the mouse"
 msgstr "appuyer sur des touches et déplacer la souris"
 
 #. {0} = T(after.Action.ActionName)
+#. {0} = name
 #. {1} = control
+#. {1} = control.DisplayName
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 #: DeckHost.App/ViewModels/MainViewModel.Undo.cs
 msgid "putting {0} on {1}"
 msgstr "mettre {0} sur {1}"
@@ -9338,6 +9615,11 @@ msgstr "lire et modifier le presse-papiers"
 msgid "read and write files"
 msgstr "lire et écrire des fichiers"
 
+#. {0} = Count(models.Count)
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "removing the actions from {0}"
+msgstr "retrait des actions de {0}"
+
 #. {0} = T(before.Action.ActionName)
 #. {1} = control
 #: DeckHost.App/ViewModels/MainViewModel.Undo.cs
@@ -9348,6 +9630,10 @@ msgstr "retirer {0} de {1}"
 #: DeckHost.App/ViewModels/MainViewModel.Layouts.cs
 msgid "renaming {0}"
 msgstr "le renommage de {0}"
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "seconds"
+msgstr "secondes"
 
 #: workflow nodes
 msgid "set (not empty)"
@@ -9400,7 +9686,6 @@ msgid "the control's workflow"
 msgstr "le workflow de la commande"
 
 #: DeckHost.App/ViewModels/MainViewModel.ApiLayouts.cs
-#: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "the copy"
 msgstr "la copie"
 
@@ -9412,14 +9697,14 @@ msgstr "l'identifiant d'un workflow partagé"
 msgid "the knob on its screen"
 msgstr "la molette sur son écran"
 
+#. {0} = Count(styled.Count)
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "the look of {0}"
+msgstr "l'aspect de {0}"
+
 #: DeckHost.App/ViewModels/MainViewModel.ApiLayouts.cs
-#: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "the move"
 msgstr "le déplacement"
-
-#: DeckHost.App/ViewModels/MainViewModel.cs
-msgid "the starter layout"
-msgstr "la disposition de départ"
 
 #. {0} = layout.Name
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
@@ -9477,6 +9762,10 @@ msgstr "utilisé par {0}{1}"
 msgid "value"
 msgstr "valeur"
 
+#: DeckHost.App/ViewModels/MainViewModel.Assistant.cs
+msgid "what Ask DeckHost changed"
+msgstr "ce que Demander à DeckHost a changé"
+
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
 msgid "whether it shows (above a value)"
 msgstr "s'il s'affiche (au-dessus d'une valeur)"
@@ -9501,6 +9790,11 @@ msgstr "{0} (plugin OpenAction)."
 #: DeckHost.App/ViewModels/MultiActionStepEditorViewModel.cs
 msgid "{0} (as when held)"
 msgstr "{0} (comme maintenu)"
+
+#. {0} = name
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
+msgid "{0} (different)"
+msgstr "{0} (différent)"
 
 #. {0} = root.Name
 #. {1} = pages
@@ -9560,9 +9854,12 @@ msgid_plural "{0} actions"
 msgstr[0] "{0} action"
 msgstr[1] "{0} actions"
 
+#. {0} = names
 #. {0} = shown
+#. {1} = selection.Count - NamesShown
 #. {1} = steps.Count - StepsShown
 #: DeckHost.App/ViewModels/AutomationsViewModel.cs
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 msgid "{0} and {1} more"
 msgstr "{0} et {1} de plus"
 
@@ -9572,6 +9869,11 @@ msgid "{0} app"
 msgid_plural "{0} apps"
 msgstr[0] "{0} appli"
 msgstr[1] "{0} applis"
+
+#. {0} = NameOf(clips)
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "{0} are already there. Select another control, page or folder to paste them."
+msgstr "{0} : déjà à cet endroit. Choisissez une autre commande, page ou dossier pour coller."
 
 #. {0} = knob.Name
 #. {1} = input.Describe()
@@ -9631,6 +9933,13 @@ msgstr "{0} ne contient aucun IApplicationPlugin public avec un constructeur san
 msgid "{0} contains no public IDevicePlugin with a parameterless constructor (built against this DeckHost.Contracts?)."
 msgstr "{0} ne contient aucun IDevicePlugin public avec un constructeur sans paramètre (compilé avec cette version de DeckHost.Contracts ?)."
 
+#. {0} = controls
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "{0} control"
+msgid_plural "{0} controls"
+msgstr[0] "{0} commande"
+msgstr[1] "{0} commandes"
+
 #. {0} = layouts.Sum(static layout => layout.Bindings.Count)
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "{0} control imported."
@@ -9645,10 +9954,20 @@ msgid_plural "{0} controls placed"
 msgstr[0] "{0} commande placée"
 msgstr[1] "{0} commandes placées"
 
+#. {0} = together.Length
+#: DeckHost.App/Views/MainWindow.axaml.cs
+msgid "{0} controls"
+msgstr "{0} commandes"
+
 #. {0} = models.Count
 #: DeckHost.App/ViewModels/MainViewModel.Selection.cs
 msgid "{0} controls cleared"
 msgstr "{0} commandes vidées"
+
+#. {0} = selection.Count
+#: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
+msgid "{0} controls selected"
+msgstr "{0} commandes choisies"
 
 #. {0} = EditingProfile.Name
 #. {0} = title
@@ -9730,11 +10049,28 @@ msgstr "{0} n'existe plus."
 msgid "{0} doesn't exist."
 msgstr "{0} n'existe pas."
 
+#. {0} = clip.Name
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "{0} doesn't fit on any of the selected controls."
+msgstr "{0} ne va sur aucune des commandes choisies."
+
+#. {0} = T(model.Action.ActionName)
+#. {1} = NameOfControl(to)
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "{0} doesn't fit on {1}, so everything stays where it was."
+msgstr "{0} ne va pas sur {1}, tout reste donc en place."
+
 #. {0} = binding.DisplayName
 #. {1} = place
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
 msgid "{0} doesn't fit on {1}, so it stays where it was."
 msgstr "{0} ne convient pas à {1}, il est donc resté à sa place."
+
+#. {0} = clip.Name
+#. {1} = NameOfControl(place)
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "{0} doesn't fit on {1}, so nothing was pasted."
+msgstr "{0} ne va pas sur {1}, rien n'a donc été collé."
 
 #. {0} = clip.Name
 #. {0} = source.DisplayName
@@ -9756,6 +10092,12 @@ msgstr "{0} n'indique pas {1}."
 msgid "{0} doesn't show itself here. Turn that on under How it looks of the knob."
 msgstr "{0} ne s'affiche pas ici. Activez-le sous Apparence de la molette."
 
+#. {0} = NameOf(clips)
+#. {1} = target.DisplayName
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "{0} don't fit on {1}. Select the same kind of control as you copied."
+msgstr "{0} : impossible sur {1}. Choisissez le même type de commande que celui copié."
+
 #. {0} = fileName
 #. {1} = process.ExitCode
 #: DeckHost.App/Platform/ExternalTool.cs
@@ -9776,9 +10118,15 @@ msgid "{0} failed: {1}"
 msgstr "{0} a échoué : {1}"
 
 #. {0} = action.Name
+#. {0} = name
 #: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 msgid "{0} goes here"
 msgstr "{0} ira ici"
+
+#. {0} = (int)age.TotalHours
+#: DeckHost.App/ViewModels/UndoListViewModel.cs
+msgid "{0} h"
+msgstr "{0} h"
 
 #. {0} = name
 #: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
@@ -9867,7 +10215,9 @@ msgid "{0} is on your empty controls"
 msgstr "{0} est sur vos commandes libres"
 
 #. {0} = item.Name
+#. {0} = name
 #. {1} = editor.TitleOf(row)
+#. {1} = title
 #: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 msgid "{0} is on {1} now"
 msgstr "{0} est maintenant sur {1}"
@@ -9930,6 +10280,11 @@ msgid_plural "{0} keys and dials imported"
 msgstr[0] "{0} touche ou molette importée"
 msgstr[1] "{0} touches et molettes importées"
 
+#. {0} = key.Binding.Called
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "{0} leaves its own key. Hold Ctrl to keep it there too."
+msgstr "{0} quitte sa propre touche. Maintenez Ctrl pour l'y garder aussi."
+
 #. {0} = BindingCount
 #: DeckHost.App/ViewModels/ProfileViewModels.cs
 msgid "{0} mapped control"
@@ -9948,6 +10303,11 @@ msgstr[1] "{0} résultats"
 #: DeckHost.App/Assistant/AiAppConnection.cs
 msgid "{0} may only call webhooks. Change that in DeckHost settings → Local API and AI."
 msgstr "{0} peut seulement appeler des webhooks. Changez cela dans Réglages de DeckHost → API locale et IA."
+
+#. {0} = (int)age.TotalMinutes
+#: DeckHost.App/ViewModels/UndoListViewModel.cs
+msgid "{0} min"
+msgstr "{0} min"
 
 #. {0} = _discoveredDevices
 #: DeckHost.App/ViewModels/MainViewModel.cs
@@ -10173,6 +10533,13 @@ msgstr "{0} : {1}. Sélectionnez-la pour installer le plugin, ou déposez une a
 #: DeckHost.App/ViewModels/ControlItemViewModel.cs
 msgid "{0}: {1}. {2} stopped working; select the control to restart it."
 msgstr "{0} : {1}. {2} ne fonctionne plus ; sélectionnez l'élément pour le redémarrer."
+
+#. {0} = char.ToUpperInvariant(where[0])
+#. {1} = where[1..]
+#. {2} = moving.Count
+#: DeckHost.App/ViewModels/MainViewModel.Selection.cs
+msgid "{0}{1} has no room for all {2} controls, so they stay where they were."
+msgstr "{0}{1} n'a pas de place pour les {2} commandes, elles restent donc où elles étaient."
 
 #. {0} = char.ToUpperInvariant(where[0])
 #. {1} = where[1..]

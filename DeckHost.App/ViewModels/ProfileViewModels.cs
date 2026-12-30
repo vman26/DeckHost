@@ -133,7 +133,7 @@ public class ProfileItemViewModel : ViewModelBase
     /// <summary>Whether the profile uses its own background instead of the default; off keeps the stored background but doesn't use it.</summary>
     public bool OverridesBackground { get; set; }
 
-    /// <summary>What keys with sound apps show on this profile; null for what DeckHost's settings say (see <see cref="DeviceProfile.SoundAppLook"/>).</summary>
+    /// <summary>What keys with sound apps show here; null for the profile's look (a page or folder) or what DeckHost's settings say (see <see cref="DeviceProfile.SoundAppLook"/>).</summary>
     public SoundAppParts? SoundAppLook { get; set; }
 
     /// <summary>More background layers over the color and image (gradients, pictures, layers that follow a variable).</summary>
@@ -279,6 +279,11 @@ public class ControlBindingViewModel(ControlBinding model, ActionItemViewModel p
     public string DisplayName => IsKeyList || IsMultiAction ? ListName : IsWorkflow
         ? Plural(Model.Workflow?.Nodes.Count ?? 0, $"{PrimaryAction.Name} ({Model.Workflow?.Nodes.Count ?? 0} node)", $"{PrimaryAction.Name} ({Model.Workflow?.Nodes.Count ?? 0} nodes)")
         : IsDisplayContentOnly ? T("Text / image only") : PrimaryAction.Name;
+
+    /// <summary>What the control is called where it is moved about: its own text, else what its action does ("Copy" for a Hotkey).</summary>
+    public string Called => Model.Appearance.Text?.Trim() is { Length: > 0 } text && !text.Contains('{') ? text.ReplaceLineEndings(" ")
+        : Model.ActionKind == ProfileActionKind.Single && !IsDisplayContentOnly ? PrimaryAction.NameWith(Settings)
+        : DisplayName;
 
     public string CapabilitySummary => IsWorkflow && !IsKeyList
         ? Steps.Count == 0 ? T("No actions yet: open the workflow editor.") : string.Join(", ", Steps.Select(static step => step.Name).Distinct())

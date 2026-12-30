@@ -226,6 +226,10 @@ internal sealed class HotkeyAction() : DeckActionBase(
     protected override string Title(IRenderContext context) =>
         HotkeyPresets.Find(context.Settings.Get(PresetKey, Custom)) is { } preset ? preset.Label : context.Settings.Get(KeysKey, Name);
 
+    public override string NameWith(ActionSettings settings) =>
+        HotkeyPresets.Find(settings.Get(PresetKey, Custom)) is { } preset ? T(preset.Label)
+        : settings.Get(KeysKey) is { Length: > 0 } keys ? keys : base.NameWith(settings);
+
     protected override string? Subtitle(IRenderContext context) => null;
 
     protected override string? Icon(IRenderContext context) => Icons.Keyboard;

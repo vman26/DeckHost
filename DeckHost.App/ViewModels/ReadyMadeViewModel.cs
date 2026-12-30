@@ -40,6 +40,11 @@ public sealed class ReadyMadeViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The ones that have something for the shown page, whatever is searched for: the buttons on an empty one.</summary>
+    public IReadOnlyList<ReadyMadeItemViewModel> Fitting => [.. _all.Where(static item => item is { HasAny: true, NeedsNewPage: false })];
+
+    public bool HasFitting => Fitting.Count > 0;
+
     /// <summary>Not while an action is picked for a step: these fill a page, not a step.</summary>
     public bool IsShown => Items.Count > 0 && !_main.IsPicking;
 
@@ -73,6 +78,8 @@ public sealed class ReadyMadeViewModel : ViewModelBase
         }
 
         _wasSearching = searching;
+        OnPropertyChanged(nameof(Fitting));
+        OnPropertyChanged(nameof(HasFitting));
         OnPropertyChanged(nameof(IsShown));
     }
 

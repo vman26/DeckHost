@@ -556,6 +556,7 @@ public partial class MainViewModel
         {
             var item = new ProfileItemViewModel(copy.Id, copy.Name, root.DeviceId, null, copy.Background, copy.OverridesBackground)
             {
+                SoundAppLook = copy.SoundAppLook,
                 ParentId = copy.ParentId,
                 Kind = ProfileKinds.Folder,
                 Owner = root,

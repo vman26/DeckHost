@@ -77,6 +77,25 @@ public partial class ControlCustomizationView : UserControl
 
     // ---------------------------------------------------------------- Multi Action steps: drag and drop
 
+    // The box of a delay that was just set takes the focus, with its number selected to type over.
+    private void SetDelay_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: MultiActionStepEditorViewModel step })
+        {
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                var box = RowsList.GetVisualDescendants().OfType<NumericUpDown>().FirstOrDefault(box => box.Name == "DelayBox" && box.DataContext == step);
+                if (box?.GetVisualDescendants().OfType<TextBox>().FirstOrDefault() is { } text)
+                {
+                    text.Focus();
+                    text.SelectAll();
+                }
+            }, Avalonia.Threading.DispatcherPriority.Loaded);
+        }
+    }
+
+    private void Delay_OnLostFocus(object? sender, RoutedEventArgs e) => ((sender as Control)?.DataContext as MultiActionStepEditorViewModel)?.EndDelay();
+
     private async void StepHandle_OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not Control { DataContext: MultiActionStepEditorViewModel step } ||

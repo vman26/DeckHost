@@ -177,6 +177,13 @@ public partial class MainWindow
                 ProfileHost.Content = new ProfilePanelView { DataContext = TryResolve<ProfileManagerViewModel>() ?? new ProfileManagerViewModel(main) };
             }
         }
+        else if (_workflowSource is { ShowsPage: true } onPage)
+        {
+            if (ProfileHost.Content is not PagePanelView)
+            {
+                ProfileHost.Content = new PagePanelView { DataContext = new ProfileManagerViewModel(onPage, TryResolve<Core.State.VariableStore>(), forPage: true) };
+            }
+        }
         else
         {
             ProfileHost.Content = null;
@@ -229,16 +236,26 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>A page or folder opens on the canvas; a profile does too, and Setup shows its own settings.</summary>
+    /// <summary>A profile, page or folder opens on the canvas, and Setup shows its own settings.</summary>
     private void OpenRow(ProfileTreeRowViewModel row)
     {
         GoHome();
         row.Open();
-        if (row.IsProfile && DataContext is MainViewModel vm)
+        if (DataContext is not MainViewModel vm || row.IsNewPage)
+        {
+            return;
+        }
+
+        if (row.IsProfile)
         {
             vm.ShowProfile();
-            ShowSetup();
         }
+        else
+        {
+            vm.ShowPage();
+        }
+
+        ShowSetup();
     }
 
     private void TreeRowOpen_OnClick(object? sender, RoutedEventArgs e)
