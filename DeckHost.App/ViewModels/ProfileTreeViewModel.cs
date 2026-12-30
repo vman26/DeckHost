@@ -21,7 +21,8 @@ public enum ProfileTreeKind
 
 /// <summary>
 /// The list on the left: each profile with its pages, and each page or folder with the folders whose
-/// keys are on it. Every level collapses. The profile being edited starts open and the others closed;
+/// keys are on it. Every level collapses. The profile being edited starts open and the others closed; the levels above the
+/// page or folder on the canvas open while it is shown (<see cref="FollowsShown"/>);
 /// what the user changes by hand is kept in <see cref="Folded"/>, which the window remembers.
 /// </summary>
 public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
@@ -79,12 +80,75 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>The levels above the page or folder on the canvas are open while it is shown, also when they were collapsed.</summary>
+    public bool FollowsShown
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                Refresh();
+            }
+        }
+    } = true;
+
+    /// <summary>Raised when another page or folder is on the canvas and the list follows it, so its row can be scrolled into view.</summary>
+    public event EventHandler? ShownMoved;
+
+    /// <summary>The row of the page or folder on the canvas, or the collapsed one around it.</summary>
+    public ProfileTreeRowViewModel? ShownRow => Rows.LastOrDefault(static row => row.IsCurrent || row.ContainsCurrent);
+
+    // The levels above what is shown, and those of them that the user collapsed since it was opened.
+    private readonly HashSet<string> _above = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _closedHere = new(StringComparer.Ordinal);
+    private ProfileItemViewModel? _followed;
+
+    /// <summary>Opens the way to the shown layout. What was only open for the one before closes again, since nothing of it is kept.</summary>
+    private bool Follow()
+    {
+        var shown = _main.SelectedProfile;
+        _above.Clear();
+        if (FollowsShown && shown is not null)
+        {
+            _above.Add(KeyOf(ProfileTreeKind.Profile, shown.RootProfile));
+            var layout = shown;
+            for (var depth = 0; depth < 64 && layout is { IsFolder: true }; depth++)
+            {
+                layout = layout.ParentLayout;
+                if (layout is not null)
+                {
+                    _above.Add(KeyOf(ProfileTreeKind.Page, layout));
+                }
+            }
+        }
+
+        if (_followed == shown)
+        {
+            return false;
+        }
+
+        _followed = shown;
+        _closedHere.Clear();
+        return FollowsShown && shown is not null;
+    }
+
     public void SetExpanded(ProfileTreeRowViewModel row, bool expanded)
     {
         ArgumentNullException.ThrowIfNull(row);
         if (row.HasChildren && row.IsExpanded != expanded)
         {
             _folded[row.Key] = !expanded;
+            if (expanded)
+            {
+                _closedHere.Remove(row.Key);
+            }
+            else
+            {
+                _closedHere.Add(row.Key);
+            }
+
             Refresh();
             FoldedChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -111,6 +175,13 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
 
     private void SetAll(bool expanded)
     {
+        Follow();
+        _closedHere.Clear();
+        if (!expanded)
+        {
+            _closedHere.UnionWith(_above);
+        }
+
         foreach (var profile in _main.Profiles)
         {
             _folded[KeyOf(ProfileTreeKind.Profile, profile)] = !expanded;
@@ -128,6 +199,7 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
     public void Refresh()
     {
         Watch();
+        var moved = Follow();
         var known = Rows.ToDictionary(static row => row.Key, StringComparer.Ordinal);
         var wanted = new List<ProfileTreeRowViewModel>();
         foreach (var profile in _main.Profiles)
@@ -167,6 +239,10 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
 
         OnPropertyChanged(nameof(AnyExpanded));
         OnPropertyChanged(nameof(ToggleAllText));
+        if (moved)
+        {
+            ShownMoved?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private void AddLayout(Dictionary<string, ProfileTreeRowViewModel> known, List<ProfileTreeRowViewModel> rows, ProfileItemViewModel layout, ProfileTreeKind kind, int level, int number)
@@ -193,7 +269,8 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
         }
 
         var shown = _main.SelectedProfile;
-        var expanded = hasChildren && !(_folded.TryGetValue(key, out var folded) ? folded : kind == ProfileTreeKind.Profile && shown?.RootProfile != layout);
+        var isFolded = _folded.TryGetValue(key, out var folded) ? folded : kind == ProfileTreeKind.Profile && shown?.RootProfile != layout;
+        var expanded = hasChildren && (!isFolded || (_above.Contains(key) && !_closedHere.Contains(key)));
         var isShown = kind switch
         {
             ProfileTreeKind.Profile => shown?.RootProfile == layout,

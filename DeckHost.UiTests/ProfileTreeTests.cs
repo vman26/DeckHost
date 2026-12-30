@@ -13,7 +13,7 @@ public sealed class ProfileTreeTests
     private static ProfileTreeRowViewModel Row(MainViewModel main, string name) => main.ProfileTree.Rows.First(row => row.Name == name);
 
     /// <summary>One profile called Work with two pages, a folder called Tools on the first; the first page is shown.</summary>
-    private static async Task<TestEditor> OpenWork()
+    internal static async Task<TestEditor> OpenWork()
     {
         var editor = await TestEditor.OpenAsync();
         var main = editor.Main;
@@ -71,6 +71,62 @@ public sealed class ProfileTreeTests
         // Assert
         Assert.That(editor.Main.ProfileTree.Rows.Where(static row => row.IsCurrent || row.ContainsCurrent), Is.Empty);
         Assert.That(Row(editor.Main, "Work").IsShownProfile, Is.True, "it is still on the device");
+    }
+
+    [AvaloniaTest]
+    public async Task Rows_AFolderInACollapsedPageIsShown_OpensTheWayToItAndClosesItAgain()
+    {
+        // Arrange
+        await using var editor = await OpenWork();
+        var main = editor.Main;
+        var tree = main.ProfileTree;
+        var other = main.CreateProfile("Games");
+        main.SelectedProfile = other;
+        tree.CollapseAll();
+        var folder = main.Profiles[0].Layouts.First(static layout => layout.IsFolder);
+
+        // Act
+        main.SelectedProfile = folder;
+        var inFolder = Names(main);
+        main.SelectedProfile = other;
+
+        // Assert
+        Assert.That(inFolder, Is.SupersetOf(new[] { "Page 1", "Tools" }));
+        Assert.That(Row(main, "Work").IsExpanded, Is.False);
+        Assert.That(tree.Folded, Has.Count.GreaterThan(0), "what the user collapsed is kept");
+    }
+
+    [AvaloniaTest]
+    public async Task SetExpanded_ALevelAboveWhatIsShown_StaysCollapsedWhileThere()
+    {
+        // Arrange
+        await using var editor = await OpenWork();
+        var main = editor.Main;
+        main.SelectedProfile = main.Profiles[0].Layouts.First(static layout => layout.IsFolder);
+
+        // Act
+        main.ProfileTree.SetExpanded(Row(main, "Work"), false);
+
+        // Assert
+        Assert.That(Row(main, "Work").ContainsCurrent, Is.True);
+        Assert.That(Row(main, "Work").IsExpanded, Is.False);
+    }
+
+    [AvaloniaTest]
+    public async Task FollowsShown_TurnedOff_LeavesTheListAsTheUserLeftIt()
+    {
+        // Arrange
+        await using var editor = await OpenWork();
+        var main = editor.Main;
+        main.SelectedProfile = main.CreateProfile("Games");
+        main.ProfileTree.CollapseAll();
+        main.ProfileTree.FollowsShown = false;
+
+        // Act
+        main.SelectedProfile = main.Profiles[0].Layouts.First(static layout => layout.IsFolder);
+
+        // Assert
+        Assert.That(Row(main, "Work").IsExpanded, Is.False);
     }
 
     [AvaloniaTest]

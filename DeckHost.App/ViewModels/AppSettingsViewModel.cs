@@ -164,6 +164,19 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
         [new(Localization.Languages.System, T("Same as the system")), .. Localization.Languages.All()];
 
     /// <summary>Windows keep the system's title bar instead of DeckHost's own header being it (<see cref="Views.WindowTitleBar"/>).</summary>
+    /// <summary>The profile list follows the page or folder on the canvas.</summary>
+    public bool FollowInProfileList
+    {
+        get => AppSettings.Load().FollowInProfileList;
+        set
+        {
+            var settings = AppSettings.Load() with { FollowInProfileList = value };
+            AppSettings.Save(settings);
+            Changed?.Invoke(settings);
+            OnPropertyChanged();
+        }
+    }
+
     public bool SystemTitleBar
     {
         get => AppSettings.Load().SystemTitleBar;

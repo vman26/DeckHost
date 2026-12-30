@@ -9,10 +9,10 @@
 
 	<ScrollViewer HorizontalScrollBarVisibility="Disabled">
 		<StackPanel Margin="24,18" Spacing="16" MaxWidth="980" HorizontalAlignment="Stretch">
-			<views:PluginStatusBar DataContext="{Binding Manager}" />
+			<views:PluginStatusBar Margin="0,0,40,0" DataContext="{Binding Manager}" />
 
 			<!-- Who and what, and its switch. -->
-			<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" DataContext="{Binding Plugin}" x:DataType="vm:PluginEntryViewModel">
+			<Grid Margin="0,0,40,0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" DataContext="{Binding Plugin}" x:DataType="vm:PluginEntryViewModel">
 				<Border Classes="picture big">
 					<Panel>
 						<TextBlock Text="{Binding Initials}" IsVisible="{Binding !HasIcon}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource C.CBD5E1}" HorizontalAlignment="Center" VerticalAlignment="Center" />

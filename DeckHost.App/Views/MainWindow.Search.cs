@@ -58,17 +58,21 @@ public partial class MainWindow
     {
         SearchLayer.IsVisible = false;
         SearchHost.Child = null;
-        HideWebPages(false);
+        HideWebPages(HasWindow);
     }
 
     /// <summary>A plugin's web page is a window of its own, which would be on top of the search.</summary>
     private void HideWebPages(bool hidden)
     {
+        SettingsPagesCovered = hidden;
         foreach (var page in this.GetVisualDescendants().OfType<SettingsBrowserHost>())
         {
             page.IsCovered = hidden;
         }
     }
+
+    /// <summary>Whether something is open over the panels: a plugin's page that comes up meanwhile starts hidden.</summary>
+    internal bool SettingsPagesCovered { get; private set; }
 
     private void Search_OnClick(object? sender, RoutedEventArgs e) => OpenSearch();
 

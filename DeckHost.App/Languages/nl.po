@@ -892,10 +892,6 @@ msgstr "Terug naar de standaard"
 msgid "Back to the default ({0})"
 msgstr "Terug naar de standaard ({0})"
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Back to the layout (Ctrl+Home)"
-msgstr "Terug naar de indeling (Ctrl+Home)"
-
 #. {0} = Entry.PreviousVersion
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Back to v{0}"
@@ -1368,6 +1364,10 @@ msgstr "Klok"
 #: DeckHost.App/Views/WhatsNewView.axaml
 msgid "Close"
 msgstr "Sluiten"
+
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Close (Esc)"
+msgstr "Sluiten (Esc)"
 
 #: DeckHost.App/ViewModels/MultiActionStepEditorViewModel.cs
 msgid "Close plugin settings"
@@ -3852,10 +3852,6 @@ msgstr "Lagen"
 msgid "Layers and effects"
 msgstr "Lagen en effecten"
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Layout"
-msgstr "Indeling"
-
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Learn push"
 msgstr "Indrukken leren"
@@ -5046,6 +5042,10 @@ msgstr "Opent een pagina in je browser met alle verzoeken, waar je ze kunt probe
 #: built-in actions
 msgid "Opens a web page, file or folder with its default app."
 msgstr "Opent een webpagina, bestand of map met de standaardapp."
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Opens the profile and pages above the page or folder you are on, and closes them again when you leave."
+msgstr "Opent het profiel en de pagina's boven de pagina of map waar je bent, en sluit ze weer als je weggaat."
 
 #: built-in actions
 msgid "Optional"
@@ -6599,6 +6599,10 @@ msgstr "Dit tonen op {0}"
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Show tips"
 msgstr "Tips tonen"
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Show where I am in the profile list"
+msgstr "In de profiellijst laten zien waar ik ben"
 
 #: built-in actions
 msgid "Shown on the key and in the editor."

@@ -892,10 +892,6 @@ msgstr "Zurück zum Standard"
 msgid "Back to the default ({0})"
 msgstr "Zurück zum Standard ({0})"
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Back to the layout (Ctrl+Home)"
-msgstr "Zurück zur Belegung (Strg+Pos1)"
-
 #. {0} = Entry.PreviousVersion
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Back to v{0}"
@@ -1368,6 +1364,10 @@ msgstr "Uhr"
 #: DeckHost.App/Views/WhatsNewView.axaml
 msgid "Close"
 msgstr "Schließen"
+
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Close (Esc)"
+msgstr "Schließen (Esc)"
 
 #: DeckHost.App/ViewModels/MultiActionStepEditorViewModel.cs
 msgid "Close plugin settings"
@@ -3852,10 +3852,6 @@ msgstr "Ebenen"
 msgid "Layers and effects"
 msgstr "Ebenen und Effekte"
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Layout"
-msgstr "Belegung"
-
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Learn push"
 msgstr "Drücken lernen"
@@ -5046,6 +5042,10 @@ msgstr "Öffnet eine Seite im Browser mit allen Anfragen, auf der du sie mit dem
 #: built-in actions
 msgid "Opens a web page, file or folder with its default app."
 msgstr "Öffnet eine Webseite, Datei oder einen Ordner mit der Standard-App."
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Opens the profile and pages above the page or folder you are on, and closes them again when you leave."
+msgstr "Öffnet das Profil und die Seiten über der Seite oder dem Ordner, auf dem du bist, und schließt sie wieder, wenn du ihn verlässt."
 
 #: built-in actions
 msgid "Optional"
@@ -6599,6 +6599,10 @@ msgstr "Auf {0} zeigen"
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Show tips"
 msgstr "Tipps anzeigen"
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Show where I am in the profile list"
+msgstr "In der Profilliste zeigen, wo ich bin"
 
 #: built-in actions
 msgid "Shown on the key and in the editor."

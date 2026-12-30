@@ -19,7 +19,8 @@ namespace DeckHost.App.Views;
 /// <summary>
 /// The main window: the device in the middle, its profiles with their pages and folders on the left,
 /// and Setup (the selected control), Actions or Ask on the right (MainWindow.Panels.cs).
-/// Settings, plugins, profiles and updates open as pages next to the list on the left (<see cref="IPageHost"/>).
+/// Automations, Plugins and Settings are pages next to the list on the left; what opens from a page or the layout is a
+/// window over it (<see cref="IPageHost"/>).
 /// </summary>
 public partial class MainWindow : Window, IPageHost, IDragGhostHost
 {
@@ -46,6 +47,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         _hoverTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
         _hoverTimer.Tick += (_, _) => TickHover();
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Bubble);
+        AddHandler(PointerPressedEvent, OnAnyPointerPressed, RoutingStrategies.Tunnel);
         SearchKeys.Text = OperatingSystem.IsMacOS() ? "⌘K" : "Ctrl K";
 
         _titleBar = WindowTitleBar.Merge(this, Header, SearchButton, UpdateBanner);
@@ -134,6 +136,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         if (DataContext is MainViewModel main)
         {
             main.ProfileTree.FoldedChanged -= OnFoldedChanged;
+            main.ProfileTree.ShownMoved -= OnShownMoved;
         }
 
         DataContext = null;
@@ -188,6 +191,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         vm.ShowDebugPanel = settings.ShowDebugPanel;
+        vm.ProfileTree.FollowsShown = settings.FollowInProfileList;
         vm.LoadOnlyCompatibleActions(settings.OnlyCompatibleActions);
         vm.ShowDeviceSimulator = settings.DeviceSimulator;
 
@@ -214,8 +218,25 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     // ---------------------------------------------------------------- pages
 
+    /// <summary>
+    /// What the list on the left opens (Automations, Plugins, Settings) and what needs the room (<see cref="IWidePage"/>) is a page;
+    /// everything else is a window over the page or layout it was opened from, which stays as it was.
+    /// </summary>
+    private static bool IsFullPage(Control page) => IsFromTheList(page) || page is IWidePage;
+
+    private static bool IsFromTheList(Control page) => page is AutomationsView or PluginManagerView or AppSettingsView;
+
+    /// <summary>Whether a window is open over the page or the layout.</summary>
+    internal bool HasWindow => _pages.Count > 0 && !IsFullPage(_pages[^1].Page);
+
     public void OpenPage(string title, Control page)
     {
+        if (IsFromTheList(page))
+        {
+            // Another place, not a step deeper: there is nothing to go back to.
+            _pages.Clear();
+        }
+
         _pages.Add((title, page));
         ShowTopPage();
     }
@@ -232,55 +253,104 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         ShowTopPage();
     }
 
-    /// <summary>Shows the page of type <typeparamref name="T"/> if it's open (on top), else opens a new one.</summary>
+    /// <summary>Shows the page of type <typeparamref name="T"/> if it's open, else opens a new one.</summary>
     private void OpenSingle<T>(string title, Func<T> create)
         where T : Control
     {
         CloseSearch();
         var index = _pages.FindIndex(entry => entry.Page is T);
-        if (index >= 0)
+        if (index < 0)
         {
-            var existing = _pages[index];
-            _pages.RemoveAt(index);
-            _pages.Add(existing);
-            ShowTopPage();
+            OpenPage(title, create());
             return;
         }
 
-        OpenPage(title, create());
+        if (index < _pages.Count - 1)
+        {
+            // Without what was opened from it.
+            _pages.RemoveRange(index + 1, _pages.Count - index - 1);
+            ShowTopPage();
+        }
     }
 
     private void ShowTopPage()
     {
         AutomationsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is AutomationsView));
-        PluginsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is PluginManagerView or PluginPageView));
+        PluginsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is PluginManagerView));
         SettingsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is AppSettingsView));
 
+        var full = _pages.FindLastIndex(static entry => IsFullPage(entry.Page));
         if (DataContext is MainViewModel vm)
         {
-            vm.ProfileTree.IsLayoutHidden = _pages.Count > 0;
+            vm.ProfileTree.IsLayoutHidden = full >= 0;
         }
 
         // The workspace is hidden under a page: a plugin's settings page is a native web view,
         // which would otherwise stay on top of the page (native windows draw above Avalonia).
-        Workspace.IsVisible = _pages.Count == 0;
-        if (_pages.Count == 0)
+        Workspace.IsVisible = full < 0;
+        PageHost.IsVisible = full >= 0;
+        if (full >= 0)
+        {
+            var (title, page) = _pages[full];
+            PageTitle.Text = title;
+            PageClose.IsVisible = !IsFromTheList(page);
+            PageContent.MaxWidth = page is IWidePage ? double.PositiveInfinity : 1100;
+            PageContent.Content = page;
+        }
+        else
         {
             PageContent.Content = null;
-            PageHost.IsVisible = false;
-            UpdateCoachLayer();
+        }
+
+        ShowTopWindow();
+        UpdateCoachLayer();
+    }
+
+    private IInputElement? _focusBeforeWindow;
+
+    /// <summary>The window on top, over the page or the layout; nothing when a page is on top.</summary>
+    private void ShowTopWindow()
+    {
+        var wasOpen = WindowLayer.IsVisible;
+        if (!HasWindow)
+        {
+            WindowContent.Content = null;
+            WindowLayer.IsVisible = false;
+            HideWebPages(IsSearching);
+            if (wasOpen)
+            {
+                _focusBeforeWindow?.Focus();
+                _focusBeforeWindow = null;
+            }
+
             return;
         }
 
-        UpdateCoachLayer();
+        if (!wasOpen)
+        {
+            _focusBeforeWindow = FocusManager?.GetFocusedElement();
+        }
+
         var (title, page) = _pages[^1];
-        PageTitle.Text = title;
-        PageContent.MaxWidth = page is IWidePage ? double.PositiveInfinity : 1100;
-        PageContent.Content = page;
-        PageHost.IsVisible = true;
+        WindowTitle.Text = title;
+        WindowTitle.IsVisible = page is not IHasHeading;
+        WindowPanel.VerticalAlignment = page is IHasHeading ? Avalonia.Layout.VerticalAlignment.Stretch : Avalonia.Layout.VerticalAlignment.Center;
+        WindowContent.Content = page;
+        WindowLayer.IsVisible = true;
+        HideWebPages(true);
+        WindowClose.Focus();
     }
 
-    /// <summary>Closes every page at once and shows the device layout (the Home button, Ctrl+Home).</summary>
+    private void WindowLayer_OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.Source == WindowLayer)
+        {
+            e.Handled = true;
+            CloseTopPage();
+        }
+    }
+
+    /// <summary>Closes every page at once and shows the device layout (a click in the list on the left, Ctrl+Home).</summary>
     public void GoHome()
     {
         if (_pages.Count == 0)
@@ -292,14 +362,53 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         ShowTopPage();
     }
 
-    private void PageHome_OnClick(object? sender, RoutedEventArgs e) => GoHome();
+    private void PageBack_OnClick(object? sender, RoutedEventArgs e) => CloseTopPage();
 
-    private void PageBack_OnClick(object? sender, RoutedEventArgs e)
+    private void CloseTopPage()
     {
         if (_pages.Count > 0)
         {
             _pages.RemoveAt(_pages.Count - 1);
             ShowTopPage();
+        }
+    }
+
+    /// <summary>One step back: closes the search, the window or the page on top, and on the layout leaves the folder.</summary>
+    /// <returns>False when there was nothing to go back from.</returns>
+    internal bool StepBack()
+    {
+        if (TrayNotice.IsVisible)
+        {
+            return false;
+        }
+
+        if (IsSearching)
+        {
+            CloseSearch();
+            return true;
+        }
+
+        if (_pages.Count > 0)
+        {
+            CloseTopPage();
+            return true;
+        }
+
+        if (DataContext is MainViewModel { IsInFolder: true } main)
+        {
+            main.CloseFolder();
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>The mouse's back button, wherever the pointer is.</summary>
+    private void OnAnyPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.XButton1Pressed && StepBack())
+        {
+            e.Handled = true;
         }
     }
 
@@ -345,7 +454,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         if (e.Key == Key.Escape && !e.Handled && _pages.Count > 0)
         {
             e.Handled = true;
-            PageBack_OnClick(sender, e);
+            CloseTopPage();
             return;
         }
 
@@ -358,6 +467,13 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
         // Then it goes back to one selected control.
         if (e.Key == Key.Escape && !e.Handled && _pages.Count == 0 && DataContext is ViewModels.MainViewModel selecting && selecting.ClearMultiSelection())
+        {
+            e.Handled = true;
+            return;
+        }
+
+        // And at last it leaves a folder, unless a field on the right has the focus.
+        if (e.Key == Key.Escape && !e.Handled && FocusManager?.GetFocusedElement() is not TextBox && StepBack())
         {
             e.Handled = true;
             return;
@@ -583,7 +699,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         {
             var welcome = new WelcomeViewModel(DataContext as MainViewModel, TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>(), TryResolve<UpdateViewModel>(), TryResolve<DeviceSettingsService>());
 
-            // On top of the tour: Back returns to it.
+            // On top of the tour: closing it returns to the tour.
             welcome.DeviceCreatorRequested += (_, _) => OpenDeviceCreator();
             welcome.Finished += (_, _) => StartCoachMarks();
             welcome.DesktopDeckRequested += (_, _) => OpenDesktopDeck_OnClick(null, new RoutedEventArgs());

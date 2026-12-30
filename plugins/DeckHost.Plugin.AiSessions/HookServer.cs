@@ -121,7 +121,7 @@ internal sealed class HookServer : IDisposable
             {
                 await cancel.CancelAsync().ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException)
+            catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
             {
             }
         });

@@ -892,10 +892,6 @@ msgstr ""
 msgid "Back to the default ({0})"
 msgstr ""
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Back to the layout (Ctrl+Home)"
-msgstr ""
-
 #. {0} = Entry.PreviousVersion
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Back to v{0}"
@@ -1367,6 +1363,10 @@ msgstr ""
 
 #: DeckHost.App/Views/WhatsNewView.axaml
 msgid "Close"
+msgstr ""
+
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Close (Esc)"
 msgstr ""
 
 #: DeckHost.App/ViewModels/MultiActionStepEditorViewModel.cs
@@ -3852,10 +3852,6 @@ msgstr ""
 msgid "Layers and effects"
 msgstr ""
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Layout"
-msgstr ""
-
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Learn push"
 msgstr ""
@@ -5045,6 +5041,10 @@ msgstr ""
 
 #: built-in actions
 msgid "Opens a web page, file or folder with its default app."
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Opens the profile and pages above the page or folder you are on, and closes them again when you leave."
 msgstr ""
 
 #: built-in actions
@@ -6598,6 +6598,10 @@ msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Show tips"
+msgstr ""
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Show where I am in the profile list"
 msgstr ""
 
 #: built-in actions

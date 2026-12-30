@@ -77,6 +77,7 @@ public sealed class SettingsBrowserHost : ContentControl
     {
         base.OnAttachedToVisualTree(e);
         _attached = true;
+        _covered = TopLevel.GetTopLevel(this) is MainWindow { SettingsPagesCovered: true };
         WebViewSupport.Failed += OnWebViewFailed;
         Refresh();
     }

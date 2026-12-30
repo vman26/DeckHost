@@ -14,6 +14,9 @@ namespace DeckHost.App.Views;
 /// <summary>A page that shows the full window width (the main window lifts its usual maximum width).</summary>
 public interface IWidePage;
 
+/// <summary>A page that starts with a heading of its own: its window doesn't repeat the title, and is as high as it can be from the start.</summary>
+public interface IHasHeading;
+
 public partial class WorkflowEditorView : UserControl, IWidePage
 {
     private HotkeySettingField? _recordingField;

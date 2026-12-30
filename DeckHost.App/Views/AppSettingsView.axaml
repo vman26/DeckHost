@@ -299,6 +299,8 @@
 					<TextBlock Grid.Column="2" Text="{Binding HoverOpenText}" MinWidth="44" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
 				</Grid>
 				<TextBlock Classes="hint" Text="How long a dragged control rests on a page in the list, New page, a Folder key or Back before that page or folder opens (or a page is added). Shorter is quicker; longer avoids opening pages while passing over them. Default 3 seconds." />
+				<CheckBox Margin="0,8,0,0" Content="Show where I am in the profile list" IsChecked="{Binding FollowInProfileList}" />
+				<TextBlock Classes="hint" Text="Opens the profile and pages above the page or folder you are on, and closes them again when you leave." />
 			</StackPanel>
 		</Border>
 		</StackPanel>

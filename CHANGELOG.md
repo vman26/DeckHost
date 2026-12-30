@@ -26,7 +26,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - **Automations** in the list on the left shows every workflow of every device: what it does, what starts it and when it last ran. A switch turns one off
   without losing it, a click opens it, and **+ New** makes one. The values (variables) they use are on the same page.
 - **The Plugins page is easier to read**: your plugins are cards with a switch and one line that says how each is doing: how often you use it, that an update is ready,
-  or that it stopped. **Open** (or a click on the card) shows everything about one plugin on a page of its own: its actions, README, version and how it runs.
+  or that it stopped. **Open** (or a click on the card) shows everything about one plugin in a window over the list, which stays where it was: its actions, README, version and how it runs.
   **Discover** finds new plugins with the same search box, and the list on the left says when there are updates.
 - **One Settings page** for everything: a page for each device with its brightness, lights and firmware, and DeckHost's own sections. **Search settings** finds
   the page by any word on it. Device settings apply by themselves; there is no Save button any more.
@@ -45,6 +45,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - Every search box has a ✕ that clears it.
 - **No system bar above the window any more**: DeckHost's own header moves the window and has minimize, maximize and close, in the same look, on Windows, macOS and Linux.
   **Settings → Look and language → Use the system's title bar** brings the system's bar back.
+- **Going back is the same everywhere**: Esc, the mouse's back button, ✕ or a click beside a window closes what is on top, and leaves a folder on the deck.
+- The list of profiles **follows you**: the levels above the page or folder you are on open by themselves, and close again when you leave. Settings → Editing turns this off.
 - DeckHost remembers the window's size and place, the width of the panel and what you collapsed in the list.
 - Work on several controls at once: select them with Ctrl+click, Shift+click, a rectangle or Ctrl+A, then drag, cut, copy, paste or delete them together,
   or give them the same text style, background and picture fit in one go. Copy one control and select several to paste it on all of them. Each is one undo step.

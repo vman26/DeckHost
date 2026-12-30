@@ -185,6 +185,15 @@ public partial class MainWindow
 
     // ---------------------------------------------------------------- the list on the left
 
+    /// <summary>The page or folder on the canvas is another one: its row comes into view.</summary>
+    private void OnShownMoved(object? sender, EventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+    {
+        if (DataContext is MainViewModel { ProfileTree.ShownRow: { } row })
+        {
+            ProfileTree.ContainerFromItem(row)?.BringIntoView();
+        }
+    }, Avalonia.Threading.DispatcherPriority.Background);
+
     private void AddProfile_OnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not MainViewModel { SelectedDevice: not null } vm)
@@ -420,6 +429,7 @@ public partial class MainWindow
         {
             vm.ProfileTree.LoadFolded(_layout.Folded);
             vm.ProfileTree.FoldedChanged += OnFoldedChanged;
+            vm.ProfileTree.ShownMoved += OnShownMoved;
         }
 
         // Only now: putting it back is not a change.

@@ -6,7 +6,7 @@ using DeckHost.App.ViewModels;
 namespace DeckHost.App.Views;
 
 /// <summary>The page of one installed plugin; closes by itself when the plugin is uninstalled.</summary>
-public partial class PluginPageView : UserControl
+public partial class PluginPageView : UserControl, IHasHeading
 {
     private PluginPageViewModel? _followed;
 

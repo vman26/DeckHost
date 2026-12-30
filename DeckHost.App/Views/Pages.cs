@@ -5,10 +5,10 @@ using System;
 
 namespace DeckHost.App.Views;
 
-/// <summary>Shows pages (settings, plugins, profiles, updates) inside the main window instead of separate windows.</summary>
+/// <summary>Shows pages inside the main window instead of separate windows of the system.</summary>
 public interface IPageHost
 {
-    /// <summary>Shows a page on top of the current one; Back returns to the previous page.</summary>
+    /// <summary>Shows a page, or a window over the current one; closing it shows what was there before.</summary>
     void OpenPage(string title, Control page);
 
     /// <summary>Closes the page on top.</summary>

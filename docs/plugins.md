@@ -1,6 +1,6 @@
 # Plugins and the store
 
-**Plugins** in the list on the left shows the plugins you installed as cards: DeckHost, Stream Deck and OpenAction plugins. Each card has a switch to turn the plugin off without removing it, and one line that says how it is doing: how often you use it, that an update is ready, or that it stopped after a crash (with a **Restart** button). **Open**, or a click on the card, opens the [page of the plugin](#a-plugins-page).
+**Plugins** in the list on the left shows the plugins you installed as cards: DeckHost, Stream Deck and OpenAction plugins. Each card has a switch to turn the plugin off without removing it, and one line that says how it is doing: how often you use it, that an update is ready, or that it stopped after a crash (with a **Restart** button). **Open**, or a click on the card, opens [everything about the plugin](#a-plugins-page) in a window over the list.
 
 **Built in and device support** below the cards has what comes with DeckHost: its own actions and what connects your devices. It is closed until you open it. Your devices themselves, with their firmware and settings, are under [Settings → All devices](devices.md#devices-you-no-longer-use); the **N devices…** button goes there.
 

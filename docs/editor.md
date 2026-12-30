@@ -25,6 +25,10 @@ Your device is in the middle of the window. On the left are the device, its prof
 
 ![Ready-made open in the actions: the Work setup with what it puts on the page, and the button that does it](images/ready-made.png)
 
+### Getting around
+
+Automations, Plugins and Settings open next to the list on the left; click a profile, page or folder to go back to your deck. What you open from there, such as one plugin, is a window over the page: close it with **✕**, **Esc**, your mouse's back button, or a click beside it, and the page is as you left it. **Esc** and the mouse's back button also leave a page, and a folder on the deck. (While the pointer is over a plugin's own settings page, that page gets the back button.)
+
 ### Search for anything
 
 **Ctrl+K**, or the box at the top of the window, searches more than actions: your profiles, pages and folders, and DeckHost's own pages such as Settings and Plugins. The arrow keys choose, **Enter** opens and **Esc** closes. When nothing fits, the same words go to the plugin store or to [Ask DeckHost](ask-deckhost.md).

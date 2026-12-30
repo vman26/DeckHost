@@ -4,7 +4,7 @@ using DeckHost.App.ViewModels;
 namespace DeckHost.App.Views;
 
 /// <summary>The page of a plugin in Discover: what it is, where it runs, and its README before you install it.</summary>
-public partial class StorePluginView : UserControl
+public partial class StorePluginView : UserControl, IHasHeading
 {
     public StorePluginView()
     {

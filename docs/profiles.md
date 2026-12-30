@@ -4,7 +4,7 @@
 - A profile has **pages**: they are under the profile in the list on the left. **New page**, below the last one, adds one, and you can type its name right away. Later, right-click it → **Rename** (or F2); without a name it is called Page 1, Page 2 and so on. Swipe the touch strip, or use a **Page** action, to flip through them.
 - A **folder** is a key that opens a set of keys, with a Back key in the first place. Drop the **Folder** action on a key, then double-click it (or **Open folder**) to fill it. It is in the list under the page its key is on.
 
-Every level collapses: with the arrow in front of it, a double-click, or **←** and **→**. The button above the list, and the right-click menu, collapse or expand all. DeckHost remembers it. Deleted a profile, page or folder by mistake? **Undo** brings it back with everything on it.
+Every level collapses: with the arrow in front of it, a double-click, or **←** and **→**. The button above the list, and the right-click menu, collapse or expand all. DeckHost remembers it. The list follows you: a level you collapsed opens while you are on a page or folder in it, and closes again when you leave (**Settings → Editing → Show where I am in the profile list** turns this off). Deleted a profile, page or folder by mistake? **Undo** brings it back with everything on it.
 
 ![A profile clicked in the list on the left: its name, background and the apps that switch to it are on the right](images/profiles.png)
 

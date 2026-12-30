@@ -28,6 +28,7 @@ namespace DeckHost.App.Platform;
 /// <param name="DesktopDeckDevice">The device the desktop deck shows (null: the Web Deck).</param>
 /// <param name="TrayNoticeShown">The user was told once that closing the window keeps DeckHost running in the tray.</param>
 /// <param name="CoachMarksShown">The tips over the main window (action list, device, pickers) were shown after the welcome tour.</param>
+/// <param name="FollowInProfileList">The profile list opens the levels above the page or folder on the canvas, and closes them again.</param>
 /// <param name="HoverOpenSeconds">How long a dragged control rests on a page in the list, New page, a Folder key or Back before it opens (<c>HoverToOpen</c>; 0.5–10 s).</param>
 /// <param name="LastSeenVersion">The DeckHost version (without build metadata) last started: a newer one opens What's new once (null: none yet, a fresh install).</param>
 /// <param name="WhenLocked">What the devices do while the computer is locked (<see cref="LockedDeckModes"/>).</param>
@@ -65,7 +66,8 @@ public sealed record AppSettingsData(
     int DimAfterMinutes = 0,
     int DimPercent = DeckHost.Core.Models.IdleBehavior.DefaultDimPercent,
     int LockBacklight = 100,
-    bool SystemTitleBar = false)
+    bool SystemTitleBar = false,
+    bool FollowInProfileList = true)
 {
     /// <summary>The lowest dimmed brightness offered: darker than this is what turning off is for.</summary>
     public const int MinimumBacklight = 5;

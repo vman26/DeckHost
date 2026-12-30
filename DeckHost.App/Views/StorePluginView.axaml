@@ -8,8 +8,8 @@
 
 	<ScrollViewer HorizontalScrollBarVisibility="Disabled">
 		<StackPanel Margin="24,18" Spacing="16" MaxWidth="980" HorizontalAlignment="Stretch">
-			<views:PluginStatusBar x:Name="Status" />
-			<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+			<views:PluginStatusBar Margin="0,0,40,0" x:Name="Status" />
+			<Grid Margin="0,0,40,0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
 				<Border Classes="picture big">
 					<Panel>
 						<TextBlock Text="{Binding Initials}" IsVisible="{Binding !HasIcon}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource C.CBD5E1}" HorizontalAlignment="Center" VerticalAlignment="Center" />
