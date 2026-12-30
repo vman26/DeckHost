@@ -15,7 +15,7 @@ Each layer has an **Opacity** and a **Show** switch (a hidden layer is kept, not
 
 ![The layers of a profile's background in its settings: a gradient from blue to violet behind every key](images/backgrounds-studio.png)
 
-![An N4 Pro profile with a violet gradient and a red layer that follows the CPU load: the keys, the touch strip and the screen between them show it](images/backgrounds-keys.png)
+![An N4 Pro profile with a gradient from blue to violet, and a red layer over the keys and the touch strip that follows the CPU load](images/backgrounds-keys.png)
 
 ## Layers that follow a variable
 

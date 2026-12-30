@@ -31,7 +31,7 @@ DeckHost is a free, open-source host for physical control surfaces (macro pads, 
 
 ## How DeckHost is made
 
-DeckHost is built by me, Marco, with a lot of help from **Claude**, an AI coding assistant (that's why many commits and pull requests say "Co-Authored-By: Claude" or "Generated with Claude Code"). I decide what DeckHost does and how it's designed, review the changes, and test them, on real hardware where I have it. The safety nets are public: 600+ automated tests, CI on Windows, Linux and macOS for every change, and the [design decisions](docs/maintainers/adr/index.md) written down.
+DeckHost is built by me, Marco, with a lot of help from **Claude**, an AI coding assistant (that's why many commits and pull requests say "Co-Authored-By: Claude" or "Generated with Claude Code"). I decide what DeckHost does and how it's designed, review the changes, and test them, on real hardware where I have it. The safety nets are public: 3,000+ automated tests, CI on Windows, Linux and macOS for every change, and the [design decisions](docs/maintainers/adr/index.md) written down.
 
 I'm saying this up front because you should know how the software you run is made. If something is wrong, it's mine to fix: [report it](https://github.com/vman26/DeckHost/issues/new/choose). Contributions, AI-assisted or not, are welcome under the same rules ([CONTRIBUTING](CONTRIBUTING.md)).
 
@@ -183,8 +183,8 @@ Media keys, hotkeys, typing and locking use Windows `SendInput`, the tools liste
 
 
 - **On the left:** the device (pick another one, its settings, all devices), its **profiles** with their pages and folders, and Automations, Plugins, Settings and **More**. Every level of the list collapses; right-click a profile, page or folder to rename, copy, move or delete it.
-- **The device** in the middle, as large as the window allows, with the profile's pages above it.
-- **On the right:** **Setup** for the control you select (**What it does** and **How it looks**; changes show on the device right away, and **Revert** puts the control back as it was when you selected it), **Actions**, grouped by plugin with a search, and **Ask**, a chat that sets up your deck. Click an action to put it on the selected control, or drag it onto any control. **Side by side** at the top right keeps Setup and Actions open together.
+- **The device** in the middle, as large as the window allows, with the profile and page you are on above it.
+- **On the right:** **Setup** for the control you select (**What it does** and **How it looks**; changes show on the device right away, and **Revert** puts the control back as it was when you selected it), **Actions**, grouped by plugin with a search, and **Ask**, a chat that sets up your deck. Click an action to put it on the selected control, or drag it onto any control. **Ready-made**, on top of the actions, fills the empty keys of a page in one go (media, streaming or work). **Side by side** at the top right keeps Setup and Actions open together.
 - DeckHost remembers the window's size and place, the panel's width and what you collapsed.
 - Settings, plugins and the update notes open as pages next to the list on the left; **Back** (or Esc) returns.
 - **Settings → Developer → Show the debug panel** adds a panel with the selected control's inputs and outputs, the runtime connection and the runtime log.

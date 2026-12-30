@@ -23,6 +23,8 @@ Your device is in the middle of the window. On the left are the device, its prof
 - **Drag a control off the device** to remove its action.
 - **Double-click** a control to try it. The real action runs.
 
+![Ready-made open in the actions: the Work setup with what it puts on the page, and the button that does it](images/ready-made.png)
+
 ### Search for anything
 
 **Ctrl+K**, or the box at the top of the window, searches more than actions: your profiles, pages and folders, and DeckHost's own pages such as Settings and Plugins. The arrow keys choose, **Enter** opens and **Esc** closes. When nothing fits, the same words go to the plugin store or to [Ask DeckHost](ask-deckhost.md).

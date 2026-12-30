@@ -63,7 +63,7 @@ public class ReferenceDocsTests
     {
         var text = new StringBuilder();
         text.Append("# Built-in actions\n\n");
-        text.Append("The actions that come with DeckHost, by plugin, with their settings. Plugins add more (**Plugins → Store**).\n\n");
+        text.Append("The actions that come with DeckHost, by plugin, with their settings. Plugins add more (**Plugins → Discover**).\n\n");
         text.Append("*Generated from the code (`ReferenceDocsTests`); don't edit by hand.*\n");
         foreach (var plugin in SystemPluginSet.Create())
         {

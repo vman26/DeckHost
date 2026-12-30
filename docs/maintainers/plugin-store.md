@@ -3,7 +3,7 @@
 DeckHost's own plugins are listed in a public GitHub repository, **`vman26/deckhost-plugins`**. Each
 plugin is one JSON file there; a workflow checks every submission and publishes all of them as one
 `catalog.json` on that repository's GitHub Pages. DeckHost reads it as the **DeckHost** source in
-**Plugins → Store**, next to OpenAction and the Elgato community archive. No server, no costs: GitHub
+**Plugins → Discover**, next to OpenAction and the Elgato community archive. No server, no costs: GitHub
 hosts it. A maintainer reviews a plugin **once**, when it's added; its later releases are listed
 by themselves.
 

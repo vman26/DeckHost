@@ -103,7 +103,7 @@ that acts like the device you pick. DeckHost lists it as a connected device (**S
 in the device picker), sends it the same images and lights it sends the hardware, and takes its
 input like the real thing.
 
-![The simulator acting as an N4 Pro, with a clock, counters and the Key ID action](images/simulator.png)
+![The simulator acting as an N4 Pro, with media keys, a clock, the CPU load, a counter and blue lights around the knobs](images/simulator.png)
 
 - **Pick a model** at the top: every MiraBox model, every Stream Deck, the Web Deck and the devices
   you made in the device creator.

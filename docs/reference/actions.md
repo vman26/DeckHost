@@ -1,6 +1,6 @@
 # Built-in actions
 
-The actions that come with DeckHost, by plugin, with their settings. Plugins add more (**Plugins → Store**).
+The actions that come with DeckHost, by plugin, with their settings. Plugins add more (**Plugins → Discover**).
 
 *Generated from the code (`ReferenceDocsTests`); don't edit by hand.*
 
