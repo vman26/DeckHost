@@ -1,6 +1,7 @@
 using Avalonia.Headless.NUnit;
 using DeckHost.App.SystemPlugins;
 using DeckHost.App.ViewModels;
+using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Models;
 
 namespace DeckHost.UiTests;
@@ -66,14 +67,16 @@ public sealed class SoundAppLookTests
     {
         // Arrange
         await using var editor = await TestEditor.OpenAsync();
-        var actions = editor.Main.ActionGroups.SelectMany(static group => group.Actions).ToList();
-        var key = editor.Main.ControlItems.First().Control;
-        editor.Main.SelectControl(key);
+        var key = editor.Main.ControlItems.First();
+
+        // The list of actions leaves Sound App out on macOS, but a profile from another computer can have it.
+        ControlBinding With(string pluginId, string actionId) => new(key.Id, ProfileActionKind.Single, new ActionReference(pluginId, string.Empty, actionId, string.Empty, InputCapabilities.None, OutputCapabilities.None), new ControlAppearance(), []);
+        editor.Main.SelectControl(key.Control);
 
         // Act
-        editor.Main.PlaceAction(key, actions.First(static action => action.Id == "builtin.counter").Action);
+        editor.Main.ApplyBinding(key.Id, With(SystemPluginSet.BuiltInPluginId, "builtin.counter"));
         var counter = editor.Main.Editor!.IsSoundApp;
-        editor.Main.PlaceAction(key, actions.First(static action => action.Id == SoundAppAction.ActionId).Action);
+        editor.Main.ApplyBinding(key.Id, With(SystemPluginSet.MediaPluginId, SoundAppAction.ActionId));
         var soundApp = editor.Main.Editor!.IsSoundApp;
 
         // Assert
