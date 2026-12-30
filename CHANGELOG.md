@@ -39,6 +39,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   desktop deck and the device simulator. A white line around a key shows that it is selected.
 - Deleting a profile, page or folder, and replacing or clearing a key, offers **Undo** right away. Undo brings a deleted profile back with everything on it.
 - **A new look**, dark and light: calm grays, blue only for what is selected, larger text, and the same cards, buttons and fields on every page.
+- **No system bar above the window any more**: DeckHost's own header moves the window and has minimize, maximize and close, in the same look, on Windows, macOS and Linux.
+  **Settings → Look and language → Use the system's title bar** brings the system's bar back.
 - DeckHost remembers the window's size and place, the width of the panel and what you collapsed in the list.
 - Work on several controls at once: select them with Ctrl+click, Shift+click, a rectangle or Ctrl+A, then drag, cut, copy, paste or delete them together,
   or give them the same text style, background and picture fit in one go. Copy one control and select several to paste it on all of them. Each is one undo step.

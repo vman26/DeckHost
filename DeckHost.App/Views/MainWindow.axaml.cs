@@ -48,6 +48,17 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Bubble);
         SearchKeys.Text = OperatingSystem.IsMacOS() ? "⌘K" : "Ctrl K";
 
+        _titleBar = WindowTitleBar.Merge(this, Header, SearchButton, UpdateBanner);
+        foreach (var tool in HeaderTools.Children)
+        {
+            WindowTitleBar.KeepClickable(tool);
+        }
+
+        // Drawn over the header while they are open.
+        WindowTitleBar.KeepClickable(SearchLayer);
+        WindowTitleBar.KeepClickable(TrayNotice);
+        WindowTitleBar.KeepClickable(CoachCard);
+
         PluginUpdatesBadge.DataContext = TryResolve<PluginUpdatesViewModel>();
         if (TryResolve<UpdateViewModel>() is { } updates)
         {
@@ -92,6 +103,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         };
     }
 
+    private readonly WindowTitleBar _titleBar;
     private MainViewModel? _workflowSource;
 
     private void OnSettingsChanged(AppSettingsData settings) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ApplyDebugSetting(settings));
@@ -169,6 +181,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private void ApplyDebugSetting(AppSettingsData settings)
     {
+        _titleBar.Follow(settings);
         if (DataContext is not MainViewModel vm)
         {
             return;

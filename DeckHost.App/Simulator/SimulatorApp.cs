@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
+using System;
 
 namespace DeckHost.App.Simulator;
 
@@ -15,6 +17,12 @@ public sealed class SimulatorApp : Application
     {
         Localization.ViewTexts.Install();
         Styles.Add(new FluentTheme());
+        foreach (var theme in new[] { "Colors", "TitleBar" })
+        {
+            var source = new Uri($"avares://DeckHost.App/Themes/{theme}.axaml");
+            Resources.MergedDictionaries.Add(new ResourceInclude(source) { Source = source });
+        }
+
         RequestedThemeVariant = ThemeVariant.Dark;
     }
 

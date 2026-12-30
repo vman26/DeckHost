@@ -278,6 +278,8 @@ public partial class App : Application
                 {
                     startPagesShown = true;
                     mainWindow.ShowStartPages();
+                    // The settings list the languages, and reading how much of each is translated takes a while the first time.
+                    _ = Task.Run(static () => Localization.Languages.All());
                     // Staying up for a while is what makes a run "healthy" (safe mode counts runs that didn't).
                     Avalonia.Threading.DispatcherTimer.RunOnce(() => Platform.CrashReporter.Guard?.MarkHealthy(), Platform.StartupGuard.HealthyAfter);
                 }

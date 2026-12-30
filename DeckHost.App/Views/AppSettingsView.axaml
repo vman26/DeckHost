@@ -72,6 +72,7 @@
 					<ComboBox ItemsSource="{Binding AvailableLanguages}" SelectedItem="{Binding Language, Mode=TwoWay}" MinWidth="200" AutomationProperties.Name="Language" />
 					<Button Content="Help translate" Command="{Binding OpenTranslationGuideCommand}" />
 				</StackPanel>
+				<CheckBox Content="Use the system's title bar" IsChecked="{Binding SystemTitleBar, Mode=TwoWay}" ToolTip.Tip="Off: DeckHost's own header moves the window and has its buttons" />
 			</StackPanel>
 		</Border>
 		</StackPanel>

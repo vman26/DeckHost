@@ -811,7 +811,7 @@ msgstr "Wird auf jedem Handy oder Browser einmal abgefragt, zusätzlich zum Kopp
 msgid "Asks GitHub for new releases now and then. Updates are only installed when you choose to."
 msgstr "Fragt ab und zu bei GitHub nach neuen Versionen. Updates werden nur installiert, wenn du es willst."
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Assign an action to this control first; the light reacts when the action runs."
 msgstr "Weise diesem Bedienelement zuerst eine Aktion zu; das Licht reagiert, wenn die Aktion läuft."
 
@@ -844,7 +844,7 @@ msgstr "Authorization: Bearer …"
 msgid "Auto: {0}"
 msgstr "Automatisch: {0}"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 #: lists
 msgid "Automatic"
@@ -878,7 +878,7 @@ msgstr "B"
 msgid "Back"
 msgstr "Zurück"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Back to the action's tile"
 msgstr "Zurück zur Kachel der Aktion"
 
@@ -915,7 +915,7 @@ msgstr "Jetzt sichern"
 msgid "Backed up all profiles."
 msgstr "Alle Profile wurden gesichert."
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Background"
@@ -941,7 +941,7 @@ msgstr "Schwarz"
 msgid "Blink"
 msgstr "Blinken"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Blink instead of a steady color"
 msgstr "Blinken statt einer festen Farbe"
 
@@ -949,7 +949,7 @@ msgstr "Blinken statt einer festen Farbe"
 msgid "Body"
 msgstr "Inhalt"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Bold"
 msgstr "Fett"
@@ -996,6 +996,7 @@ msgstr "Bring deine .streamDeckProfile-Dateien mit: Tasten und Drehregler landen
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
@@ -1152,7 +1153,7 @@ msgstr "Waagerecht zentrieren"
 msgid "Center down"
 msgstr "Senkrecht zentrieren"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Change the background"
 msgstr "Hintergrund ändern"
 
@@ -1295,7 +1296,7 @@ msgstr "Wähle, welche KI antwortet"
 msgid "Choose your AI app"
 msgstr "Wähle deine KI-App"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Choose…"
 msgstr "Wählen…"
 
@@ -1312,7 +1313,7 @@ msgid "Claude model"
 msgstr "Claude-Modell"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -1381,7 +1382,7 @@ msgstr "Alle einklappen"
 
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
 #: DeckHost.App/Views/AppSettingsView.axaml
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/LightStyleEditor.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
@@ -1625,7 +1626,7 @@ msgstr "Auf ein anderes Gerät kopieren"
 msgid "Copy, paste, undo and a screenshot, lock the computer, mute the microphone, a timer, a clock, system info, and a key to launch an app (choose which in its settings). On a knob: the volume."
 msgstr "Kopieren, Einfügen, Rückgängig und ein Screenshot, Computer sperren, Mikrofon stummschalten, ein Timer, eine Uhr, Systeminfo und eine Taste zum Starten einer App (welche, wählst du in den Einstellungen). Auf einem Drehregler: die Lautstärke."
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Corners"
 msgstr "Ecken"
@@ -2184,7 +2185,7 @@ msgstr "Standardhintergrund für alle Profile"
 msgid "Default font (type to search)"
 msgstr "Standardschrift (tippen zum Suchen)"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Default font (type to search, or open the list)"
 msgstr "Standardschrift (tippen zum Suchen oder Liste öffnen)"
 
@@ -2342,7 +2343,7 @@ msgid "Dismiss"
 msgstr "Ausblenden"
 
 #: DeckHost.App/ViewModels/ControlItemViewModel.cs
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: devices
 msgid "Display"
 msgstr "Anzeige"
@@ -2779,7 +2780,7 @@ msgstr "Ausdruck"
 msgid "Fade"
 msgstr "Überblenden"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Fades to"
 msgstr "Blendet über zu"
 
@@ -2905,7 +2906,7 @@ msgstr "Ordnername"
 msgid "Follows a variable"
 msgstr "Folgt einer Variable"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Font"
 msgstr "Schriftart"
 
@@ -2929,7 +2930,7 @@ msgstr "Für alle Profile gemeinsam"
 msgid "For example, ask:"
 msgstr "Frag zum Beispiel:"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "For the image above and for pictures the action draws itself, such as a plugin made for another device's keys, dials or screen."
 msgstr "Für das Bild oben und für Bilder, die die Aktion selbst zeichnet, etwa ein Plugin, das für Tasten, Drehregler oder den Bildschirm eines anderen Geräts gemacht ist."
 
@@ -2992,7 +2993,7 @@ msgstr "Von GitHub"
 msgid "From a file"
 msgstr "Aus einer Datei"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "From your icon packs or Iconify's free icon sets. It takes the place of the action's own icon on its tile; single-color icons are drawn in white."
 msgstr "Aus deinen Symbolpaketen oder den freien Symbolsets von Iconify. Es ersetzt auf der Kachel das Symbol der Aktion; einfarbige Symbole werden weiß gezeichnet."
 
@@ -3175,7 +3176,7 @@ msgstr "Beim Ziehen halten zum Öffnen"
 msgid "Hold to open while dragging, in seconds"
 msgstr "Beim Ziehen halten zum Öffnen, in Sekunden"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Horizontal"
 msgstr "Waagerecht"
@@ -3218,7 +3219,7 @@ msgstr "Wie lange du eine gezogene Taste halten musst, um eine Seite oder einen 
 msgid "How much one click of a knob, or one press that turns it up or down, changes."
 msgstr "Wie viel ein Klick des Drehreglers oder ein Druck zum Lauter- oder Leiserstellen ändert."
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Icon"
 msgstr "Symbol"
 
@@ -3297,7 +3298,7 @@ msgstr "Bild"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Image (PNG, JPG, SVG or animated GIF)"
 msgstr "Bild (PNG, JPG, SVG oder animiertes GIF)"
@@ -3657,7 +3658,7 @@ msgstr "Es funktioniert: Die App ist mit DeckHost verbunden. Frag ab jetzt dort;
 msgid "It works: {0} has connected to DeckHost. Ask there from now on; your deck changes here."
 msgstr "Es funktioniert: {0} ist mit DeckHost verbunden. Frag ab jetzt dort; dein Deck ändert sich hier."
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Italic"
 msgstr "Kursiv"
@@ -3674,7 +3675,7 @@ msgstr "Eigener"
 msgid "Its own action"
 msgstr "Eigene Aktion"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Its own light (instead of the Knob lights in Device Settings)"
 msgstr "Eigenes Licht (statt der Reglerlichter in den Geräteeinstellungen)"
 
@@ -3910,7 +3911,7 @@ msgstr "Lizenz"
 
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Light"
 msgstr "Hell"
 
@@ -4805,6 +4806,10 @@ msgstr "Aus"
 msgid "Off. Connecting an AI app below turns it on; for a script or a webhook, turn it on yourself."
 msgstr "Aus. Wenn du unten eine KI-App verbindest, geht es an; für ein Skript oder einen Webhook schaltest du es selbst ein."
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Off: DeckHost's own header moves the window and has its buttons"
+msgstr "Aus: Die Kopfzeile von DeckHost verschiebt das Fenster und hat dessen Schaltflächen"
+
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Off: its keys keep their place but do nothing"
 msgstr "Aus: Seine Tasten behalten ihren Platz, tun aber nichts"
@@ -5038,7 +5043,7 @@ msgid "Optional folder"
 msgstr "Ordner (optional)"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Optional image file"
@@ -5048,7 +5053,7 @@ msgstr "Bilddatei (optional)"
 msgid "Optional variable name"
 msgstr "Variablenname (optional)"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Optional; replaces the action's own label. Press Enter for a new line."
 msgstr "Optional; ersetzt die Beschriftung der Aktion. Enter beginnt eine neue Zeile."
 
@@ -5265,7 +5270,7 @@ msgstr "Wähle links das Gerät, klicke auf Taste hinzufügen und drücke eine T
 msgid "Picture (PNG, JPG, SVG or animated GIF)"
 msgstr "Bild (PNG, JPG, SVG oder animiertes GIF)"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Picture fit"
 msgstr "Bildanpassung"
@@ -6322,7 +6327,7 @@ msgstr "Wähle ein Profil und ziehe dann Plugin-Aktionen auf das Gerät."
 msgid "Select all"
 msgstr "Alles auswählen"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml.cs
+#: DeckHost.App/Views/ControlLooksView.axaml.cs
 msgid "Select control image"
 msgstr "Bild für das Bedienelement auswählen"
 
@@ -6512,7 +6517,7 @@ msgstr "Wieder anzeigen"
 msgid "Show all actions"
 msgstr "Alle Aktionen anzeigen"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Show all installed fonts"
 msgstr "Alle installierten Schriftarten zeigen"
 
@@ -6615,7 +6620,7 @@ msgstr "Zeigt Text und Bild des Bedienelements."
 msgid "Shows the current time and date."
 msgstr "Zeigt Uhrzeit und Datum."
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Shows the profile's settings here"
 msgstr "Zeigt hier die Einstellungen des Profils"
 
@@ -6650,7 +6655,7 @@ msgstr "Simulatorfenster geöffnet."
 msgid "Size"
 msgstr "Größe"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Size (px)"
 msgstr "Größe (px)"
 
@@ -7121,7 +7126,7 @@ msgstr "Getippt"
 msgid "Tapped (not held; waits for a double press if there is one)"
 msgstr "Getippt (nicht gehalten; wartet auf doppeltes Drücken, falls es eins gibt)"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: built-in actions
 #: lists
 msgid "Text"
@@ -7135,7 +7140,7 @@ msgstr "Nur Text / Bild"
 msgid "Text and numbers can't be combined that way (use number(…) or text(…))."
 msgstr "Text und Zahlen lassen sich so nicht verbinden (nutze number(…) oder text(…))."
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Text style"
 msgstr "Textstil"
@@ -7789,7 +7794,7 @@ msgstr "Dieses Bedienelement kann das nicht senden: {0}."
 msgid "This control has no display, so its picture isn't shown."
 msgstr "Dieses Bedienelement hat keine Anzeige, daher ist sein Bild nicht zu sehen."
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "This control has no picture and no light of its own. The background of the profile runs behind all keys and screens."
 msgstr "Dieses Bedienelement hat kein eigenes Bild und kein eigenes Licht. Der Hintergrund des Profils liegt hinter allen Tasten und Bildschirmen."
 
@@ -7945,7 +7950,7 @@ msgstr "Transparent"
 msgid "Transparent (profile background)"
 msgstr "Transparent (Profilhintergrund)"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Transparent shows the profile background behind the icon. A color can be partly see-through with its opacity slider."
 msgstr "Transparent zeigt den Profilhintergrund hinter dem Symbol. Mit dem Regler für die Deckkraft kann eine Farbe teilweise durchsichtig sein."
 
@@ -8316,6 +8321,10 @@ msgstr "Als Bild verwenden"
 msgid "Use my phone"
 msgstr "Mein Handy verwenden"
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Use the system's title bar"
+msgstr "Titelleiste des Systems verwenden"
+
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Used by every profile that does not use a background of its own. A profile gets its own in Setup: click the profile in the list on the left."
 msgstr "Gilt für jedes Profil ohne eigenen Hintergrund. Einen eigenen bekommt ein Profil unter Einrichten: klick das Profil in der Liste links an."
@@ -8386,7 +8395,7 @@ msgstr "Version {0} ist verfügbar.{1}"
 msgid "Version, data folder and logs"
 msgstr "Version, Datenordner und Protokolle"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Vertical"
 msgstr "Senkrecht"
@@ -8683,7 +8692,7 @@ msgstr "Beim Drehen nach links"
 msgid "When turned right"
 msgstr "Beim Drehen nach rechts"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "When used"
 msgstr "Bei Benutzung"
 
@@ -8753,7 +8762,7 @@ msgstr "Welche App"
 msgid "Which input on this control runs the action."
 msgstr "Welche Eingabe an diesem Bedienelement die Aktion ausführt."
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "While idle"
 msgstr "In Ruhe"
 
@@ -8820,7 +8829,7 @@ msgstr "Funktioniert in jeder App, und diese App bekommt die Tasten nicht mehr. 
 msgid "Works on {0}"
 msgstr "Läuft auf {0}"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Wrap long lines"
 msgstr "Lange Zeilen umbrechen"
@@ -8922,7 +8931,7 @@ msgstr "Deine Workflows, was sie startet, und die Werte, die sie benutzen"
 msgid "Zip file"
 msgstr "ZIP-Datei"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "a color of your own"
 msgstr "eine eigene Farbe"
@@ -8947,7 +8956,7 @@ msgstr "eine feste Anzahl"
 msgid "a shared workflow"
 msgstr "ein geteilter Workflow"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "action default"
 msgstr "Standard der Aktion"
@@ -9101,7 +9110,7 @@ msgstr "gleich…"
 msgid "every workflow"
 msgstr "alle Workflows"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 msgid "for (ms)"
 msgstr "für (ms)"
 
@@ -9256,7 +9265,7 @@ msgstr "aus: in den Geräteeinstellungen einschalten"
 msgid "on"
 msgstr "an"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "one color (or the action's gradient)"
 msgstr "eine Farbe (oder der Verlauf der Aktion)"
@@ -9347,7 +9356,7 @@ msgstr "die Elgato-Stream-Deck-App"
 msgid "the MiraBox StreamDock app"
 msgstr "die MiraBox-StreamDock-App"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "the action's colors"
 msgstr "die Farben der Aktion"

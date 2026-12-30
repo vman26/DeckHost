@@ -64,7 +64,8 @@ public sealed record AppSettingsData(
     int SleepAfterMinutes = 0,
     int DimAfterMinutes = 0,
     int DimPercent = DeckHost.Core.Models.IdleBehavior.DefaultDimPercent,
-    int LockBacklight = 100)
+    int LockBacklight = 100,
+    bool SystemTitleBar = false)
 {
     /// <summary>The lowest dimmed brightness offered: darker than this is what turning off is for.</summary>
     public const int MinimumBacklight = 5;

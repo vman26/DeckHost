@@ -51,6 +51,11 @@ public partial class ControlCustomizationView : UserControl
 
         // The other button is unchecked only after this one was checked.
         _showsLooks = sender == LooksTab;
+        if (_showsLooks)
+        {
+            LooksHost.Content ??= new ControlLooksView();
+        }
+
         LooksScroll.IsVisible = _showsLooks;
         DoesScroll.IsVisible = !_showsLooks;
         TabChanged?.Invoke(this, EventArgs.Empty);
@@ -252,49 +257,6 @@ public partial class ControlCustomizationView : UserControl
         }
     }
 
-    private async void ChooseIcon_OnClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not ControlCustomizationViewModel viewModel ||
-            CommunityToolkit.Mvvm.DependencyInjection.Ioc.Default.GetService(typeof(DeckHost.Core.Icons.IconLibrary)) is not DeckHost.Core.Icons.IconLibrary library)
-        {
-            return;
-        }
-
-        var iconify = CommunityToolkit.Mvvm.DependencyInjection.Ioc.Default.GetService(typeof(DeckHost.Core.Icons.IconifyClient)) as DeckHost.Core.Icons.IconifyClient;
-        var picker = new IconPickerWindow { DataContext = new IconPickerViewModel(library, iconify) };
-        if (TopLevel.GetTopLevel(this) is not Window owner)
-        {
-            return;
-        }
-
-        if (await picker.ShowDialog<IconChoice?>(owner) is { } choice)
-        {
-            if (choice.AsPicture)
-            {
-                viewModel.ImagePath = choice.Path;
-            }
-            else
-            {
-                viewModel.IconPath = choice.Path;
-            }
-        }
-    }
-
-    private async void BrowseImage_OnClick(object? sender, RoutedEventArgs e)
-    {
-        var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = T("Select control image"),
-            AllowMultiple = false,
-            FileTypeFilter = [FilePickerFileTypes.ImageAll],
-        });
-
-        if (DataContext is ControlCustomizationViewModel vm && files.Count > 0)
-        {
-            vm.ImagePath = files[0].TryGetLocalPath() ?? files[0].Name;
-        }
-    }
-
     private async void BrowseSettingFile_OnClick(object? sender, RoutedEventArgs e)
     {
         if (sender is not Control { DataContext: FilePathSettingField field })
@@ -318,20 +280,4 @@ public partial class ControlCustomizationView : UserControl
             field.Value = path;
         }
     }
-
-    private void FontBox_OnGotFocus(object? sender, RoutedEventArgs e) => FontBox.IsDropDownOpen = true;
-
-    /// <summary>Opens the whole font list (scroll), while typing in the box still filters it.</summary>
-    private void FontList_OnClick(object? sender, RoutedEventArgs e)
-    {
-        if (FontBox.IsDropDownOpen)
-        {
-            FontBox.IsDropDownOpen = false;
-            return;
-        }
-
-        FontBox.Focus();
-        FontBox.IsDropDownOpen = true;
-    }
-
 }

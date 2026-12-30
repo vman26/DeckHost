@@ -61,6 +61,8 @@ Click a control. **Setup** opens on the right, and every change shows on the dev
 
 **Light or dark:** Settings → Look → Theme (Dark, Light, or Same as the system).
 
+**Title bar:** DeckHost's header is the window's title bar: drag it to move the window, double-click it to maximize. To have your system's bar above it instead, turn on Settings → Look and language → **Use the system's title bar**. On a Linux desktop without a compositor the system's bar is always there.
+
 **Undo and redo** (the arrows in the header, or Ctrl+Z and Ctrl+Y; ⌘ on macOS) step back and forth through what you did to controls: drops, moves and swaps, removes and edits. Typing in a field counts as one step. Undo covers the controls of the device you're editing, and the profiles, pages and folders you delete.
 
 - **What it does**: what a press, pressing twice and holding run, each with its steps and their settings ([Several actions on one control](multi-actions.md)). Some Stream Deck plugins bring their own settings page, shown under it; **Wider** gives it more room, and on Windows a window it opens (to sign in, for example) works as in the Elgato app.

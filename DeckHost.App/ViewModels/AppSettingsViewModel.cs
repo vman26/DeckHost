@@ -163,6 +163,19 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     public IReadOnlyList<Localization.LanguageChoice> AvailableLanguages { get; } =
         [new(Localization.Languages.System, T("Same as the system")), .. Localization.Languages.All()];
 
+    /// <summary>Windows keep the system's title bar instead of DeckHost's own header being it (<see cref="Views.WindowTitleBar"/>).</summary>
+    public bool SystemTitleBar
+    {
+        get => AppSettings.Load().SystemTitleBar;
+        set
+        {
+            var settings = AppSettings.Load() with { SystemTitleBar = value };
+            AppSettings.Save(settings);
+            Changed?.Invoke(settings);
+            OnPropertyChanged();
+        }
+    }
+
     /// <summary>The language DeckHost is shown in; another one shows at once (<see cref="LanguageChanged"/>).</summary>
     public Localization.LanguageChoice Language
     {

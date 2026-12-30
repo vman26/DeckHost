@@ -52,6 +52,8 @@ public sealed class DesktopDeckWindow : Window
         Width = 420;
         Height = 260;
         MinWidth = 160;
+        CanMinimize = false;
+        CanMaximize = false;
         MinHeight = 120;
         Background = Brush("C.0B1220") ?? Brushes.Black;
         var settings = AppSettings.Load();
@@ -71,10 +73,12 @@ public sealed class DesktopDeckWindow : Window
             }
         };
 
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(8, 6), Children = { _devicePicker, _onTop } };
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _devicePicker, _onTop } };
+        var header = new Border { Padding = new Thickness(8, 6), Background = Brush("C.16181E") ?? Brushes.Transparent, Child = bar };
+        WindowTitleBar.Merge(this, header, _devicePicker, _onTop);
         var root = new DockPanel();
-        DockPanel.SetDock(bar, Dock.Top);
-        root.Children.Add(bar);
+        DockPanel.SetDock(header, Dock.Top);
+        root.Children.Add(header);
         root.Children.Add(new Viewbox { Stretch = Stretch.Uniform, Margin = new Thickness(8), Child = _canvas });
         Content = root;
 
