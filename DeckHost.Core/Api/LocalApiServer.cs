@@ -64,8 +64,9 @@ public sealed class LocalApiServer : IAsyncDisposable
                 await _connections.WaitAsync(_stopping.Token).ConfigureAwait(false);
                 client = await _listener.AcceptTcpClientAsync(_stopping.Token).ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
+            catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException)
             {
+                // Stopped, also when that happened just before it was asked for the next connection (not listening any more).
                 return;
             }
             catch (SocketException)

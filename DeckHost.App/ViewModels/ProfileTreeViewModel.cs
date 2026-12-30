@@ -65,6 +65,20 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
         Refresh();
     }
 
+    /// <summary>A page (Settings, Plugins) takes the place of the layout: then no row is what is being edited.</summary>
+    public bool IsLayoutHidden
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                Refresh();
+            }
+        }
+    }
+
     public void SetExpanded(ProfileTreeRowViewModel row, bool expanded)
     {
         ArgumentNullException.ThrowIfNull(row);
@@ -195,7 +209,7 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
             ProfileTreeKind.NewPage => false,
             _ => (isShown && !isCurrent) || (!isShown && !expanded && IsInside(shown, layout)),
         };
-        row.Update(level, number, hasChildren, expanded, isCurrent, containsCurrent: inside && !isCurrent, isShownProfile: kind == ProfileTreeKind.Profile && isShown);
+        row.Update(level, number, hasChildren, expanded, isCurrent && !IsLayoutHidden, containsCurrent: inside && !isCurrent && !IsLayoutHidden, isShownProfile: kind == ProfileTreeKind.Profile && isShown);
         return row;
     }
 

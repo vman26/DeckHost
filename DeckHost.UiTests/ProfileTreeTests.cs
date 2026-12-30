@@ -60,6 +60,20 @@ public sealed class ProfileTreeTests
     }
 
     [AvaloniaTest]
+    public async Task IsLayoutHidden_ASettingsPageIsShown_MarksNoRow()
+    {
+        // Arrange
+        await using var editor = await OpenWork();
+
+        // Act
+        editor.Main.ProfileTree.IsLayoutHidden = true;
+
+        // Assert
+        Assert.That(editor.Main.ProfileTree.Rows.Where(static row => row.IsCurrent || row.ContainsCurrent), Is.Empty);
+        Assert.That(Row(editor.Main, "Work").IsShownProfile, Is.True, "it is still on the device");
+    }
+
+    [AvaloniaTest]
     public async Task CollapseAll_PageShown_MarksItsProfile()
     {
         // Arrange

@@ -38,6 +38,9 @@ public partial class MultiSelectionViewModel : ViewModelBase
             : unstyled == 0 ? "What you change here goes to all of them; everything else stays as it is."
             : $"What you change here goes to the {_styled.Count} of them that {(_styled.Count == 1 ? "has" : "have")} an action and a display; everything else stays as it is.";
 
+        BackgroundModes = ControlCustomizationViewModel.AllBackgroundModes(
+            selection.Any(static item => ControlCustomizationViewModel.CanHaveTile(item.Control.Control, item.Control.AssignedBinding?.PrimaryAction)));
+
         var looks = _styled.Values.Select(static binding => binding.Appearance).ToList();
         var texts = looks.Select(static look => look.TextStyle ?? new TextStyle()).ToList();
         (_textColor, _textColorDiffers) = Common(texts, static text => text.Color ?? string.Empty, string.Empty);
@@ -259,12 +262,8 @@ public partial class MultiSelectionViewModel : ViewModelBase
     private double _tileCorner;
     private string? _imageFit;
 
-    public IReadOnlyList<ActionSettingOption> BackgroundModes { get; } =
-    [
-        new(ControlCustomizationViewModel.BackgroundModeTransparent, "Transparent (profile background)"),
-        new(ControlCustomizationViewModel.BackgroundModeTile, "The action's colored tile"),
-        new(ControlCustomizationViewModel.BackgroundModeColor, "A color of my own"),
-    ];
+    /// <summary>With the colored tile when one of them can have it.</summary>
+    public IReadOnlyList<ActionSettingOption> BackgroundModes { get; }
 
     /// <summary>Null while the controls differ.</summary>
     public ActionSettingOption? SelectedBackgroundMode

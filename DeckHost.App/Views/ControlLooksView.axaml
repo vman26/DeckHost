@@ -55,7 +55,7 @@
 						<Slider Minimum="0" Maximum="50" SmallChange="2" LargeChange="10" Value="{Binding TileCorner, Mode=TwoWay}" VerticalAlignment="Center" />
 						<TextBlock Grid.Column="1" Text="{Binding TileCornerText}" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="{DynamicResource C.E2E8F0}" />
 					</Grid>
-					<Button Grid.Row="3" Grid.Column="1" Content="Back to the action's tile" Command="{Binding ResetTileCommand}" HorizontalAlignment="Left" />
+					<Button Grid.Row="3" Grid.Column="1" Content="Back to the action's colors" Command="{Binding ResetTileCommand}" HorizontalAlignment="Left" />
 				</Grid>
 				<TextBlock Classes="hint" Text="Transparent shows the profile background behind the icon. A color can be partly see-through with its opacity slider." />
 				<TextBlock Classes="error" Text="{Binding BackgroundColorError}" IsVisible="{Binding HasBackgroundColorError}" />

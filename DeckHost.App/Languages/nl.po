@@ -743,7 +743,7 @@ msgid "App icon"
 msgstr "App-pictogram"
 
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
-#: DeckHost.App/ViewModels/VariablesViewModel.cs
+#: DeckHost.Core/State/VariableCatalog.cs
 msgid "App in front"
 msgstr "App op de voorgrond"
 
@@ -879,8 +879,8 @@ msgid "Back"
 msgstr "Terug"
 
 #: DeckHost.App/Views/ControlLooksView.axaml
-msgid "Back to the action's tile"
-msgstr "Terug naar de tegel van de actie"
+msgid "Back to the action's colors"
+msgstr "Terug naar de kleuren van de actie"
 
 #: DeckHost.App/ViewModels/SettingsEditorViewModels.cs
 #: DeckHost.App/Views/ColorField.axaml
@@ -906,6 +906,11 @@ msgstr "Terug naar v{0}"
 msgid "Back to {0}."
 msgstr "Terug naar {0}."
 
+#: DeckHost.App/Views/MainWindow.Search.cs
+#: DeckHost.App/Views/MainWindow.axaml.cs
+msgid "Back up all profiles now, or restore a backup of an earlier day"
+msgstr "Maak nu een back-up van alle profielen, of zet een back-up van een eerdere dag terug"
+
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Back up now"
 msgstr "Nu een back-up maken"
@@ -929,6 +934,8 @@ msgstr "Achtergrond en afbeeldingen"
 msgid "Background, apps and export"
 msgstr "Achtergrond, apps en exporteren"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
+#: DeckHost.App/Views/MainWindow.axaml.cs
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Backups"
 msgstr "Back-ups"
@@ -1052,7 +1059,7 @@ msgstr "C:\\"
 msgid "C:\\Program Files\\App\\app.exe"
 msgstr "C:\\Program Files\\App\\app.exe"
 
-#: DeckHost.App/ViewModels/VariablesViewModel.cs
+#: DeckHost.Core/State/VariableCatalog.cs
 msgid "CPU"
 msgstr "CPU"
 
@@ -1321,6 +1328,10 @@ msgstr "Claude-model"
 msgid "Clear"
 msgstr "Wissen"
 
+#: DeckHost.App/Themes/Look.axaml
+msgid "Clear the search"
+msgstr "Zoekopdracht wissen"
+
 #. {0} = Or(settings.Get(WorkflowKeys.Name), "…")
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
 msgid "Clear {0}"
@@ -1405,6 +1416,10 @@ msgstr "Kleurwisseling"
 #: lists
 msgid "ColorImage"
 msgstr "Kleurenscherm"
+
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+msgid "Colored tile"
+msgstr "Gekleurde tegel"
 
 #: DeckHost.App/Views/LightStyleEditor.axaml
 msgid "Colors"
@@ -2167,19 +2182,11 @@ msgstr "Standaard (aan)"
 msgid "Default ({0})"
 msgstr "Standaard ({0})"
 
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Default background"
-msgstr "Standaardachtergrond"
-
 #: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml.cs
 #: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Default background and backups"
-msgstr "Standaardachtergrond en back-ups"
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "Default background for all profiles"
-msgstr "Standaardachtergrond voor alle profielen"
+msgid "Default background"
+msgstr "Standaardachtergrond"
 
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Default font (type to search)"
@@ -2980,6 +2987,10 @@ msgstr "Vrij {0}"
 #: workflow nodes
 msgid "From"
 msgstr "Van"
+
+#: DeckHost.App/ViewModels/VariableSuggestions.cs
+msgid "From DeckHost"
+msgstr "Van DeckHost"
 
 #: DeckHost.App/Views/MainWindow.Search.cs
 msgid "From DeckHost or from the Stream Deck app"
@@ -3973,6 +3984,10 @@ msgstr "Live"
 msgid "Load a model that can use tools, and ask:"
 msgstr "Laad een model dat tools kan gebruiken en vraag:"
 
+#: DeckHost.App/Views/PageLoading.cs
+msgid "Loading its settings…"
+msgstr "Instellingen laden…"
+
 #: DeckHost.App/ViewModels/PluginDocsViewModel.cs
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 msgid "Loading the README…"
@@ -4149,7 +4164,7 @@ msgid "Media keys aren't supported on this system."
 msgstr "Mediatoetsen worden op dit systeem niet ondersteund."
 
 #: DeckHost.App/SystemPlugins/SystemActions.cs
-#: DeckHost.App/ViewModels/VariablesViewModel.cs
+#: DeckHost.Core/State/VariableCatalog.cs
 msgid "Memory"
 msgstr "Geheugen"
 
@@ -4945,6 +4960,7 @@ msgstr "Dekking"
 
 #: DeckHost.App/SystemPlugins/SystemActions.cs
 #: DeckHost.App/Views/AutomationsView.axaml
+#: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/PluginManagerView.axaml
 #: DeckHost.App/Views/SupportView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -4981,6 +4997,7 @@ msgid "Open folder"
 msgstr "Map openen"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/PageLoading.cs
 msgid "Open in browser"
 msgstr "In browser openen"
 
@@ -6596,8 +6613,8 @@ msgid "Shows CPU, memory, disk or uptime, updated every second."
 msgstr "Toont CPU, geheugen, schijf of tijd ingeschakeld, elke seconde bijgewerkt."
 
 #: built-in actions
-msgid "Shows a workflow variable's value; workflows set it with a Set variable node."
-msgstr "Toont de waarde van een workflowvariabele; workflows zetten die met een knooppunt Variabele zetten."
+msgid "Shows a variable: one your workflows set, or one of DeckHost's own (CPU, memory, the app in front, its window title)."
+msgstr "Toont een variabele: een van je workflows, of een van DeckHost zelf (CPU, geheugen, de app op de voorgrond, de venstertitel)."
 
 #: built-in actions
 msgid "Shows an app that has sound and changes its volume: any open app, one app, the app in front or the app you picked last. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app."
@@ -7269,10 +7286,6 @@ msgid "The WebView2 runtime failed to start on this computer ({0})."
 msgstr "De WebView2-runtime kon op deze computer niet starten ({0})."
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
-msgid "The action's colored tile"
-msgstr "De gekleurde tegel van de actie"
-
-#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
 msgid "The action's own icon"
 msgstr "Het eigen pictogram van de actie"
 
@@ -7295,8 +7308,8 @@ msgstr "De achtergrond bedekt alle toetsen zolang de pc vergrendeld is. De toets
 
 #: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml.cs
-msgid "The background of profiles without one, and restoring a backup"
-msgstr "De achtergrond van profielen zonder eigen achtergrond, en een back-up terugzetten"
+msgid "The background of every profile without one of its own: a color, a picture or layers"
+msgstr "De achtergrond van elk profiel zonder eigen achtergrond: een kleur, een afbeelding of lagen"
 
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "The backup is empty."
@@ -7497,6 +7510,10 @@ msgstr "De pagina kan niet openen zolang de lokale API niet draait. Zet die hier
 #: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
 msgid "The page opens in your browser and asks for a key: click Copy key at a script in the list. If you don't see the page, open {0} yourself."
 msgstr "De pagina opent in je browser en vraagt om een sleutel: klik op Sleutel kopiëren bij een script in de lijst. Zie je de pagina niet, open dan zelf {0}."
+
+#: DeckHost.App/Views/SettingsBrowserHost.cs
+msgid "The plugin"
+msgstr "De plugin"
 
 #. {0} = ex.Message
 #: DeckHost.Core/Plugins/PluginCatalog.cs
@@ -7863,6 +7880,10 @@ msgstr "Dit profiel met zijn pagina's, mappen en afbeeldingen, om te delen of te
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
 msgid "This release has no package for {0}; the release page opens instead."
 msgstr "Deze release heeft geen pakket voor {0}; in plaats daarvan opent de releasepagina."
+
+#: DeckHost.App/Views/PageLoading.cs
+msgid "This takes longer than usual. You can wait, or use the settings in your browser: changes there are saved too."
+msgstr "Dit duurt langer dan normaal. Je kunt wachten, of de instellingen in je browser gebruiken: wijzigingen daar worden ook opgeslagen."
 
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Those are already linked."
@@ -8775,7 +8796,7 @@ msgstr "Tijdens het uitvoeren: {0}"
 msgid "Wider"
 msgstr "Breder"
 
-#: DeckHost.App/ViewModels/VariablesViewModel.cs
+#: DeckHost.Core/State/VariableCatalog.cs
 msgid "Window title"
 msgstr "Venstertitel"
 
@@ -8926,6 +8947,10 @@ msgstr "Je workflows, wat ze start, en de waarden (variabelen) die ze gebruiken"
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Your workflows, what starts them, and the values they use"
 msgstr "Je workflows, wat ze start, en de waarden die ze gebruiken"
+
+#: DeckHost.App/ViewModels/VariableSuggestions.cs
+msgid "Yours"
+msgstr "Van jou"
 
 #: DeckHost.App/Views/SupportView.axaml.cs
 msgid "Zip file"

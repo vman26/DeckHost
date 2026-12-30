@@ -23,7 +23,7 @@
 	<Border Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.334155}" BorderThickness="1" CornerRadius="14" BoxShadow="0 12 40 0 #70000000" ClipToBounds="True">
 		<Grid RowDefinitions="Auto,*">
 			<Border BorderBrush="{DynamicResource C.262B36}" BorderThickness="0,0,0,1" Padding="14,10">
-				<TextBox x:Name="SearchBox" Text="{Binding Text, Mode=TwoWay}" PlaceholderText="{Binding Prompt}" FontSize="17"
+				<TextBox x:Name="SearchBox" Classes="search" Text="{Binding Text, Mode=TwoWay}" PlaceholderText="{Binding Prompt}" FontSize="17"
 						 AutomationProperties.Name="{Binding Prompt}" />
 			</Border>
 			<ScrollViewer Grid.Row="1" MaxHeight="480" HorizontalScrollBarVisibility="Disabled">

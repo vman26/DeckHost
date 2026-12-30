@@ -63,9 +63,11 @@ public partial class ControlCustomizationViewModel : ViewModelBase
         _tileFrom = tile?.From ?? string.Empty;
         _tileTo = tile?.To ?? string.Empty;
         _tileCorner = tile?.CornerPercent ?? TileStyle.DefaultCornerPercent;
+        var offersTile = CanHaveTile(control.Control, _primaryAction);
+        BackgroundModes = AllBackgroundModes(offersTile);
         _imageFit = binding?.Model.Appearance.ImageFit ?? ImageFits.Auto;
         _backgroundMode = !string.IsNullOrWhiteSpace(_backgroundColor) ? BackgroundModeColor
-            : binding?.Model.Appearance.ShowTile == true ? BackgroundModeTile
+            : binding?.Model.Appearance.ShowTile == true && offersTile ? BackgroundModeTile
             : BackgroundModeTransparent;
 
         var style = binding?.Model.Appearance.TextStyle;
@@ -167,6 +169,9 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     /// <summary>Above the settings page: which step it belongs to.</summary>
     public string SettingsPageTitle => _settingsPageStep is { } step && !IsOneAction ? T($"Plugin settings of {step.Name}") : T("Plugin settings");
 
+    /// <summary>The plugin whose settings page it is.</summary>
+    public string SettingsPagePlugin => (_settingsPageStep?.Action ?? (IsOneAction ? Steps[0].Action : _primaryAction))?.PluginName ?? string.Empty;
+
     /// <summary>Shows a step's settings page; null closes it.</summary>
     public void ShowStepSettingsPage(MultiActionStepEditorViewModel? step, Uri? uri)
     {
@@ -174,6 +179,7 @@ public partial class ControlCustomizationViewModel : ViewModelBase
         _settingsPageStep = step is not null && uri is not null && Steps.Contains(step) ? step : null;
         SettingsPageUri = _settingsPageStep is null ? null : uri;
         OnPropertyChanged(nameof(SettingsPageTitle));
+        OnPropertyChanged(nameof(SettingsPagePlugin));
         foreach (var item in Steps)
         {
             item.IsSettingsPageOpen = ReferenceEquals(item, _settingsPageStep);
@@ -448,13 +454,19 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     public const string BackgroundModeTile = "tile";
     public const string BackgroundModeColor = "color";
 
-    /// <summary>The control's background: transparent (the default; the profile background shows), the action's tile, or a color.</summary>
-    public IReadOnlyList<ActionSettingOption> BackgroundModes { get; } =
+    /// <summary>The control's background: transparent (the default; the profile background shows), a colored tile where it can have one, or a color.</summary>
+    public IReadOnlyList<ActionSettingOption> BackgroundModes { get; }
+
+    internal static IReadOnlyList<ActionSettingOption> AllBackgroundModes(bool withTile) =>
     [
         new(BackgroundModeTransparent, T("Transparent (profile background)")),
-        new(BackgroundModeTile, T("The action's colored tile")),
+        .. withTile ? [new ActionSettingOption(BackgroundModeTile, T("Colored tile"))] : Array.Empty<ActionSettingOption>(),
         new(BackgroundModeColor, T("A color of my own")),
     ];
+
+    /// <summary>A tile is for keys: touch zones and what a knob shows stay one surface, and a plugin's action draws its own key.</summary>
+    internal static bool CanHaveTile(PhysicalControl control, ActionItemViewModel? action) =>
+        action?.HasTile == true && !control.HasLinkedDisplay && control.RenderWidth <= control.RenderHeight * 1.3;
 
     public ActionSettingOption SelectedBackgroundMode
     {

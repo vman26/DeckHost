@@ -136,17 +136,9 @@ public partial class ProfileManagerViewModel : ViewModelBase
 
     public bool IsImportSection => _section == ManagerSection.Import;
 
-    public bool IsDefaultSection
-    {
-        get => _section == ManagerSection.DefaultBackground;
-        set => Section = value ? ManagerSection.DefaultBackground : Section;
-    }
+    public bool IsDefaultSection => _section == ManagerSection.DefaultBackground;
 
-    public bool IsBackupsSection
-    {
-        get => _section == ManagerSection.Backups;
-        set => Section = value ? ManagerSection.Backups : Section;
-    }
+    public bool IsBackupsSection => _section == ManagerSection.Backups;
 
     /// <summary>Whether the edited profile uses a background of its own instead of the default. Off keeps what was set, unused.</summary>
     public bool EditingOverridesBackground

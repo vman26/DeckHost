@@ -232,6 +232,14 @@ public partial class MainWindow
         }
     }
 
+    private void TreeRowOpen_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: ProfileTreeRowViewModel row })
+        {
+            OpenRow(row);
+        }
+    }
+
     private void TreeRowSettings_OnClick(object? sender, RoutedEventArgs e)
     {
         if (sender is Control { DataContext: ProfileTreeRowViewModel row })

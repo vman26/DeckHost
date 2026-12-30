@@ -18,6 +18,15 @@ public sealed class SettingsBrowserHost : ContentControl
 {
     public static readonly StyledProperty<Uri?> SourceProperty = AvaloniaProperty.Register<SettingsBrowserHost, Uri?>(nameof(Source));
 
+    public static readonly StyledProperty<string?> PluginNameProperty = AvaloniaProperty.Register<SettingsBrowserHost, string?>(nameof(PluginName));
+
+    public static readonly StyledProperty<System.Windows.Input.ICommand?> OpenInBrowserProperty =
+        AvaloniaProperty.Register<SettingsBrowserHost, System.Windows.Input.ICommand?>(nameof(OpenInBrowser));
+
+    /// <summary>A page that isn't there after this long says so and offers the browser.</summary>
+    private static readonly TimeSpan SlowAfter = TimeSpan.FromSeconds(10);
+
+    private PageLoading? _loading;
     private NativeWebView? _browser;
     private bool _browserStarted;
     private bool _attached;
@@ -27,6 +36,23 @@ public sealed class SettingsBrowserHost : ContentControl
         get => GetValue(SourceProperty);
         set => SetValue(SourceProperty, value);
     }
+
+    /// <summary>Whose settings are loading.</summary>
+    public string? PluginName
+    {
+        get => GetValue(PluginNameProperty);
+        set => SetValue(PluginNameProperty, value);
+    }
+
+    /// <summary>What the button does that is offered when loading takes long.</summary>
+    public System.Windows.Input.ICommand? OpenInBrowser
+    {
+        get => GetValue(OpenInBrowserProperty);
+        set => SetValue(OpenInBrowserProperty, value);
+    }
+
+    /// <summary>The plugin's name and a moving bar while its page loads (tests).</summary>
+    internal PageLoading? Loading => _loading;
 
     /// <summary>Something of the window is shown over the page: a web view would be on top of it, so it hides.</summary>
     public bool IsCovered
@@ -133,10 +159,31 @@ public sealed class SettingsBrowserHost : ContentControl
         if (_browser is null)
         {
             _browser = CreateBrowser();
-            Content = _browser;
+            _loading = new PageLoading(_browser);
+            Content = _loading;
         }
 
+        StartLoading();
         _browser.Source = source;
+    }
+
+    /// <summary>Until the page is there, its place says whose settings are coming.</summary>
+    private void StartLoading()
+    {
+        if (_loading is not { } loading)
+        {
+            return;
+        }
+
+        var name = string.IsNullOrWhiteSpace(PluginName) ? T("The plugin") : PluginName;
+        loading.Start(name, OpenInBrowser);
+        Avalonia.Threading.DispatcherTimer.RunOnce(() =>
+        {
+            if (loading == _loading)
+            {
+                loading.TakesLong();
+            }
+        }, SlowAfter);
     }
 
     /// <summary>Takes the web view out of the window (a half-started one is aborted by its host, quietly) before the page goes away.</summary>
@@ -150,6 +197,8 @@ public sealed class SettingsBrowserHost : ContentControl
 
         var browser = _browser;
         _browser = null;
+        _loading?.Children.Clear();
+        _loading = null;
         Content = null;
         browser.Source = null;
     }
@@ -229,6 +278,13 @@ public sealed class SettingsBrowserHost : ContentControl
             if (e.Request is { Scheme: "http" or "https" } uri)
             {
                 Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+            }
+        };
+        browser.NavigationCompleted += (_, _) =>
+        {
+            if (browser == _browser)
+            {
+                _loading?.Done();
             }
         };
         browser.AdapterCreated += (_, _) =>

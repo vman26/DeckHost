@@ -61,7 +61,7 @@ internal sealed class HookServer : IDisposable
                 var client = await _listener.AcceptTcpClientAsync(_stop.Token).ConfigureAwait(false);
                 _ = Task.Run(() => ServeAsync(client));
             }
-            catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
+            catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException)
             {
                 return;
             }
@@ -121,7 +121,7 @@ internal sealed class HookServer : IDisposable
             {
                 await cancel.CancelAsync().ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
+            catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException)
             {
             }
         });

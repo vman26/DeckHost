@@ -1,6 +1,10 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reactive.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Interactivity;
 
@@ -23,6 +27,9 @@ public partial class VariableNameBox : UserControl
 
     public static readonly StyledProperty<string?> PickToolTipProperty =
         AvaloniaProperty.Register<VariableNameBox, string?>(nameof(PickToolTip));
+
+    public static readonly StyledProperty<Func<string, string>?> GroupOfProperty =
+        AvaloniaProperty.Register<VariableNameBox, Func<string, string>?>(nameof(GroupOf));
 
     public VariableNameBox()
     {
@@ -53,6 +60,33 @@ public partial class VariableNameBox : UserControl
     {
         get => GetValue(PickToolTipProperty);
         set => SetValue(PickToolTipProperty, value);
+    }
+
+    /// <summary>The heading each item is listed under; the items of one heading follow each other.</summary>
+    public Func<string, string>? GroupOf
+    {
+        get => GetValue(GroupOfProperty);
+        set => SetValue(GroupOfProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == GroupOfProperty)
+        {
+            Box.ItemTemplate = GroupOf is { } groupOf ? new FuncDataTemplate<string>((item, _) => item is null ? null : Row(item, groupOf)) : null;
+        }
+    }
+
+    /// <summary>An item, with the heading above the first one of its group that the typed text leaves.</summary>
+    private StackPanel Row(string item, Func<string, string> groupOf)
+    {
+        var group = groupOf(item);
+        var heading = new TextBlock { Text = group, Classes = { "hint" }, IsHitTestVisible = false, Margin = new Thickness(0, 0, 0, 4) };
+        heading.Bind(IsVisibleProperty, Box.GetObservable(AutoCompleteBox.SearchTextProperty).Select(typed =>
+            Items?.FirstOrDefault(other => groupOf(other) == group && other.Contains(typed ?? string.Empty, StringComparison.Ordinal)) == item).ToBinding());
+        var title = Core.State.VariableCatalog.TitleOf(item);
+        return new StackPanel { Children = { heading, new TextBlock { Text = title is null ? item : $"{title} ({item})" } } };
     }
 
     private void Box_OnGotFocus(object? sender, RoutedEventArgs e) => Box.IsDropDownOpen = true;

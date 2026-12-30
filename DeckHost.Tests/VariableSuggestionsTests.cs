@@ -1,3 +1,4 @@
+using DeckHost.App.SystemPlugins;
 using DeckHost.App.ViewModels;
 using DeckHost.Contracts;
 using DeckHost.Contracts.Models;
@@ -53,6 +54,45 @@ public sealed class VariableSuggestionsTests : IDisposable
 
         // Assert
         Assert.That(names, Is.Empty);
+    }
+
+    [Test]
+    public void ShowVariable_ItsVariableSetting_OffersDeckHostsOwnToo()
+    {
+        // Arrange
+        var action = SystemPluginSet.Create().SelectMany(static plugin => plugin.Actions).Single(static action => action.Id == "builtin.show-variable");
+
+        // Act
+        var field = new SettingsEditorViewModel(action.Settings, ActionSettings.Empty).Fields.OfType<VariableSettingField>().Single();
+
+        // Assert
+        Assert.That(field.Suggestions, Is.SupersetOf(VariableCatalog.SystemKeys));
+        Assert.That(field.GroupOf!("system.cpu"), Is.Not.EqualTo(field.GroupOf("mode")));
+    }
+
+    [Test]
+    public void Counter_WhereItKeepsTheCount_OffersOnlyTheUsersOwn()
+    {
+        // Arrange
+        var action = SystemPluginSet.Create().SelectMany(static plugin => plugin.Actions).Single(static action => action.Id == "builtin.counter");
+
+        // Act
+        var field = new SettingsEditorViewModel(action.Settings, ActionSettings.Empty).Fields.OfType<VariableSettingField>().Single();
+
+        // Assert
+        Assert.That(field.Suggestions.Intersect(VariableCatalog.SystemKeys), Is.Empty);
+    }
+
+    [TestCase("system.cpu", "system.cpu")]
+    [TestCase("System.Memory", "system.memory")]
+    [TestCase("mode", "vars.mode")]
+    public void KeyOf_AName_IsDeckHostsOwnOrTheUsers(string name, string expected)
+    {
+        // Act
+        var key = VariableCatalog.KeyOf(name);
+
+        // Assert
+        Assert.That(key, Is.EqualTo(expected));
     }
 
     [Test]

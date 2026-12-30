@@ -7,7 +7,7 @@ DeckHost updates itself when it was installed with the Windows installer (`-inst
 **Coming from an older DeckHost on Windows?** Versions before the new installer used a different setup. After updating once more the old way, DeckHost offers **Switch to the new installer**: one click installs the new DeckHost, removes the old one and starts the new one, with your profiles, settings and start-with-Windows kept. From then on updates work as described above.
 
 - **Skip this version** stops the notice for that release.
-- **Include pre-releases** (**Settings → Start and updates**) offers alpha, beta and release-candidate (rc) builds too; they are offered anyway when you already run one. These are test versions and can contain bugs.
+- **Include pre-releases** (**Settings → Start and updates**) offers alpha, beta and release-candidate (rc) builds too; they are offered anyway when you already run one. These are test versions and can contain bugs. A build you made yourself is only offered releases made after it, not the one it already contains.
 - The update is never installed without you choosing it.
 
 ## Installing updates automatically

@@ -32,7 +32,7 @@
 		<!-- What there is to set: the devices and DeckHost itself. The search leaves only what has the words. -->
 		<Border Background="{DynamicResource C.111318}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="0,0,1,0" Width="270">
 			<Grid RowDefinitions="Auto,*">
-				<TextBox x:Name="SearchBox" PlaceholderText="Search settings" Margin="12,14,12,6" TextChanged="Search_OnTextChanged" AutomationProperties.Name="Search settings" />
+				<TextBox x:Name="SearchBox" Classes="search" PlaceholderText="Search settings" Margin="12,14,12,6" TextChanged="Search_OnTextChanged" AutomationProperties.Name="Search settings" />
 				<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
 					<StackPanel Margin="12,0,12,12">
 						<TextBlock x:Name="NothingFound" Classes="hint" Margin="10,10" Text="Nothing found. Try another word." IsVisible="False" />

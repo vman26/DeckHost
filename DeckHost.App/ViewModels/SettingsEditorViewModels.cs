@@ -228,7 +228,11 @@ public sealed class SecretSettingField(ActionSettingDefinition definition, strin
 
 /// <summary>A variable's name: typed freely, or picked from the variables DeckHost knows (see <see cref="VariableSuggestions"/>).</summary>
 public sealed class VariableSettingField(ActionSettingDefinition definition, string value)
-    : SuggestionSettingField(definition, value, VariableSuggestions.Names(), T("Pick one of the variables DeckHost knows (or type a new name)"));
+    : SuggestionSettingField(definition, value, [.. VariableSuggestions.Names(), .. (definition.Options ?? []).Select(static option => option.Value)], T("Pick one of the variables DeckHost knows (or type a new name)"))
+{
+    /// <summary>Only a setting that offers DeckHost's own too needs headings.</summary>
+    public override Func<string, string>? GroupOf => Definition.Options is { Count: > 0 } ? VariableSuggestions.GroupOf : null;
+}
 
 /// <summary>An app's name: typed freely, or picked from the apps that play sound and the open ones.</summary>
 public sealed class AudioAppSettingField : SuggestionSettingField
@@ -273,6 +277,9 @@ public abstract class SuggestionSettingField(ActionSettingDefinition definition,
         get => _suggestions;
         protected set => SetProperty(ref _suggestions, value);
     }
+
+    /// <summary>The heading a suggestion is listed under (<see cref="VariableSuggestions.GroupOf"/>); null for a list without headings.</summary>
+    public virtual Func<string, string>? GroupOf => null;
 
     /// <summary>The tooltip of the button that opens the list.</summary>
     public string PickToolTip { get; } = pickToolTip;

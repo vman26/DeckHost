@@ -39,6 +39,10 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   desktop deck and the device simulator. A white line around a key shows that it is selected.
 - Deleting a profile, page or folder, and replacing or clearing a key, offers **Undo** right away. Undo brings a deleted profile back with everything on it.
 - **A new look**, dark and light: calm grays, blue only for what is selected, larger text, and the same cards, buttons and fields on every page.
+- **Colored tile** as a background works for Show Variable, Counter, Timer, Clock, App Volume and the system readouts too. It is only offered where it can be shown.
+- **Show Variable** also shows DeckHost's own values: CPU, memory, the app in front and its window title.
+- A plugin's settings page says whose it is while it loads, and offers your browser when it takes long.
+- Every search box has a ✕ that clears it.
 - **No system bar above the window any more**: DeckHost's own header moves the window and has minimize, maximize and close, in the same look, on Windows, macOS and Linux.
   **Settings → Look and language → Use the system's title bar** brings the system's bar back.
 - DeckHost remembers the window's size and place, the width of the panel and what you collapsed in the list.

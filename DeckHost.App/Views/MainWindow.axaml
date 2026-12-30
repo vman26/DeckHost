@@ -300,6 +300,7 @@
 													KeyDown="TreeRow_OnKeyDown">
 												<Border.ContextMenu>
 													<ContextMenu>
+														<MenuItem Header="Open" Click="TreeRowOpen_OnClick" IsVisible="{Binding IsLayout}" />
 														<MenuItem Header="New page" Command="{Binding AddPageCommand}" IsVisible="{Binding !IsFolder}" />
 														<MenuItem Header="Rename" InputGesture="F2" Command="{Binding StartRenameCommand}" IsVisible="{Binding IsLayout}" />
 														<MenuItem Header="Duplicate" Command="{Binding DuplicateCommand}" IsVisible="{Binding CanDuplicate}" />
@@ -823,7 +824,7 @@
 							</Grid>
 						</Border>
 						<Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="12,12,12,4">
-							<TextBox x:Name="ActionSearch" PlaceholderText="Search actions" Text="{Binding SearchText, Mode=TwoWay}" />
+							<TextBox x:Name="ActionSearch" Classes="search" PlaceholderText="Search actions" Text="{Binding SearchText, Mode=TwoWay}" />
 							<Button Grid.Column="1" Classes="tool" ToolTip.Tip="Get more plugins" Click="OpenPluginManager_OnClick">
 								<Viewbox Width="18" Height="18"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7Z" /></Canvas></Viewbox>
 							</Button>

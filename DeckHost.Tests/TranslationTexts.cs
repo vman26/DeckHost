@@ -183,7 +183,11 @@ internal sealed class TranslationTexts
         foreach (var setting in settings)
         {
             AddPlain(reference, setting.Label, setting.Description, setting.Placeholder);
-            AddPlain(reference, [.. (setting.Options ?? []).Select(static option => option.Label)]);
+            if (setting.Kind != ActionSettingKind.Variable)
+            {
+                // A variable's options are the names of variables, which stay the same in every language.
+                AddPlain(reference, [.. (setting.Options ?? []).Select(static option => option.Label)]);
+            }
         }
     }
 

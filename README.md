@@ -199,7 +199,7 @@ Media keys, hotkeys, typing and locking use Windows `SendInput`, the tools liste
 
 - **Export…** writes the profile with its pages, folders and images to a `.deckhostprofile` file; **+ → Import a profile…** adds one as a new profile (it never replaces one you have).
 - **Import a profile…** also takes an Elgato **`.streamDeckProfile`**. Keys and dials keep their place (as far as the device has room), their title and image; pages and folders come along. Elgato's own actions become DeckHost's (hotkey, website, open, text, multimedia, pages, folders, Multi Action, Multi Action Switch), with their settings such as key combinations and Multi Action waits. Plugins' keys keep their settings too, also when you install the plugin later (sign in to its account again: that isn't in the file). Anything DeckHost doesn't have keeps its look. A preview shows every page and what isn't ready before anything is added.
-- **Backups:** all profiles are backed up once a day (14 days kept) in `backups/` next to `profiles.json`; **Back up now** and **Restore** are under **Settings → Default background and backups**.
+- **Backups:** all profiles are backed up once a day (14 days kept) in `backups/` next to `profiles.json`; **Back up now** and **Restore** are under **Settings → Backups**.
 
 **Several actions on one key.** What it does in Setup is one list:
 
@@ -231,7 +231,7 @@ Duplicating a profile copies everything: bindings, action settings, Stream Deck 
 - **Text**: multi-line, wrapped or not, with color (picker or hex), font, size, bold, italic, and horizontal (left/center/right) and vertical (top/middle/bottom) alignment.
 - **Icon**: **Choose…** opens the icon picker (see [Icons](#icons)). The icon takes the place of the action's own on its tile; single-color icons are drawn in white.
 - **Image**: PNG, JPG, animated GIF or SVG, with a **Clear** button.
-- **Background**: **Transparent** (the default: the profile background shows behind the icon, which is drawn in the action's color, or in the text color when one is set), **The action's colored tile** (with its own color or gradient and corners from square to round), or **A color of my own**. A color has an **Opacity** slider (and **Transparent**) and is stored as `#AARRGGBB` below 100 %.
+- **Background**: **Transparent** (the default: the profile background shows behind the icon, which is drawn in the action's color, or in the text color when one is set), **Colored tile** (in the action's colors or your own, with corners from square to round; on keys, for actions that have an icon or a readout), or **A color of my own**. A color has an **Opacity** slider (and **Transparent**) and is stored as `#AARRGGBB` below 100 %.
 - **Colors** everywhere use one picker: a saturation/brightness square, hue and opacity sliders, HEX and R/G/B boxes, preset colors and an **eyedropper** that picks a color from anywhere on the screen (click, Space or Enter takes it; Esc cancels). The eyedropper works on Windows, on macOS (it needs the Screen Recording permission, else it only sees the desktop picture) and on Linux with X11; Wayland doesn't let apps read the screen.
 - The action's own settings, and for knobs their light: by default the device's **Knob lights**, or **its own light**: an idle light (any effect below, or one you compose) and a color while it's used. Numeric settings have a slider with a number box next to it for exact values, and **↺** to go back to the default.
 

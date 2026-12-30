@@ -67,13 +67,13 @@ Goes on: keys, knobs.
 
 ### Show Variable
 
-Shows a workflow variable's value; workflows set it with a Set variable node.
+Shows a variable: one your workflows set, or one of DeckHost's own (CPU, memory, the app in front, its window title).
 
 Goes on: keys, knobs. Redraws every 500 ms. Not available as a Multi Action step.
 
 | Setting | Kind | |
 |---|---|---|
-| Variable | variable |  |
+| Variable | variable | Options: system.cpu, system.memory, system.foregroundApp, system.foregroundTitle. |
 | Shown while it's empty | text |  |
 
 ### Switch Profile

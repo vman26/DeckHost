@@ -255,7 +255,7 @@ public partial class MainViewModel
         var backup = BackUpForApi();
         var described = DescribeLayout(layout, shown: false, withControls: true);
         RemoveForApi(layout);
-        StatusMessage = backup is null ? $"{ApiActor} deleted {layout.Name}." : $"{ApiActor} deleted {layout.Name}. The backup from before is under More, Default background and backups.";
+        StatusMessage = backup is null ? $"{ApiActor} deleted {layout.Name}." : $"{ApiActor} deleted {layout.Name}. The backup from before is under Settings, Backups.";
         return described;
     });
 

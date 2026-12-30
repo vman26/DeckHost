@@ -115,7 +115,9 @@ internal sealed class VolumeKnobAction() : DeckActionBase(
             return;
         }
 
-        context.DrawReading(
+        DrawReading(
+            context,
+            TileColors,
             ResolveDisplayText(context, Title(context)),
             volume.Muted ? T("Muted") : volume.Level.ToString("P0", CultureInfo.CurrentCulture),
             volume.Level,

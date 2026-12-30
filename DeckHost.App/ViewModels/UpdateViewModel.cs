@@ -320,7 +320,7 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
 
         try
         {
-            var result = await _checker.CheckAsync(CurrentVersion, IncludePrereleases);
+            var result = await _checker.CheckAsync(CurrentVersion, IncludePrereleases, AppInfo.CommitDate);
             _result = result;
             if (manual && IsSkipped)
             {

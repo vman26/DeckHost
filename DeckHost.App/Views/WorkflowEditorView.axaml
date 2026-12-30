@@ -66,7 +66,7 @@
 		<DataTemplate DataType="vm:SuggestionSettingField">
 			<StackPanel Spacing="4">
 				<TextBlock Classes="label" Text="{Binding Label}" />
-				<local:VariableNameBox Text="{Binding Value, Mode=TwoWay}" Items="{Binding Suggestions}" Watermark="{Binding Placeholder}" PickToolTip="{Binding PickToolTip}" />
+				<local:VariableNameBox Text="{Binding Value, Mode=TwoWay}" Items="{Binding Suggestions}" GroupOf="{Binding GroupOf}" Watermark="{Binding Placeholder}" PickToolTip="{Binding PickToolTip}" />
 				<TextBlock Classes="hint" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
 			</StackPanel>
 		</DataTemplate>
@@ -166,7 +166,7 @@
 					</ItemsControl>
 					<StackPanel Grid.Row="2" Spacing="6" Margin="0,14,0,6">
 						<TextBlock Classes="section" Text="Actions" Margin="2,0,0,0" />
-						<TextBox Name="ActionSearch" PlaceholderText="Search actions" Text="{Binding ActionSearch, Mode=TwoWay}" />
+						<TextBox Name="ActionSearch" Classes="search" PlaceholderText="Search actions" Text="{Binding ActionSearch, Mode=TwoWay}" />
 					</StackPanel>
 					<ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled">
 						<ItemsControl ItemsSource="{Binding ActionGroups}">

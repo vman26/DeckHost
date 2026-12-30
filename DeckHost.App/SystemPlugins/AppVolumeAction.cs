@@ -168,6 +168,8 @@ internal sealed partial class AppVolumeAction(SoundAppDeck deck, SoundAppOptions
 
     protected override (uint From, uint To) TileColors => Palette.Volume;
 
+    public override bool HasTile => true;
+
     protected override string? Subtitle(IRenderContext context) => null;
 
     protected override string? Caption(IRenderContext context) =>
@@ -209,7 +211,9 @@ internal sealed partial class AppVolumeAction(SoundAppDeck deck, SoundAppOptions
 
         // A key has no room for a name next to an icon, so the app's own icon or else its name.
         var icon = ResolveIcon(context, app?.IconPath ?? (wide ? Icons.Speaker : null));
-        context.DrawReading(
+        DrawReading(
+            context,
+            Palette.Volume,
             ResolveDisplayText(context, AppVolume.ShownName(name, app)),
             app is null ? T("Silent") : app.Muted ? T("Muted") : app.Level.ToString("P0", CultureInfo.CurrentCulture) + suffix,
             app?.Level,

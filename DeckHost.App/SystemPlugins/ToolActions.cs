@@ -109,6 +109,10 @@ internal sealed class TimerAction() : DeckActionBase(
         }
     }
 
+    public override bool HasTile => true;
+
+    protected override (uint From, uint To) TileColors => Palette.Clock;
+
     public override void Render(IRenderContext context)
     {
         var now = Environment.TickCount64;
@@ -151,7 +155,7 @@ internal sealed class TimerAction() : DeckActionBase(
         }
 
         var label = ResolveDisplayText(context, running ? (countdown ? T("Running") : T("Stopwatch")) : elapsed > TimeSpan.Zero ? T("Paused") : countdown ? T("Timer") : T("Stopwatch"));
-        context.DrawReading(label, value, fraction, color, ResolveIcon(context, Icons.Stopwatch));
+        DrawReading(context, TileColors, label, value, fraction, color, ResolveIcon(context, Icons.Stopwatch));
     }
 
     /// <summary>"4:59", "1:02:03"; a countdown rounds up so it shows 0:00 only at the end.</summary>

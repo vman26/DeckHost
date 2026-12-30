@@ -15,6 +15,7 @@ public sealed class SettingsPage(string key, string title, string group, Func<Co
     public const string Start = "start";
     public const string Sleep = "sleep";
     public const string Backgrounds = "backgrounds";
+    public const string Backups = "backups";
     public const string Sound = "sound";
     public const string Api = "api";
     public const string Editing = "editing";

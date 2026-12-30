@@ -46,7 +46,7 @@ internal sealed class StreamDeckServer : IDisposable
             {
                 client = await _listener.AcceptTcpClientAsync(_stopping.Token).ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or SocketException)
+            catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException or SocketException)
             {
                 return;
             }

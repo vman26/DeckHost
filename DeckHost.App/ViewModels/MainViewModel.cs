@@ -2190,10 +2190,11 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         ?? (SelectedDevice is { } selected && SameId(selected.Id, deviceId) ? selected : null);
 
     /// <summary>Starts publishing the system values (CPU, memory) the backgrounds follow: the profiles' and the default's (the Studio previews it).</summary>
-    private void WantBackgroundVariables(IEnumerable<DeviceProfile> hostModels) =>
+    private void WantBackgroundVariables(IReadOnlyCollection<DeviceProfile> hostModels) =>
         _systemData.Want(hostModels.SelectMany(static profile => Core.Rendering.BackgroundLayers.BoundVariables(profile.Background))
             .Concat(Core.Rendering.BackgroundLayers.BoundVariables(DefaultBackground))
-            .Concat(Core.Rendering.BackgroundLayers.BoundVariables(_lockBackground)));
+            .Concat(Core.Rendering.BackgroundLayers.BoundVariables(_lockBackground))
+            .Concat(hostModels.SelectMany(static profile => profile.Bindings).SelectMany(static binding => binding.StepActions.Prepend(binding.Action)).Select(SystemPlugins.ShowVariableAction.VariableOf).OfType<string>()));
 
     private ProfileBackground? _lockBackground;
 

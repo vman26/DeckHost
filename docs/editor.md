@@ -65,8 +65,8 @@ Click a control. **Setup** opens on the right, and every change shows on the dev
 
 **Undo and redo** (the arrows in the header, or Ctrl+Z and Ctrl+Y; ⌘ on macOS) step back and forth through what you did to controls: drops, moves and swaps, removes and edits. Typing in a field counts as one step. Undo covers the controls of the device you're editing, and the profiles, pages and folders you delete.
 
-- **What it does**: what a press, pressing twice and holding run, each with its steps and their settings ([Several actions on one control](multi-actions.md)). Some Stream Deck plugins bring their own settings page, shown under it; **Wider** gives it more room, and on Windows a window it opens (to sign in, for example) works as in the Elgato app.
-- **Display**: text (font, size, color, alignment), an icon (from your icon packs or Iconify's free sets), an image or animated GIF, and the background: transparent, the action's colored tile, or a color.
+- **What it does**: what a press, pressing twice and holding run, each with its steps and their settings ([Several actions on one control](multi-actions.md)). Some Stream Deck plugins bring their own settings page, shown under it. While it loads you see whose it is; when it takes long, **Open in browser** shows the same settings there. **Wider** gives the page more room, and on Windows a window it opens (to sign in, for example) works as in the Elgato app.
+- **Display**: text (font, size, color, alignment), an icon (from your icon packs or Iconify's free sets), an image or animated GIF, and the background: transparent, a colored tile (on keys; readouts such as Counter and Clock have one too), or a color.
 - **Light** (controls with an LED): its color when pressed, and its idle effect.
 
 ## Icons

@@ -1,6 +1,6 @@
 # Backgrounds
 
-A profile's background is a color, an image, and any number of **layers** drawn over them, bottom to top. The **default background** (**Settings → Default background and backups**) is set once and used by every profile. A profile can have its own: click the profile in the list on the left and choose **Its own** under **Background**, and its color, picture, and **Layers and effects** appear. Choose **The default** and the profile shows the default again (what you set stays, ready for the next time). Pages and folders look like their profile.
+A profile's background is a color, an image, and any number of **layers** drawn over them, bottom to top. The **default background** (**Settings → Default background**) is set once and used by every profile. A profile can have its own: click the profile in the list on the left and choose **Its own** under **Background**, and its color, picture, and **Layers and effects** appear. Choose **The default** and the profile shows the default again (what you set stays, ready for the next time). Pages and folders look like their profile.
 
 The color and image are the bottom of the picture; **Layers** adds more on top:
 

@@ -208,7 +208,7 @@ public sealed class SimulatorDevicePlugin : IDevicePlugin, IDeviceOutput, IDevic
             {
                 client = await listener.AcceptTcpClientAsync(session).ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or SocketException)
+            catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException or SocketException)
             {
                 return;
             }

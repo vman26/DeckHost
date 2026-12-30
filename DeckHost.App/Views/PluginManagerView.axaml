@@ -103,7 +103,7 @@
 					<RadioButton x:Name="DiscoverTab" Theme="{StaticResource SegmentTheme}" GroupName="PluginTabs" Content="Discover" IsChecked="{Binding IsDiscover, Mode=TwoWay}" />
 				</StackPanel>
 			</Border>
-			<TextBox x:Name="SearchBox" Grid.Column="1" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="{Binding SearchPlaceholder}" MaxWidth="420" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+			<TextBox x:Name="SearchBox" Classes="search" Grid.Column="1" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="{Binding SearchPlaceholder}" MaxWidth="420" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
 			<Button Grid.Column="2" Content="From a file" IsEnabled="{Binding !IsBusy}" Click="InstallPlugin_OnClick" VerticalAlignment="Center"
 					ToolTip.Tip="Install a plugin you downloaded: .streamDeckPlugin, .dhplugin or .zip. Plugins run with your user's rights, so only install what you trust." />
 			<Button Grid.Column="3" Classes="tool" Content="⋯" VerticalAlignment="Center" ToolTip.Tip="More">

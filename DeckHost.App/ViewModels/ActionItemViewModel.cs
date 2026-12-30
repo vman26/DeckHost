@@ -89,6 +89,9 @@ public class ActionItemViewModel : ViewModelBase
     public IReadOnlyList<Core.Workflows.WorkflowEntry> WorkflowEntries(ActionSettings settings, InputCapabilities controlInputs) =>
         Action is SystemPlugins.DeckActionBase own ? own.WorkflowEntries(settings, controlInputs) : [new(WorkflowTriggers.Down)];
 
+    /// <summary>Whether a key can have the colored tile behind the action; a plugin's action draws its own key.</summary>
+    public bool HasTile => Action is SystemPlugins.DeckActionBase { HasTile: true };
+
     public string Summary => Description ?? $"{InputsLabel} / {OutputsLabel}";
 
     private bool _isCompatible = true;

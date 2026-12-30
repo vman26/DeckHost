@@ -23,6 +23,12 @@ internal static class AppInfo
             ? repository
             : Core.Updates.UpdateChecker.DefaultRepository;
 
+    /// <summary>When the commit this was built from was made; null when it was built without git.</summary>
+    public static System.DateTimeOffset? CommitDate { get; } =
+        System.DateTimeOffset.TryParse(
+            typeof(AppInfo).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(static attribute => attribute.Key == "CommitDate")?.Value,
+            System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var date) ? date : null;
+
     /// <summary>
     /// From the informational version, which ends in the commit ("1.3.0-alpha.3+4b09090a5183..." from
     /// CI, "1.3.0-alpha.3+Branch.develop.Sha.4b09090a5183....4b09090" from a local build): releases

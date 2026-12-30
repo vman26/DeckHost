@@ -256,6 +256,11 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         PluginsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is PluginManagerView or PluginPageView));
         SettingsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is AppSettingsView));
 
+        if (DataContext is MainViewModel vm)
+        {
+            vm.ProfileTree.IsLayoutHidden = _pages.Count > 0;
+        }
+
         // The workspace is hidden under a page: a plugin's settings page is a native web view,
         // which would otherwise stay on top of the page (native windows draw above Avalonia).
         Workspace.IsVisible = _pages.Count == 0;
@@ -487,9 +492,23 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private static List<SettingsPage> MoreSettingsPages() => TryResolve<ProfileManagerViewModel>() is null
         ? []
-        : [new SettingsPage(SettingsPage.Backgrounds, T("Default background and backups"), "DeckHost",
-            static () => new ProfileManagerView { DataContext = TryResolve<ProfileManagerViewModel>() },
-            static () => T("The background of profiles without one, and restoring a backup"))];
+        : [new SettingsPage(SettingsPage.Backgrounds, T("Default background"), "DeckHost",
+            static () => CreateProfileManager(ProfileManagerViewModel.ManagerSection.DefaultBackground),
+            static () => T("The background of every profile without one of its own: a color, a picture or layers")),
+           new SettingsPage(SettingsPage.Backups, T("Backups"), "DeckHost",
+            static () => CreateProfileManager(ProfileManagerViewModel.ManagerSection.Backups),
+            static () => T("Back up all profiles now, or restore a backup of an earlier day"))];
+
+    private static ProfileManagerView? CreateProfileManager(ProfileManagerViewModel.ManagerSection section)
+    {
+        if (TryResolve<ProfileManagerViewModel>() is not { } profiles)
+        {
+            return null;
+        }
+
+        profiles.Section = section;
+        return new ProfileManagerView { DataContext = profiles };
+    }
 
     /// <summary>Opens the update page (the banner's What's new, the tray's update item).</summary>
     public void OpenUpdates()

@@ -25,6 +25,8 @@ A run starts at a **When** node and follows the links from left to right. A node
 
 Variables are shared by all workflows (names ignore case) unless a node says otherwise: **Set variable**, **If**, **Repeat** and the "variable changes" trigger have a **Shared by** setting: every workflow (the default), only this profile's workflows, or only this control's workflow, so two keys can both use a variable called `count` without touching each other. The editor lists scoped variables as `count (profile …)` and `count (key.3 on …)`. The **Show Variable** action shows one on a key. They start empty when DeckHost starts. The **Variables** page (☰ menu) lists every variable with its scope, type and live value, and lets you create, change and remove your own; variable boxes in the editor offer that list while you can still type a new name.
 
+**Show Variable** puts a value on a key. Its list has your own variables and DeckHost's: `system.cpu` and `system.memory` (in percent), `system.foregroundApp` (the app in front) and `system.foregroundTitle` (its window title).
+
 ## Workflows that start by themselves
 
 A When node can also start on an event, so a workflow can react without anyone pressing the control:

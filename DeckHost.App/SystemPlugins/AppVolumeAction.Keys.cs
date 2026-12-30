@@ -173,6 +173,11 @@ internal sealed partial class AppVolumeAction
     private void DrawPlace(IRenderContext context, IReadOnlyList<AudioApp> apps)
     {
         var place = deck.PlaceOf(context.DeviceId, context.ProfileId, context.ControlId, apps, options.Current);
+        if (place.Role != SoundAppRole.App)
+        {
+            DrawTileBackground(context, TileColors);
+        }
+
         switch (place.Role)
         {
             case SoundAppRole.App:
@@ -204,6 +209,8 @@ internal sealed partial class AppVolumeAction
             DrawApp(context, place.App!, app, string.Empty);
             return;
         }
+
+        DrawTileBackground(context, TileColors);
 
         // The user's own text (Customize) takes the name's place, and is shown even with names turned off.
         // So is the name of the master volume and the system's sounds: only apps are known by their icon.

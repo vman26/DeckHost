@@ -212,14 +212,7 @@ public sealed partial class VariableItemViewModel : ViewModelBase
     public string Name => _info.Name;
 
     /// <summary>What it is in words; <see cref="Name"/> is what to type to use it.</summary>
-    public string Title => Key switch
-    {
-        DeckHost.App.Platform.SystemDataPublisher.CpuKey => T("CPU"),
-        DeckHost.App.Platform.SystemDataPublisher.MemoryKey => T("Memory"),
-        VariableKeys.ForegroundApp => T("App in front"),
-        VariableKeys.ForegroundTitle => T("Window title"),
-        _ => Name,
-    };
+    public string Title => VariableCatalog.TitleOf(Key) ?? Name;
 
     public string ScopeLabel => _info.Scope switch
     {
@@ -237,7 +230,7 @@ public sealed partial class VariableItemViewModel : ViewModelBase
     public string Value => _info.Value.Length == 0 ? "—" : IsPercent ? _info.Value + " %" : _info.Value;
 
     /// <summary>CPU and memory are percentages.</summary>
-    private bool IsPercent => _info.Key is DeckHost.App.Platform.SystemDataPublisher.CpuKey or DeckHost.App.Platform.SystemDataPublisher.MemoryKey;
+    private bool IsPercent => VariableCatalog.IsPercent(_info.Key);
 
     /// <summary>What is typed in the edit box (user variables).</summary>
     public string EditValue

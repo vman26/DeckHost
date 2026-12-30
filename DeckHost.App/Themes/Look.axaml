@@ -8,6 +8,21 @@
         <ResourceDictionary>
             <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
             <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+            <ControlTheme x:Key="ClearSearchButton" TargetType="Button">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="Transparent" Width="30">
+                            <Path Data="M0 0L9 9M9 0L0 9" Width="9" Height="9" StrokeThickness="1.4" Stroke="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{DynamicResource C.F8FAFC}" />
+                </Style>
+            </ControlTheme>
             <Thickness x:Key="ButtonPadding">12,6,12,7</Thickness>
             <!-- Fields and buttons in DeckHost's greys (the Fluent theme's own names). -->
             <ResourceDictionary.ThemeDictionaries>
@@ -168,6 +183,15 @@
         <Setter Property="BorderThickness" Value="1" />
     </Style>
     <!-- Looks like a field, opens the search. -->
+    <!-- A search box: a ✕ clears it once something is typed. -->
+    <Style Selector="TextBox.search">
+        <Setter Property="InnerRightContent">
+            <Template>
+                <Button Theme="{StaticResource ClearSearchButton}" Command="{Binding $parent[TextBox].Clear}" ToolTip.Tip="Clear the search"
+                        IsVisible="{Binding $parent[TextBox].Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </Template>
+        </Setter>
+    </Style>
     <Style Selector="Button.searchBox">
         <Setter Property="Background" Value="{DynamicResource TextControlBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrush}" />

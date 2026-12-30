@@ -63,7 +63,7 @@
 		<DataTemplate DataType="vm:SuggestionSettingField">
 			<StackPanel Spacing="4">
 				<TextBlock Classes="label" Text="{Binding Label}" />
-				<local:VariableNameBox Text="{Binding Value, Mode=TwoWay}" Items="{Binding Suggestions}" Watermark="{Binding Placeholder}" PickToolTip="{Binding PickToolTip}" />
+				<local:VariableNameBox Text="{Binding Value, Mode=TwoWay}" Items="{Binding Suggestions}" GroupOf="{Binding GroupOf}" Watermark="{Binding Placeholder}" PickToolTip="{Binding PickToolTip}" />
 				<TextBlock Classes="hint" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
 			</StackPanel>
 		</DataTemplate>
@@ -346,7 +346,7 @@
 						<Button Grid.Column="1" Name="WiderButton" Content="Wider" Padding="10,3" FontSize="13" Click="Wider_OnClick" ToolTip.Tip="Make this panel wider, or narrow again" />
 						<Button Grid.Column="2" Content="Open in browser" Padding="10,3" FontSize="13" Command="{Binding OpenSettingsPageInBrowserCommand}" />
 					</Grid>
-					<local:SettingsBrowserHost Grid.Row="1" Source="{Binding SettingsPageUri}" />
+					<local:SettingsBrowserHost Grid.Row="1" Source="{Binding SettingsPageUri}" PluginName="{Binding SettingsPagePlugin}" OpenInBrowser="{Binding OpenSettingsPageInBrowserCommand}" />
 				</Grid>
 			</Border>
 			</Grid>

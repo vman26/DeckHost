@@ -312,10 +312,14 @@ internal sealed class SystemInfoAction() : DeckActionBase(
 
     public override TimeSpan? RefreshInterval => TimeSpan.FromSeconds(1);
 
+    public override bool HasTile => true;
+
+    protected override (uint From, uint To) TileColors => Palette.Tools;
+
     public override void Render(IRenderContext context)
     {
         var (label, value, fraction) = Read(context.Settings);
-        context.DrawReading(ResolveDisplayText(context, label), value, fraction,
+        DrawReading(context, TileColors, ResolveDisplayText(context, label), value, fraction,
             fraction >= 0.9 ? BarCritical : fraction >= 0.75 ? BarWarning : BarNormal, ResolveIcon(context, Icons.Chip));
     }
 
