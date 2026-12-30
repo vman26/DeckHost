@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using DeckHost.Core.Rendering;
@@ -14,6 +15,11 @@ namespace DeckHost.App.ViewModels;
 public sealed class ListIcon
 {
     private const int BitmapSize = 64;
+
+    /// <summary>The color of icons without one of their own: DeckHost's text color, light on dark and dark on light.</summary>
+    public const uint Neutral = 0xFFE2E8F0;
+
+    private static readonly Lazy<SolidColorBrush> NeutralBrush = new(MakeNeutralBrush);
 
     private static readonly ConcurrentDictionary<string, ListIcon> Cache = new(StringComparer.Ordinal);
 
@@ -44,7 +50,7 @@ public sealed class ListIcon
         var key = $"{argb:X8}|{source}|{fallback}";
         return Cache.GetOrAdd(key, _ =>
         {
-            var brush = new SolidColorBrush(Color.FromUInt32(argb));
+            var brush = argb == Neutral ? NeutralBrush.Value : new SolidColorBrush(Color.FromUInt32(argb));
             if (!string.IsNullOrWhiteSpace(source))
             {
                 if (Path.IsPathFullyQualified(source))
@@ -62,6 +68,26 @@ public sealed class ListIcon
 
             return new ListIcon(ParsePath(fallback), null, brush);
         });
+    }
+
+    private static SolidColorBrush MakeNeutralBrush()
+    {
+        var brush = new SolidColorBrush(Color.FromUInt32(Neutral));
+        if (Application.Current is { } app)
+        {
+            void Follow()
+            {
+                if (app.TryGetResource("C.E2E8F0", app.ActualThemeVariant, out var found) && found is ISolidColorBrush text)
+                {
+                    brush.Color = text.Color;
+                }
+            }
+
+            app.ActualThemeVariantChanged += (_, _) => Follow();
+            Follow();
+        }
+
+        return brush;
     }
 
     private static Geometry? ParsePath(string data)

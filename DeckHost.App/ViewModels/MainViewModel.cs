@@ -2090,6 +2090,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         _deviceHostService.SetProfiles(hostModels);
         WantBackgroundVariables(hostModels);
         LayoutsChanged?.Invoke();
+        ReadyMade.Refresh();
         if (SelectedProfile is not null)
         {
             _deviceHostService.SetActiveProfile(SelectedProfile.Id);
@@ -2237,6 +2238,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         _deviceHostService.SetProfiles(hostModels);
         WantBackgroundVariables(hostModels);
         LayoutsChanged?.Invoke();
+        ReadyMade.Refresh();
 
         if (SelectedProfile is not null)
         {
@@ -2512,6 +2514,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
         ActionGroups.Clear();
         var searching = !string.IsNullOrWhiteSpace(SearchText);
+        ReadyMade.Refresh();
         foreach (var group in filteredActions.GroupBy(static action => new { action.PluginId, action.PluginName }))
         {
             // Collapsed like the Stream Deck app, unless opened before; a search opens every match.
@@ -2545,6 +2548,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         SyncSelectedAppearanceEditors();
         RaiseSelectedAssignmentChanged();
         RebuildEditor();
+        ReadyMade.Refresh();
         OnPropertyChanged(nameof(CurrentPageName));
         OnPropertyChanged(nameof(SelectedProfileSummary));
         OnPropertyChanged(nameof(CanvasBackground));
@@ -2694,10 +2698,48 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             controls = device.Controls;
         }
 
-        return [.. PlanStarter(starter, controls, layout).Select(placement => new StarterPreviewItem(
-            placement.Control.Id,
-            placement.Control.DisplayName,
-            placement.Action.Label ?? (_actionsByKey.TryGetValue(placement.Action.ActionKey, out var item) ? item.Name : placement.Action.ActionKey)))];
+        return PreviewOf(PlanStarter(starter, controls, layout, HasMorePages(layout)));
+    }
+
+    /// <summary>What a starter would put on a new, empty page of the edited device.</summary>
+    internal IReadOnlyList<StarterPreviewItem> PreviewStarterOnNewPage(StarterLayout starter) =>
+        PreviewOf(PlanStarter(starter, [.. ControlItems.Select(static item => item.Control)], layout: null, amongPages: true));
+
+    private IReadOnlyList<StarterPreviewItem> PreviewOf(IEnumerable<StarterPlacement> placements) =>
+        [.. placements.Select(placement =>
+        {
+            var item = _actionsByKey.GetValueOrDefault(placement.Action.ActionKey);
+            return new StarterPreviewItem(
+                placement.Control.Id,
+                placement.Control.DisplayName,
+                placement.Action.Label ?? item?.Name ?? placement.Action.ActionKey,
+                item?.Icon);
+        })];
+
+    /// <summary>The ready-made setups on top of the action list.</summary>
+    public ReadyMadeViewModel ReadyMade => field ??= new ReadyMadeViewModel(this);
+
+    /// <summary>
+    /// Puts a ready-made setup on the empty controls of the shown page, with an offer to undo it, or on a new
+    /// page with its name.
+    /// </summary>
+    internal void PutReadyMade(StarterLayout starter, bool onNewPage)
+    {
+        if (onNewPage)
+        {
+            if (AddPage() is { } page)
+            {
+                RenameLayout(page, starter.Name, isPage: true);
+                ApplyStarterLayout(starter);
+            }
+
+            return;
+        }
+
+        if (ApplyStarterLayout(starter) > 0)
+        {
+            OfferUndo(T($"{starter.Name} is on your empty controls"));
+        }
     }
 
     /// <summary>Whether an action plugin is loaded (its actions are in the list).</summary>
@@ -2708,12 +2750,18 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     public bool HasBindingsFor(string deviceId) =>
         EveryLayout.Any(layout => SameId(layout.DeviceId, deviceId) && layout.BindingCount + layout.UnresolvedBindingCount > 0);
 
-    private IReadOnlyList<StarterPlacement> PlanStarter(StarterLayout starter, IReadOnlyList<PhysicalControl> controls, ProfileItemViewModel? layout) =>
-        StarterLayouts.Plan(
-            starter,
+    private static bool HasMorePages(ProfileItemViewModel? layout) => layout?.RootProfile.PageLayouts.Count > 1;
+
+    /// <param name="layout">The layout it goes on; null for a new one.</param>
+    /// <param name="amongPages">The profile has (or gets) more pages, so an unset swipe turns to the next one: the starter leaves it alone.</param>
+    private IReadOnlyList<StarterPlacement> PlanStarter(StarterLayout starter, IReadOnlyList<PhysicalControl> controls, ProfileItemViewModel? layout, bool amongPages)
+    {
+        return StarterLayouts.Plan(
+            starter.Without(layout?.ToModel().Bindings.Select(static binding => binding.Action) ?? []) with { Swipe = amongPages ? null : starter.Swipe },
             controls,
             controlId => layout?.GetModel(controlId) is not null,
             (action, control) => _actionsByKey.TryGetValue(action.ActionKey, out var item) && item.FitsControl(control));
+    }
 
     private int ApplyStarterLayoutCore(StarterLayout starter)
     {
@@ -2723,7 +2771,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
 
         var filled = 0;
-        foreach (var placement in PlanStarter(starter, [.. ControlItems.Select(static item => item.Control)], SelectedProfile))
+        foreach (var placement in PlanStarter(starter, [.. ControlItems.Select(static item => item.Control)], SelectedProfile, HasMorePages(SelectedProfile)))
         {
             if (!_actionsByKey.TryGetValue(placement.Action.ActionKey, out var action))
             {

@@ -64,6 +64,7 @@ public partial class MainViewModel
             {
                 OnPropertyChanged(nameof(IsPicking));
                 OnPropertyChanged(nameof(PickText));
+                ReadyMade.Refresh();
             }
         }
     }

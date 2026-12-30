@@ -13,10 +13,18 @@ namespace DeckHost.App.ViewModels;
 public sealed record StarterAction(string ActionKey, string? Label = null, IReadOnlyDictionary<string, string>? Settings = null)
 {
     public string PluginId => ActionKey.Split(':')[0];
+
+    /// <summary>Whether a control's action is this one: the same action with at least the same settings (a Hotkey with this preset).</summary>
+    public bool Is(ActionReference action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        return string.Equals($"{action.PluginId}:{action.ActionId}", ActionKey, StringComparison.OrdinalIgnoreCase)
+            && (Settings is null || Settings.All(setting => action.EffectiveSettings.TryGetValue(setting.Key, out var value) && value == setting.Value));
+    }
 }
 
 /// <summary>
-/// One of the welcome tour's starter layouts: actions for the empty keys (in reading order), for the
+/// A starter layout: actions for the empty keys (in reading order), for the
 /// first knob and for the touch strip's swipe.
 /// </summary>
 /// <param name="RequiredPluginId">A plugin the starter is built around; when it isn't loaded, its actions are left out and <paramref name="MissingNote"/> says so.</param>
@@ -31,15 +39,22 @@ public sealed record StarterLayout(
     string? MissingNote = null)
 {
     public override string ToString() => Name;
+
+    /// <summary>This starter without the keys that are on the layout already, so filling up a page doesn't double them.</summary>
+    public StarterLayout Without(IEnumerable<ActionReference> there)
+    {
+        var actions = there.ToList();
+        return this with { Keys = [.. Keys.Where(key => !actions.Any(key.Is))] };
+    }
 }
 
 /// <summary>A planned starter placement: which action goes on which control.</summary>
 public sealed record StarterPlacement(PhysicalControl Control, StarterAction Action);
 
-/// <summary>A tile of the welcome tour's starter preview.</summary>
-public sealed record StarterPreviewItem(string ControlId, string ControlName, string ActionName);
+/// <summary>One action of a starter's preview: where it goes and how the action list shows it.</summary>
+public sealed record StarterPreviewItem(string ControlId, string ControlName, string ActionName, ListIcon? Icon = null);
 
-/// <summary>The starter layouts the welcome tour offers.</summary>
+/// <summary>The starter layouts: in the welcome tour, and in the action list as Ready-made (<see cref="ReadyMadeViewModel"/>).</summary>
 public static class StarterLayouts
 {
     private const string Media = "deckhost.plugin.media";
@@ -96,7 +111,7 @@ public static class StarterLayouts
         new(VolumeKnob),
         new(TrackSwipe),
         Obs,
-        T("OBS Studio isn't installed, so its keys are left out (Plugins → Store has it).")));
+        T("OBS Studio isn't installed, so its keys are left out (Plugins → Discover has it).")));
 
     /// <summary>Everyday office shortcuts.</summary>
     public static StarterLayout WorkStarter => MadeWork.Value;

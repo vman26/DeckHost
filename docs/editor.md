@@ -12,6 +12,7 @@ Your device is in the middle of the window. On the left are the device, its prof
 
 - **Click a control, then Choose what it does**, or press **Ctrl+K** (⌘K on macOS), and type what you want: "mute", "open website". **Enter** puts the first action on the control, and Setup shows its settings. An empty control also has buttons for the actions most people use on one like it.
 - **Click a control, then an action** under **Actions**, the whole list by plugin.
+- **Fill a page in one go** with **Ready-made**, on top of **Actions**: open Media, Streaming or Work to see what goes on your device, then **Put these on this page**. Controls that already have an action keep it, actions the page already has are not added twice, and a page without room gets a new page next to it. **Undo** takes it off again.
 - **Drag** an action from **Actions** onto a control. A control that already has one gets the new action, and a message offers **Undo**; a workflow gets it added. The actions stay open, so you can drag the next one.
 - **Hold the action over a control that has one** for 3 seconds (a border fills around it) and Setup shows where it can go: **Press**, **Then**, **Press twice** or **Hold**. Drop it on one of them. See [Several actions on one control](multi-actions.md).
 - **Side by side** (the button at the top right) keeps the actions open next to Setup, on a window that is wide enough. DeckHost remembers it, and the window's size and place, for the next time.

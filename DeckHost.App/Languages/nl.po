@@ -990,8 +990,8 @@ msgid "Brightness, lights, idle screen and firmware of this device"
 msgstr "Helderheid, lichten, rustscherm en firmware van dit apparaat"
 
 #: DeckHost.App/Views/WelcomeView.axaml
-msgid "Bring your .streamDeckProfile files along: the keys and dials land where they were. Install your Stream Deck plugins from Plugins → Store."
-msgstr "Neem je .streamDeckProfile-bestanden mee: de toetsen en draaiknoppen komen waar ze waren. Installeer je Stream Deck-plug-ins via Plug-ins → Store."
+msgid "Bring your .streamDeckProfile files along: the keys and dials land where they were. Install your Stream Deck plugins from Plugins → Discover."
+msgstr "Neem je .streamDeckProfile-bestanden mee: de toetsen en draaiknoppen komen waar ze waren. Installeer je Stream Deck-plug-ins via Plug-ins → Ontdekken."
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
@@ -1507,6 +1507,7 @@ msgstr "Doorgaan met de eerste tak"
 msgid "Continues at Yes or No."
 msgstr "Gaat verder bij Ja of Nee."
 
+#: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Controls that already have an action keep it."
 msgstr "Bedieningselementen die al een actie hebben, houden die."
@@ -2795,9 +2796,17 @@ msgstr "Laden mislukt: {0}"
 msgid "File"
 msgstr "Bestand"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Fill a page in one go: media, streaming or work"
+msgstr "Vul een pagina in één keer: media, streamen of werk"
+
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
 msgid "Fill the control (crop the edges)"
 msgstr "Het bedieningselement vullen (randen afsnijden)"
+
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Fill the empty controls of a page in one go"
+msgstr "Vul de lege plekken van een pagina in één keer"
 
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Fill the empty keys of this profile with everyday actions, or start empty and drag actions from the list on the right yourself."
@@ -4184,8 +4193,8 @@ msgid "More"
 msgstr "Meer"
 
 #: DeckHost.App/Views/WelcomeView.axaml
-msgid "More actions are in Plugins → Store; help is under More, at the bottom left."
-msgstr "Meer acties vind je bij Plug-ins → Store; hulp staat linksonder bij Meer."
+msgid "More actions are in Plugins → Discover; help is under More, at the bottom left."
+msgstr "Meer acties vind je bij Plug-ins → Ontdekken; hulp staat linksonder bij Meer."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "More places to get plugins"
@@ -4747,6 +4756,10 @@ msgstr "Niets gevonden op Iconify."
 msgid "Nothing found. Try another word."
 msgstr "Niets gevonden. Probeer een ander woord."
 
+#: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
+msgid "Nothing more of it fits on this page, so it gets a page of its own."
+msgstr "Hier past niets meer van op deze pagina, dus het krijgt een eigen pagina."
+
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
 msgid "Nothing received yet: press a key on the device."
 msgstr "Nog niets ontvangen: druk op een toets van het apparaat."
@@ -4776,8 +4789,8 @@ msgid "Number and true / false are checked: a value that doesn't fit leaves the 
 msgstr "Getal en waar / onwaar worden gecontroleerd: past een waarde niet, dan blijft de variabele zoals hij was."
 
 #: DeckHost.App/ViewModels/StarterLayouts.cs
-msgid "OBS Studio isn't installed, so its keys are left out (Plugins → Store has it)."
-msgstr "OBS Studio is niet geïnstalleerd, dus de toetsen ervoor zijn weggelaten (je vindt de plug-in bij Plug-ins → Store)."
+msgid "OBS Studio isn't installed, so its keys are left out (Plugins → Discover has it)."
+msgstr "OBS Studio is niet geïnstalleerd, dus de toetsen ervoor zijn weggelaten (je vindt de plug-in bij Plug-ins → Ontdekken)."
 
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Ocean"
@@ -5532,6 +5545,14 @@ msgstr "Op {0} zetten"
 msgid "Put on {0}, in place of {1}"
 msgstr "Op {0} zetten, in plaats van {1}"
 
+#: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
+msgid "Put these in this folder"
+msgstr "Zet deze in deze map"
+
+#: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
+msgid "Put these on a new page"
+msgstr "Zet deze op een nieuwe pagina"
+
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Put these on my device"
 msgstr "Zet deze op mijn apparaat"
@@ -5540,6 +5561,10 @@ msgstr "Zet deze op mijn apparaat"
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Put these on my {0}"
 msgstr "Zet deze op mijn {0}"
+
+#: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
+msgid "Put these on this page"
+msgstr "Zet deze op deze pagina"
 
 #: workflow nodes
 msgid "Put what was sent in"
@@ -5583,6 +5608,15 @@ msgstr "Radiaal verloop"
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Rainbow"
 msgstr "Regenboog"
+
+#: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Ready-made"
+msgstr "Kant-en-klaar"
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Ready-made keys"
+msgstr "Kant-en-klare toetsen"
 
 #: DeckHost.App/Views/PluginPageView.axaml
 msgid "Recommended: a plugin that crashes or hangs then can't take DeckHost and your devices with it, and DeckHost restarts it."
@@ -8506,6 +8540,10 @@ msgstr "Wat een toets toont"
 msgid "What a phone enters to connect (dashes and upper or lower case don't matter). New pairing code below makes another one and disconnects every phone."
 msgstr "Wat een telefoon invoert om te verbinden (streepjes en hoofdletters maken niet uit). Nieuwe koppelcode hieronder maakt een andere en verbreekt elke telefoon."
 
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "What goes on the device"
+msgstr "Wat er op het apparaat komt"
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "What it does"
 msgstr "Wat het doet"
@@ -9073,8 +9111,8 @@ msgid "for {0}"
 msgstr "voor {0}"
 
 #: DeckHost.App/Views/MainWindow.axaml
-msgid "from Actions on the right, or select a key and press an action there"
-msgstr "uit Acties rechts, of kies een toets en klik daar op een actie"
+msgid "from Actions on the right, or fill the page at once with Ready-made there"
+msgstr "vanuit Acties rechts, of vul daar met Kant-en-klaar de hele pagina in één keer"
 
 #: workflow nodes
 msgid "greater than"
@@ -9784,6 +9822,11 @@ msgstr "{0} is vergrendeld door de kopieerbeveiliging (DRM) van de Elgato Market
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "{0} is not compatible with {1}."
 msgstr "{0} past niet bij {1}."
+
+#. {0} = starter.Name
+#: DeckHost.App/ViewModels/MainViewModel.cs
+msgid "{0} is on your empty controls"
+msgstr "{0} staat op je lege plekken"
 
 #. {0} = item.Name
 #. {1} = editor.TitleOf(row)

@@ -196,7 +196,7 @@ public class ActionItemViewModel : ViewModelBase
     /// <summary>The icon in the action list and on the drag ghost (made when first shown).</summary>
     public ListIcon Icon => _icon ??= ListIcon.From(
         SafeListIcon(Action),
-        Action is DeckActionBase deckHostAction ? deckHostAction.ListIconColor : 0xFFE2E8F0,
+        Action is DeckActionBase deckHostAction ? deckHostAction.ListIconColor : ListIcon.Neutral,
         Contracts.Icons.Apps);
 
     private static string? SafeListIcon(IDeckAction action)

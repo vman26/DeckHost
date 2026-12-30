@@ -26,7 +26,7 @@ public class PluginActionGroupViewModel : ViewModelBase
             Actions.Add(action);
         }
 
-        Icon = icon is null && Actions.Count > 0 ? Actions[0].Icon : ListIcon.From(icon, 0xFFE2E8F0, Contracts.Icons.Apps);
+        Icon = icon is null && Actions.Count > 0 ? Actions[0].Icon : ListIcon.From(icon, ListIcon.Neutral, Contracts.Icons.Apps);
     }
 
     /// <summary>The plugin's icon (its own, else its first action's).</summary>
@@ -560,7 +560,7 @@ public partial class PluginEntryViewModel : ViewModelBase
     /// The plugin's picture, as in the store: its own icon (Stream Deck manifest, plugin.json), the
     /// icon of a DeckHost system plugin or of its first action; null shows <see cref="Initials"/>.
     /// </summary>
-    public ListIcon? Icon => _icon ??= IconSource() is { } source ? ListIcon.From(source, 0xFFE2E8F0, Contracts.Icons.Apps) : null;
+    public ListIcon? Icon => _icon ??= IconSource() is { } source ? ListIcon.From(source, ListIcon.Neutral, Contracts.Icons.Apps) : null;
 
     private ListIcon? _icon;
 

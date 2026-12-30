@@ -990,7 +990,7 @@ msgid "Brightness, lights, idle screen and firmware of this device"
 msgstr ""
 
 #: DeckHost.App/Views/WelcomeView.axaml
-msgid "Bring your .streamDeckProfile files along: the keys and dials land where they were. Install your Stream Deck plugins from Plugins → Store."
+msgid "Bring your .streamDeckProfile files along: the keys and dials land where they were. Install your Stream Deck plugins from Plugins → Discover."
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
@@ -1507,6 +1507,7 @@ msgstr ""
 msgid "Continues at Yes or No."
 msgstr ""
 
+#: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Controls that already have an action keep it."
 msgstr ""
@@ -2795,8 +2796,16 @@ msgstr ""
 msgid "File"
 msgstr ""
 
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Fill a page in one go: media, streaming or work"
+msgstr ""
+
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
 msgid "Fill the control (crop the edges)"
+msgstr ""
+
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Fill the empty controls of a page in one go"
 msgstr ""
 
 #: DeckHost.App/Views/WelcomeView.axaml
@@ -4184,7 +4193,7 @@ msgid "More"
 msgstr ""
 
 #: DeckHost.App/Views/WelcomeView.axaml
-msgid "More actions are in Plugins → Store; help is under More, at the bottom left."
+msgid "More actions are in Plugins → Discover; help is under More, at the bottom left."
 msgstr ""
 
 #: DeckHost.App/Views/PluginManagerView.axaml
@@ -4747,6 +4756,10 @@ msgstr ""
 msgid "Nothing found. Try another word."
 msgstr ""
 
+#: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
+msgid "Nothing more of it fits on this page, so it gets a page of its own."
+msgstr ""
+
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
 msgid "Nothing received yet: press a key on the device."
 msgstr ""
@@ -4776,7 +4789,7 @@ msgid "Number and true / false are checked: a value that doesn't fit leaves the 
 msgstr ""
 
 #: DeckHost.App/ViewModels/StarterLayouts.cs
-msgid "OBS Studio isn't installed, so its keys are left out (Plugins → Store has it)."
+msgid "OBS Studio isn't installed, so its keys are left out (Plugins → Discover has it)."
 msgstr ""
 
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
@@ -5532,6 +5545,14 @@ msgstr ""
 msgid "Put on {0}, in place of {1}"
 msgstr ""
 
+#: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
+msgid "Put these in this folder"
+msgstr ""
+
+#: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
+msgid "Put these on a new page"
+msgstr ""
+
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Put these on my device"
 msgstr ""
@@ -5539,6 +5560,10 @@ msgstr ""
 #. {0} = device.Name
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Put these on my {0}"
+msgstr ""
+
+#: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
+msgid "Put these on this page"
 msgstr ""
 
 #: workflow nodes
@@ -5582,6 +5607,15 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Rainbow"
+msgstr ""
+
+#: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Ready-made"
+msgstr ""
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Ready-made keys"
 msgstr ""
 
 #: DeckHost.App/Views/PluginPageView.axaml
@@ -8506,6 +8540,10 @@ msgstr ""
 msgid "What a phone enters to connect (dashes and upper or lower case don't matter). New pairing code below makes another one and disconnects every phone."
 msgstr ""
 
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "What goes on the device"
+msgstr ""
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "What it does"
 msgstr ""
@@ -9073,7 +9111,7 @@ msgid "for {0}"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
-msgid "from Actions on the right, or select a key and press an action there"
+msgid "from Actions on the right, or fill the page at once with Ready-made there"
 msgstr ""
 
 #: workflow nodes
@@ -9783,6 +9821,11 @@ msgstr ""
 #. {1} = Numbered(control.DisplayName)
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "{0} is not compatible with {1}."
+msgstr ""
+
+#. {0} = starter.Name
+#: DeckHost.App/ViewModels/MainViewModel.cs
+msgid "{0} is on your empty controls"
 msgstr ""
 
 #. {0} = item.Name

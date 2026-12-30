@@ -153,7 +153,7 @@
 					<Border Classes="card">
 						<StackPanel Spacing="8">
 							<TextBlock Classes="subheading" Text="Coming from the Stream Deck app?" />
-							<TextBlock Classes="hint" Text="Bring your .streamDeckProfile files along: the keys and dials land where they were. Install your Stream Deck plugins from Plugins → Store." />
+							<TextBlock Classes="hint" Text="Bring your .streamDeckProfile files along: the keys and dials land where they were. Install your Stream Deck plugins from Plugins → Discover." />
 							<Button Content="Import a Stream Deck profile…" Click="ImportProfile_OnClick" IsEnabled="{Binding CanImport}" HorizontalAlignment="Left" />
 							<ContentControl Content="{Binding ImportPreview}" IsVisible="{Binding HasImportPreview}" HorizontalContentAlignment="Stretch">
 								<ContentControl.ContentTemplate>
@@ -200,7 +200,7 @@
 					<Border Classes="tip"><TextBlock Classes="hint" Text="Drag an action from the list on the right onto a key, knob or touch zone; drag it off to remove it." /></Border>
 					<Border Classes="tip"><TextBlock Classes="hint" Text="Click a control to set it up on the right. Double-click it to try it. Ctrl+Z undoes." /></Border>
 					<Border Classes="tip"><TextBlock Classes="hint" Text="Profiles switch the whole device, pages flip with a swipe, folders open a set of keys." /></Border>
-					<Border Classes="tip"><TextBlock Classes="hint" Text="More actions are in Plugins → Store; help is under More, at the bottom left." /></Border>
+					<Border Classes="tip"><TextBlock Classes="hint" Text="More actions are in Plugins → Discover; help is under More, at the bottom left." /></Border>
 					<Button Content="Open the documentation" Command="{Binding OpenDocumentationCommand}" HorizontalAlignment="Left" />
 					<TextBlock Classes="status" Text="{Binding CommandsStatus}" IsVisible="{Binding IsTipsStep}" />
 				</StackPanel>

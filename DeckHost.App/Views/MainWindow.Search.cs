@@ -124,6 +124,21 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>The action list with its ready-made setups open.</summary>
+    internal void OpenReadyMade()
+    {
+        GoHome();
+        if (DataContext is MainViewModel main)
+        {
+            main.StopPicking();
+            main.SearchText = string.Empty;
+            main.ReadyMade.IsExpanded = true;
+        }
+
+        ShowActions();
+        ActionScroll.Offset = default;
+    }
+
     /// <summary>The plugin store with these words in its search.</summary>
     private void OpenStore(string words)
     {
@@ -152,6 +167,7 @@ public partial class MainWindow
             new(T("Devices"), T("Add, remove and look up your devices"), Icons.Apps, () => Click(OpenDevices_OnClick)),
             new(T("Add a USB device"), T("Make a button box, pedal or jog wheel into a deck"), Icons.Apps, OpenDeviceCreator),
             new(T("Default background and backups"), T("The background of profiles without one, and restoring a backup"), Icons.Stack, OpenDefaultBackground),
+            new(T("Ready-made keys"), T("Fill a page in one go: media, streaming or work"), Icons.Stack, OpenReadyMade),
             new(T("Import a profile"), T("From DeckHost or from the Stream Deck app"), Icons.OpenLink, () => Click(ImportProfile_OnClick)),
             new(T("Desktop deck"), T("Your keys in a small window on top of other windows"), Icons.Apps, () => Click(OpenDesktopDeck_OnClick)),
             new(T("Help and about"), T("Version, data folder and logs"), HelpIcon, () => OpenAppSettings(SettingsPage.Help)),
