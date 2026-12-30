@@ -1126,9 +1126,14 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     public WorkflowEditorViewModel? CreateWorkflowEditor(string controlId)
     {
-        if (SelectedProfile is not { } layout || SelectedDevice is not { } device ||
-            !_controlsById.TryGetValue(controlId, out var controlItem) ||
-            layout.GetBinding(controlId) is not { IsWorkflow: true } binding)
+        return SelectedProfile is { } layout ? CreateWorkflowEditor(layout, controlId) : null;
+    }
+
+    /// <summary>The same for a layout that isn't shown, also of another device; the deck keeps showing what it shows.</summary>
+    private WorkflowEditorViewModel? CreateWorkflowEditor(ProfileItemViewModel layout, string controlId)
+    {
+        if (DeviceOf(layout) is not { } device || device.FindControl(controlId) is not { } control ||
+            layout.GetModel(controlId) is not { ActionKind: ProfileActionKind.Workflow } binding)
         {
             return null;
         }
@@ -1137,19 +1142,21 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         return Configure(new WorkflowEditorViewModel(
             device.Id,
             layoutId,
-            controlItem.Control,
-            controlItem.DisplayName,
-            binding.Model.Workflow ?? WorkflowConverter.Starter(),
+            control,
+            control.DisplayName,
+            binding.Workflow ?? WorkflowConverter.Starter(),
             _actionsByKey.Values,
             workflow => ApplyWorkflow(layoutId, controlId, workflow),
-            _deviceHostService), controlId);
+            _deviceHostService), control);
     }
+
+    private DeviceDefinition? DeviceOf(ProfileItemViewModel layout) => _deviceHostService.Devices.FirstOrDefault(device => SameId(device.Id, layout.DeviceId));
 
     private readonly WorkflowBreakpoints _workflowBreakpoints;
     private readonly Platform.SystemDataPublisher _systemData;
 
     /// <summary>Gives an editor what it needs from the app: the shared workflows, opening one, and the shared breakpoints.</summary>
-    private WorkflowEditorViewModel Configure(WorkflowEditorViewModel editor, string fromControlId)
+    private WorkflowEditorViewModel Configure(WorkflowEditorViewModel editor, PhysicalControl from)
     {
         editor.Breakpoints = _workflowBreakpoints;
         editor.SharedSource = () => _sharedWorkflows;
@@ -1158,7 +1165,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         editor.CallersOf = CallersOf;
         editor.OpenShared = id =>
         {
-            if (CreateSharedWorkflowEditor(id, fromControlId) is { } shared)
+            if (CreateSharedWorkflowEditor(id, editor.DeviceId, from) is { } shared)
             {
                 WorkflowEditorRequested?.Invoke(shared);
             }
@@ -1239,48 +1246,37 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     }
 
     /// <summary>Opens a shared workflow in the editor (on the control the editor was opened from, whose inputs it offers).</summary>
-    public WorkflowEditorViewModel? CreateSharedWorkflowEditor(string id, string fromControlId)
+    public WorkflowEditorViewModel? CreateSharedWorkflowEditor(string id, string fromControlId) =>
+        SelectedDevice is { } device && _controlsById.TryGetValue(fromControlId, out var from) ? CreateSharedWorkflowEditor(id, device.Id, from.Control) : null;
+
+    private WorkflowEditorViewModel? CreateSharedWorkflowEditor(string id, string deviceId, PhysicalControl from)
     {
-        if (_sharedWorkflows.FirstOrDefault(workflow => workflow.Id == id) is not { } shared ||
-            SelectedDevice is not { } device || !_controlsById.TryGetValue(fromControlId, out var controlItem))
+        if (_sharedWorkflows.FirstOrDefault(workflow => workflow.Id == id) is not { } shared)
         {
             return null;
         }
 
         return Configure(new WorkflowEditorViewModel(
-            device.Id,
+            deviceId,
             SelectedProfile?.Id ?? string.Empty,
-            controlItem.Control,
-            controlItem.DisplayName,
+            from,
+            from.DisplayName,
             shared,
             _actionsByKey.Values,
             edited => SaveSharedWorkflow(edited with { Id = id }).Problem is null,
-            _deviceHostService), fromControlId);
+            _deviceHostService), from);
     }
 
     /// <summary>Stores an edited workflow on its control (also when another layout is shown meanwhile).</summary>
     public bool ApplyWorkflow(string layoutId, string controlId, Workflow workflow)
     {
-        if (AllLayouts.FirstOrDefault(candidate => candidate.Id == layoutId) is not { } layout ||
-            layout.GetBinding(controlId) is not { IsWorkflow: true } binding)
+        if (EveryLayout.FirstOrDefault(candidate => candidate.Id == layoutId) is not { } layout ||
+            layout.GetModel(controlId) is not { ActionKind: ProfileActionKind.Workflow } binding)
         {
             return false;
         }
 
-        var model = binding.Model with { Workflow = workflow };
-        if (ReferenceEquals(layout, SelectedProfile))
-        {
-            ApplyBinding(controlId, model);
-            return true;
-        }
-
-        RecordBindingChange(layout, controlId, model);
-        if (Resolve(model) is { } resolved)
-        {
-            layout.SetBinding(resolved);
-        }
-
-        SyncProfilesToHost();
+        ChangeOn(layout, controlId, binding with { Workflow = workflow });
         return true;
     }
 
@@ -2078,6 +2074,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         ShareSoundAppLooks();
         _deviceHostService.SetProfiles(hostModels);
         WantBackgroundVariables(hostModels);
+        LayoutsChanged?.Invoke();
         if (SelectedProfile is not null)
         {
             _deviceHostService.SetActiveProfile(SelectedProfile.Id);
@@ -2193,7 +2190,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
     }
 
-    /// <summary>The Variables page is shown (or closed): CPU and memory are published for it.</summary>
+    /// <summary>The Automations page is shown (or closed): CPU and memory are published for it.</summary>
     public void WantSystemValues(bool shown) => _systemData.WantWhileShown(shown);
 
     /// <summary>Tells the Sound App action which layouts have a look of their own: a profile's, on its pages and folders too.</summary>

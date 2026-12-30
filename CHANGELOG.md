@@ -23,6 +23,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - Drag an action and **hold it over a key that is in use**: Setup shows where it can go (Press, Then, Press twice, Hold), and you drop it on one.
 - **Search for anything** with **Ctrl+K** (⌘K on macOS) or the box at the top: actions for the key you selected, your profiles, pages and folders, and DeckHost's own pages.
   Enter puts an action on the key. When nothing fits, the same words go to the plugin store or to Ask DeckHost. An empty key also shows the actions most people use.
+- **Automations** in the list on the left shows every workflow of every device: what it does, what starts it and when it last ran. A switch turns one off
+  without losing it, a click opens it, and **+ New** makes one. The values (variables) they use are on the same page.
 - **One Settings page** for everything: a page for each device with its brightness, lights and firmware, and DeckHost's own sections. **Search settings** finds
   the page by any word on it. Device settings apply by themselves; there is no Save button any more.
 - The bar for **swiping** says what a swipe does. **Try** in Setup runs a control right away.
@@ -206,7 +208,7 @@ The first release.
 
 - A **Layout** button next to Back (and Ctrl+Home) closes every open page and returns to the device, instead of
   clicking Back page after page.
-- A **Variables** page (☰): DeckHost's own variables (CPU, memory, the app in front) and the ones your workflows set,
+- **Variables** on the Automations page: DeckHost's own variables (CPU, memory, the app in front) and the ones your workflows set,
   with scope, type and live value; create, change and remove your own.
 - Variable names are picked from a list (or typed) in workflow nodes, Show Variable and the background that follows a
   variable.
@@ -224,7 +226,7 @@ The first release.
   under **Found** (Add or Keep ignoring) instead of being added by themselves, and a removed device that is plugged
   in again is offered again.
 
-- The Variables page publishes CPU and memory while it is open (they used to show nothing unless a background followed
+- The list of variables publishes CPU and memory while it is open (they used to show nothing unless a background followed
   them), once a second and in percent, in step with the System Info action.
 - When the built-in browser can't start, the plugin settings page tries again by itself (up to three times) before it says why and
   offers **Try the built-in browser again**; a view that is only torn down while it starts no longer turns the browser off; a "failed" mark left by an older DeckHost that was only a view torn down while starting is forgotten.

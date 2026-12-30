@@ -260,6 +260,8 @@ public partial class App : Application
             hotkeys.Set(deviceHostService.WorkflowHotkeys);
 
             // The local API, when the user turned it on.
+            // Notes when workflows run from the start on; the container disposes it, which saves the times.
+            services.GetRequiredService<Platform.WorkflowRuns>();
             var localApi = services.GetRequiredService<Platform.LocalApiService>();
             _ = localApi.StartAsync();
             Assistant.AiAppConnection.NoteProgram(localApi);
@@ -509,6 +511,7 @@ public partial class App : Application
             provider.GetRequiredService<PluginCatalog>(),
             provider.GetRequiredService<ProfileStore>(),
             provider.GetRequiredService<IPluginStateTransfer>()));
+        services.AddSingleton(provider => new Platform.WorkflowRuns(provider.GetRequiredService<IDeviceHostService>(), Path.Combine(Path.GetDirectoryName(Core.Api.LocalApiSettings.DefaultPath)!, "workflow-runs.json")));
         services.AddSingleton(provider => new Platform.LocalApiService(
             provider.GetRequiredService<IDeviceHostService>(),
             provider.GetRequiredService<MainViewModel>(),

@@ -58,6 +58,17 @@ Calculate (in Set variable) and the If check **An expression** take a small form
 
 Variables are stored as text and read back by what they look like: `true` / `false` are true/false values, `12.5` is a number, anything else is text. The variable view shows each variable's kind. Comparisons in an If node compare numbers as numbers (`10` is greater than `9`).
 
+## All your workflows
+
+**Automations**, in the list on the left, shows the workflows of every device: the first steps, what starts each one (its key, a hotkey, a webhook, a device, a timer) and when it last ran. Click one to open it. The deck keeps showing what it showed, also when the workflow is on another profile or device.
+
+- The **switch** turns a workflow off: nothing starts it, and it keeps its steps. **Run** in the editor still works, so you can test it first.
+- **+ New** makes a workflow on the selected key when it is empty, else on the first empty key of the page that is shown, or a shared one (see below).
+- **⋯** or a right-click has **Show its key** and removing it. **Undo** brings it back.
+- Keys that only have a list of steps (Press, Press twice, Hold) aren't here: you change those in Setup.
+
+**Values you can use** below it lists the variables: DeckHost's own, such as the CPU load and the app in front, and yours. **New value** makes one.
+
 ## Shared workflows
 
 A workflow you want to use from several controls can be kept once. Give it a name in the box above the canvas and click **Save as shared**; it then shows in the **Shared workflows** list (with what uses it) and in the **Call workflow** node's list. On a **Call workflow** node, **New workflow…** makes an empty shared workflow and points the node at it. **Open** edits it in an editor of its own: every change is kept and applies wherever it is called. A shared workflow can't be deleted while a control or another shared workflow calls it. Exporting a profile takes the shared workflows it calls along (with new ids, so an import never replaces yours).

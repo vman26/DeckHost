@@ -187,6 +187,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     private void OpenSingle<T>(string title, Func<T> create)
         where T : Control
     {
+        CloseSearch();
         var index = _pages.FindIndex(entry => entry.Page is T);
         if (index >= 0)
         {
@@ -202,7 +203,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private void ShowTopPage()
     {
-        VariablesNav.Classes.Set("current", _pages.Any(static entry => entry.Page is VariablesView));
+        AutomationsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is AutomationsView));
         PluginsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is PluginManagerView));
         SettingsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is AppSettingsView));
 
@@ -383,7 +384,6 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     /// <param name="page">A <see cref="SettingsPage"/> key; what was shown last (at first the device being edited) when null.</param>
     public void OpenAppSettings(string? page = null)
     {
-        CloseSearch();
         var last = _settingsView?.CurrentKey;
         OpenSingle(T("Settings"), CreateSettings);
         if ((page ?? last) is { } key)
@@ -699,11 +699,17 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
     }
 
-    private void OpenVariables_OnClick(object? sender, RoutedEventArgs e)
+    private void OpenAutomations_OnClick(object? sender, RoutedEventArgs e) => OpenAutomations();
+
+    /// <summary>The workflows and the variables.</summary>
+    public void OpenAutomations()
     {
-        if (TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>() is { } host)
+        if (DataContext is MainViewModel main)
         {
-            OpenSingle(T("Variables"), () => new VariablesView { DataContext = new VariablesViewModel(host, (DataContext as MainViewModel)!.WantSystemValues) });
+            OpenSingle(T("Automations"), () => new AutomationsView
+            {
+                DataContext = new AutomationsViewModel(main, new VariablesViewModel(main.Host, main.WantSystemValues), TryResolve<Platform.WorkflowRuns>()),
+            });
         }
     }
 

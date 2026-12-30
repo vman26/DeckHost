@@ -223,19 +223,25 @@ public partial class MainViewModel : IDeckEditor
     private void ChangeFromApi(ProfileItemViewModel layout, PhysicalControl control, ControlBinding? binding)
     {
         _changeLog?.Add(new DeckChange(layout.Id, control.Id, layout.GetModel(control.Id), binding));
+        ChangeOn(layout, control.Id, binding);
+    }
+
+    /// <summary>Changes a control of any layout, shown or not, also of another device.</summary>
+    private void ChangeOn(ProfileItemViewModel layout, string controlId, ControlBinding? binding)
+    {
         if (ReferenceEquals(layout, SelectedProfile))
         {
-            ApplyBinding(control.Id, binding);
+            ApplyBinding(controlId, binding);
             return;
         }
 
         // The history belongs to the device being edited.
         if (SelectedDevice is { } device && SameId(device.Id, layout.DeviceId))
         {
-            RecordBindingChange(layout, control.Id, binding);
+            RecordBindingChange(layout, controlId, binding);
         }
 
-        PutOn(layout, control.Id, binding);
+        PutOn(layout, controlId, binding);
         SyncProfilesToHost();
     }
 
@@ -404,7 +410,7 @@ public partial class MainViewModel : IDeckEditor
         }
 
         var links = (given.Links ?? []).Select(ToLink).ToList();
-        return WorkflowFlowOrder.Arrange(Checked(new Workflow { Name = given.Name ?? before?.Name, Nodes = nodes, Links = links, WhileRunning = WhileRunningFor(given.WhileRunning, before) }, out note));
+        return WorkflowFlowOrder.Arrange(Checked(new Workflow { Name = given.Name ?? before?.Name, IsOff = before is { IsOff: true }, Nodes = nodes, Links = links, WhileRunning = WhileRunningFor(given.WhileRunning, before) }, out note));
     }
 
     private static string WhileRunningFor(string? given, Workflow? before)

@@ -84,6 +84,10 @@ msgstr "+ Verlauf"
 msgid "+ Image"
 msgstr "+ Bild"
 
+#: DeckHost.App/Views/AutomationsView.axaml
+msgid "+ New"
+msgstr "+ Neu"
+
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "+ Radial"
 msgstr "+ Radial"
@@ -776,6 +780,7 @@ msgid "App icon"
 msgstr "App-Symbol"
 
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
+#: DeckHost.App/ViewModels/VariablesViewModel.cs
 msgid "App in front"
 msgstr "App im Vordergrund"
 
@@ -897,6 +902,12 @@ msgstr "Automatisches Wechseln wird auf diesem System nicht unterstützt."
 #: DeckHost.App/Platform/ForegroundAppWatcher.cs
 msgid "Automatic switching needs an X11 session (or XWayland) and xprop (package x11-utils)."
 msgstr "Automatisches Wechseln braucht eine X11-Sitzung (oder XWayland) und xprop (Paket x11-utils)."
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+#: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/MainWindow.axaml.cs
+msgid "Automations"
+msgstr "Automatisierungen"
 
 #: DeckHost.App/Views/ColorPickerPanel.axaml
 msgid "B"
@@ -1075,13 +1086,13 @@ msgstr "C:\\"
 msgid "C:\\Program Files\\App\\app.exe"
 msgstr "C:\\Program Files\\App\\app.exe"
 
+#: DeckHost.App/ViewModels/VariablesViewModel.cs
+msgid "CPU"
+msgstr "CPU"
+
 #: built-in actions
 msgid "CPU usage"
 msgstr "CPU-Auslastung"
-
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "CPU, memory, the app in front and the variables your workflows set"
-msgstr "CPU, Arbeitsspeicher, die App im Vordergrund und die Variablen, die deine Workflows setzen"
 
 #: workflow nodes
 msgid "Calculate"
@@ -1092,6 +1103,8 @@ msgid "Call workflow"
 msgstr "Workflow aufrufen"
 
 #. {0} = Or(settings.Get(WorkflowKeys.Workflow), "…")
+#. {0} = owner.Main.SharedWorkflows.FirstOrDefault(shared => shared.Id == node.EffectiveSettings.Get(WorkflowKeys.Workflow))?.Name ?? "…"
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
 msgid "Call {0}"
 msgstr "{0} aufrufen"
@@ -2231,6 +2244,7 @@ msgstr "Standardschrift (tippen zum Suchen oder Liste öffnen)"
 msgid "Default{0}: {1}. Type or pick a color to change it."
 msgstr "Standard{0}: {1}. Tippe oder wähle eine Farbe, um sie zu ändern."
 
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -2376,6 +2390,7 @@ msgstr "Nicht verbunden"
 msgid "Disk {0}"
 msgstr "Laufwerk {0}"
 
+#: DeckHost.App/Views/AutomationsView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Dismiss"
 msgstr "Ausblenden"
@@ -2754,6 +2769,11 @@ msgstr "Jedes Bedienelement hat schon eine Aktion, daher wurde nichts geändert.
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Every control already has an action: nothing would change."
 msgstr "Jedes Bedienelement hat schon eine Aktion: Es würde sich nichts ändern."
+
+#. {0} = layout.PageTitle
+#: DeckHost.App/ViewModels/MainViewModel.Automations.cs
+msgid "Every key of {0} is in use. Add a page first, or clear a key."
+msgstr "Jede Taste von {0} ist belegt. Füge erst eine Seite hinzu oder leere eine Taste."
 
 #: DeckHost.App/Views/WhatsNewView.axaml
 msgid "Every release on GitHub, in the browser"
@@ -4069,6 +4089,8 @@ msgid "Made a folder on {0}. Press Open folder on the right to fill it; its firs
 msgstr "Ordner auf {0} erstellt. Drücke rechts auf Ordner öffnen, um ihn zu füllen; die erste Taste führt zurück."
 
 #. {0} = Numbered(control.DisplayName)
+#. {0} = Numbered(place.DisplayName)
+#: DeckHost.App/ViewModels/MainViewModel.Automations.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Made a workflow on {0}."
 msgstr "Workflow auf {0} erstellt."
@@ -4170,6 +4192,7 @@ msgid "Media keys aren't supported on this system."
 msgstr "Medientasten werden auf diesem System nicht unterstützt."
 
 #: DeckHost.App/SystemPlugins/SystemActions.cs
+#: DeckHost.App/ViewModels/VariablesViewModel.cs
 msgid "Memory"
 msgstr "Arbeitsspeicher"
 
@@ -4206,6 +4229,7 @@ msgid "Model"
 msgstr "Modell"
 
 #: DeckHost.App/SystemPlugins/SoundAppAction.cs
+#: DeckHost.App/Views/AutomationsView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "More"
 msgstr "Mehr"
@@ -4406,6 +4430,7 @@ msgid "Network"
 msgstr "Netzwerk"
 
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
 msgid "Never"
 msgstr "Nie"
 
@@ -4440,8 +4465,8 @@ msgid "New tab"
 msgstr "Neuer Tab"
 
 #: DeckHost.App/Views/VariablesView.axaml
-msgid "New variable"
-msgstr "Neue Variable"
+msgid "New value"
+msgstr "Neuer Wert"
 
 #. {0} = name
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.Shared.cs
@@ -4620,6 +4645,10 @@ msgstr "Noch keine Schritte"
 msgid "No steps yet: add them under Setup."
 msgstr "Noch keine Schritte: füge sie unter Einrichten hinzu."
 
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
+msgid "No steps yet: click to add them"
+msgstr "Noch keine Schritte: klicke, um welche hinzuzufügen"
+
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 msgid "No variable name."
 msgstr "Kein Variablenname."
@@ -4631,6 +4660,10 @@ msgstr "Auf diesem System ist keine Webansicht verfügbar."
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 msgid "No workflow chosen."
 msgstr "Kein Workflow gewählt."
+
+#: DeckHost.App/Views/AutomationsView.axaml
+msgid "No workflows yet. Make one with New, or select a key and choose Open as workflow in Setup."
+msgstr "Noch keine Workflows. Erstelle einen mit Neu, oder wähle eine Taste und dann „Als Workflow öffnen“ unter Einrichten."
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Nodes"
@@ -4741,6 +4774,10 @@ msgstr "Nichts gefunden. Versuch ein anderes Wort."
 msgid "Nothing received yet: press a key on the device."
 msgstr "Noch nichts empfangen: Drücke eine Taste am Gerät."
 
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
+msgid "Nothing starts it yet"
+msgstr "Noch startet ihn nichts"
+
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
 msgid "Nothing starts it yet."
 msgstr "Bisher startet ihn nichts."
@@ -4777,11 +4814,16 @@ msgstr "Aus"
 msgid "Off. Connecting an AI app below turns it on; for a script or a webhook, turn it on yourself."
 msgstr "Aus. Wenn du unten eine KI-App verbindest, geht es an; für ein Skript oder einen Webhook schaltest du es selbst ein."
 
+#: DeckHost.App/Views/AutomationsView.axaml
+msgid "Off: nothing starts it"
+msgstr "Aus: nichts startet ihn"
+
 #: DeckHost.App/ViewModels/SearchViewModel.cs
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Often used"
 msgstr "Oft verwendet"
 
+#: DeckHost.App/Views/AutomationsView.axaml
 #: devices
 msgid "On"
 msgstr "An"
@@ -4798,6 +4840,10 @@ msgstr "Unter Linux funktioniert das mit Sperrbildschirmen, die sich beim System
 msgid "On Linux, install the device rule below once."
 msgstr "Installiere unter Linux einmal die Geräteregel unten."
 
+#: DeckHost.App/Views/AutomationsView.axaml
+msgid "On a key"
+msgstr "Auf einer Taste"
+
 #: DeckHost.App/ViewModels/ProfileTreeViewModel.cs
 msgid "On device"
 msgstr "Auf dem Gerät"
@@ -4809,6 +4855,10 @@ msgstr "Bei Fehler"
 #: DeckHost.App/Views/IconPickerWindow.axaml
 msgid "On the action's tile, with its caption; single-color icons are drawn in white"
 msgstr "Auf der Kachel der Aktion, mit Beschriftung; einfarbige Symbole werden weiß gezeichnet"
+
+#: DeckHost.App/Views/AutomationsView.axaml
+msgid "On the selected key when it is empty, else on the first empty key of the page that is shown. Anything can start it: the key, a hotkey, a webhook, a timer, an app."
+msgstr "Auf der gewählten Taste, wenn sie leer ist, sonst auf der ersten leeren Taste der gezeigten Seite. Alles kann ihn starten: die Taste, ein Tastenkürzel, ein Webhook, ein Timer, eine App."
 
 #: DeckHost.App/Views/DesktopDeckWindow.cs
 msgid "On top"
@@ -4888,6 +4938,7 @@ msgid "Opacity"
 msgstr "Deckkraft"
 
 #: DeckHost.App/SystemPlugins/SystemActions.cs
+#: DeckHost.App/Views/AutomationsView.axaml
 #: DeckHost.App/Views/SupportView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Open"
@@ -5640,6 +5691,10 @@ msgstr "Verbindung entfernen"
 msgid "Remove devices, and add the ones DeckHost found"
 msgstr "Geräte entfernen und die hinzufügen, die DeckHost gefunden hat"
 
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
+msgid "Remove from the key"
+msgstr "Von der Taste entfernen"
+
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Remove it and take off its links"
 msgstr "Entfernen und Verbindungen lösen"
@@ -6373,6 +6428,25 @@ msgstr "Geteilt mit"
 msgid "Shared workflows"
 msgstr "Geteilte Workflows"
 
+#. {0} = callers.Count
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
+msgid "Shared, called by 1 workflow"
+msgid_plural "Shared, called by {0} workflows"
+msgstr[0] "Geteilt, von 1 Workflow aufgerufen"
+msgstr[1] "Geteilt, von {0} Workflows aufgerufen"
+
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
+msgid "Shared, not used yet"
+msgstr "Geteilt, noch nicht benutzt"
+
+#: DeckHost.App/Views/AutomationsView.axaml
+msgid "Shared: other workflows call it"
+msgstr "Geteilt: andere Workflows rufen ihn auf"
+
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
+msgid "Shared: other workflows run it with a Call workflow node"
+msgstr "Geteilt: andere Workflows starten ihn mit einem Knoten „Workflow aufrufen“"
+
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Shares the Web Deck with phones on this network and opens a QR code to scan."
 msgstr "Teilt das Web Deck mit Handys in diesem Netzwerk und öffnet einen QR-Code zum Scannen."
@@ -6422,6 +6496,10 @@ msgstr "Desktop anzeigen"
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Show every node (Ctrl + wheel zooms, drag the background to pan)"
 msgstr "Alle Knoten zeigen (Strg + Mausrad zoomt, Hintergrund ziehen verschiebt)"
+
+#: DeckHost.App/Views/AutomationsView.axaml
+msgid "Show its key"
+msgstr "Seine Taste zeigen"
 
 #: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
 msgid "Show key and example"
@@ -7574,6 +7652,11 @@ msgstr "Die Webansicht funktioniert nicht mehr ({0})."
 msgid "The whole list, by plugin: click one or drag it onto a key"
 msgstr "Die ganze Liste nach Plugin: eine anklicken oder auf eine Taste ziehen"
 
+#. {0} = Numbered(placed.Control.DisplayName)
+#: DeckHost.App/ViewModels/MainViewModel.Automations.cs
+msgid "The workflow on {0} is removed"
+msgstr "Der Workflow auf {0} ist entfernt"
+
 #: workflow nodes
 msgid "The workflow starts again this many seconds after it last started, while its profile is shown on the device."
 msgstr "Der Workflow startet so viele Sekunden nach dem letzten Start erneut, solange sein Profil auf dem Gerät gezeigt wird."
@@ -7628,6 +7711,10 @@ msgstr "Es gibt kein Wiedergabegerät."
 #: DeckHost.Core/Profiles/ProfileBundle.cs
 msgid "There is no profile to export."
 msgstr "Es gibt kein Profil zum Exportieren."
+
+#: DeckHost.App/ViewModels/MainViewModel.Automations.cs
+msgid "There is no profile to put it in."
+msgstr "Es gibt kein Profil dafür."
 
 #. {0} = newer
 #: DeckHost.App/ViewModels/MainViewModel.cs
@@ -7786,6 +7873,11 @@ msgstr "Zum Ausprobieren: Füge das in einem Terminal ein. Die Antwort sind dein
 #: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
 msgid "To try it: put the Workflow action on a key, click Open workflow editor, and set the When node to “A webhook is called” with the name my-hook. Then open this address in a browser: the workflow starts."
 msgstr "Zum Ausprobieren: Lege die Aktion Workflow auf eine Taste, klicke auf Workflow-Editor öffnen und stelle den Auslöser-Knoten auf „Ein Webhook wird aufgerufen“ mit dem Namen my-hook. Öffne dann diese Adresse in einem Browser: Der Workflow startet."
+
+#. {0} = clock
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
+msgid "Today {0}"
+msgstr "Heute {0}"
 
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
 #: workflow nodes
@@ -7997,6 +8089,7 @@ msgstr "Rückgängig gemacht: {0}."
 
 #: DeckHost.App/ViewModels/StarterLayouts.cs
 #: DeckHost.App/Views/AssistantView.axaml
+#: DeckHost.App/Views/AutomationsView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/WorkflowCanvas.cs
 #: built-in actions
@@ -8210,25 +8303,14 @@ msgid "Value"
 msgstr "Wert"
 
 #: DeckHost.App/Views/VariablesView.axaml
-msgid "Values that actions, workflows and backgrounds can read: DeckHost's own (CPU, memory, the app in front) and the ones you make. A variable's type comes from its value."
-msgstr "Werte, die Aktionen, Workflows und Hintergründe lesen können: die von DeckHost (CPU, Arbeitsspeicher, die App im Vordergrund) und die, die du anlegst. Der Typ einer Variable ergibt sich aus ihrem Wert."
-
-#: DeckHost.App/Views/MainWindow.Search.cs
-msgid "Values that keys, workflows and plugins share"
-msgstr "Werte, die sich Tasten, Workflows und Plugins teilen"
+msgid "Values you can use"
+msgstr "Werte, die du benutzen kannst"
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 #: built-in actions
 #: workflow nodes
 msgid "Variable"
 msgstr "Variable"
-
-#: DeckHost.App/Views/MainWindow.Search.cs
-#: DeckHost.App/Views/MainWindow.axaml
-#: DeckHost.App/Views/MainWindow.axaml.cs
-#: DeckHost.App/Views/VariablesView.axaml
-msgid "Variables"
-msgstr "Variablen"
 
 #: workflow nodes
 msgid "Variables are [name]. Numbers compare as numbers, text ignores case; the first case that matches wins. A broken expression goes to Else and says why in the run log."
@@ -8245,6 +8327,10 @@ msgstr "Variablen schreibst du als [name] ([profile:name], [control:name]); die 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Variables right now"
 msgstr "Variablen im Moment"
+
+#: DeckHost.App/Views/VariablesView.axaml
+msgid "Variables that actions, workflows and backgrounds can read: DeckHost's own (CPU, memory, the app in front) and the ones you make. A variable's type comes from its value."
+msgstr "Variablen, die Aktionen, Workflows und Hintergründe lesen können: die von DeckHost (CPU, Speicher, die App im Vordergrund) und deine eigenen. Der Typ einer Variable ergibt sich aus ihrem Wert."
 
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 msgid "Version"
@@ -8497,6 +8583,10 @@ msgstr "Wann ein unbenutztes Gerät ausgeht"
 msgid "When held down"
 msgstr "Beim Halten"
 
+#: DeckHost.App/Views/AutomationsView.axaml
+msgid "When it last ran"
+msgstr "Wann er zuletzt lief"
+
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "When one of these apps is in front. With another app in front, DeckHost goes back to the profile you picked."
 msgstr "Wenn eine dieser Apps vorne ist. Bei einer anderen App kehrt DeckHost zu dem Profil zurück, das du gewählt hast."
@@ -8619,6 +8709,10 @@ msgstr "Während er läuft: {0}"
 msgid "Wider"
 msgstr "Breiter"
 
+#: DeckHost.App/ViewModels/VariablesViewModel.cs
+msgid "Window title"
+msgstr "Fenstertitel"
+
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
 msgid "Windows keeps keyboards and mice to itself, so DeckHost can't read this interface. Many macro pads have a second, vendor-defined interface in the list: try that one."
 msgstr "Windows behält Tastaturen und Mäuse für sich, daher kann DeckHost diese Schnittstelle nicht lesen. Viele Makropads haben eine zweite, herstellereigene Schnittstelle in der Liste: Versuche diese."
@@ -8631,6 +8725,7 @@ msgstr "Mit einem API-Schlüssel eines KI-Dienstes oder einem Modell auf deinem 
 msgid "Work"
 msgstr "Arbeit"
 
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.Shared.cs
 #: built-in actions
 #: workflow nodes
@@ -8646,6 +8741,10 @@ msgstr "Workflow {0}"
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Workflow · {0}"
 msgstr "Workflow · {0}"
+
+#: DeckHost.App/Views/AutomationsView.axaml
+msgid "Workflows: steps that decide, wait and repeat. A key starts them, or they start by themselves."
+msgstr "Workflows: Schritte, die entscheiden, warten und wiederholen. Eine Taste startet sie, oder sie starten von selbst."
 
 #: workflow nodes
 msgid "Works"
@@ -8677,6 +8776,11 @@ msgstr "Ja"
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Yes, do it"
 msgstr "Ja, mach das"
+
+#. {0} = clock
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
+msgid "Yesterday {0}"
+msgstr "Gestern {0}"
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "You are editing a shared workflow: every change is kept and applies wherever a Call workflow node runs it."
@@ -8744,6 +8848,14 @@ msgstr "Deine Plugins sind aktuell."
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Your question"
 msgstr "Deine Frage"
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Your workflows, what starts them, and the values (variables) they use"
+msgstr "Deine Workflows, was sie startet, und die Werte (Variablen), die sie benutzen"
+
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Your workflows, what starts them, and the values they use"
+msgstr "Deine Workflows, was sie startet, und die Werte, die sie benutzen"
 
 #: DeckHost.App/Views/SupportView.axaml.cs
 msgid "Zip file"
@@ -9236,6 +9348,14 @@ msgstr "Infobereich"
 msgid "true / false"
 msgstr "wahr / falsch"
 
+#: DeckHost.App/ViewModels/MainViewModel.Automations.cs
+msgid "turning the workflow off"
+msgstr "Workflow ausschalten"
+
+#: DeckHost.App/ViewModels/MainViewModel.Automations.cs
+msgid "turning the workflow on"
+msgstr "Workflow einschalten"
+
 #: workflow nodes
 msgid "until a variable condition is true"
 msgstr "bis eine Bedingung wahr ist"
@@ -9337,6 +9457,12 @@ msgid_plural "{0} actions"
 msgstr[0] "{0} Aktion"
 msgstr[1] "{0} Aktionen"
 
+#. {0} = shown
+#. {1} = steps.Count - StepsShown
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
+msgid "{0} and {1} more"
+msgstr "{0} und {1} weitere"
+
 #. {0} = Layout.AutoSwitchApps.Count
 #: DeckHost.App/ViewModels/ProfileTreeViewModel.cs
 msgid "{0} app"
@@ -9434,9 +9560,11 @@ msgstr "{0} Kopie"
 msgid "{0} couldn't be connected: {1}"
 msgstr "{0} konnte nicht verbunden werden: {1}"
 
+#. {0} = deleted.Name
 #. {0} = name
 #. {0} = profile.Name
 #. {0} = title
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
 #: DeckHost.App/ViewModels/MainViewModel.Layouts.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "{0} deleted"
@@ -9740,8 +9868,11 @@ msgstr[1] "{0} Knoten."
 msgid "{0} of {1}"
 msgstr "{0} von {1}"
 
+#. {0} = Numbered(placed.Control.DisplayName)
 #. {0} = item.DisplayName
 #. {1} = page
+#. {1} = place
+#: DeckHost.App/ViewModels/AutomationsViewModel.cs
 #: DeckHost.App/ViewModels/ControlPlaceViewModel.cs
 msgid "{0} on {1}"
 msgstr "{0} auf {1}"

@@ -1,0 +1,104 @@
+<UserControl
+		xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DeckHost.App.ViewModels"
+		xmlns:local="using:DeckHost.App.Views"
+		x:Class="DeckHost.App.Views.AutomationsView"
+		x:DataType="vm:AutomationsViewModel">
+
+	<UserControl.Styles>
+		<Style Selector="Button.automation">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="CornerRadius" Value="8" />
+			<Setter Property="Padding" Value="10,8" />
+			<Setter Property="HorizontalAlignment" Value="Stretch" />
+			<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+		</Style>
+	</UserControl.Styles>
+
+	<Grid RowDefinitions="*,Auto">
+		<ScrollViewer HorizontalScrollBarVisibility="Disabled">
+			<StackPanel Margin="24,18" Spacing="14">
+				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+					<TextBlock Classes="hint" Margin="0" Text="Workflows: steps that decide, wait and repeat. A key starts them, or they start by themselves." VerticalAlignment="Center" />
+					<Button Grid.Column="1" Classes="accent" Content="+ New" VerticalAlignment="Center">
+						<Button.Flyout>
+							<MenuFlyout Placement="BottomEdgeAlignedRight">
+								<MenuItem Header="On a key" Command="{Binding NewCommand}" ToolTip.Tip="On the selected key when it is empty, else on the first empty key of the page that is shown. Anything can start it: the key, a hotkey, a webhook, a timer, an app." />
+								<MenuItem Header="Shared: other workflows call it" Command="{Binding NewSharedCommand}" />
+							</MenuFlyout>
+						</Button.Flyout>
+					</Button>
+				</Grid>
+
+				<TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" Foreground="{DynamicResource C.FBBF24}" TextWrapping="Wrap" />
+
+				<Border Classes="card" Padding="6" IsVisible="{Binding HasRows}">
+					<ItemsControl x:Name="AutomationList" ItemsSource="{Binding Rows}">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate x:DataType="vm:AutomationRowViewModel">
+								<Grid ColumnDefinitions="*,48,Auto" ColumnSpacing="4">
+									<Grid.ContextMenu>
+										<ContextMenu>
+											<MenuItem Header="Open" Command="{Binding OpenCommand}" />
+											<MenuItem Header="Show its key" Click="ShowPlace_OnClick" IsVisible="{Binding IsPlaced}" />
+											<Separator />
+											<MenuItem Header="{Binding DeleteLabel}" Command="{Binding DeleteCommand}" />
+										</ContextMenu>
+									</Grid.ContextMenu>
+									<Button Classes="automation" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Place}">
+										<Grid ColumnDefinitions="Auto,3*,2*,130" ColumnSpacing="12">
+											<local:ActionIconView DataContext="{Binding Icon}" VerticalAlignment="Center" />
+											<StackPanel Grid.Column="1" VerticalAlignment="Center">
+												<TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" TextTrimming="CharacterEllipsis" />
+												<TextBlock Classes="hint" Margin="0" Text="{Binding Steps}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+											</StackPanel>
+											<TextBlock Grid.Column="2" Text="{Binding StartedBy}" Foreground="{DynamicResource C.CBD5E1}" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+											<TextBlock Grid.Column="3" Text="{Binding LastRun}" Foreground="{DynamicResource C.94A3B8}" VerticalAlignment="Center" ToolTip.Tip="When it last ran" />
+										</Grid>
+									</Button>
+									<ToggleSwitch Grid.Column="1" IsChecked="{Binding IsOn, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center"
+												  IsVisible="{Binding IsPlaced}" ToolTip.Tip="Off: nothing starts it" AutomationProperties.Name="On" />
+									<Button Grid.Column="2" Classes="tool" Content="⋯" VerticalAlignment="Center" ToolTip.Tip="More">
+										<Button.Flyout>
+											<MenuFlyout Placement="BottomEdgeAlignedRight">
+												<MenuItem Header="Open" Command="{Binding OpenCommand}" />
+												<MenuItem Header="Show its key" Click="ShowPlace_OnClick" IsVisible="{Binding IsPlaced}" />
+												<Separator />
+												<MenuItem Header="{Binding DeleteLabel}" Command="{Binding DeleteCommand}" />
+											</MenuFlyout>
+										</Button.Flyout>
+									</Button>
+								</Grid>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+				</Border>
+				<Border Classes="card" IsVisible="{Binding !HasRows}">
+					<TextBlock Classes="hint" Margin="0" Text="No workflows yet. Make one with New, or select a key and choose Open as workflow in Setup." />
+				</Border>
+
+				<local:VariablesView DataContext="{Binding Variables}" Margin="0,6,0,0" />
+			</StackPanel>
+		</ScrollViewer>
+
+		<!-- What was just removed can come back right here. -->
+		<StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="20,6,20,12" Spacing="6">
+			<Border IsVisible="{Binding Main.HasUndoOffer}" Background="{DynamicResource C.262B36}" CornerRadius="10" Padding="14,6,6,6">
+				<StackPanel Orientation="Horizontal" Spacing="10">
+					<TextBlock Text="{Binding Main.UndoOffer}" Foreground="{DynamicResource C.F8FAFC}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+					<Button Content="Undo" Command="{Binding Main.UndoCommand}" />
+					<Button Classes="tool" Content="✕" Padding="8,4" Command="{Binding Main.DismissUndoOfferCommand}" ToolTip.Tip="Dismiss" />
+				</StackPanel>
+			</Border>
+			<Border IsVisible="{Binding HasDeletedShared}" Background="{DynamicResource C.262B36}" CornerRadius="10" Padding="14,6,6,6">
+				<StackPanel Orientation="Horizontal" Spacing="10">
+					<TextBlock Text="{Binding DeletedShared}" Foreground="{DynamicResource C.F8FAFC}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+					<Button Content="Undo" Command="{Binding PutBackSharedCommand}" />
+					<Button Classes="tool" Content="✕" Padding="8,4" Command="{Binding DismissDeletedSharedCommand}" ToolTip.Tip="Dismiss" />
+				</StackPanel>
+			</Border>
+		</StackPanel>
+	</Grid>
+</UserControl>

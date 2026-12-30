@@ -147,7 +147,7 @@ public partial class MainWindow
             new(T("Editing"), T("How long to hold a dragged key to open a page or folder"), SettingsIcon, () => OpenAppSettings(SettingsPage.Editing)),
             new(T("Developer"), T("The debug panel and the device simulator"), SettingsIcon, () => OpenAppSettings(SettingsPage.Developer)),
             new(T("Plugins"), T("Install, update, turn off or remove plugins, and the store"), PlugIcon, () => Click(OpenPluginManager_OnClick)),
-            new(T("Variables"), T("Values that keys, workflows and plugins share"), Icons.Variable, () => Click(OpenVariables_OnClick)),
+            new(T("Automations"), T("Your workflows, what starts them, and the values (variables) they use"), Icons.Workflow, OpenAutomations),
             new(T("Device settings"), T("Brightness, knob lights, idle screen and firmware"), SettingsIcon, () => Click(OpenDeviceSettings_OnClick)),
             new(T("Devices"), T("Add, remove and look up your devices"), Icons.Apps, () => Click(OpenDevices_OnClick)),
             new(T("Add a USB device"), T("Make a button box, pedal or jog wheel into a deck"), Icons.Apps, OpenDeviceCreator),

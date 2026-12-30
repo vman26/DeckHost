@@ -20,7 +20,7 @@ public enum VariableScope
     Control,
 }
 
-/// <summary>A variable as the Variables page and the pickers list it.</summary>
+/// <summary>A variable as the Automations page and the pickers list it.</summary>
 /// <param name="Key">The variable store key (<c>vars.name</c>).</param>
 /// <param name="Name">What the user sees: the name, with the profile or control for those scopes.</param>
 /// <param name="Scope">Where the variable lives.</param>

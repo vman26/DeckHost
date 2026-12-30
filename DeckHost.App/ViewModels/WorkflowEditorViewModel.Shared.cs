@@ -106,13 +106,7 @@ public sealed partial class WorkflowEditorViewModel
         }
 
         var name = NextSharedName();
-        var created = new Workflow
-        {
-            Name = name,
-            Nodes = [new WorkflowNode("n1", WorkflowNodeKinds.Trigger, WorkflowConverter.Left, WorkflowConverter.Top)],
-            WhileRunning = WorkflowConcurrency.Restart,
-        };
-        var (id, problem) = SaveShared(created);
+        var (id, problem) = SaveShared(EmptyShared(name));
         if (id is null)
         {
             Status = problem ?? T("Couldn't make a new workflow.");
@@ -126,10 +120,19 @@ public sealed partial class WorkflowEditorViewModel
         SelectNode(call.Id);
     }
 
-    /// <summary>The first "Workflow N" that no shared workflow has.</summary>
-    internal string NextSharedName()
+    internal static Workflow EmptyShared(string name) => new()
     {
-        var names = (SharedSource?.Invoke() ?? []).Select(static workflow => workflow.Name ?? string.Empty).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Name = name,
+        Nodes = [new WorkflowNode("n1", WorkflowNodeKinds.Trigger, WorkflowConverter.Left, WorkflowConverter.Top)],
+        WhileRunning = WorkflowConcurrency.Restart,
+    };
+
+    /// <summary>The first "Workflow N" that no shared workflow has.</summary>
+    internal string NextSharedName() => NextSharedName(SharedSource?.Invoke() ?? []);
+
+    internal static string NextSharedName(IEnumerable<Workflow> shared)
+    {
+        var names = shared.Select(static workflow => workflow.Name ?? string.Empty).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var number = 1;
         while (names.Contains($"Workflow {number}"))
         {

@@ -2487,6 +2487,7 @@ product and are kept as it grows.
 - **Own text on every action**, in the user's text style (font, size, alignment, wrap).
 - **Per-input settings:** one control can do different things on press, hold, turn left and turn
   right, and swipe.
+- **Automations page:** every workflow of every device with what starts it, its last run and a switch, and the variables below it.
 - **One Settings page** with a page per device and DeckHost's own sections, a search over every setting, and device settings that apply without a Save button.
 - **Search for anything (Ctrl+K):** actions for the selected control, layouts and DeckHost's pages, then the plugin store and
   Ask DeckHost with the same words.

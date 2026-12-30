@@ -1067,6 +1067,7 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `Workflow()` | Creates it with the positional properties. |
 | `string Id { get; init; }` | For a shared workflow (one that Call nodes run): the id they refer to. Null for a control's own workflow. |
 | `bool IsKeyList { get; init; }` | Made by the list in Setup (press, press twice, hold, take turns), which shows it as that list again. A workflow with more in it than the list knows is shown as a workflow whatever this says. |
+| `bool IsOff { get; init; }` | Turned off on the Automations page: nothing starts it, and it keeps its nodes. (A shared workflow has no switch: what calls it has one.) |
 | `IReadOnlyList<WorkflowLink> Links { get; init; }` |  |
 | `string Name { get; init; }` | A name the user gave the workflow (shown in the editor; also the file name when it's shared). |
 | `IReadOnlyList<WorkflowNode> Nodes { get; init; }` |  |
