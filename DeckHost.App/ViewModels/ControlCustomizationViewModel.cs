@@ -328,7 +328,7 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     public bool IsFolder => FolderId is not null;
 
     /// <summary>What its keys show and which apps are hidden is set for all of them, in Settings.</summary>
-    public bool IsSoundApp => _original?.Action.ActionId == SystemPlugins.SoundAppAction.ActionId;
+    public bool IsSoundApp => IsAlone && Steps[0].Action.Id == SystemPlugins.AppVolumeAction.ActionId;
 
     /// <summary>Show the folder in the editor (its keys can then be set up).</summary>
     public event EventHandler<string>? OpenFolderRequested;
@@ -337,7 +337,7 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     public bool IsWorkflow => _original?.ActionKind == ProfileActionKind.Workflow && !IsList;
 
     /// <summary>Steps or a plain action that can become a workflow doing the same (every action that can be a workflow node).</summary>
-    public bool CanConvertToWorkflow => IsList;
+    public bool CanConvertToWorkflow => IsList && !IsAlone;
 
     /// <summary>The workflow in a line: what starts it and how many nodes it has.</summary>
     public string WorkflowSummary

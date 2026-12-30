@@ -172,12 +172,12 @@
 		<TextBlock Classes="pageHeading" Text="Sound apps" />
 		<Border Classes="card" IsVisible="{Binding HasSoundApps}">
 			<StackPanel Spacing="8">
-				<TextBlock Classes="hint" Margin="0" Text="For the Sound App action (Media Controls), whose keys fill themselves with the apps that have sound. Tap an app to pick it, hold it to hide it." />
+				<TextBlock Classes="hint" Margin="0" Text="For App Volume keys that fill themselves with the apps that have sound. Tap an app to pick it, hold it to hide it." />
 				<TextBlock Classes="section" Text="What a key shows" />
 				<local:SoundAppPartsView DataContext="{Binding SoundParts}" />
 				<TextBlock Classes="hint" Text="Combine them as you like. Without its icon, a key shows the app's name. A profile can have a look of its own (Profiles)." />
 				<CheckBox Content="Turn the keys next to a picked app into volume keys" IsChecked="{Binding SoundControlsOnNearbyKeys}" />
-				<TextBlock Classes="hint" Text="Volume down, mute and up, on the other Sound App keys. With or without this, an App Volume knob or key can follow the picked app." />
+				<TextBlock Classes="hint" Text="Volume down, mute and up, on the other keys that fill themselves. With or without this, an App Volume knob or key can follow the app you picked last." />
 				<Grid ColumnDefinitions="180,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
 					<TextBlock Text="Let go of it after" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
 					<Slider Grid.Column="1" Minimum="0" Maximum="{Binding SoundLetGoMaximum}" SmallChange="1" LargeChange="5" TickFrequency="1" IsSnapToTickEnabled="True"

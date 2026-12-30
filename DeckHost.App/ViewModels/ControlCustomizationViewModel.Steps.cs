@@ -28,8 +28,13 @@ public partial class ControlCustomizationViewModel
     /// <summary>The control's action or steps are shown as the list. Not for a workflow, a folder and other actions that work alone.</summary>
     public bool IsList { get; private set; }
 
-    /// <summary>An action that can't be combined with others (Folder, Back, Sound App).</summary>
-    public bool WorksAlone => HasAction && !IsList && !IsWorkflow;
+    /// <summary>An action that can't be combined with others (Folder, Back, App Volume that fills itself).</summary>
+    public bool WorksAlone => (HasAction && !IsList && !IsWorkflow) || IsAlone;
+
+    /// <summary>The list has one action whose settings leave no room for others; choosing other settings makes room again.</summary>
+    private bool IsAlone => IsOneAction && Steps.Count == 1 && Steps[0].WorksAlone;
+
+    private bool _wasAlone;
 
     /// <summary>A workflow, or an action that works alone.</summary>
     public bool IsNoList => HasAction && !IsList;
@@ -100,7 +105,13 @@ public partial class ControlCustomizationViewModel
 
         IsList = true;
         loaded.ForEach(Steps.Add);
+        foreach (var step in Steps)
+        {
+            step.Settings?.ApplyLimits();
+        }
+
         _wasOneAction = IsOneAction;
+        _wasAlone = IsAlone;
         if (Steps.Count == 1)
         {
             Steps[0].IsExpanded = true;
@@ -163,7 +174,7 @@ public partial class ControlCustomizationViewModel
     private bool Has(KeyRow row) => Steps.Any(step => step.Row == row);
 
     /// <summary>Whether more can be added: there is something to save it as.</summary>
-    private bool CanGrow => IsList && _scaffolds.ContainsKey(ProfileActionKind.Workflow);
+    public bool CanGrow => IsList && !IsAlone && _scaffolds.ContainsKey(ProfileActionKind.Workflow);
 
     /// <summary>Two sets that take turns: offered once there are two steps. On a knob not together with holding, where every click would be a turn.</summary>
     internal bool CanTakeTurns => _takesTurns || (CanGrow && IsPressed && _scaffolds.ContainsKey(ProfileActionKind.MultiActionSwitch) &&
@@ -234,7 +245,8 @@ public partial class ControlCustomizationViewModel
         }
 
         // The first action keeps a plugin's settings under the control's own name, the next ones under their own.
-        var step = CreateStep(item, Steps.Count == 0 ? item.DefaultSettings : item.NewStepSettings(), row, 0, asLongPress: false);
+        var isFirst = Steps.Count == 0;
+        var step = CreateStep(item, isFirst && row == KeyRow.Press && _kindBefore == ProfileActionKind.Single ? item.NewControlSettings : isFirst ? item.DefaultSettings : item.NewStepSettings(), row, 0, asLongPress: false);
         foreach (var other in Steps)
         {
             other.IsExpanded = false;
@@ -294,10 +306,20 @@ public partial class ControlCustomizationViewModel
         var step = new MultiActionStepEditorViewModel(this, action, settings) { Row = row, DelayMilliseconds = delayMs, AsLongPress = asLongPress };
         step.Changed += (_, _) =>
         {
-            if (!_updatingSteps)
+            if (_updatingSteps)
             {
-                RaiseChanged();
+                return;
             }
+
+            if (IsAlone != _wasAlone)
+            {
+                // There is room for other steps now, or no longer.
+                _wasAlone = IsAlone;
+                ShowSteps();
+                OnPropertyChanged(string.Empty);
+            }
+
+            RaiseChanged();
         };
         return step;
     }
@@ -331,6 +353,7 @@ public partial class ControlCustomizationViewModel
         }
 
         _wasOneAction = IsOneAction;
+        _wasAlone = IsAlone;
         OnPropertyChanged(string.Empty);
         RaiseChanged();
     }
@@ -382,6 +405,7 @@ public partial class ControlCustomizationViewModel
 
         foreach (var step in Steps)
         {
+            step.Settings?.ApplyLimits();
             step.RefreshPosition();
         }
     }

@@ -31,7 +31,6 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - **One Settings page** for everything: a page for each device with its brightness, lights and firmware, and DeckHost's own sections. **Search settings** finds
   the page by any word on it. Device settings apply by themselves; there is no Save button any more.
 - The bar for **swiping** says what a swipe does. **Try** in Setup runs a control right away.
-- Setup of a **Sound App** key has a button to what all Sound App keys show.
 - Click a **profile** in the list and its name, background, apps, copying and exporting are in Setup. **+** adds a profile or imports one.
 - Pages can have a **name**.
 - Deleting a profile, page or folder, and replacing or clearing a key, offers **Undo** right away. Undo brings a deleted profile back with everything on it.
@@ -43,15 +42,15 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   Settings → Look and language → **Language**.
 - Anyone can add a language or improve one without building DeckHost: a language is one file you edit and try in your own
   DeckHost. See [Translate DeckHost](https://vman26.github.io/DeckHost/translating/).
-- **App Volume** (Media Controls): the volume of one app, or of the app in front, on a knob or a key.
-  Turn to change it, press to mute; a key can also turn it up, down or to a level. It shows the app's icon and volume. Windows and Linux.
-- **Sound App** (Media Controls): keys that fill themselves with the open apps that have sound, each with its icon and volume.
-  The **Master volume** comes first, and the sounds Windows makes itself are called **Alert sounds**; both always show their name.
-  Tap an app to pick it, and the keys next to it become volume down, mute and up; an **App Volume** knob can follow the picked app too.
-  Hold a key to hide its app, or set one app to always keep its key. With more apps than keys, the last key shows the next ones.
-  On a knob, turn and press change the app directly. Settings → **Sound apps** has the options and the hidden apps.
-  Choose there what a key shows: the app's icon, its name, a volume bar, a border that fills with the volume, and the percentage, below the icon or over it, in any combination.
-  A profile can have a look of its own (click the profile in the list, then Sound App keys).
+- **App Volume** (Media Controls): the volume of one app, on a knob or a key. Windows and Linux. First choose which app:
+  - **Any app with sound**: the key fills itself, so put it on several. Each shows an open app with its icon and volume. The **Master volume** comes first,
+    and the sounds Windows makes itself are called **Alert sounds**. Tap an app to pick it, and the keys next to it become volume down, mute and up;
+    hold a key to hide its app. With more apps than keys, the last key shows the next ones. This is what a new key does.
+  - **One app**, **the app in front** or **the app you picked last**: a press mutes it, turns it up or down, or sets a level. A key for one app can also show the volume keys next to it.
+  - On a knob, turn to change the volume and press to mute.
+  - Settings → **Sound apps** has what a key shows (the app's icon, its name, a volume bar, a border that fills with the volume, and the percentage, in any
+    combination) and the hidden apps. A profile can have a look of its own (click the profile in the list, then Keys with sound apps).
+  - Release candidate 1 had a second action for this, **Sound App**. Its keys keep working and are App Volume now.
 - Importing a Stream Deck profile shows a preview first: each page and folder on your device, and a list of the keys that
   aren't ready yet with the reason. Nothing is added until you click **Import**.
 - Steps of a Multi Action that run a Stream Deck plugin have a **Plugin settings…** button, so you can set up each step's plugin

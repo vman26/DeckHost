@@ -12,7 +12,7 @@ using SkiaSharp;
 
 namespace DeckHost.Tests;
 
-/// <summary>Sound App: which app is on which key, picking one, its volume keys, hiding and pinning.</summary>
+/// <summary>The keys of App Volume with the apps that have sound: which app is on which key, picking one, its volume keys, hiding and pinning.</summary>
 public sealed class SoundAppTests : IDisposable
 {
     private const string Device = "dev";
@@ -276,7 +276,7 @@ public sealed class SoundAppTests : IDisposable
 
     // ---------------------------------------------------------------- the action
 
-    private SoundAppAction Action(AudioApp[] apps, Action<string, double, bool>? changed = null, TimeSpan? hideDelay = null) => new(_deck, _options)
+    private AppVolumeAction Action(AudioApp[] apps, Action<string, double, bool>? changed = null, TimeSpan? hideDelay = null) => new(_deck, _options)
     {
         Apps = () => apps,
         HideDelay = hideDelay ?? System.Threading.Timeout.InfiniteTimeSpan,
@@ -289,7 +289,16 @@ public sealed class SoundAppTests : IDisposable
     };
 
     private static ActionContext Input(string control, InputCapabilities input, int value = 0, IActionHost? host = null) =>
-        new(Device, control, new VariableStore(), input, value) { ProfileId = Page, Host = host ?? NullActionHost.Instance };
+        Input(control, input, FillsItself, value, host);
+
+    private static ActionContext Input(string control, InputCapabilities input, ActionSettings settings, int value = 0, IActionHost? host = null) =>
+        new(Device, control, new VariableStore(), input, value) { ProfileId = Page, Host = host ?? NullActionHost.Instance, Settings = settings };
+
+    private static ActionSettings Settings(params (string Key, string Value)[] values) =>
+        new(values.ToDictionary(static value => value.Key, static value => value.Value));
+
+    private static readonly ActionSettings FillsItself = Settings((AppVolumeAction.TargetKey, AppVolumeAction.AnyApp));
+    private static readonly ActionSettings ShowsKeys = Settings((AppVolumeAction.AppKey, "a"), (AppVolumeAction.PressKey, AppVolumeAction.PressVolumeKeys));
 
     [Test]
     public void Execute_ATapOnAnApp_PicksItOnRelease()
@@ -368,6 +377,104 @@ public sealed class SoundAppTests : IDisposable
         Assert.That(_options.Current.IsHidden("A"), Is.True);
     }
 
+    [Test]
+    public void OnAppear_AKeyThatShowsVolumeKeys_HasItsAppAndNoOtherKeyDoes()
+    {
+        // Arrange
+        var action = Action(Apps("b", "a"));
+
+        // Act
+        action.OnAppear(Input(FirstKey, InputCapabilities.None, ShowsKeys));
+        action.OnAppear(Input("key.1", InputCapabilities.None));
+
+        // Assert
+        Assert.That(Shown(2, Apps("b", "a")), Is.EqualTo("a b"));
+    }
+
+    [Test]
+    public void Execute_ATapOnAKeyThatShowsVolumeKeys_PicksItsApp()
+    {
+        // Arrange
+        var apps = Apps("b", "a");
+        var action = Action(apps);
+        action.OnAppear(Input(FirstKey, InputCapabilities.None, ShowsKeys));
+
+        // Act
+        action.Execute(Input(FirstKey, InputCapabilities.Press, ShowsKeys));
+        action.Execute(Input(FirstKey, InputCapabilities.Release, ShowsKeys));
+
+        // Assert
+        Assert.That(_deck.FollowedApp(Device), Is.EqualTo("a"));
+    }
+
+    [Test]
+    public async Task Execute_AKeyForOneAppThatMutes_MutesItAtOnceAndPicksNothing()
+    {
+        // Arrange
+        var changed = new TaskCompletionSource<(string, bool)>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var action = Action(Apps("a"), (app, _, muted) => changed.SetResult((app, muted)));
+
+        // Act
+        action.Execute(Input(FirstKey, InputCapabilities.Press, Settings((AppVolumeAction.AppKey, "a"))));
+
+        // Assert
+        Assert.That(await changed.Task.WaitAsync(Timeout), Is.EqualTo(("a", true)));
+        Assert.That(_deck.FollowedApp(Device), Is.Empty);
+    }
+
+    // ---------------------------------------------------------------- keys made with Sound App, and choices
+
+    private const int OldStep = 10;
+
+    private static ControlBinding OldKey(string control, string app) => new(control, ProfileActionKind.Single,
+        new ActionReference(SystemPluginSet.MediaPluginId, string.Empty, OldSoundApp.ActionId, string.Empty, InputCapabilities.None, OutputCapabilities.None)
+        {
+            Settings = app.Length == 0 ? null : Settings(("app", app)),
+        }, new ControlAppearance("Mine"), []);
+
+    [TestCase(FirstKey, "", "target=any")]
+    [TestCase(FirstKey, "a", "app=a press=keys target=app")]
+    [TestCase(Knob, "", "target=any")]
+    [TestCase(Knob, "a", "app=a step=10 target=app")]
+    public void Upgrade_ASoundAppControl_IsAppVolumeThatDoesTheSame(string control, string app, string expected)
+    {
+        // Act
+        var upgraded = OldSoundApp.Upgrade(OldKey(control, app), OldStep);
+
+        // Assert
+        var settings = upgraded.Action.EffectiveSettings;
+        string[] keys = [AppVolumeAction.AppKey, AppVolumeAction.PressKey, AppVolumeAction.StepKey, AppVolumeAction.TargetKey];
+        Assert.That(string.Join(' ', keys.Where(key => settings.Get(key).Length > 0).Select(key => $"{key}={settings.Get(key)}")), Is.EqualTo(expected));
+        Assert.That((upgraded.Action.ActionId, upgraded.Appearance.Text), Is.EqualTo((AppVolumeAction.ActionId, "Mine")));
+    }
+
+    [Test]
+    public void Upgrade_AnyOtherAction_IsLeftAlone()
+    {
+        // Arrange
+        var old = OldKey(FirstKey, string.Empty);
+        var other = old with { Action = old.Action with { ActionId = AppVolumeAction.ActionId } };
+
+        // Act and assert
+        Assert.That(OldSoundApp.Upgrade(other, OldStep), Is.SameAs(other));
+    }
+
+    [TestCase(AppVolumeAction.ChosenApp, false, FirstKey, true)]
+    [TestCase(AppVolumeAction.PickedApp, false, FirstKey, false)]
+    [TestCase(AppVolumeAction.ChosenApp, true, FirstKey, false)]
+    [TestCase(AppVolumeAction.ChosenApp, false, Knob, false)]
+    public void OffersOption_VolumeKeys_OnlyOnAKeyForOneApp(string target, bool isStep, string control, bool offered)
+    {
+        // Arrange
+        var settings = Settings((AppVolumeAction.TargetKey, target));
+
+        // Act
+        var result = Action([]).OffersOption(AppVolumeAction.PressKey, AppVolumeAction.PressVolumeKeys, settings, isStep, control);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(offered));
+    }
+
     // ---------------------------------------------------------------- options
 
     [Test]
@@ -422,7 +529,7 @@ public sealed class SoundAppTests : IDisposable
         _options.Update(static options => options with { Parts = new SoundAppParts(Name: false) });
         _deck.Appear(Device, Page, FirstKey, string.Empty);
         AudioApp[] apps = [new(id, id, StartLevel, false, Icons.Speaker)];
-        var action = new SoundAppAction(_deck, _options) { Apps = () => apps };
+        var action = new AppVolumeAction(_deck, _options) { Apps = () => apps };
         var picture = new SoundAppPicture(AppVolume.ShownName(id), Icons.Speaker, StartLevel);
 
         // Act
@@ -442,7 +549,7 @@ public sealed class SoundAppTests : IDisposable
         using var bitmap = new SKBitmap(KeySize, KeySize);
         using var canvas = new SKCanvas(bitmap);
         using var resources = new SkiaDrawingResources();
-        var context = new SkiaRenderContext(canvas, KeySize, KeySize, Device, FirstKey, new VariableStore(), resources, profileId: Page);
+        var context = new SkiaRenderContext(canvas, KeySize, KeySize, Device, FirstKey, new VariableStore(), resources, FillsItself, profileId: Page);
         context.Clear(0xFF000000);
         draw(context);
         return bitmap.Bytes;

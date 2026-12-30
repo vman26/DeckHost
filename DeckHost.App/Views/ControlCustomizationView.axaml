@@ -235,7 +235,7 @@
 						</StackPanel>
 						<Button Content="Open folder" Classes="accent" Command="{Binding OpenFolderCommand}" IsVisible="{Binding IsFolder}" HorizontalAlignment="Left"
 								ToolTip.Tip="Show the folder's keys here (and on the device); Back above the device returns" />
-						<Button Content="What all Sound App keys show…" Click="SoundApps_OnClick" IsVisible="{Binding IsSoundApp}" HorizontalAlignment="Left"
+						<Button Content="What keys with sound apps show…" Click="SoundApps_OnClick" IsVisible="{Binding IsSoundApp}" HorizontalAlignment="Left"
 								ToolTip.Tip="Settings, Sound apps: icon, name, bar and percentage, and the apps you hid" />
 						<TextBlock Classes="hint" IsVisible="{Binding WorksAlone}" Text="This action works alone: it can't share a control with other actions." />
 						<TextBlock Classes="hint" IsVisible="{Binding HasSettingsPage}"
@@ -256,7 +256,7 @@
 									<StackPanel Spacing="8">
 										<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" MinHeight="30">
 											<TextBlock Text="{Binding Title}" Classes="section" VerticalAlignment="Center" />
-											<Button Grid.Column="1" Classes="addStep" Command="{Binding AddCommand}" ToolTip.Tip="{Binding AddToolTip}">
+											<Button Grid.Column="1" Classes="addStep" Command="{Binding AddCommand}" IsVisible="{Binding CanAdd}" ToolTip.Tip="{Binding AddToolTip}">
 												<StackPanel Orientation="Horizontal" Spacing="6">
 													<Viewbox Width="13" Height="13"><Canvas Width="24" Height="24"><Path Fill="{DynamicResource C.93C5FD}" Data="F0 M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7Z" /></Canvas></Viewbox>
 													<TextBlock Text="{Binding AddText}" Foreground="{DynamicResource C.93C5FD}" FontSize="13" />

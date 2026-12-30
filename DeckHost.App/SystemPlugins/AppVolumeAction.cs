@@ -11,22 +11,25 @@ using System.Threading.Tasks;
 namespace DeckHost.App.SystemPlugins;
 
 /// <summary>
-/// The volume of one app (<see cref="AppVolume"/>): turn a knob to change it, press to mute; on a key
-/// the press can also turn it up, down or to a level. Shows the app's icon and its volume.
+/// The volume of an app (<see cref="AppVolume"/>). The first setting says which one: any app with sound, so that the
+/// control fills itself (AppVolumeAction.Keys.cs), one app, the app in front or the one picked last. Turn a knob to
+/// change it, press to mute; on a key the press can also turn it up, down or to a level. Shows the app's icon and volume.
 /// </summary>
-internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBase(
-    "media.app-volume",
+internal sealed partial class AppVolumeAction(SoundAppDeck deck, SoundAppOptionsStore options) : DeckActionBase(
+    ActionId,
     "App Volume",
     InputCapabilities.None,
     OutputCapabilities.Text,
-    "Changes the volume of one app, the app in front or the app picked on a Sound App key: turn a knob, or press a key to mute it, turn it up or down, or set a level. Windows and Linux; macOS has no volume per app."), IDeckAction
+    "Shows an app that has sound and changes its volume. A control fills itself with an open app, so put it on several keys: tap an app and the keys next to it become volume down, mute and up; tap it again to let go, hold it to hide the app. Or choose one app, the app in front or the app you picked last, and what a press does. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app."), IDeckAction
 {
+    internal const string ActionId = "media.app-volume";
     internal const string TargetKey = "target";
     internal const string AppKey = "app";
     internal const string PressKey = "press";
     internal const string StepKey = "step";
     internal const string LevelKey = "level";
 
+    internal const string AnyApp = "any";
     internal const string ChosenApp = "app";
     internal const string FocusedApp = "focused";
     internal const string PickedApp = "picked";
@@ -34,6 +37,7 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
     internal const string PressUp = "up";
     internal const string PressDown = "down";
     internal const string PressLevel = "level";
+    internal const string PressVolumeKeys = "keys";
 
     private const int DefaultStep = 5;
     private const int DefaultLevel = 50;
@@ -43,13 +47,17 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
     /// <summary>Wider than this (times the height) is a touch zone, where a reading shows its label next to the icon.</summary>
     internal const double WideAspect = 1.3;
 
+    /// <summary>What a control that fills itself does is set for all of them (Settings, Sound apps).</summary>
+    private static readonly SettingCondition NotAnyApp = new(TargetKey, ChosenApp, FocusedApp, PickedApp);
+
     protected override IReadOnlyList<ActionSettingDefinition> OwnSettings { get; } =
     [
-        new(TargetKey, "Change the volume of", ActionSettingKind.Choice, ChosenApp, Options:
+        new(TargetKey, "Which app", ActionSettingKind.Choice, ChosenApp, Options:
         [
+            new(AnyApp, "Any app with sound (fills itself)"),
             new(ChosenApp, "One app"),
             new(FocusedApp, "The app in front"),
-            new(PickedApp, "The app picked on a Sound App key"),
+            new(PickedApp, "The app you picked last"),
         ]),
         new(AppKey, "App", ActionSettingKind.AudioApp, Placeholder: "e.g. Spotify", Description: "Pick an app that is open, or type its name.")
         {
@@ -61,10 +69,28 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
             new(PressUp, "Turns it up"),
             new(PressDown, "Turns it down"),
             new(PressLevel, "Sets a level"),
-        ]),
-        new(StepKey, "Step", ActionSettingKind.Number, DefaultStep.ToString(CultureInfo.InvariantCulture), "How much one click of a knob, or one press that turns it up or down, changes.") { Range = new(1, 25) { Unit = "%" } },
+            new(PressVolumeKeys, "Shows volume keys next to it"),
+        ])
+        {
+            ShowWhen = NotAnyApp,
+        },
+        new(StepKey, "Step", ActionSettingKind.Number, DefaultStep.ToString(CultureInfo.InvariantCulture), "How much one click of a knob, or one press that turns it up or down, changes.") { Range = new(1, 25) { Unit = "%" }, ShowWhen = NotAnyApp },
         new(LevelKey, "Level", ActionSettingKind.Number, DefaultLevel.ToString(CultureInfo.InvariantCulture)) { Range = new(0, 100) { Unit = "%" }, ShowWhen = new(PressKey, PressLevel) },
     ];
+
+    /// <summary>A new one fills itself: that works without setting anything up.</summary>
+    public override ActionSettings NewControlSettings(ActionSettings defaults) => defaults.With(TargetKey, AnyApp);
+
+    /// <summary>What a press on one of the keys with the apps does depends on the keys around it, not on a step.</summary>
+    public override bool WorksAloneWith(ActionSettings settings) =>
+        settings.Get(TargetKey, ChosenApp) == AnyApp || ShowsVolumeKeys(settings);
+
+    public override bool OffersOption(string key, string value, ActionSettings settings, bool isStep, string? controlId) => (key, value) switch
+    {
+        (TargetKey, AnyApp) => !isStep,
+        (PressKey, PressVolumeKeys) => !isStep && settings.Get(TargetKey, ChosenApp) == ChosenApp && (controlId is null || !SoundAppDeck.IsKnob(controlId)),
+        _ => true,
+    };
 
     protected override InputCapabilities ReactsTo => InputCapabilities.Press | InputCapabilities.Rotate;
 
@@ -76,11 +102,13 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
     // IDeckAction is listed on the class again so that this replaces the interface's default member.
     public void OnAppear(ActionContext context)
     {
+        TakePlace(context);
+
         // Without this the first picture would show no volume until the next refresh.
         _ = Task.Run(() =>
         {
             AppVolume.Refresh();
-            context.Host.RequestRender(context.DeviceId, context.ControlId);
+            context.Host.RequestRender(context.DeviceId);
         });
     }
 
@@ -92,7 +120,7 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
         }
 
         var app = AppName(context.Settings, context.Variables, context.DeviceId);
-        deck?.KeepPick(context.DeviceId, app);
+        deck.KeepPick(context.DeviceId, app);
         RunQueued(context, () =>
         {
             if (app.Length == 0)
@@ -101,7 +129,7 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
             }
 
             // An app without sound isn't an error: the control already says so.
-            AppVolume.Change(app, change);
+            Change(app, change);
         });
     }
 
@@ -131,7 +159,7 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
     private string AppName(ActionSettings settings, IVariableStore variables, string deviceId) => settings.Get(TargetKey, ChosenApp) switch
     {
         FocusedApp => variables.TryGetValue<string>(VariableKeys.ForegroundApp, out var focused) ? focused?.Trim() ?? string.Empty : string.Empty,
-        PickedApp => deck?.FollowedApp(deviceId) ?? string.Empty,
+        PickedApp => deck.FollowedApp(deviceId),
         _ => settings.Get(AppKey).Trim(),
     };
 
@@ -148,19 +176,27 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
         {
             FocusedApp => T("App in front"),
             PickedApp => T("Pick an app"),
+            AnyApp => null,
             _ => T("Choose an app"),
         };
 
-    public override void Render(IRenderContext context) => Draw(context, AppVolume.Read());
+    public override void Render(IRenderContext context) => Draw(context, Apps());
 
     internal void Draw(IRenderContext context, IReadOnlyList<AudioApp>? apps)
     {
         var name = AppName(context.Settings, context.Variables, context.DeviceId);
         var failed = context.Variables.TryGetValue<string>(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.LastError), out var error) &&
                      !string.IsNullOrWhiteSpace(error);
-        if (failed || name.Length == 0)
+        var showsApps = ShowsApps(context.Settings);
+        if (failed || (name.Length == 0 && !showsApps))
         {
             base.Render(context);
+            return;
+        }
+
+        if (showsApps)
+        {
+            DrawPlace(context, apps ?? []);
             return;
         }
 

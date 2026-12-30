@@ -20,14 +20,14 @@ internal enum SoundAppRole
     VolumeUp,
 }
 
-/// <summary>What a Sound App control is now.</summary>
+/// <summary>What a control that shows the sound apps is now.</summary>
 /// <param name="App">The app shown, or the picked one the volume controls act on (a process name; the pinned name while that app is closed).</param>
 /// <param name="IsPicked">The app is the picked one.</param>
 /// <param name="IsPinned">The user set this app; it stays when the app closes.</param>
 internal sealed record SoundAppPlace(SoundAppRole Role, string? App = null, bool IsPicked = false, bool IsPinned = false);
 
 /// <summary>
-/// Which app is on which Sound App control, and which one is picked. Apps keep their place: one that
+/// Which app is on which App Volume control, and which one is picked. Apps keep their place: one that
 /// closes only frees its own control, and gets it back if it is still free. Keys and knobs of a layout
 /// each hold the apps on their own. Thread-safe; knows nothing of the system or of drawing.
 /// </summary>
@@ -221,7 +221,7 @@ internal sealed class SoundAppDeck(Func<long>? clock = null)
 
     private sealed record Pick(string ProfileId, string ControlId, string App, long UsedAt);
 
-    /// <summary>The Sound App keys (or knobs) of one layout.</summary>
+    /// <summary>The keys with sound apps (or knobs) of one layout.</summary>
     private sealed class Group
     {
         /// <summary>The app each place last held, so that it returns there.</summary>

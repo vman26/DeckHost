@@ -105,9 +105,9 @@
 
 			<Border Classes="card" IsVisible="{Binding HasSoundApps}">
 				<StackPanel Spacing="10">
-					<TextBlock Classes="section" Text="Sound App keys" />
+					<TextBlock Classes="section" Text="Keys with sound apps" />
 					<CheckBox IsChecked="{Binding EditingOwnSoundLook, Mode=TwoWay}" Content="Use a look of its own" />
-					<TextBlock Classes="hint" IsVisible="{Binding !EditingOwnSoundLook}" Text="Sound App keys show what DeckHost settings, Sound apps say. Tick the box to choose something else for this profile, its pages and its folders." />
+					<TextBlock Classes="hint" IsVisible="{Binding !EditingOwnSoundLook}" Text="They show what DeckHost settings, Sound apps say. Tick the box to choose something else for this profile, its pages and its folders." />
 					<Panel IsVisible="{Binding EditingOwnSoundLook}"><local:SoundAppPartsView DataContext="{Binding SoundParts}" /></Panel>
 				</StackPanel>
 			</Border>

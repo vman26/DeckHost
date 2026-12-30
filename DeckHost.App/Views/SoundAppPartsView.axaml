@@ -13,7 +13,7 @@
 			<CheckBox Content="Over the icon" IsChecked="{Binding PercentageOnIcon}" IsEnabled="{Binding CanBeOnIcon}" Margin="28,0,0,0" />
 		</StackPanel>
 		<Border Width="112" Height="112" CornerRadius="10" ClipToBounds="True" VerticalAlignment="Center">
-			<Image Source="{Binding Preview}" AutomationProperties.Name="Preview of a Sound App key" />
+			<Image Source="{Binding Preview}" AutomationProperties.Name="Preview of a key with a sound app" />
 		</Border>
 	</StackPanel>
 </UserControl>

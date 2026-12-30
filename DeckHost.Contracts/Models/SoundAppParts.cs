@@ -1,6 +1,6 @@
 namespace DeckHost.Contracts.Models;
 
-/// <summary>What a Sound App key shows of its app, each part on or off by itself.</summary>
+/// <summary>What a key with a sound app shows of its app, each part on or off by itself.</summary>
 /// <param name="Icon">The app's icon, as large as the other parts allow.</param>
 /// <param name="Name">The app's name; always shown when there is no icon.</param>
 /// <param name="Bar">The volume as a bar at the bottom.</param>

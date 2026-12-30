@@ -628,10 +628,10 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             }
 
             // What the control did keeps working: its action or steps become the first nodes.
-            var workflow = existing is null || existing.IsDisplayContentOnly ? WorkflowConverter.Starter() : WorkflowOf(existing, control);
+            var workflow = existing is null || existing.IsDisplayContentOnly || existing.WorksAlone ? WorkflowConverter.Starter() : WorkflowOf(existing, control);
             updated = new ControlBinding(control.Id, ProfileActionKind.Workflow, actionItem.ToActionReference(), appearance, []) { Workflow = workflow };
             ApplyBinding(control.Id, updated);
-            StatusMessage = existing is null || existing.IsDisplayContentOnly
+            StatusMessage = existing is null || existing.IsDisplayContentOnly || existing.WorksAlone
                 ? T($"Made a workflow on {Numbered(control.DisplayName)}.")
                 : T($"Turned {Numbered(control.DisplayName)} into a workflow that does what it did before.");
             OpenWorkflowEditor(control.Id);
@@ -657,7 +657,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             IReadOnlyList<MultiActionStep> steps = existing switch
             {
                 { IsMultiAction: true } => existing.Model.Steps,
-                { PrimaryAction.CanBeMultiActionStep: true } => [new MultiActionStep(0, existing.Model.Action) { Group = StepGroups.For(kind).FirstOrDefault() }],
+                { PrimaryAction.CanBeMultiActionStep: true } when !existing.WorksAlone => [new MultiActionStep(0, existing.Model.Action) { Group = StepGroups.For(kind).FirstOrDefault() }],
                 _ => [],
             };
 
@@ -682,7 +682,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
         else
         {
-            updated = new ControlBinding(control.Id, ProfileActionKind.Single, actionItem.ToActionReference(actionItem.DefaultSettings), appearance, []);
+            updated = new ControlBinding(control.Id, ProfileActionKind.Single, actionItem.ToActionReference(actionItem.NewControlSettings), appearance, []);
             StatusMessage = actionItem.HasSettings
                 ? T($"Assigned {actionItem.Name} to {Numbered(control.DisplayName)}. Set it up on the right.")
                 : T($"Assigned {actionItem.Name} to {Numbered(control.DisplayName)}.");
@@ -2155,6 +2155,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// <summary>Links a binding to the loaded actions; null when its plugin (or a step's) isn't enabled.</summary>
     private ControlBindingViewModel? Resolve(ControlBinding binding)
     {
+        binding = SystemPlugins.OldSoundApp.Upgrade(binding, Platform.SoundAppOptionsStore.Shared.Current.Step);
         if (!_actionsByKey.TryGetValue(EditorActionIds.Key(binding.Action.PluginId, binding.Action.ActionId), out var primary))
         {
             return null;
@@ -2220,7 +2221,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// <summary>The Automations page is shown (or closed): CPU and memory are published for it.</summary>
     public void WantSystemValues(bool shown) => _systemData.WantWhileShown(shown);
 
-    /// <summary>Tells the Sound App action which layouts have a look of their own: a profile's, on its pages and folders too.</summary>
+    /// <summary>Tells App Volume which layouts have a look of their own: a profile's, on its pages and folders too.</summary>
     private void ShareSoundAppLooks()
     {
         var looks = new Dictionary<string, SoundAppParts>(StringComparer.Ordinal);

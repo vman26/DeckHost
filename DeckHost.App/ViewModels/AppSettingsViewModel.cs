@@ -454,7 +454,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
 
     public bool HasSoundApps => AppVolume.IsSupported;
 
-    /// <summary>Picking an app turns the Sound App keys next to it into volume keys.</summary>
+    /// <summary>Picking an app turns the keys with sound apps next to it into volume keys.</summary>
     public bool SoundControlsOnNearbyKeys
     {
         get => _soundApps.Current.ControlsOnNearbyKeys;
@@ -580,5 +580,5 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     }
 }
 
-/// <summary>An app hidden from the Sound App keys: the process name it is kept by and what to show.</summary>
+/// <summary>An app hidden from the keys with sound apps: the process name it is kept by and what to show.</summary>
 public sealed record HiddenSoundApp(string Id, string Name);

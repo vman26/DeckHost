@@ -24,6 +24,12 @@ public partial class MultiActionStepEditorViewModel : ViewModelBase
         if (action.HasSettings)
         {
             Settings = new SettingsEditorViewModel(action.SettingDefinitions, settings, owner.ControlInputs);
+            if (action.Action is DeckActionBase own)
+            {
+                // Applied once the list knows whether this is its only action.
+                Settings.LimitOptions((key, value, now) => own.OffersOption(key, value, now, isStep: !owner.IsOneAction, owner.ControlId));
+            }
+
             Settings.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -32,6 +38,9 @@ public partial class MultiActionStepEditorViewModel : ViewModelBase
 
     /// <summary>The step's settings; an action without fields keeps what was stored (a Stream Deck plugin's step name).</summary>
     public ActionSettings ToSettings() => Settings?.ToSettings() ?? _stored;
+
+    /// <summary>With these settings it can't share the control with other steps.</summary>
+    internal bool WorksAlone => Action.WorksAloneWith(ToSettings());
 
     /// <summary>When it runs. Changed through <see cref="ControlCustomizationViewModel.MoveToRow"/>.</summary>
     public KeyRow Row { get; internal set; }

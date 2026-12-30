@@ -74,6 +74,25 @@ public sealed class SettingsEditorViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Leaves out the options <paramref name="offers"/> says no to (key, value, all settings now); asked by <see cref="ApplyLimits"/> and after each change.</summary>
+    internal void LimitOptions(Func<string, string, ActionSettings, bool> offers) => _offers = offers;
+
+    internal void ApplyLimits()
+    {
+        if (_offers is not { } offers)
+        {
+            return;
+        }
+
+        var settings = ToSettings();
+        foreach (var choice in Fields.OfType<ChoiceSettingField>())
+        {
+            choice.Limit(value => offers(choice.Definition.Key, value, settings));
+        }
+    }
+
+    private Func<string, string, ActionSettings, bool>? _offers;
+
     private void AddField(ActionSettingDefinition definition, string value, InputCapabilities controlInputs, string? sectionTitle)
     {
         SettingFieldViewModel field = definition.Kind switch
@@ -90,7 +109,11 @@ public sealed class SettingsEditorViewModel : ViewModelBase
         };
 
         field.SectionTitle = sectionTitle;
-        field.ValueChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+        field.ValueChanged += (_, _) =>
+        {
+            ApplyLimits();
+            Changed?.Invoke(this, EventArgs.Empty);
+        };
         Fields.Add(field);
     }
 
@@ -449,10 +472,11 @@ public sealed class ChoiceSettingField : SettingFieldViewModel
     public ChoiceSettingField(ActionSettingDefinition definition, string value, InputCapabilities controlInputs = InputCapabilities.All)
         : base(definition, value)
     {
-        Options = (definition.Options ?? [])
+        _all = (definition.Options ?? [])
             .Where(option => option.Requires == InputCapabilities.None || (controlInputs & option.Requires) != 0)
             .Select(static option => option with { Label = T(option.Label) })
             .ToList();
+        Options = _all;
 
         // A stored choice this control can't produce (e.g. "press" on the swipe bar) falls back to the first option.
         if (Options.Count > 0 && Options.All(option => option.Value != Value))
@@ -461,7 +485,28 @@ public sealed class ChoiceSettingField : SettingFieldViewModel
         }
     }
 
-    public IReadOnlyList<ActionSettingOption> Options { get; }
+    private readonly List<ActionSettingOption> _all;
+
+    public IReadOnlyList<ActionSettingOption> Options { get; private set; }
+
+    /// <summary>Offers only these options; a value that is no longer offered becomes the default.</summary>
+    internal void Limit(Func<string, bool> offers)
+    {
+        var options = _all.Where(option => offers(option.Value)).ToList();
+        if (options.Count == 0 || options.SequenceEqual(Options))
+        {
+            return;
+        }
+
+        Options = options;
+        OnPropertyChanged(nameof(Options));
+        if (options.All(option => option.Value != Value))
+        {
+            Value = options.FirstOrDefault(option => option.Value == Definition.DefaultValue)?.Value ?? options[0].Value;
+        }
+
+        OnPropertyChanged(nameof(SelectedOption));
+    }
 
     public ActionSettingOption? SelectedOption
     {

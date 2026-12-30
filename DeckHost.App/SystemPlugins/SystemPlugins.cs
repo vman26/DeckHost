@@ -17,7 +17,7 @@ public static class SystemPluginSet
     /// <summary>Plugins that can't be disabled.</summary>
     public static IReadOnlyList<string> RequiredPluginIds { get; } = [BuiltInPluginId];
 
-    /// <summary>Which app is on which Sound App key: App Volume can follow the picked one.</summary>
+    /// <summary>Which app is on which App Volume control, and which one was picked last.</summary>
     internal static SoundAppDeck SoundApps { get; } = new();
 
     public static IReadOnlyList<IApplicationPlugin> Create() =>
@@ -55,8 +55,7 @@ public static class SystemPluginSet
             new PlaySoundAction(),
             new StopSoundsAction(),
             new VolumeKnobAction(),
-            new AppVolumeAction(SoundApps),
-            new SoundAppAction(SoundApps, Platform.SoundAppOptionsStore.Shared),
+            new AppVolumeAction(SoundApps, Platform.SoundAppOptionsStore.Shared),
             new TrackSwipeAction()),
         new SystemPlugin(
             SystemControlsPluginId,

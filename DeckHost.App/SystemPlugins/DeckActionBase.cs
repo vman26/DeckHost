@@ -73,6 +73,15 @@ internal abstract class DeckActionBase(
     /// </summary>
     public virtual bool CanBeWorkflowStep => true;
 
+    /// <summary>Whether these settings make it work alone on a control, although the action can be a step with others.</summary>
+    public virtual bool WorksAloneWith(ActionSettings settings) => false;
+
+    /// <summary>The settings the action gets when it is put on a control by itself; a step gets <paramref name="defaults"/>.</summary>
+    public virtual ActionSettings NewControlSettings(ActionSettings defaults) => defaults;
+
+    /// <summary>Whether the editor offers an option of a choice with the other settings as they are, as a step or alone on a control.</summary>
+    public virtual bool OffersOption(string key, string value, ActionSettings settings, bool isStep, string? controlId) => true;
+
     /// <summary>The inputs the action does something with (a Counter takes presses, holds, turns and swipes).</summary>
     protected virtual InputCapabilities ReactsTo => requiredInputs;
 

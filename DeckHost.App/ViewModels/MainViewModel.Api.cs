@@ -85,7 +85,7 @@ public partial class MainViewModel : IDeckEditor
                 }
 
                 MustReplace(change, before, control, sameAction || before is null);
-                var settings = SettingsFor(action, change.Settings, sameAction ? before!.Action.Settings : null);
+                var settings = SettingsFor(action, change.Settings, sameAction ? before!.Action.Settings : change.Settings is { Count: > 0 } ? null : action.NewControlSettings);
                 after = new ControlBinding(control.Id, ProfileActionKind.Single, action.ToActionReference(settings), before?.Appearance ?? new ControlAppearance(), []);
             }
         }
@@ -176,7 +176,7 @@ public partial class MainViewModel : IDeckEditor
 
     private ActionItemViewModel ActionForApi(string key, bool forStep)
     {
-        if (!_actionsByKey.TryGetValue(key.Trim(), out var action))
+        if (!_actionsByKey.TryGetValue(SystemPlugins.OldSoundApp.UpgradeKey(key.Trim()), out var action))
         {
             throw new ApiException(404, $"There is no action '{key}'. Find one with GET /api/v1/actions?search=…; its plugin may be missing or turned off.");
         }
@@ -449,7 +449,13 @@ public partial class MainViewModel : IDeckEditor
         {
             var item = ActionForApi(node.Action ?? throw new ApiException(400, $"Node '{id}' needs an 'action'."), forStep: true);
             var kept = before?.Find(id)?.Action is { } old && string.Equals(KeyOf(old), item.Key, StringComparison.OrdinalIgnoreCase) ? old.Settings : null;
-            action = item.ToActionReference(SettingsFor(item, node.ActionSettings, kept));
+            var stepSettings = SettingsFor(item, node.ActionSettings, kept);
+            if (item.WorksAloneWith(stepSettings ?? ActionSettings.Empty))
+            {
+                throw new ApiException(400, $"{item.Name} can't be part of a workflow with these settings: it fills itself or shows volume keys next to it.");
+            }
+
+            action = item.ToActionReference(stepSettings);
         }
 
         return new WorkflowNode(id, kind)

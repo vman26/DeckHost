@@ -180,7 +180,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Whether Sound App keys have a look of their own on the edited profile. On starts with the look from DeckHost's settings.</summary>
+    /// <summary>Whether keys with sound apps have a look of their own on the edited profile. On starts with the look from DeckHost's settings.</summary>
     public bool EditingOwnSoundLook
     {
         get => EditingProfile?.SoundAppLook is not null;
@@ -197,12 +197,12 @@ public partial class ProfileManagerViewModel : ViewModelBase
         }
     }
 
-    /// <summary>What Sound App keys show on the edited profile.</summary>
+    /// <summary>What keys with sound apps show on the edited profile.</summary>
     public SoundAppPartsViewModel SoundParts => field ??= new(
         () => EditingProfile?.SoundAppLook ?? SoundAppOptionsStore.Shared.Current.Shown,
         SetSoundLook);
 
-    /// <summary>macOS has no volume per app, so no Sound App keys.</summary>
+    /// <summary>macOS has no volume per app, so no keys with sound apps.</summary>
     public bool HasSoundApps => AppVolume.IsSupported;
 
     private void SetSoundLook(SoundAppParts? look)

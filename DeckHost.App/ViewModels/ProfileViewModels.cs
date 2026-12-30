@@ -133,7 +133,7 @@ public class ProfileItemViewModel : ViewModelBase
     /// <summary>Whether the profile uses its own background instead of the default; off keeps the stored background but doesn't use it.</summary>
     public bool OverridesBackground { get; set; }
 
-    /// <summary>What Sound App keys show on this profile; null for what DeckHost's settings say (see <see cref="DeviceProfile.SoundAppLook"/>).</summary>
+    /// <summary>What keys with sound apps show on this profile; null for what DeckHost's settings say (see <see cref="DeviceProfile.SoundAppLook"/>).</summary>
     public SoundAppParts? SoundAppLook { get; set; }
 
     /// <summary>More background layers over the color and image (gradients, pictures, layers that follow a variable).</summary>
@@ -245,6 +245,9 @@ public class ControlBindingViewModel(ControlBinding model, ActionItemViewModel p
     public ActionItemViewModel PrimaryAction { get; } = primaryAction;
 
     public ActionSettings Settings => Model.Action.EffectiveSettings;
+
+    /// <summary>Its one action can't become a step with these settings.</summary>
+    public bool WorksAlone => Model.ActionKind == ProfileActionKind.Single && PrimaryAction.WorksAloneWith(Settings);
 
     public ObservableCollection<StepItemViewModel> Steps { get; } = new(steps);
 

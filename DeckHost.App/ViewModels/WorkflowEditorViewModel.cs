@@ -496,6 +496,13 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
             };
             if (_nodeSettings is not null)
             {
+                if (node?.Action is { } used && _actionsByKey.TryGetValue(EditorActionIds.Key(used.PluginId, used.ActionId), out var nodeAction) &&
+                    nodeAction.Action is SystemPlugins.DeckActionBase own)
+                {
+                    _nodeSettings.LimitOptions((key, value, now) => own.OffersOption(key, value, now, isStep: true, controlId: null));
+                    _nodeSettings.ApplyLimits();
+                }
+
                 _nodeSettings.Changed += OnNodeSettingsChanged;
             }
 

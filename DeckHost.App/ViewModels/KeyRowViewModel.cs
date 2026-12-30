@@ -42,6 +42,9 @@ public sealed partial class KeyRowViewModel(ControlCustomizationViewModel owner,
 
     public bool HasTitleField => TitleField is not null;
 
+    /// <summary>An action that works alone leaves no room for more.</summary>
+    public bool CanAdd => IsEmpty || owner.CanGrow;
+
     public string AddText => IsEmpty ? T("Add an action") : T("Add a step");
 
     public string AddToolTip => T($"Shows the actions: press one to put it under {Title}");

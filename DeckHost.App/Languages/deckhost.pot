@@ -694,10 +694,6 @@ msgid "Always on"
 msgstr ""
 
 #: built-in actions
-msgid "Always this app"
-msgstr ""
-
-#: built-in actions
 msgid "An .exe, a shortcut (.lnk) or any file Windows can open."
 msgstr ""
 
@@ -726,7 +722,7 @@ msgid "Another firmware update is running; wait for it to finish."
 msgstr ""
 
 #: built-in actions
-msgid "Any app with sound"
+msgid "Any app with sound (fills itself)"
 msgstr ""
 
 #: DeckHost.App/ViewModels/ActionItemViewModel.cs
@@ -1168,10 +1164,6 @@ msgstr ""
 msgid "Change the default…"
 msgstr ""
 
-#: built-in actions
-msgid "Change the volume of"
-msgstr ""
-
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.Cases.cs
 msgid "Changed a case"
 msgstr ""
@@ -1188,10 +1180,6 @@ msgstr ""
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "Changes"
-msgstr ""
-
-#: built-in actions
-msgid "Changes the volume of one app, the app in front or the app picked on a Sound App key: turn a knob, or press a key to mute it, turn it up or down, or set a level. Windows and Linux; macOS has no volume per app."
 msgstr ""
 
 #: workflow nodes
@@ -2641,10 +2629,6 @@ msgstr ""
 msgid "Empty"
 msgstr ""
 
-#: built-in actions
-msgid "Empty: the next app that has no place yet. With an app it stays here, also while that app is closed."
-msgstr ""
-
 #. {0} = plugin.Name
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Enabled {0}."
@@ -2827,10 +2811,6 @@ msgstr ""
 msgid "Fill the empty keys of this profile with everyday actions, or start empty and drag actions from the list on the right yourself."
 msgstr ""
 
-#: built-in actions
-msgid "Fills itself with an open app that has sound; put it on several keys. The master volume and, on Windows, its alert sounds get a key too. Tap an app to pick it and the keys next to it become volume down, mute and up; tap it again to let go. Hold it to hide the app. On a knob, turn for the volume and press to mute. More in DeckHost settings → Sound apps. Windows and Linux."
-msgstr ""
-
 #: DeckHost.App/Views/IconPickerWindow.axaml
 msgid "Fills the key, like an image file"
 msgstr ""
@@ -2928,6 +2908,10 @@ msgstr ""
 msgid "Font"
 msgstr ""
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "For App Volume keys that fill themselves with the apps that have sound. Tap an app to pick it, hold it to hide it."
+msgstr ""
+
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "For a knob that can be pushed: push it after clicking"
 msgstr ""
@@ -2942,10 +2926,6 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
 msgid "For example, ask:"
-msgstr ""
-
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "For the Sound App action (Media Controls), whose keys fill themselves with the apps that have sound. Tap an app to pick it, hold it to hide it."
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
@@ -3785,6 +3765,10 @@ msgstr ""
 msgid "Keys per row for Arrange"
 msgstr ""
 
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "Keys with sound apps"
+msgstr ""
+
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Kind of plugin"
 msgstr ""
@@ -4199,7 +4183,7 @@ msgstr ""
 msgid "Model"
 msgstr ""
 
-#: DeckHost.App/SystemPlugins/SoundAppAction.cs
+#: DeckHost.App/SystemPlugins/AppVolumeAction.Keys.cs
 #: DeckHost.App/Views/AutomationsView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/PluginManagerView.axaml
@@ -5448,7 +5432,7 @@ msgid "Preview"
 msgstr ""
 
 #: DeckHost.App/Views/SoundAppPartsView.axaml
-msgid "Preview of a Sound App key"
+msgid "Preview of a key with a sound app"
 msgstr ""
 
 #: built-in actions
@@ -6575,6 +6559,10 @@ msgid "Shows a workflow variable's value; workflows set it with a Set variable n
 msgstr ""
 
 #: built-in actions
+msgid "Shows an app that has sound and changes its volume. A control fills itself with an open app, so put it on several keys: tap an app and the keys next to it become volume down, mute and up; tap it again to let go, hold it to hide the app. Or choose one app, the app in front or the app you picked last, and what a press does. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app."
+msgstr ""
+
+#: built-in actions
 msgid "Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + above the device."
 msgstr ""
 
@@ -6593,6 +6581,10 @@ msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Shows the profile's settings here"
+msgstr ""
+
+#: built-in actions
+msgid "Shows volume keys next to it"
 msgstr ""
 
 #. {0} = KnobName
@@ -6658,18 +6650,6 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
 msgid "Solid color"
-msgstr ""
-
-#: built-in actions
-msgid "Sound App"
-msgstr ""
-
-#: DeckHost.App/Views/ProfilePanelView.axaml
-msgid "Sound App keys"
-msgstr ""
-
-#: DeckHost.App/Views/ProfilePanelView.axaml
-msgid "Sound App keys show what DeckHost settings, Sound apps say. Tick the box to choose something else for this profile, its pages and its folders."
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
@@ -7265,7 +7245,7 @@ msgid "The app in front"
 msgstr ""
 
 #: built-in actions
-msgid "The app picked on a Sound App key"
+msgid "The app you picked last"
 msgstr ""
 
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
@@ -7721,6 +7701,10 @@ msgstr ""
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "They open in your browser. Download a plugin there, then install it with From a file at the top."
+msgstr ""
+
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "They show what DeckHost settings, Sound apps say. Tick the box to choose something else for this profile, its pages and its folders."
 msgstr ""
 
 #: DeckHost.App/Views/DeviceManagerView.axaml
@@ -8401,7 +8385,7 @@ msgid "Volume bar"
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
-msgid "Volume down, mute and up, on the other Sound App keys. With or without this, an App Volume knob or key can follow the picked app."
+msgid "Volume down, mute and up, on the other keys that fill themselves. With or without this, an App Volume knob or key can follow the app you picked last."
 msgstr ""
 
 #: DeckHost.App/Views/SoundAppPartsView.axaml
@@ -8517,10 +8501,6 @@ msgid "What a phone enters to connect (dashes and upper or lower case don't matt
 msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "What all Sound App keys show…"
-msgstr ""
-
-#: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "What it does"
 msgstr ""
 
@@ -8534,6 +8514,10 @@ msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "What it shows"
+msgstr ""
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "What keys with sound apps show…"
 msgstr ""
 
 #. {0} = control.DisplayName
@@ -8715,6 +8699,10 @@ msgstr ""
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "Where this color starts along the gradient (%)"
+msgstr ""
+
+#: built-in actions
+msgid "Which app"
 msgstr ""
 
 #: built-in actions

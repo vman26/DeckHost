@@ -29,7 +29,7 @@ A press runs at once. When the key also has something under **Hold**, it runs wh
 
 ## Actions that work alone
 
-**Folder**, **Back** and **Sound App** can't share a key with other actions.
+**Folder** and **Back** can't share a key with other actions. Neither can **App Volume** when it fills itself or shows volume keys next to it; set to anything else, it can be a step like any other action.
 
 ## Multi Action, Multi Action Switch and Key Logic
 
