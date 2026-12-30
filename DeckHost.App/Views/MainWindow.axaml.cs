@@ -379,9 +379,68 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private void OpenAppSettings_OnClick(object? sender, RoutedEventArgs e) => OpenAppSettings();
 
-    /// <summary>Opens DeckHost's settings (also from the tray, which shows this window first).</summary>
-    public void OpenAppSettings() =>
-        OpenSingle(T("DeckHost settings"), () => new AppSettingsView { DataContext = new AppSettingsViewModel(TryResolve<UpdateViewModel>(), DataContext as MainViewModel, TryResolve<Core.State.VariableStore>(), TryResolve<Platform.LocalApiService>()) });
+    /// <summary>Opens the settings (also from the tray, which shows this window first).</summary>
+    /// <param name="page">A <see cref="SettingsPage"/> key; what was shown last (at first the device being edited) when null.</param>
+    public void OpenAppSettings(string? page = null)
+    {
+        CloseSearch();
+        var last = _settingsView?.CurrentKey;
+        OpenSingle(T("Settings"), CreateSettings);
+        if ((page ?? last) is { } key)
+        {
+            _settingsView?.Show(key);
+        }
+    }
+
+    public void OpenAppSettings() => OpenAppSettings(null);
+
+    private AppSettingsView? _settingsView;
+
+    private AppSettingsView CreateSettings()
+    {
+        var main = DataContext as MainViewModel;
+        var view = new AppSettingsView(DeviceSettingsPages(), MoreSettingsPages())
+        {
+            DataContext = new AppSettingsViewModel(TryResolve<UpdateViewModel>(), main, TryResolve<Core.State.VariableStore>(), TryResolve<Platform.LocalApiService>()),
+        };
+        void OnDevicesChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) =>
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => view.ReplaceDevices(DeviceSettingsPages()));
+        if (main is not null)
+        {
+            view.AttachedToVisualTree += (_, _) => main.DeviceChoices.CollectionChanged += OnDevicesChanged;
+            view.DetachedFromVisualTree += (_, _) => main.DeviceChoices.CollectionChanged -= OnDevicesChanged;
+        }
+
+        return _settingsView = view;
+    }
+
+    /// <summary>Each listed device with settings, the one being edited first, and the page with all of them.</summary>
+    private List<SettingsPage> DeviceSettingsPages()
+    {
+        var pages = new List<SettingsPage>();
+        if (DataContext is MainViewModel main && TryResolve<DeviceSettingsService>() is { } service)
+        {
+            pages.AddRange(main.ListedDevices.Where(device => service.HasSettings(device.Id)).OrderByDescending(device => device.Id == main.SelectedDevice?.Id)
+                .Select(device => new SettingsPage(SettingsPage.Device(device.Id), device.Name, T("Devices"),
+                    () => service.Create(device) is { } settings ? new DeviceSettingsView { DataContext = settings } : null,
+                    () => service.Create(device)?.SearchWords ?? string.Empty)));
+        }
+
+        if (TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>() is { } host)
+        {
+            pages.Add(new SettingsPage(SettingsPage.Devices, T("All devices"), T("Devices"),
+                () => new DeviceManagerView { DataContext = new DeviceManagerViewModel(host, TryResolve<DeviceSettingsService>()) },
+                () => T("Add, remove and look up your devices")));
+        }
+
+        return pages;
+    }
+
+    private static List<SettingsPage> MoreSettingsPages() => TryResolve<ProfileManagerViewModel>() is null
+        ? []
+        : [new SettingsPage(SettingsPage.Backgrounds, T("Default background and backups"), "DeckHost",
+            static () => new ProfileManagerView { DataContext = TryResolve<ProfileManagerViewModel>() },
+            static () => T("The background of profiles without one, and restoring a backup"))];
 
     /// <summary>Opens the update page (the banner's What's new, the tray's update item).</summary>
     public void OpenUpdates()
@@ -394,32 +453,9 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private void OpenDeviceSettings_OnClick(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not MainViewModel { SelectedDevice: { } device })
+        if (DataContext is MainViewModel { SelectedDevice: { } device })
         {
-            return;
-        }
-
-        // One settings page per device: an open page of another device (the N4 Pro's, say) is
-        // closed rather than shown again for this one.
-        var index = _pages.FindIndex(entry => entry.Page is DeviceSettingsView);
-        if (index >= 0 && _pages[index].Page.DataContext is DeviceSettingsViewModel open && string.Equals(open.DeviceId, device.Id, StringComparison.OrdinalIgnoreCase))
-        {
-            OpenSingle(T($"{device.Name} settings"), () => new DeviceSettingsView());
-            return;
-        }
-
-        if (index >= 0)
-        {
-            _pages.RemoveAt(index);
-        }
-
-        if (TryResolve<DeviceSettingsService>()?.Create(device) is { } settings)
-        {
-            OpenPage(T($"{device.Name} settings"), new DeviceSettingsView { DataContext = settings });
-        }
-        else
-        {
-            ShowTopPage();
+            OpenAppSettings(SettingsPage.Device(device.Id));
         }
     }
 
@@ -671,24 +707,10 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
     }
 
-    private void OpenDevices_OnClick(object? sender, RoutedEventArgs e)
-    {
-        if (TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>() is { } host)
-        {
-            OpenSingle(T("Devices"), () => new DeviceManagerView { DataContext = new DeviceManagerViewModel(host, TryResolve<DeviceSettingsService>()) });
-        }
-    }
+    private void OpenDevices_OnClick(object? sender, RoutedEventArgs e) => OpenAppSettings(SettingsPage.Devices);
 
-    private void OpenProfileManager_OnClick(object? sender, RoutedEventArgs e) => OpenDefaultBackground();
-
-    /// <summary>The page with what goes for all profiles: the default background, and the backups.</summary>
-    internal void OpenDefaultBackground()
-    {
-        if (TryResolve<ProfileManagerViewModel>() is { } profiles)
-        {
-            OpenSingle(T("Default background and backups"), () => new ProfileManagerView { DataContext = profiles });
-        }
-    }
+    /// <summary>What goes for all profiles: the default background, and the backups.</summary>
+    internal void OpenDefaultBackground() => OpenAppSettings(SettingsPage.Backgrounds);
 
     // ---------------------------------------------------------------- pages and folders
 

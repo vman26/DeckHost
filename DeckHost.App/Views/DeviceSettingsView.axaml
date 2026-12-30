@@ -77,16 +77,18 @@
 		</DataTemplate>
 	</UserControl.DataTemplates>
 
-	<Grid RowDefinitions="Auto,*,Auto">
-		<Border Padding="20,16" Background="{DynamicResource C.0F172A}" BorderBrush="{DynamicResource C.1E293B}" BorderThickness="0,0,0,1">
+	<Grid RowDefinitions="Auto,*">
+		<Border Padding="24,18,24,4">
 			<StackPanel Spacing="4">
 				<TextBlock Text="{Binding DeviceName}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
 				<TextBlock Text="{Binding ConnectionText}" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap" />
+				<!-- What the last change did; it applies by itself. -->
+				<TextBlock x:Name="StatusLine" Text="{Binding Status}" IsVisible="{Binding HasStatus}" Classes.error="{Binding StatusIsError}" Classes.hint="{Binding !StatusIsError}" TextWrapping="Wrap" />
 			</StackPanel>
 		</Border>
 
 		<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-			<StackPanel Margin="20" Spacing="12">
+			<StackPanel Margin="24,12" Spacing="12">
 				<Border Classes="card" IsVisible="{Binding HasEditor}">
 					<ContentControl Content="{Binding Editor}" />
 				</Border>
@@ -177,16 +179,5 @@
 			</StackPanel>
 		</ScrollViewer>
 
-		<Border Grid.Row="2" Padding="20,12" Background="{DynamicResource C.0F172A}" BorderBrush="{DynamicResource C.1E293B}" BorderThickness="0,1,0,0">
-			<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-				<TextBlock Text="{Binding Status}"
-						   IsVisible="{Binding HasStatus}"
-						   Classes.error="{Binding StatusIsError}"
-						   VerticalAlignment="Center"
-						   TextWrapping="Wrap" />
-				<Button Grid.Column="1" Content="Close" Click="Close_OnClick" />
-				<Button Grid.Column="2" Content="Save" Classes="accent" IsEnabled="{Binding CanSave}" IsVisible="{Binding HasEditor}" Command="{Binding SaveCommand}" />
-			</Grid>
-		</Border>
 	</Grid>
 </UserControl>

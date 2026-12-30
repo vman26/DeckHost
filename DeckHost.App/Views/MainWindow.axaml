@@ -373,7 +373,6 @@
 								<Button.Flyout>
 									<Flyout Placement="TopEdgeAlignedLeft">
 										<StackPanel Width="260" Spacing="2" Margin="0,2">
-											<Button Classes="nav" Content="Default background and backups" Click="OpenProfileManager_OnClick" ToolTip.Tip="The background of profiles without one of their own, and the backups of all profiles" />
 											<Button Classes="nav" Content="Desktop deck" Click="OpenDesktopDeck_OnClick" ToolTip.Tip="A deck in a small window on your desktop, on top of other windows: click its keys like a Stream Deck" />
 											<Button Classes="nav" Content="Device simulator" Click="OpenSimulator_OnClick" IsVisible="{Binding ShowDeviceSimulator}" ToolTip.Tip="Open a window that acts like any device DeckHost supports, without the hardware" />
 											<Button Classes="nav" Content="Help and support" Click="OpenSupport_OnClick" />

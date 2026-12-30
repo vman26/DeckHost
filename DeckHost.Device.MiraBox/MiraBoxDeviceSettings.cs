@@ -140,7 +140,7 @@ internal static class MiraBoxDeviceSettings
     /// default, so the device really returns to it. Returns the problems found and whether the
     /// idle screen was rewritten (which also clears the key images).
     /// </summary>
-    public static (List<string> Problems, bool IdleScreenWritten) Apply(string deviceKey, MiraBoxModel model, ActionSettings settings, int backlight, Action<string, string?> remember)
+    public static (List<string> Problems, bool IdleScreenWritten) Apply(string deviceKey, MiraBoxModel model, ActionSettings settings, int backlight, bool connected, Action<string, string?> remember)
     {
         var problems = new List<string>();
         if (!model.HasDeviceConfig)
@@ -152,7 +152,7 @@ internal static class MiraBoxDeviceSettings
         var items = new[] { LedFollowsKeyLight, KeyLightWhenDisconnected, null, Vibration, null, BootVideo };
         var config = string.Join(",", items.Select(item => item is null ? "-" : settings.Get(item, "default")));
         var anySet = model.HasDeviceConfig && items.Any(item => item is not null && settings.Get(item, "default") != "default");
-        if (anySet || !string.IsNullOrEmpty(settings.Get(AppliedConfig)))
+        if (NeedsConfig(settings.Get(AppliedConfig), anySet ? config : string.Empty, connected))
         {
             var states = items.Select(item => item is null ? Follow : settings.Get(item, "default") switch
             {
@@ -188,6 +188,13 @@ internal static class MiraBoxDeviceSettings
 
         return (problems, idleWritten);
     }
+
+    /// <summary>
+    /// Whether the device configuration has to be written. It resets the LEDs and is stored on the device, so
+    /// changing another setting, such as the brightness, leaves it alone; a device that was just plugged in gets it again.
+    /// </summary>
+    internal static bool NeedsConfig(string? applied, string wanted, bool connected) =>
+        (applied ?? string.Empty) != wanted || (connected && wanted.Length > 0);
 
     /// <summary>The key brightness to send (0–100): the user's, scaled to the backlight the host asked for.</summary>
     internal static byte KeyBrightnessLevel(int brightness, int backlight) => (byte)Math.Round(brightness * Math.Clamp(backlight, 0, 100) / 100.0);

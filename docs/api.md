@@ -39,7 +39,7 @@ To ask without leaving DeckHost, use the [Ask DeckHost](ask-deckhost.md) panel. 
 
 DeckHost has an MCP server (Model Context Protocol), which Codex, Claude, GitHub Copilot, Google Antigravity, Cursor, LM Studio and other assistants can use.
 
-Choose your app under **Connect an AI app** in DeckHost settings → **Local API and AI**, or in the Ask DeckHost panel, and click **Connect**. DeckHost says **It works** once the app has connected. [What happens per app](ask-deckhost.md#with-a-plan-instead-of-a-key).
+Choose your app under **Connect an AI app** in Settings → **Local API and AI**, or in the Ask DeckHost panel, and click **Connect**. DeckHost says **It works** once the app has connected. [What happens per app](ask-deckhost.md#with-a-plan-instead-of-a-key).
 
 ### Other AI apps
 
@@ -71,7 +71,7 @@ When you build DeckHost yourself: an AI app that uses it keeps `DeckHost.App.exe
 A workflow can start when another program opens an address.
 
 1. In the [workflow editor](workflows.md#workflows-that-start-by-themselves), set the When node to **A webhook is called** and give it a name, such as `doorbell`.
-2. In DeckHost settings → Local API and AI, add the app that will call it with **Only call webhooks**, click **Copy example**, and change `my-hook` in the address to that name.
+2. In Settings → Local API and AI, add the app that will call it with **Only call webhooks**, click **Copy example**, and change `my-hook` in the address to that name.
 3. Open the address from the other program, with POST or GET.
 
 ```sh
@@ -92,7 +92,7 @@ curl -H "Authorization: Bearer $KEY" -d '{"layout":"Streaming"}' http://127.0.0.
 
 ### The page with every request
 
-**See what the API can do** in DeckHost settings → Local API and AI opens `http://127.0.0.1:9124/docs` in your browser: every request with its fields, made with [Swagger UI](https://github.com/swagger-api/swagger-ui). Paste the key of a script from the list to open it.
+**See what the API can do** in Settings → Local API and AI opens `http://127.0.0.1:9124/docs` in your browser: every request with its fields, made with [Swagger UI](https://github.com/swagger-api/swagger-ui). Paste the key of a script from the list to open it.
 
 Pick a device, a profile, page or folder, a key or knob and a variable at the top, by name: every request below gets their ids. **Execute** then sends the request with that key, and shows the `curl` command for it. To see what a key would do without running it, click **Test a control without running it** in the yellow box.
 

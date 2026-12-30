@@ -6,7 +6,7 @@ DeckHost shows every device it knows in the device picker at the top. Each devic
 
 ### N4 Pro
 
-Ten keys, a touch strip with four zones and swipes, four knobs with LED rings. Everything works on Windows, Linux and macOS: keys, touch zones, knobs, lights, brightness, vibration, the boot video and the idle screen (**Device settings**).
+Ten keys, a touch strip with four zones and swipes, four knobs with LED rings. Everything works on Windows, Linux and macOS: keys, touch zones, knobs, lights, brightness, vibration, the boot video and the idle screen (**Settings**, the device's own page).
 
 - A knob without a display of its own shows its action on the touch zone above it. Click the touch zone and choose whether it shows **The knob** or **Its own action**; next to an action of its own the knob can keep a strip along the edge.
 - A swipe over the strip without an action of its own flips through the profile's pages.
@@ -29,7 +29,7 @@ DeckHost knows every model in MiraBox's SDK. Their layouts come from that SDK an
 | Mini | 6 keys and 2 side switches |
 
 - **Side wheels** (XL) and **switches** (Mini) act like knobs: turn (or push left/right) to turn, push in to press.
-- **Device settings** has the screen brightness and the idle screen for every model. The LEDs of the M18, XL and Mini aren't driven yet.
+- The device's page in **Settings** has the screen brightness and the idle screen for every model. The LEDs of the M18, XL and Mini aren't driven yet.
 - A model you've plugged in once stays in the device picker, so you can set it up unplugged.
 
 ## Elgato Stream Deck (preview)
@@ -62,7 +62,7 @@ What people have checked on real hardware, from [device reports](https://github.
 
 ## When you lock the PC
 
-By default your devices turn off while the PC is locked: black keys, dark lights, and the keys and knobs do nothing until you sign in again. **DeckHost settings → When the PC locks** has the choices:
+By default your devices turn off while the PC is locked: black keys, dark lights, and the keys and knobs do nothing until you sign in again. **Settings → Sleep and lock → When the PC locks** has the choices:
 
 - **Turn off** (the default). The screens, their backlight and the lights go off.
 - **Show a lock background**: a color, a picture or GIF, and layers, spread over all keys like a [profile background](backgrounds.md). The lights show the device's own effect. The keys do nothing here either. **Brightness** makes it dimmer than the device normally is.
@@ -72,7 +72,7 @@ It applies to every device, the Web Deck on your phone included. On Linux it fol
 
 ## When you don't use the device
 
-**DeckHost settings → When you don't use the device** has two steps, each after 1 minute to 1 hour without a touch and each **Never** by default:
+**Settings → Sleep and lock → When you don't use the device** has two steps, each after 1 minute to 1 hour without a touch and each **Never** by default:
 
 - **Dim it**: the screen and lights go down to **Dimmed brightness**, a share of the brightness you set for the device (30% unless you change it). Everything keeps working, and the first touch makes it bright again.
 - **Turn it off**: black keys, dark lights, and the backlight off. Choose a longer time than for dimming to get both, one after the other.
@@ -87,7 +87,7 @@ How it works:
 
 ## Devices you no longer use
 
-**Device button (top left) → Devices** (also **N devices…** on the Plugins page) lists every device DeckHost knows, plugged in or not: what each one is and can do, the plugin that connects it, its firmware, and **Settings…** for its own settings. It's also where you take one out of the list.
+**Settings → All devices** (also **Devices** under the device button at the top left, and **N devices…** on the Plugins page) lists every device DeckHost knows, plugged in or not: what each one is and can do, the plugin that connects it, its firmware, and **Settings…** for its own page. It's also where you take one out of the list.
 
 - **Your devices** are the ones behind the device button at the top left. **Remove** takes one out, whether or not it is plugged in, after you confirm. Its profiles are kept, so adding it again brings them back. DeckHost always keeps one device in the list.
 - **Removed** devices stay out of the list. DeckHost lets go of a removed Stream Deck or USB device (from the device creator), so another app such as Elgato's Stream Deck app or Bitfocus Companion can use it while DeckHost keeps running; **Add back** takes it again. MiraBox devices are still held by MiraBox's SDK while DeckHost runs. A removed device that is plugged in again after you unplugged it shows up under **Found**, with **Add** and **Keep ignoring**. **Add back** is there for the others.
@@ -98,7 +98,7 @@ DeckHost remembers every MiraBox and Stream Deck it has seen, so you can edit th
 ## Device simulator
 
 Try DeckHost with any device it supports, without the hardware. It's a developer option: turn on
-**DeckHost settings → Developer → Device simulator**, then **More → Device simulator** opens a window
+**Settings → Developer → Device simulator**, then **More → Device simulator** opens a window
 that acts like the device you pick. DeckHost lists it as a connected device (**Simulated …**
 in the device picker), sends it the same images and lights it sends the hardware, and takes its
 input like the real thing.
@@ -110,7 +110,7 @@ input like the real thing.
 - **Click** a key, button or touch zone to press it (hold for a long press). The **mouse wheel**
   turns knobs and side switches. **Drag** across a touch strip to swipe.
 - Knob rings show the **LED colors**, keys the **images**, the screen the profile's **background**.
-  **Device settings** for the simulated device has its brightness, and vibration on models that
+  The simulated device's page in **Settings** has its brightness, and vibration on models that
   vibrate (the window shakes).
 - A simulated device has its **own profiles**. To try your real device's profile on it, use
   **Copy to another device** in the profile's settings.
@@ -122,7 +122,7 @@ input like the real thing.
 
 ## Firmware
 
-**Device settings → Firmware** shows the version each device runs. DeckHost installs firmware for devices whose plugin supports it, after you confirm: it checks the download, and the device doesn't respond until it's done. The N4 Pro, Stream Decks and other USB devices only show their version: MiraBox has no update protocol, Elgato's isn't public (use Elgato's app with DeckHost closed), and other devices use their maker's tool.
+**Firmware** on a device's page in **Settings** shows the version each device runs. DeckHost installs firmware for devices whose plugin supports it, after you confirm: it checks the download, and the device doesn't respond until it's done. The N4 Pro, Stream Decks and other USB devices only show their version: MiraBox has no update protocol, Elgato's isn't public (use Elgato's app with DeckHost closed), and other devices use their maker's tool.
 
 ## Other USB devices (device creator)
 
@@ -146,7 +146,7 @@ What to know:
 A deck in a web browser.
 
 1. Choose **Web Deck** in the device picker.
-2. Open **Device settings** and choose **This computer only** (a deck in a browser window here) or **Phones and tablets on this network**.
+2. Open its page in **Settings** (**Device settings** under the device button) and choose **This computer only** (a deck in a browser window here) or **Phones and tablets on this network**.
 3. Set the number of columns and rows.
 4. On the phone, open the address shown there (like `http://192.168.1.20:8765`) and enter the **pairing code** (like `K7QM-3XRD`; case and dashes don't matter). The phone remembers it unless you untick **Remember on this device**.
 

@@ -14,10 +14,10 @@
 	</UserControl.Styles>
 
 	<ScrollViewer HorizontalScrollBarVisibility="Disabled">
-		<StackPanel Margin="20" Spacing="14">
+		<StackPanel Margin="24,18" Spacing="14">
 			<StackPanel Spacing="4">
-				<TextBlock Text="Devices" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
-				<TextBlock Classes="hint" Text="The devices DeckHost lists in the header, plugged in or not, with what they can do, their firmware and their settings. Remove one you no longer use; its profiles are kept for when you add it again." />
+				<TextBlock Classes="pageHeading" Text="All devices" />
+				<TextBlock Classes="hint" Margin="0" Text="The devices in the list at the top left, plugged in or not, with what they can do, their firmware and their settings. Remove one you no longer use; its profiles are kept for when you add it again." />
 				<ToggleSwitch IsChecked="{Binding AutoAdd}" OnContent="Add new devices by themselves when they are plugged in" OffContent="Add new devices by themselves when they are plugged in" Margin="0,6,0,0" />
 				<TextBlock Classes="hint" Text="When this is off, a new device waits under Found until you add it." />
 			</StackPanel>
@@ -31,7 +31,7 @@
 								<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,4">
 									<StackPanel VerticalAlignment="Center">
 										<TextBlock Text="{Binding Name}" Foreground="{DynamicResource C.E2E8F0}" />
-										<TextBlock Classes="hint" Text="{Binding Detail}" />
+										<TextBlock Classes="hint" Margin="0" Text="{Binding Detail}" />
 									</StackPanel>
 									<Button Grid.Column="1" Content="Add" Classes="accent" Command="{Binding AddCommand}" />
 									<Button Grid.Column="2" Content="Keep ignoring" Command="{Binding KeepIgnoringCommand}" />
@@ -103,7 +103,7 @@
 								<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,4">
 									<StackPanel VerticalAlignment="Center">
 										<TextBlock Text="{Binding Name}" Foreground="{DynamicResource C.E2E8F0}" />
-										<TextBlock Classes="hint" Text="{Binding Detail}" />
+										<TextBlock Classes="hint" Margin="0" Text="{Binding Detail}" />
 									</StackPanel>
 									<Button Grid.Column="1" Content="Add back" Command="{Binding AddCommand}" />
 								</Grid>

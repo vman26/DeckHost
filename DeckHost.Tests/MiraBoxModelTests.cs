@@ -720,4 +720,19 @@ public class MiraBoxModelTests
         // Assert
         Assert.That(keys, Does.Contain(MiraBoxDeviceSettings.KeyBrightness).And.Contain(MiraBoxDeviceSettings.IdleScreen));
     }
+
+    [TestCase("", "", false, false)]
+    [TestCase("", "", true, false)]
+    [TestCase("on", "on", false, false)]
+    [TestCase("on", "on", true, true)]
+    [TestCase("on", "off", false, true)]
+    [TestCase("on", "", false, true)]
+    public void NeedsConfig_AppliedAndWanted_WritesOnlyWhatChangedOrAfterPluggingIn(string applied, string wanted, bool connected, bool expected)
+    {
+        // Act
+        var needed = MiraBoxDeviceSettings.NeedsConfig(applied, wanted, connected);
+
+        // Assert
+        Assert.That(needed, Is.EqualTo(expected));
+    }
 }

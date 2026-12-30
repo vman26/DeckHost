@@ -50,7 +50,11 @@ public partial class PluginManagerView : UserControl
 
     private void Devices_OnClick(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is PluginManagerViewModel vm)
+        if (TopLevel.GetTopLevel(this) is MainWindow main)
+        {
+            main.OpenAppSettings(SettingsPage.Devices);
+        }
+        else if (DataContext is PluginManagerViewModel vm)
         {
             Pages.Open(this, T("Devices"), new DeviceManagerView { DataContext = vm.CreateDeviceManager() });
         }

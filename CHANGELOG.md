@@ -23,6 +23,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - Drag an action and **hold it over a key that is in use**: Setup shows where it can go (Press, Then, Press twice, Hold), and you drop it on one.
 - **Search for anything** with **Ctrl+K** (⌘K on macOS) or the box at the top: actions for the key you selected, your profiles, pages and folders, and DeckHost's own pages.
   Enter puts an action on the key. When nothing fits, the same words go to the plugin store or to Ask DeckHost. An empty key also shows the actions most people use.
+- **One Settings page** for everything: a page for each device with its brightness, lights and firmware, and DeckHost's own sections. **Search settings** finds
+  the page by any word on it. Device settings apply by themselves; there is no Save button any more.
 - The bar for **swiping** says what a swipe does. **Try** in Setup runs a control right away.
 - Click a **profile** in the list and its name, background, apps, copying and exporting are in Setup. **+** adds a profile or imports one.
 - Pages can have a **name**.
@@ -32,7 +34,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - Work on several controls at once: select them with Ctrl+click, Shift+click, a rectangle or Ctrl+A, then drag, cut, copy, paste or delete them together,
   or give them the same text style, background and picture fit in one go. Copy one control and select several to paste it on all of them. Each is one undo step.
 - DeckHost now speaks Dutch, German and French besides English. It follows your system's language; choose another under
-  DeckHost settings → Look → **Language**.
+  Settings → Look and language → **Language**.
 - Anyone can add a language or improve one without building DeckHost: a language is one file you edit and try in your own
   DeckHost. See [Translate DeckHost](https://vman26.github.io/DeckHost/translating/).
 - **App Volume** (Media Controls): the volume of one app, or of the app in front, on a knob or a key.
@@ -41,7 +43,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   The **Master volume** comes first, and the sounds Windows makes itself are called **Alert sounds**; both always show their name.
   Tap an app to pick it, and the keys next to it become volume down, mute and up; an **App Volume** knob can follow the picked app too.
   Hold a key to hide its app, or set one app to always keep its key. With more apps than keys, the last key shows the next ones.
-  On a knob, turn and press change the app directly. DeckHost settings → **Sound apps** has the options and the hidden apps.
+  On a knob, turn and press change the app directly. Settings → **Sound apps** has the options and the hidden apps.
   Choose there what a key shows: the app's icon, its name, a volume bar, a border that fills with the volume, and the percentage, below the icon or over it, in any combination.
   A profile can have a look of its own (click the profile in the list, then Sound App keys).
 - Importing a Stream Deck profile shows a preview first: each page and folder on your device, and a list of the keys that
@@ -51,7 +53,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - **Install all** on the list of plugins an imported profile is missing. The list now says which ones DeckHost can install and which
   it can't, with the reason: paid, made for another system, not in the store, or the store couldn't be read.
 - Hotkeys can use the punctuation keys: semicolon, slash, backquote, quote, backslash and the square brackets.
-- Your device can dim and then turn off when you don't use it: DeckHost settings → **When you don't use the device**, each from
+- Your device can dim and then turn off when you don't use it: Settings → Sleep and lock → **When you don't use the device**, each from
   1 minute to 1 hour (both off by default). A dimmed device works as usual; on one that is off, the first press only wakes it.
 - **When the PC locks**: the lock background has its own brightness.
 - Stream Deck dial actions show their full Stream Deck + layout on the touch zone above the knob: icons, pictures, one or two bars,
@@ -62,7 +64,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - **Workflows start on more things:** a hotkey on your keyboard, a webhook from another program, or a device being plugged in or
   unplugged. They work whichever profile is shown, or only while their own is. Hotkeys work on Windows, macOS and Linux with X11.
 - **Local API:** scripts and other apps on your computer can press keys, switch profiles, set variables and, if you allow it, change
-  what keys do. It is off until you turn it on in DeckHost settings → **Local API and AI**. There you add each app, choose what it may do,
+  what keys do. It is off until you turn it on in Settings → **Local API and AI**. There you add each app, choose what it may do,
   see when it last used DeckHost, and remove it again; every app has its own key. **See what the API can do** there opens a page with
   every request, where you pick a device, page and key by name and try them.
 - **AI control:** connect ChatGPT's Codex, Claude, GitHub Copilot, Cursor or another assistant that supports MCP and ask it to set up a page, build a workflow or explain what
@@ -102,7 +104,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 ### Added
 
 - When you lock the PC, your device turns off: the keys and lights go dark and pressing them does nothing until you sign in again.
-  DeckHost settings → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
+  Settings → Sleep and lock → **When the PC locks** can show a background of your own instead (a color, picture, GIF or layers), or keep the device on.
 - **Restart plugin**: when a plugin keeps crashing and DeckHost stops restarting it, its keys are dimmed with a red mark.
   Select one and click **Restart plugin** to try again; the Plugins page has the button too.
 
@@ -141,7 +143,7 @@ The first release.
 
 - Hold a dragged control or action on a page button, a Folder key, the folder's Back key or button, or **+** for 3 seconds:
   a border fills around it, then the page or folder opens (or a new page is added) so you can drop it on the key you want.
-  DeckHost settings → Editing → **Hold to open while dragging** sets the wait (half a second to 10 seconds).
+  Settings → Editing → **Hold to open while dragging** sets the wait (half a second to 10 seconds).
 - A cut control stays where it is, faded, until you paste it; Esc cancels the cut, and undo takes back the whole move in one step.
 
 - New built-in actions: **Play Sound** and **Stop All Sounds** (a soundboard), **Microphone Mute** (toggle, mute, unmute or

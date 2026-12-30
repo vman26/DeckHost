@@ -15,15 +15,16 @@
 	</UserControl.Resources>
 
 	<!-- What isn't about one profile: importing one, the default background and the backups. A profile's own settings are in Setup (ProfilePanelView). -->
-	<Grid RowDefinitions="Auto,*">
-		<Border Classes="segments" Margin="20,16,20,0" Width="420" HorizontalAlignment="Left" IsVisible="{Binding !IsImportSection}">
+	<Grid RowDefinitions="Auto,Auto,*">
+		<TextBlock Classes="pageHeading" Margin="24,18,24,0" Text="Default background and backups" IsVisible="{Binding !IsImportSection}" />
+		<Border Grid.Row="1" Classes="segments" Margin="24,14,24,0" Width="420" HorizontalAlignment="Left" IsVisible="{Binding !IsImportSection}">
 			<UniformGrid Rows="1">
 				<RadioButton Theme="{StaticResource SegmentTheme}" Content="Default background" IsChecked="{Binding IsDefaultSection, Mode=TwoWay}" />
 				<RadioButton Theme="{StaticResource SegmentTheme}" Content="Backups" IsChecked="{Binding IsBackupsSection, Mode=TwoWay}" />
 			</UniformGrid>
 		</Border>
 
-		<ScrollViewer Grid.Row="1" Margin="20" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsImportSection}">
+		<ScrollViewer Grid.Row="2" Margin="24,14,24,18" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsImportSection}">
 			<StackPanel Spacing="14">
 				<!-- A Stream Deck profile before it is imported -->
 				<Border Classes="card" IsVisible="{Binding HasImportPreview}">
@@ -93,7 +94,7 @@
 				</Border>
 			</StackPanel>
 		</ScrollViewer>
-		<ScrollViewer Grid.Row="1" Margin="20" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsDefaultSection}">
+		<ScrollViewer Grid.Row="2" Margin="24,14,24,18" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsDefaultSection}">
 			<StackPanel MaxWidth="900" HorizontalAlignment="Left" Spacing="14">
 					<Border Classes="card">
 						<StackPanel Spacing="10">
@@ -115,7 +116,7 @@
 
 			</StackPanel>
 		</ScrollViewer>
-		<ScrollViewer Grid.Row="1" Margin="20" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsBackupsSection}">
+		<ScrollViewer Grid.Row="2" Margin="24,14,24,18" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsBackupsSection}">
 			<StackPanel MaxWidth="900" HorizontalAlignment="Left" Spacing="14">
 					<!-- Backups of all profiles: one a day (14 kept), or now; restore one. -->
 					<Border Classes="card">

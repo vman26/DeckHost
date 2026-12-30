@@ -139,7 +139,13 @@ public partial class MainWindow
         void Click(Action<object?, RoutedEventArgs> open) => open(this, new RoutedEventArgs());
         List<SearchPage> pages =
         [
-            new(T("DeckHost settings"), T("Language, theme, start-up, updates, locking the PC, sleep, sound apps, local API and AI"), SettingsIcon, OpenAppSettings),
+            new(T("Look and language"), T("Theme: dark, light or the system's, and the language"), SettingsIcon, () => OpenAppSettings(SettingsPage.Look)),
+            new(T("Start and updates"), T("Start at sign-in, the tray, and updates of DeckHost"), SettingsIcon, () => OpenAppSettings(SettingsPage.Start)),
+            new(T("Sleep and lock"), T("Dim or turn off an unused device, and what it does when the PC locks"), SettingsIcon, () => OpenAppSettings(SettingsPage.Sleep)),
+            new(T("Sound apps"), T("What the keys of apps with sound show and do"), SettingsIcon, () => OpenAppSettings(SettingsPage.Sound)),
+            new(T("Local API and AI"), T("Connect Claude, ChatGPT and other apps, scripts and webhooks"), SettingsIcon, () => OpenAppSettings(SettingsPage.Api)),
+            new(T("Editing"), T("How long to hold a dragged key to open a page or folder"), SettingsIcon, () => OpenAppSettings(SettingsPage.Editing)),
+            new(T("Developer"), T("The debug panel and the device simulator"), SettingsIcon, () => OpenAppSettings(SettingsPage.Developer)),
             new(T("Plugins"), T("Install, update, turn off or remove plugins, and the store"), PlugIcon, () => Click(OpenPluginManager_OnClick)),
             new(T("Variables"), T("Values that keys, workflows and plugins share"), Icons.Variable, () => Click(OpenVariables_OnClick)),
             new(T("Device settings"), T("Brightness, knob lights, idle screen and firmware"), SettingsIcon, () => Click(OpenDeviceSettings_OnClick)),
@@ -148,6 +154,7 @@ public partial class MainWindow
             new(T("Default background and backups"), T("The background of profiles without one, and restoring a backup"), Icons.Stack, OpenDefaultBackground),
             new(T("Import a profile"), T("From DeckHost or from the Stream Deck app"), Icons.OpenLink, () => Click(ImportProfile_OnClick)),
             new(T("Desktop deck"), T("Your keys in a small window on top of other windows"), Icons.Apps, () => Click(OpenDesktopDeck_OnClick)),
+            new(T("Help and about"), T("Version, data folder and logs"), HelpIcon, () => OpenAppSettings(SettingsPage.Help)),
             new(T("Help and support"), T("Documentation, reporting a problem and the log"), HelpIcon, OpenSupport),
             new(T("Welcome tour"), T("Set up a device with a starter layout"), HelpIcon, OpenWelcome),
         ];

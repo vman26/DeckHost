@@ -572,6 +572,7 @@ msgid "Add to the workflow"
 msgstr "Zum Workflow hinzufügen"
 
 #: DeckHost.App/Views/MainWindow.Search.cs
+#: DeckHost.App/Views/MainWindow.axaml.cs
 msgid "Add, remove and look up your devices"
 msgstr "Deine Geräte hinzufügen, entfernen und nachsehen"
 
@@ -682,6 +683,11 @@ msgstr "Alle Kategorien"
 #: DeckHost.App/Views/WhatsNewView.axaml
 msgid "All changes"
 msgstr "Alle Änderungen"
+
+#: DeckHost.App/Views/DeviceManagerView.axaml
+#: DeckHost.App/Views/MainWindow.axaml.cs
+msgid "All devices"
+msgstr "Alle Geräte"
 
 #: DeckHost.App/Views/IconPickerWindow.axaml.cs
 msgid "All files"
@@ -1370,7 +1376,6 @@ msgstr "Klicken zum Drücken · Mausrad dreht Regler und Schalter · über eine 
 msgid "Clock"
 msgstr "Uhr"
 
-#: DeckHost.App/Views/DeviceSettingsView.axaml
 #: DeckHost.App/Views/WhatsNewView.axaml
 msgid "Close"
 msgstr "Schließen"
@@ -1459,6 +1464,10 @@ msgstr "Kommunikation"
 msgid "Connect"
 msgstr "Verbinden"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Connect Claude, ChatGPT and other apps, scripts and webhooks"
+msgstr "Claude, ChatGPT und andere Apps, Skripte und Webhooks verbinden"
+
 #: DeckHost.App/Views/BackgroundPreviewView.axaml
 msgid "Connect a device (or start the simulator) to preview the background."
 msgstr "Schließe ein Gerät an (oder starte den Simulator), um den Hintergrund zu sehen."
@@ -1491,13 +1500,14 @@ msgstr "Verbunden über {0}"
 msgid "Connected to DeckHost."
 msgstr "Mit DeckHost verbunden."
 
+#: DeckHost.App/ViewModels/DeviceSettingsViewModel.cs
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Connected."
 msgstr "Verbunden."
 
 #: DeckHost.App/ViewModels/DeviceSettingsViewModel.cs
-msgid "Connected. Saving applies the settings right away."
-msgstr "Verbunden. Beim Speichern gelten die Einstellungen sofort."
+msgid "Connected. Changes apply right away."
+msgstr "Verbunden. Änderungen gelten sofort."
 
 #. {0} = app.Name
 #: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
@@ -2126,11 +2136,6 @@ msgstr "DeckHost hat abgelehnt."
 msgid "DeckHost sees this window as “{0}”. Pick it in DeckHost's device list."
 msgstr "DeckHost sieht dieses Fenster als „{0}“. Wähle es in der Geräteliste von DeckHost."
 
-#: DeckHost.App/Views/MainWindow.Search.cs
-#: DeckHost.App/Views/MainWindow.axaml.cs
-msgid "DeckHost settings"
-msgstr "DeckHost-Einstellungen"
-
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "DeckHost shows the new language after a restart."
 msgstr "DeckHost zeigt die neue Sprache nach einem Neustart."
@@ -2203,8 +2208,8 @@ msgid "Default background"
 msgstr "Standardhintergrund"
 
 #: DeckHost.App/Views/MainWindow.Search.cs
-#: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml.cs
+#: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Default background and backups"
 msgstr "Standardhintergrund und Sicherungen"
 
@@ -2266,6 +2271,7 @@ msgid "Desktop deck: your keys in a small window on top of other windows"
 msgstr "Desktop-Deck: deine Tasten in einem kleinen Fenster über den anderen Fenstern"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/MainWindow.Search.cs
 msgid "Developer"
 msgstr "Entwickler"
 
@@ -2303,7 +2309,6 @@ msgstr "Gerätesimulator"
 
 #: DeckHost.App/ViewModels/MainViewModel.cs
 #: DeckHost.App/ViewModels/PluginViewModels.cs
-#: DeckHost.App/Views/DeviceManagerView.axaml
 #: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml.cs
@@ -2332,6 +2337,10 @@ msgstr "Drehregler"
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Dim it"
 msgstr "Dimmen"
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Dim or turn off an unused device, and what it does when the PC locks"
+msgstr "Ein unbenutztes Gerät dimmen oder ausschalten, und was es tut, wenn der PC gesperrt wird"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Dimmed brightness"
@@ -2606,6 +2615,7 @@ msgid "Edit"
 msgstr "Bearbeiten"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/MainWindow.Search.cs
 msgid "Editing"
 msgstr "Bearbeiten"
 
@@ -2877,6 +2887,7 @@ msgstr[1] "Nach {0} Schritten fertig."
 msgid "Fire"
 msgstr "Feuer"
 
+#: DeckHost.App/ViewModels/DeviceSettingsViewModel.cs
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 #: DeckHost.App/Views/DeviceSettingsView.axaml.cs
 msgid "Firmware"
@@ -3153,6 +3164,11 @@ msgid "Help"
 msgstr "Hilfe"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Help and about"
+msgstr "Hilfe und Info"
+
+#: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/AppSettingsView.axaml.cs
 #: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
@@ -3230,6 +3246,10 @@ msgstr "So funktioniert es"
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "How long a dragged control rests on a page button, a Folder key, Back or + before that page or folder opens (or a page is added). Shorter is quicker; longer avoids opening pages while passing over them. Default 3 seconds."
 msgstr "Wie lange ein gezogenes Bedienelement auf einem Seitenknopf, einer Ordner-Taste, Zurück oder + liegen muss, bevor die Seite oder der Ordner aufgeht (oder eine Seite hinzukommt). Kürzer ist schneller; länger verhindert, dass Seiten beim Darüberfahren aufgehen. Standard: 3 Sekunden."
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "How long to hold a dragged key to open a page or folder"
+msgstr "Wie lange du eine gezogene Taste halten musst, um eine Seite oder einen Ordner zu öffnen"
 
 #: built-in actions
 msgid "How much one click of a knob, or one press that turns it up or down, changes."
@@ -3775,6 +3795,7 @@ msgstr "Tasten pro Reihe beim Anordnen"
 msgid "Knob"
 msgstr "Drehregler"
 
+#: DeckHost.App/ViewModels/DeviceSettingsViewModel.cs
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 msgid "Knob lights"
 msgstr "Reglerlichter"
@@ -3795,10 +3816,6 @@ msgstr "LEDs folgen der Tastenhelligkeit"
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Language"
 msgstr "Sprache"
-
-#: DeckHost.App/Views/MainWindow.Search.cs
-msgid "Language, theme, start-up, updates, locking the PC, sleep, sound apps, local API and AI"
-msgstr "Sprache, Design, Start, Updates, PC sperren, Ruhezustand, Sound-Apps, lokale API und KI"
 
 #. {0} = last.ToLocalTime()
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
@@ -3985,6 +4002,7 @@ msgid "Loading the plugin catalogs…"
 msgstr "Plugin-Kataloge werden geladen…"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/MainWindow.Search.cs
 msgid "Local API and AI"
 msgstr "Lokale API und KI"
 
@@ -4020,7 +4038,6 @@ msgstr "Protokollordner"
 msgid "LongPress"
 msgstr "Lange drücken"
 
-#: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Look"
 msgstr "Aussehen"
@@ -4028,6 +4045,11 @@ msgstr "Aussehen"
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Look again"
 msgstr "Noch einmal suchen"
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Look and language"
+msgstr "Aussehen und Sprache"
 
 #: DeckHost.App/Simulator/SimulatorViewModel.cs
 msgid "Looking for DeckHost…"
@@ -4710,6 +4732,10 @@ msgstr "Beim Drehen hat sich nichts geändert. Versuche es noch einmal; vielleic
 #: DeckHost.App/ViewModels/IconPickerViewModel.cs
 msgid "Nothing found on Iconify."
 msgstr "Auf Iconify wurde nichts gefunden."
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Nothing found. Try another word."
+msgstr "Nichts gefunden. Versuch ein anderes Wort."
 
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
 msgid "Nothing received yet: press a key on the device."
@@ -6022,7 +6048,6 @@ msgstr "Wie das System"
 msgid "Same every time"
 msgstr "Immer dasselbe"
 
-#: DeckHost.App/Views/DeviceSettingsView.axaml
 #: DeckHost.App/Views/VariablesView.axaml
 #: built-in actions
 msgid "Save"
@@ -6163,6 +6188,10 @@ msgstr "Symbole suchen (play, microphone, spotify, ...)"
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Search or ask for anything"
 msgstr "Suchen oder etwas fragen"
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+msgid "Search settings"
+msgstr "Einstellungen durchsuchen"
 
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
@@ -6323,6 +6352,7 @@ msgid "Sets a level"
 msgstr "Setzt einen Pegel"
 
 #: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/MainWindow.axaml.cs
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -6532,6 +6562,11 @@ msgstr "Diese Version überspringen"
 msgid "Skipped DeckHost {0}. Check for updates to see it again."
 msgstr "DeckHost {0} übersprungen. Suche nach Updates, um es wieder zu sehen."
 
+#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Sleep and lock"
+msgstr "Ruhezustand und Sperre"
+
 #: DeckHost.App/ViewModels/ControlItemViewModel.cs
 msgid "Slider"
 msgstr "Schieberegler"
@@ -6557,6 +6592,7 @@ msgid "Sound App keys show what DeckHost settings, Sound apps say. Tick the box 
 msgstr "Sound-App-Tasten zeigen, was in den DeckHost-Einstellungen unter Sound-Apps gewählt ist. Setze das Häkchen, um für dieses Profil, seine Seiten und Ordner etwas anderes zu wählen."
 
 #: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/MainWindow.Search.cs
 msgid "Sound apps"
 msgstr "Sound-Apps"
 
@@ -6600,6 +6636,15 @@ msgstr "DeckHost bei der Anmeldung starten"
 #: DeckHost.App/ViewModels/StarterLayouts.cs
 msgid "Start and stop the stream and the recording, switch scenes, mute a source and save the replay in OBS Studio, plus your microphone, a timer and a clock. Pick the scenes and sources in each key's settings afterwards."
 msgstr "Starte und stoppe Stream und Aufnahme, wechsle Szenen, schalte eine Quelle stumm und speichere das Replay in OBS Studio, dazu dein Mikrofon, ein Timer und eine Uhr. Wähle die Szenen und Quellen danach in den Einstellungen jeder Taste."
+
+#: DeckHost.App/Views/AppSettingsView.axaml
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Start and updates"
+msgstr "Start und Updates"
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Start at sign-in, the tray, and updates of DeckHost"
+msgstr "Start bei der Anmeldung, der Infobereich und Updates von DeckHost"
 
 #: DeckHost.App/Views/LightStyleEditor.axaml
 msgid "Start from a preset"
@@ -7155,11 +7200,8 @@ msgstr "Die auf einer Sound-App-Taste gewählte App"
 msgid "The background covers all keys while the PC is locked. The keys and knobs do nothing until you sign in again."
 msgstr "Der Hintergrund bedeckt alle Tasten, solange der PC gesperrt ist. Tasten und Drehregler tun nichts, bis du dich wieder anmeldest."
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "The background of profiles without one of their own, and the backups of all profiles"
-msgstr "Der Hintergrund für Profile ohne eigenen und die Sicherungen aller Profile"
-
 #: DeckHost.App/Views/MainWindow.Search.cs
+#: DeckHost.App/Views/MainWindow.axaml.cs
 msgid "The background of profiles without one, and restoring a backup"
 msgstr "Der Hintergrund von Profilen ohne eigenen, und eine Sicherung wiederherstellen"
 
@@ -7182,6 +7224,10 @@ msgstr "Das Paket enthält die Protokolle der letzten Tage, Absturzberichte, Ein
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
 msgid "The color follows the variable."
 msgstr "Die Farbe folgt der Variable."
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "The debug panel and the device simulator"
+msgstr "Das Debug-Panel und der Gerätesimulator"
 
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "The default"
@@ -7220,8 +7266,8 @@ msgid "The device you're editing, and its settings"
 msgstr "Das Gerät, das du bearbeitest, und seine Einstellungen"
 
 #: DeckHost.App/Views/DeviceManagerView.axaml
-msgid "The devices DeckHost lists in the header, plugged in or not, with what they can do, their firmware and their settings. Remove one you no longer use; its profiles are kept for when you add it again."
-msgstr "Die Geräte, die DeckHost oben auflistet, angeschlossen oder nicht, mit dem, was sie können, ihrer Firmware und ihren Einstellungen. Entferne eins, das du nicht mehr nutzt; seine Profile bleiben erhalten, falls du es wieder hinzufügst."
+msgid "The devices in the list at the top left, plugged in or not, with what they can do, their firmware and their settings. Remove one you no longer use; its profiles are kept for when you add it again."
+msgstr "Die Geräte in der Liste oben links, angeschlossen oder nicht, mit dem, was sie können, ihrer Firmware und ihren Einstellungen. Entferne eines, das du nicht mehr benutzt; seine Profile bleiben für das nächste Mal erhalten."
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "The documentation, reporting a problem, a support bundle for a bug report, and crash reports. Also under More, at the bottom left."
@@ -7539,6 +7585,10 @@ msgstr "Ihre Tasten haben Titel und Bild behalten und sind auf dem Gerät markie
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Theme"
 msgstr "Design"
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Theme: dark, light or the system's, and the language"
+msgstr "Design: dunkel, hell oder wie das System, und die Sprache"
 
 #: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 #: workflow nodes
@@ -8206,6 +8256,10 @@ msgstr "Version"
 msgid "Version {0} is available.{1}"
 msgstr "Version {0} ist verfügbar.{1}"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Version, data folder and logs"
+msgstr "Version, Datenordner und Protokolle"
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Vertical"
@@ -8392,6 +8446,10 @@ msgstr "Was das Gerät tut, wenn der PC gesperrt wird"
 #: devices
 msgid "What the device shows when DeckHost isn't running. Choose Black or an image to replace an old picture stored on the device."
 msgstr "Was das Gerät zeigt, wenn DeckHost nicht läuft. Wähle Schwarz oder ein Bild, um ein altes auf dem Gerät gespeichertes Bild zu ersetzen."
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "What the keys of apps with sound show and do"
+msgstr "Was die Tasten von Apps mit Ton zeigen und tun"
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "What the plugin does, its actions, links and README"
@@ -9757,10 +9815,8 @@ msgstr[1] "{0} gespeicherte Zuweisungen nutzen Plugins, die nicht aktiviert sind
 msgid "{0} saved."
 msgstr "{0} gespeichert."
 
-#. {0} = device.Name
 #. {0} = row.Name
 #: DeckHost.App/Views/DeviceManagerView.axaml.cs
-#: DeckHost.App/Views/MainWindow.axaml.cs
 msgid "{0} settings"
 msgstr "Einstellungen von {0}"
 

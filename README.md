@@ -96,9 +96,9 @@ DeckHost talks to Elgato Stream Decks directly over USB, without Elgato's softwa
 
 **Other USB devices** (button boxes, pedals, jog wheels, game controllers, macro pads with a readable HID interface) become decks through **Device button (top left) → Add a USB device**: pick the device, press each key and turn each knob once so DeckHost learns them, place them as they sit, and save. They only send input; Windows doesn't let any program read keyboards and mice directly.
 
-The **Web Deck** is a deck in a web browser. Pick *Web Deck* in the device picker, open **Device settings** and choose *This computer only* (an on-screen deck in a browser window) or *Phones and tablets on this network*, the number of columns and rows, then open the address shown there on the phone and enter the pairing code (and the PIN, if you set one). **New pairing code** disconnects every phone that used the old one. On a phone, "Add to Home Screen" makes it a full-screen app. Allow DeckHost through the firewall when your system asks, or the phone can't reach it.
+The **Web Deck** is a deck in a web browser. Pick *Web Deck* in the device picker, open **Device settings** under the same button and choose *This computer only* (an on-screen deck in a browser window) or *Phones and tablets on this network*, the number of columns and rows, then open the address shown there on the phone and enter the pairing code (and the PIN, if you set one). **New pairing code** disconnects every phone that used the old one. On a phone, "Add to Home Screen" makes it a full-screen app. Allow DeckHost through the firewall when your system asks, or the phone can't reach it.
 
-On Linux, "close to tray" starts off, since not every desktop shows a tray icon; turn it on in DeckHost settings if yours does. The Linux tools above are optional: an action whose tool is missing shows which one to install.
+On Linux, "close to tray" starts off, since not every desktop shows a tray icon; turn it on in **Settings → Start and updates** if yours does. The Linux tools above are optional: an action whose tool is missing shows which one to install.
 
 ## Building from source
 
@@ -186,8 +186,8 @@ Media keys, hotkeys, typing and locking use Windows `SendInput`, the tools liste
 - **The device** in the middle, as large as the window allows, with the profile's pages above it.
 - **On the right:** **Setup** for the control you select (**What it does** and **How it looks**; changes show on the device right away, and **Revert** puts the control back as it was when you selected it), **Actions**, grouped by plugin with a search, and **Ask**, a chat that sets up your deck. Click an action to put it on the selected control, or drag it onto any control. **Side by side** at the top right keeps Setup and Actions open together.
 - DeckHost remembers the window's size and place, the panel's width and what you collapsed.
-- Settings, plugins, profiles, device settings and the update notes open as pages next to the list on the left; **Back** (or Esc) returns.
-- **DeckHost settings → Show the debug panel** adds a panel with the selected control's inputs and outputs, the runtime connection and the runtime log.
+- Settings, plugins and the update notes open as pages next to the list on the left; **Back** (or Esc) returns.
+- **Settings → Developer → Show the debug panel** adds a panel with the selected control's inputs and outputs, the runtime connection and the runtime log.
 
 **Pages and folders**, like the Stream Deck app:
 
@@ -199,7 +199,7 @@ Media keys, hotkeys, typing and locking use Windows `SendInput`, the tools liste
 
 - **Export…** writes the profile with its pages, folders and images to a `.deckhostprofile` file; **+ → Import a profile…** adds one as a new profile (it never replaces one you have).
 - **Import a profile…** also takes an Elgato **`.streamDeckProfile`**. Keys and dials keep their place (as far as the device has room), their title and image; pages and folders come along. Elgato's own actions become DeckHost's (hotkey, website, open, text, multimedia, pages, folders, Multi Action, Multi Action Switch), with their settings such as key combinations and Multi Action waits. Plugins' keys keep their settings too, also when you install the plugin later (sign in to its account again: that isn't in the file). Anything DeckHost doesn't have keeps its look. A preview shows every page and what isn't ready before anything is added.
-- **Backups:** all profiles are backed up once a day (14 days kept) in `backups/` next to `profiles.json`; **Back up now** and **Restore** are under **More → Default background and backups**.
+- **Backups:** all profiles are backed up once a day (14 days kept) in `backups/` next to `profiles.json`; **Back up now** and **Restore** are under **Settings → Default background and backups**.
 
 **Several actions on one key.** What it does in Setup is one list:
 
@@ -296,11 +296,11 @@ You can also install a `.streamDeckPlugin` file with **Install plugin…**.
 
 ### Device settings
 
-**Device button (top left) → Device settings** (or **Settings…** next to a device in the Plugin Manager) holds the device plugin's own settings. For the N4 Pro: vibration, the start-up animation, LED and key-light behavior, screen and LED brightness, and the **idle / start-up screen** the device shows when DeckHost isn't running. Settings start at their default (switches on, brightness 100), which DeckHost doesn't send until you change something; setting a value back to its default sends the default once, so the device really returns to it. After writing the idle screen DeckHost sends all key images again. If an old image is stuck on the display when DeckHost is closed, set the idle screen to **Black** (or pick an image) and save. Settings are stored in `%AppData%/DeckHost/devices/<device>.json` and applied again whenever the device connects.
+**Settings** has a page for each device (also **Device button (top left) → Device settings**). A change applies by itself, so there is nothing to save. For the N4 Pro: vibration, the start-up animation, LED and key-light behavior, screen and LED brightness, and the **idle / start-up screen** the device shows when DeckHost isn't running. Settings start at their default (switches on, brightness 100), which DeckHost doesn't send until you change something; setting a value back to its default sends the default once, so the device really returns to it. After writing the idle screen DeckHost sends all key images again. If an old image is stuck on the display when DeckHost is closed, set the idle screen to **Black** (or pick an image). Settings are stored in `%AppData%/DeckHost/devices/<device>.json` and applied again whenever the device connects.
 
-### DeckHost settings and the tray
+### Settings and the tray
 
-**Settings** (or **Settings…** in the tray menu):
+**Settings** (or **Settings…** in the tray menu) lists your devices and DeckHost's own sections on the left. **Search settings** finds the page with a setting by any word on it. Under **Start and updates** and **Help and about**:
 
 - **Start DeckHost when I sign in**: Windows: the `HKCU\…\Run` key; Linux: `~/.config/autostart/deckhost.desktop`; macOS: a LaunchAgent (`~/Library/LaunchAgents/app.deckhost.DeckHost.plist`). No admin rights needed.
 - **Start in the tray when started at sign-in**: the device works without the window.
@@ -308,7 +308,7 @@ You can also install a `.streamDeckPlugin` file with **Install plugin…**.
 - **Support DeckHost**: a **Buy me a coffee** button (and its QR code for your phone) for buymeacoffee.com/Vman26.
 - **Updates**: **Check for updates automatically** (on by default: 15 seconds after start and every 6 hours) asks GitHub for a newer release; **Include pre-releases** (on by default when you run one) also offers alpha, beta and rc builds; **Check now** checks right away. A new release shows a notice at the top of the main window (and an item in the tray menu): **What's new** lists the release notes of every release since yours, then **Install and restart** downloads the package for your system, checks it against the release's `SHA256SUMS.txt`, closes DeckHost, installs and starts the new version (Windows: the setup, silently when DeckHost was installed with it; Linux and macOS: the install folder or `DeckHost.app` is replaced). Where DeckHost can't replace itself (a folder you can't write, or a development build), the button is **Download** and the file is shown so you can install it like the first time. **Skip this version** stops the notice until a newer release; **✕** / **Later** hides it until the next start.
 
-The settings page also shows DeckHost's version.
+**Help and about** also shows DeckHost's version.
 
 Only one DeckHost runs at a time: starting it again shows the running one. (Two instances would both read the device and run every action twice.)
 

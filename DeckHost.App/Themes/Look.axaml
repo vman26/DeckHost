@@ -94,6 +94,11 @@
     <Style Selector="TextBlock.label">
         <Setter Property="Foreground" Value="{DynamicResource C.CBD5E1}" />
     </Style>
+    <Style Selector="TextBlock.pageHeading">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource C.F8FAFC}" />
+    </Style>
     <Style Selector="TextBlock.hint">
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />

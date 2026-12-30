@@ -27,7 +27,7 @@ Your questions go to the service you choose, and nowhere else.
 
 ### With a plan instead of a key
 
-AI companies keep an API key and a plan such as ChatGPT Plus or Claude Pro apart, and a plan works in their own apps. So you ask there, and your deck changes in DeckHost. Under **No API key, but a plan such as ChatGPT or Claude?**, choose the app and click **Connect**. DeckHost turns on its [local API](api.md), lets that app use your deck and change keys, does what it can in the app itself, and shows the steps that are left. As soon as the app has connected, the panel says **It works**. The same is in DeckHost settings → **Local API and AI**.
+AI companies keep an API key and a plan such as ChatGPT Plus or Claude Pro apart, and a plan works in their own apps. So you ask there, and your deck changes in DeckHost. Under **No API key, but a plan such as ChatGPT or Claude?**, choose the app and click **Connect**. DeckHost turns on its [local API](api.md), lets that app use your deck and change keys, does what it can in the app itself, and shows the steps that are left. As soon as the app has connected, the panel says **It works**. The same is in Settings → **Local API and AI**.
 
 | In the list | What DeckHost does | What you do |
 |---|---|---|
@@ -55,7 +55,7 @@ Claude Desktop takes DeckHost as an extension, which only you can install. You n
 
 Don't double-click the extension or drop it on Claude's window: some versions of Claude for Windows then attach it to a chat instead of installing it. If you find **Extensions** in neither place, your organization may have turned them off. If you removed the extension from Claude and want it back, click **Set up again**.
 
-The list of changes and the **Undo** button below are only in the panel; Ctrl+Z in DeckHost works for both. To take the access back, remove the app in DeckHost settings → **Local API and AI**. Other AI apps work too, see [Other AI apps](api.md#other-ai-apps).
+The list of changes and the **Undo** button below are only in the panel; Ctrl+Z in DeckHost works for both. To take the access back, remove the app in Settings → **Local API and AI**. Other AI apps work too, see [Other AI apps](api.md#other-ai-apps).
 
 ## What it may do
 

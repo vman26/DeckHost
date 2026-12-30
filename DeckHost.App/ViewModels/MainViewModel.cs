@@ -2375,6 +2375,9 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         RefreshConnectionStatus();
     }
 
+    /// <summary>The devices in the list, plugged in or not; <see cref="DeviceChoices"/> says when it changes.</summary>
+    internal IReadOnlyList<DeviceDefinition> ListedDevices => [.. _deviceHostService.Devices];
+
     private void RefreshDeviceList()
     {
         var devices = _deviceHostService.Devices.ToList();
