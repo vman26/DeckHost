@@ -1,0 +1,385 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using DeckHost.Contracts.Enums;
+using DeckHost.Contracts.Interfaces;
+using DeckHost.Contracts.Models;
+using DeckHost.Core.Workflows;
+
+namespace DeckHost.App.ViewModels;
+
+/// <summary>
+/// "What it does" as one list: what a press, pressing twice and holding run, each with its steps.
+/// One action, a Multi Action, a Multi Action Switch and Key Logic are all shown as this list;
+/// <see cref="KeyList"/> says what it is saved as.
+/// </summary>
+public partial class ControlCustomizationViewModel
+{
+    private readonly Dictionary<ProfileActionKind, ActionItemViewModel> _scaffolds = [];
+    private IReadOnlyList<ActionItemViewModel> _listActions = [];
+    private PhysicalControl? _control;
+    private SettingsEditorViewModel? _turnTitles;
+    private ProfileActionKind? _kindBefore;
+    private bool _takesTurns;
+    private bool _wasOneAction;
+    private bool _updatingSteps;
+
+    /// <summary>The control's action or steps are shown as the list. Not for a workflow, a folder and other actions that work alone.</summary>
+    public bool IsList { get; private set; }
+
+    /// <summary>An action that can't be combined with others (Folder, Back, Sound App).</summary>
+    public bool WorksAlone => HasAction && !IsList && !IsWorkflow;
+
+    /// <summary>All steps, row after row.</summary>
+    public ObservableCollection<MultiActionStepEditorViewModel> Steps { get; } = [];
+
+    /// <summary>The rows of the list; the ones that don't go for this control aren't shown.</summary>
+    public IReadOnlyList<KeyRowViewModel> Rows { get; private set; } = [];
+
+    /// <summary>The control has one plain action: its settings are shown at once.</summary>
+    public bool IsOneAction => IsList && Kind == ProfileActionKind.Single;
+
+    /// <summary>What a press on the "add" button of a row asks for: the actions, to pick one for that row.</summary>
+    public event EventHandler<KeyRow>? ActionRequested;
+
+    internal void AskForAction(KeyRow row) => ActionRequested?.Invoke(this, row);
+
+    private bool HasTurns => (ControlInputs & (InputCapabilities.Rotate | InputCapabilities.Swipe)) != 0;
+
+    private bool IsPressed => ControlInputs.HasFlag(InputCapabilities.Press);
+
+    private void LoadList(ControlBindingViewModel? binding, PhysicalControl control, IEnumerable<ActionItemViewModel> availableActions)
+    {
+        _control = control;
+        _kindBefore = binding?.Model.ActionKind;
+        Rows = [.. Enum.GetValues<KeyRow>().Select(row => new KeyRowViewModel(this, row))];
+        if (binding is null || binding.IsDisplayContentOnly || control.Inputs == InputCapabilities.None || KeyList.Of(binding.Model) is not { } list ||
+            (_kindBefore == ProfileActionKind.Single && !binding.PrimaryAction.CanBeWorkflowStep))
+        {
+            return;
+        }
+
+        var actions = availableActions.ToList();
+        foreach (var action in actions)
+        {
+            if (action.ScaffoldKind is { } kind)
+            {
+                _scaffolds[kind] = action;
+            }
+        }
+
+        _listActions = [.. actions.Where(static action => action.CanBeWorkflowStep)];
+        var loaded = new List<MultiActionStepEditorViewModel>();
+        foreach (var (row, steps) in new[] { (KeyRow.Press, list.Press), (KeyRow.SecondPress, list.SecondPress), (KeyRow.PressTwice, list.PressTwice), (KeyRow.Hold, list.Hold) })
+        {
+            foreach (var step in steps)
+            {
+                var action = _kindBefore == ProfileActionKind.Single
+                    ? binding.PrimaryAction
+                    : actions.FirstOrDefault(item => item.Key == EditorActionIds.Key(step.Action.PluginId, step.Action.ActionId));
+                if (action is null)
+                {
+                    // A workflow whose plugin is gone: its own editor marks what is missing.
+                    return;
+                }
+
+                loaded.Add(CreateStep(action, step.Action.EffectiveSettings, row, step.DelayMs, step.AsLongPress));
+            }
+        }
+
+        _takesTurns = list.TakesTurns;
+        if (_scaffolds.TryGetValue(ProfileActionKind.MultiActionSwitch, out var turns))
+        {
+            _turnTitles = new SettingsEditorViewModel(turns.SettingDefinitions, _kindBefore == ProfileActionKind.MultiActionSwitch ? binding.Settings : DeckHost.Contracts.Models.ActionSettings.Empty, ControlInputs);
+            _turnTitles.Changed += (_, _) => RaiseChanged();
+        }
+
+        IsList = true;
+        loaded.ForEach(Steps.Add);
+        _wasOneAction = IsOneAction;
+        if (Steps.Count == 1)
+        {
+            Steps[0].IsExpanded = true;
+        }
+
+        ShowSteps();
+    }
+
+    private KeyList BuildList()
+    {
+        IReadOnlyList<KeyListStep> In(KeyRow row) =>
+            [.. Steps.Where(step => step.Row == row).Select(static step => new KeyListStep(step.Action.ToActionReference(step.ToSettings()), step.DelayMilliseconds, step.AsLongPress))];
+        return new KeyList { Press = In(KeyRow.Press), SecondPress = In(KeyRow.SecondPress), PressTwice = In(KeyRow.PressTwice), Hold = In(KeyRow.Hold), TakesTurns = _takesTurns };
+    }
+
+    private ProfileActionKind KindOf(KeyList list) => list.KindFrom(_kindBefore, Steps.Any(static step => !step.Action.CanBeMultiActionStep));
+
+    private ProfileActionKind Kind => KindOf(BuildList());
+
+    private ControlBinding BuildListBinding(ControlBinding original, ControlAppearance appearance)
+    {
+        var list = BuildList();
+        var kind = KindOf(list);
+        var changed = original with { ActionKind = kind, Appearance = appearance, Steps = [], Workflow = null };
+        ActionReference Own(ActionSettings? settings = null) => kind == original.ActionKind && settings is null
+            ? original.Action
+            : _scaffolds[kind].ToActionReference(settings);
+
+        return kind switch
+        {
+            ProfileActionKind.Single => changed with { Action = list.Press[0].Action },
+            ProfileActionKind.Workflow when KeyList.Of(original) == list && original.ActionKind == kind => original with { Appearance = appearance },
+            ProfileActionKind.Workflow => changed with { Action = Own(), Workflow = list.ToWorkflow(ControlInputs) with { Name = original.Workflow?.Name } },
+            _ => changed with { Action = Own(kind == ProfileActionKind.MultiActionSwitch ? _turnTitles?.ToSettings() : null), Steps = list.ToSteps(kind) },
+        };
+    }
+
+    // ---------------------------------------------------------------- the rows
+
+    internal KeyRowViewModel RowOf(KeyRow row) => Rows[(int)row];
+
+    internal string TitleOf(KeyRow row) => row switch
+    {
+        KeyRow.Press when _takesTurns => T("1st press"),
+        KeyRow.Press when !IsPressed => ControlInputs.HasFlag(InputCapabilities.Swipe) ? T("Swipe") : T("Turn"),
+        KeyRow.Press when HasTurns => T("Turn or press"),
+        KeyRow.Press => T("Press"),
+        KeyRow.SecondPress => T("2nd press"),
+        KeyRow.PressTwice => T("Press twice"),
+        _ => T("Hold"),
+    };
+
+    internal bool ShowsRow(KeyRow row) => row switch
+    {
+        KeyRow.Press => true,
+        KeyRow.SecondPress => _takesTurns,
+        _ => Has(row) || (CanGrow && IsPressed && !(HasTurns && _takesTurns) && (row != KeyRow.Hold || ControlInputs.HasFlag(InputCapabilities.LongPress))),
+    };
+
+    private bool Has(KeyRow row) => Steps.Any(step => step.Row == row);
+
+    /// <summary>Whether more can be added: there is something to save it as.</summary>
+    private bool CanGrow => IsList && _scaffolds.ContainsKey(ProfileActionKind.Workflow);
+
+    /// <summary>Two sets that take turns: offered once there are two steps. On a knob not together with holding, where every click would be a turn.</summary>
+    internal bool CanTakeTurns => _takesTurns || (CanGrow && IsPressed && _scaffolds.ContainsKey(ProfileActionKind.MultiActionSwitch) &&
+        Steps.Count(static step => step.Row == KeyRow.Press) > 1 && !(HasTurns && RunsOnRelease));
+
+    /// <summary>Each press runs the other of two sets. Turning it on puts every step after the first in the second set.</summary>
+    public bool TakesTurns
+    {
+        get => _takesTurns;
+        set
+        {
+            if (_takesTurns == value)
+            {
+                return;
+            }
+
+            _takesTurns = value;
+            foreach (var step in Steps.Where(step => step.Row == (value ? KeyRow.Press : KeyRow.SecondPress)).Skip(value ? 1 : 0).ToList())
+            {
+                step.Row = value ? KeyRow.SecondPress : KeyRow.Press;
+            }
+
+            OnStepsChanged();
+        }
+    }
+
+    public bool SameEveryTime
+    {
+        get => !_takesTurns;
+        set => TakesTurns = !value;
+    }
+
+    internal SettingFieldViewModel? TurnTitleOf(KeyRow row) =>
+        _takesTurns && row <= KeyRow.SecondPress && Kind == ProfileActionKind.MultiActionSwitch ? _turnTitles?.Fields.ElementAtOrDefault((int)row) : null;
+
+    private bool RunsOnRelease => Has(KeyRow.PressTwice) || Has(KeyRow.Hold);
+
+    /// <summary>A press waits for the key to come up when there is something for pressing twice or holding.</summary>
+    public bool ShowsReleaseHint => IsList && RunsOnRelease && IsPressed && (Has(KeyRow.Press) || Has(KeyRow.SecondPress));
+
+    /// <summary>What a press is, in the list that says it: "what a press runs waits until you let go".</summary>
+    public string ReleaseHint => Has(KeyRow.PressTwice)
+        ? T("Press runs a moment after you let go, to see whether you press twice.")
+        : T("Press runs when you let go, to see whether you hold it.");
+
+    // ---------------------------------------------------------------- changing it
+
+    /// <summary>Whether <paramref name="action"/> can be a step here.</summary>
+    public bool CanInsertStep(IDeckAction action) => CanGrow && StepAction(action) is not null;
+
+    private ActionItemViewModel? StepAction(IDeckAction action) =>
+        _control is { } control ? _listActions.FirstOrDefault(item => ReferenceEquals(item.Action, action) && item.FitsControl(control)) : null;
+
+    /// <summary>Adds an action to a row, at <paramref name="index"/> or at the end; with <paramref name="replace"/> in place of what the row had.</summary>
+    public bool InsertStep(IDeckAction action, KeyRow row, int? index = null, bool replace = false)
+    {
+        if (!CanGrow || StepAction(action) is not { } item)
+        {
+            return false;
+        }
+
+        if (replace)
+        {
+            foreach (var old in Steps.Where(step => step.Row == row).ToList())
+            {
+                Steps.Remove(old);
+            }
+        }
+
+        // The first action keeps a plugin's settings under the control's own name, the next ones under their own.
+        var step = CreateStep(item, Steps.Count == 0 ? item.DefaultSettings : item.NewStepSettings(), row, 0, asLongPress: false);
+        foreach (var other in Steps)
+        {
+            other.IsExpanded = false;
+        }
+
+        step.IsExpanded = true;
+        Steps.Insert(FlatIndex(row, index), step);
+        OnStepsChanged();
+        return true;
+    }
+
+    /// <summary>Moves a step to a row, before the step now at <paramref name="index"/> there (to its end when null).</summary>
+    public void MoveToRow(MultiActionStepEditorViewModel step, KeyRow row, int? index = null)
+    {
+        ArgumentNullException.ThrowIfNull(step);
+        var from = Steps.IndexOf(step);
+        if (from < 0)
+        {
+            return;
+        }
+
+        var to = FlatIndex(row, index);
+        to = to > from ? to - 1 : to;
+        if (to == from && row == step.Row)
+        {
+            return;
+        }
+
+        step.Row = row;
+        Steps.Move(from, Math.Clamp(to, 0, Steps.Count - 1));
+        OnStepsChanged();
+    }
+
+    /// <summary>The place in <see cref="Steps"/> of a place in a row.</summary>
+    private int FlatIndex(KeyRow row, int? index)
+    {
+        var before = Steps.Count(step => step.Row < row);
+        var inRow = Steps.Count(step => step.Row == row);
+        return before + Math.Clamp(index ?? inRow, 0, inRow);
+    }
+
+    internal void RemoveStep(MultiActionStepEditorViewModel step)
+    {
+        if (Steps.Count == 1 && _kindBefore is ProfileActionKind.Single or ProfileActionKind.Workflow)
+        {
+            // Nothing is left: the same as Remove, with its undo.
+            RemoveRequested?.Invoke(this, EventArgs.Empty);
+        }
+        else if (Steps.Remove(step))
+        {
+            OnStepsChanged();
+        }
+    }
+
+    private MultiActionStepEditorViewModel CreateStep(ActionItemViewModel action, ActionSettings settings, KeyRow row, int delayMs, bool asLongPress)
+    {
+        var step = new MultiActionStepEditorViewModel(this, action, settings) { Row = row, DelayMilliseconds = delayMs, AsLongPress = asLongPress };
+        step.Changed += (_, _) =>
+        {
+            if (!_updatingSteps)
+            {
+                RaiseChanged();
+            }
+        };
+        return step;
+    }
+
+    private void OnStepsChanged()
+    {
+        _updatingSteps = true;
+        try
+        {
+            if (_wasOneAction && !IsOneAction)
+            {
+                KeepWhatHoldingDid();
+            }
+
+            SortSteps();
+            if (_settingsPageStep is { } shown && !Steps.Contains(shown) || _wasOneAction != IsOneAction)
+            {
+                ShowStepSettingsPage(null, null);
+            }
+
+            ShowSteps();
+        }
+        finally
+        {
+            _updatingSteps = false;
+        }
+
+        if (!_wasOneAction && IsOneAction && HasSettingsPage)
+        {
+            StepSettingsPageRequested?.Invoke(this, Steps[0]);
+        }
+
+        _wasOneAction = IsOneAction;
+        OnPropertyChanged(string.Empty);
+        RaiseChanged();
+    }
+
+    /// <summary>An action that did something of its own when held (a Counter resets) keeps doing it, as a step under Hold.</summary>
+    private void KeepWhatHoldingDid()
+    {
+        if (Steps.FirstOrDefault(static step => step.Row == KeyRow.Press) is not { } first || Has(KeyRow.Hold) || !ShowsRow(KeyRow.Hold))
+        {
+            return;
+        }
+
+        var ways = first.Action.WorkflowEntries(first.ToSettings(), ControlInputs);
+        if (ways.Count > 1 && ways.Any(static way => way.AsLongPress))
+        {
+            Steps.Add(CreateStep(first.Action, first.ToSettings(), KeyRow.Hold, 0, asLongPress: true));
+        }
+    }
+
+    private void SortSteps()
+    {
+        var sorted = Steps.OrderBy(static step => step.Row).ToList();
+        for (var index = 0; index < sorted.Count; index++)
+        {
+            var at = Steps.IndexOf(sorted[index]);
+            if (at != index)
+            {
+                Steps.Move(at, index);
+            }
+        }
+    }
+
+    /// <summary>Puts the steps in their rows.</summary>
+    private void ShowSteps()
+    {
+        foreach (var step in Steps)
+        {
+            if (step.FitTrigger(IsOneAction, HasTurns) && ShowsRow(KeyRow.Hold))
+            {
+                step.Row = KeyRow.Hold;
+            }
+        }
+
+        SortSteps();
+        foreach (var row in Rows)
+        {
+            row.Show([.. Steps.Where(step => step.Row == row.Id)]);
+        }
+
+        foreach (var step in Steps)
+        {
+            step.RefreshPosition();
+        }
+    }
+}

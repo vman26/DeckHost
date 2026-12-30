@@ -12,7 +12,7 @@
 DeckHost is a free, open-source host for physical control surfaces (macro pads, rotary consoles, touch strips) on Windows, Linux and macOS. It separates the hardware from the actions: device plugins drive the hardware, application plugins provide the actions, and the editor lets you map one onto the other.
 
 - **Devices:** the **MiraBox / StreamDock N4 Pro** (10 LCD keys, a touch strip with 4 zones and swipe, 4 knobs with RGB rings) and the other StreamDock models (N4, 293, 293s, M18, XL, M3, N3, N1, K1 Pro, Mini; preview), **Elgato Stream Decks** (MK.2, XL, Neo, +, Pedal, Mini, the first edition; preview), a **Web Deck** on your phone or tablet, **other USB devices** you teach it in the device creator, and a **device simulator** that acts like any of them without the hardware.
-- **Actions:** media, volume, apps, hotkeys, profiles, pages and folders; Multi Action, Key Logic and visual **workflows**; DeckHost plugins and thousands of **Stream Deck and OpenAction plugins**.
+- **Actions:** media, volume, apps, hotkeys, profiles, pages and folders; several actions on one key (press, press twice, hold, taking turns) and visual **workflows**; DeckHost plugins and thousands of **Stream Deck and OpenAction plugins**.
 - **Languages:** English, Dutch, German and French; [add or improve one](docs/translating.md) without building anything.
 - **Documentation:** [vman26.github.io/DeckHost](https://vman26.github.io/DeckHost/).
 
@@ -171,7 +171,7 @@ DeckHost ships with three **system plugins**. You can switch them off in the Plu
 
 | Plugin | Actions |
 |---|---|
-| DeckHost Built-ins (always on) | Multi Action, Multi Action Switch, Key Logic, Pages, Folder, Back, Switch Profile, Clock, Counter, Key ID (Diagnostic) |
+| DeckHost Built-ins (always on) | Pages, Folder, Back, Switch Profile, Clock, Counter, Timer, Show Variable, Workflow, Key ID (Diagnostic) |
 | Media Controls | Play / Pause, Next, Previous, Stop, Volume Up / Down, Mute, Volume Knob, App Volume, Sound App, Track Swipe |
 | System Controls | Launch App, Open Website or File, Hotkey, Type Text, Lock Computer, System Info (CPU, memory, disk, uptime) |
 
@@ -201,15 +201,16 @@ Media keys, hotkeys, typing and locking use Windows `SendInput`, the tools liste
 - **Import a profile…** also takes an Elgato **`.streamDeckProfile`**. Keys and dials keep their place (as far as the device has room), their title and image; pages and folders come along. Elgato's own actions become DeckHost's (hotkey, website, open, text, multimedia, pages, folders, Multi Action, Multi Action Switch), with their settings such as key combinations and Multi Action waits. Plugins' keys keep their settings too, also when you install the plugin later (sign in to its account again: that isn't in the file). Anything DeckHost doesn't have keeps its look. A preview shows every page and what isn't ready before anything is added.
 - **Backups:** all profiles are backed up once a day (14 days kept) in `backups/` next to `profiles.json`; **Back up now** and **Restore** are under **More → Default background and backups**.
 
-**Key logic**, also like the Stream Deck app:
+**Several actions on one key.** What it does in Setup is one list:
 
-- **Multi Action Switch:** two sets of steps; the first press runs the first set, the next press the second, and so on (mute, then unmute). Each step's **Runs on** picks its set; the key shows which set comes next (with your own title per set if you like).
-- **Key Logic:** up to three things on one key: **Press**, **Double press** and **Hold**. With double-press steps, a single press waits 0.3 s to see whether a second one follows; without them it runs at once.
-- **Wait before:** every step of a Multi Action, a switch or Key Logic can wait first (in milliseconds). The device keeps working while a step waits.
+- **Press, Press twice, Hold:** each has its own action, or several steps that run in order. With something under Press twice, a single press waits 0.3 s to see whether a second one follows; without it, it runs at once, or when you let go if there is something under Hold.
+- **Take turns:** the first press runs the first set of steps, the next press the second, and so on (mute, then unmute), with your own title per set if you like.
+- **Wait first:** every step can wait before it runs. The device keeps working meanwhile.
+- The Multi Action, Multi Action Switch and Key Logic keys you have, or import from a Stream Deck profile, open in the same list and work as before.
 
 **Testing in the editor:** double-click a control to press it (it runs the real action, as the device would), and scroll over a knob to turn it. Double-clicking the left or right half of the swipe bar swipes it.
 
-Actions with settings (the app to launch, a hotkey, a scene name, ...) are set up in the editor. A **Multi Action** shows its steps there: drop actions from the list onto the steps to add them exactly where you drop them, drag **⠿** to change the order, or use **Or choose an action** / **Add step**. A Stream Deck plugin's step has **Plugin settings…**, which opens the plugin's own page for that step. Dropping an action onto the control itself adds it as the last step. For a Hotkey, click **Record** and press the combination.
+Actions with settings (the app to launch, a hotkey, a scene name, ...) are set up in **Setup**. To add a second action to a control, use **Add a step** or **Add an action** there, or hold the dragged action over the control for 3 seconds and drop it on **Press**, **Then**, **Press twice** or **Hold**. Drag **⠿** to change the order or move a step to another row. A Stream Deck plugin's step has **Plugin settings…**, which opens the plugin's own page for that step. Dropping an action onto the control itself replaces what it did, with **Undo**. For a Hotkey, click **Record** and press the combination.
 
 Drag a mapped control onto another control to move it (the two swap if the target is taken), hold **Ctrl** to copy it, or drop it on an empty area to remove it.
 

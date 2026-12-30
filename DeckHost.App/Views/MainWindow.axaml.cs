@@ -61,6 +61,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             if (_workflowSource is not null)
             {
                 _workflowSource.WorkflowEditorRequested -= OpenWorkflowEditor;
+                _workflowSource.PickRequested -= OnPickRequested;
             }
 
             if (_workflowSource is not null)
@@ -74,6 +75,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             {
                 _workflowSource.OnlyCompatibleActionsChanged += RememberOnlyCompatible;
                 _workflowSource.WorkflowEditorRequested += OpenWorkflowEditor;
+                _workflowSource.PickRequested += OnPickRequested;
                 _workflowSource.PropertyChanged += OnMainViewModelPropertyChanged;
             }
 
@@ -734,13 +736,12 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
                         return ("layout:" + layout.Id, card, () => vm.SelectedProfile = layout);
                     }
 
-                    // An action from the list held over a control with steps opens them, to drop it between them.
-                    return sourceIds is [""] && vm.SelectedProfile?.GetBinding(controlItem.Id)?.IsMultiAction == true
-                        ? ("steps:" + controlItem.Id, card, () =>
+                    // An action from the list held over a control that does something shows where it can go there.
+                    return sourceIds is [""] && controlItem.HasAssignment && !(SetupArea.IsVisible && controlItem == vm.SelectedControl)
+                        ? ("places:" + controlItem.Id, card, () =>
                         {
                             vm.SelectControl(controlItem.Control);
                             _showsLooks = false;
-                            ShowEditor();
                             ShowSetup();
                         })
                         : null;
@@ -877,12 +878,24 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         dataTransfer.Add(DataTransferItem.Create(DragFormats.Action, pending.Action.Action));
         ShowGhost(pending.Action.Name, pending.Action.Action);
         MoveGhost(e.GetPosition(this));
+        var main = DataContext as MainViewModel;
+        if (main is not null)
+        {
+            // Setup shows where it can go on the selected control.
+            main.DraggedAction = pending.Action;
+        }
+
         try
         {
             await DragDrop.DoDragDropAsync(pending.Press, dataTransfer, DragDropEffects.Copy);
         }
         finally
         {
+            if (main is not null)
+            {
+                main.DraggedAction = null;
+            }
+
             HideGhost();
         }
     }
@@ -907,8 +920,15 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private void PutOn(MainViewModel vm, PhysicalControl control, IDeckAction action)
     {
-        _showsLooks = false;
-        if (vm.PlaceAction(control, action))
+        ShowDoes();
+        if (vm.Pick(action))
+        {
+            if (!vm.IsPicking)
+            {
+                ShowSetup();
+            }
+        }
+        else if (vm.PlaceAction(control, action))
         {
             ShowSetup();
         }
@@ -1278,6 +1298,19 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         var fromControl = TryGetDraggedSourceControl(e, out var sourceId);
+        var overPlace = fromControl ? null : DropPlaceAt(e);
+        foreach (var place in vm.DropPlaces)
+        {
+            place.IsOver = place == overPlace;
+        }
+
+        if (overPlace is not null)
+        {
+            StopHover();
+            e.DragEffects = DragDropEffects.Copy;
+            return;
+        }
+
         var source = SourceLayout(e, vm);
         var sameLayout = source is null || source == vm.SelectedProfile;
         var sourceIds = DraggedControls(e, sourceId);
@@ -1331,6 +1364,12 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         var fromControl = TryGetDraggedSourceControl(e, out var sourceId);
+        if (!fromControl && DropPlaceAt(e) is { } place)
+        {
+            vm.PlaceOnKey(place.Place, action);
+            return;
+        }
+
         var source = SourceLayout(e, vm) ?? vm.SelectedProfile;
         var sameLayout = source is null || source == vm.SelectedProfile;
         var sourceIds = DraggedControls(e, sourceId);
@@ -1381,7 +1420,9 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
-        PutOn(vm, targetControl, action);
+        // The actions stay open for the next one.
+        _showsLooks = false;
+        vm.PlaceAction(targetControl, action);
     }
 
     /// <summary>
@@ -1577,6 +1618,10 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             }
         }
     }
+
+    /// <summary>The place in Setup under a dragged action.</summary>
+    private static DropPlaceViewModel? DropPlaceAt(DragEventArgs e) =>
+        (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Control>().FirstOrDefault(static control => control.Tag is "DropPlace")?.DataContext as DropPlaceViewModel;
 
     private static bool TryGetDraggedAction(DragEventArgs e, out IDeckAction action)
     {

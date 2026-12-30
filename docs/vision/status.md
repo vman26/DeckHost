@@ -10,7 +10,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 | GPL-3.0, free, no account or subscription | ✅ | `LICENSE`, `NOTICE.md` (section 7 permission for plugins) |
 | Paid plugins permitted | ✅ | Catalog `purchase_url`/`price`, **Buy** in the store |
 | Four plugin ecosystems | 🟡 | Native ✅, Elgato ✅, OpenAction 🟡 (runs on the Stream Deck runtime, no runtime of its own), MiraBox 🟡 (knobs, positional start; no LED/device extensions) |
-| Simple and advanced automation | ✅ | Multi Action, Key Logic, Switch; node workflows |
+| Simple and advanced automation | ✅ | One list per control (press, press twice, hold, take turns); node workflows |
 | Windows, Linux, macOS | ✅ | `build.yml`, `release.yml` |
 | No cloud dependency | ✅ | Everything local; store and updates optional |
 | Static, animated, reactive backgrounds | ✅ | Color, image, solid, multi-color linear and radial gradient layers with opacity, a default background and a per-profile override; GIF animation; layers that follow `system.cpu`, `system.memory` or a workflow variable |
@@ -37,7 +37,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 | 4.4 Multi Action: parallel, conditions, repeats, nested groups, error handling | ⬜ | Available in workflows, not in Multi Action |
 | 4.4 Workflows: variables, conditions, branching, loops | ✅ | `WorkflowEngine` |
 | 4.4 Workflows: events, external triggers, state machines, error handling, debugging | 🟡 | Control, event, hotkey, webhook and device triggers; error output; breakpoints; no state machines |
-| 4.4 One engine for both | 🟡 | `WorkflowConverter` turns Multi Actions into workflows, but Multi Actions still run on `ActionRouter.RunSteps` |
+| 4.4 One engine for both | 🟡 | Lists beyond the old kinds are saved as workflows (`KeyList`) and `WorkflowConverter` turns the others into one, but Multi Actions still run on `ActionRouter.RunSteps` |
 | 4.5 Vector, raster, text, gradients, transparency, fonts, icon packs, scaling, LED visualization | ✅ | `SkiaRenderContext` |
 | 4.5 Layers, animations, data-bound properties, transitions | 🟡 | Background layers with data-bound color, opacity and visibility, GIF animation; no transitions, no layers on keys |
 | 4.6 Virtual surfaces, browser interface | ✅ | Web Deck (QR code pairing); desktop deck window; device simulator (any model, `DeckHost --simulator`) |

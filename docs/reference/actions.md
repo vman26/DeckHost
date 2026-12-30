@@ -54,29 +54,6 @@ Shows which control and SDK id this is, to check the key layout.
 
 Goes on: keys, knobs. Not available as a Multi Action step.
 
-### Key Logic
-
-Up to three things on one key: one for a press, one for a double press and one for holding it down.
-
-Goes on: keys, knobs. Not available as a Multi Action step.
-
-### Multi Action
-
-Runs several actions in order. Add steps under Setup, or drop actions onto the control.
-
-Goes on: keys, knobs. Not available as a Multi Action step.
-
-### Multi Action Switch
-
-Two sets of actions: the first press runs the first set, the next press the second, and so on. For toggles such as mute and unmute.
-
-Goes on: keys, knobs. Not available as a Multi Action step.
-
-| Setting | Kind | |
-|---|---|---|
-| Title before the first press | text |  |
-| Title before the second press | text |  |
-
 ### Pages
 
 Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + above the device.

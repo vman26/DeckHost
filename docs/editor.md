@@ -11,7 +11,8 @@ Your device is in the middle of the window. On the left are the device, its prof
 ## Putting actions on controls
 
 - **Click a control, then an action** under **Actions** (**Choose what it does** on an empty control takes you there). It goes on the control, and Setup shows its settings.
-- **Drag** an action from **Actions** onto a control. A control that already has one gets the new action, and a message offers **Undo**; a Multi Action or workflow gets it added. Hold the action over a Multi Action's key for 3 seconds to open its steps and drop it between them.
+- **Drag** an action from **Actions** onto a control. A control that already has one gets the new action, and a message offers **Undo**; a workflow gets it added. The actions stay open, so you can drag the next one.
+- **Hold the action over a control that has one** for 3 seconds (a border fills around it) and Setup shows where it can go: **Press**, **Then**, **Press twice** or **Hold**. Drop it on one of them. See [Several actions on one control](multi-actions.md).
 - **Side by side** (the button at the top right) keeps the actions open next to Setup, on a window that is wide enough. DeckHost remembers it, and the window's size and place, for the next time.
 - **Drag a control onto another** to move its whole setup; the two swap when the other one is taken. Hold **Ctrl** to copy.
 - **Drag a control onto a page button** (above the device, or the page in the list on the left) to move it to that page, **onto a Folder key** to move it into the folder, and **onto the folder's Back key or Back button** to move it out again. It lands on the same key there, or the first free one of the same kind; when there is none (a full folder), it stays where it was and a message under the device says why. Hold **Ctrl** to copy instead.
@@ -54,7 +55,7 @@ Click a control. **Setup** opens on the right, and every change shows on the dev
 
 **Undo and redo** (the arrows in the header, or Ctrl+Z and Ctrl+Y; ⌘ on macOS) step back and forth through what you did to controls: drops, moves and swaps, removes and edits. Typing in a field counts as one step. Undo covers the controls of the device you're editing, and the profiles, pages and folders you delete.
 
-- **Action**: its settings. Some Stream Deck plugins bring their own settings page, shown under its settings; **Wider** gives it more room.
+- **What it does**: what a press, pressing twice and holding run, each with its steps and their settings ([Several actions on one control](multi-actions.md)). Some Stream Deck plugins bring their own settings page, shown under it; **Wider** gives it more room.
 - **Display**: text (font, size, color, alignment), an icon (from your icon packs or Iconify's free sets), an image or animated GIF, and the background: transparent, the action's colored tile, or a color.
 - **Light** (controls with an LED): its color when pressed, and its idle effect.
 

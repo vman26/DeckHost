@@ -68,6 +68,10 @@ public sealed class MultiActionStepTests
             Main.ControlItems.First(static control => control.Id == Key).Control,
             Catalog.EnabledApplicationPlugins.SelectMany(static plugin => plugin.Actions).First(candidate => candidate.Name == action));
 
+        public void Add(string action) => Main.PlaceOnKey(
+            KeyPlace.Then,
+            Catalog.EnabledApplicationPlugins.SelectMany(static plugin => plugin.Actions).First(candidate => candidate.Name == action));
+
         public async Task SettleAsync()
         {
             await host.WhenIdleAsync();
@@ -106,8 +110,8 @@ public sealed class MultiActionStepTests
     {
         // Arrange
         await using var editor = await OpenEditor();
-        editor.Drop(PagedAction.ActionName);
-        editor.Drop(PagedAction.ActionName);
+        editor.Add(PagedAction.ActionName);
+        editor.Add(PagedAction.ActionName);
         await editor.SettleAsync();
         var steps = editor.Main.Editor!.Steps;
         var names = steps.Select(static step => step.ToSettings().Get(StepInstance.Key)).ToList();
@@ -117,9 +121,9 @@ public sealed class MultiActionStepTests
         await editor.SettleAsync();
 
         // Assert
-        Assert.That(names, Is.Unique.And.All.Not.Empty);
+        Assert.That(names, Is.Unique);
         Assert.That(editor.Main.Editor.SettingsPageUri, Is.EqualTo(new Uri(PageHost + names[1])));
-        Assert.That(editor.Main.Editor.SettingsPageTitle, Does.EndWith($"2. {PagedAction.ActionName}"));
+        Assert.That(editor.Main.Editor.SettingsPageTitle, Does.EndWith(PagedAction.ActionName));
     }
 
     [AvaloniaTest]
@@ -127,7 +131,7 @@ public sealed class MultiActionStepTests
     {
         // Arrange
         await using var editor = await OpenEditor();
-        editor.Drop(PagedAction.ActionName);
+        editor.Add(PagedAction.ActionName);
         await editor.SettleAsync();
         var step = editor.Main.Editor!.Steps[0];
         step.ToggleSettingsPageCommand.Execute(null);
@@ -146,8 +150,8 @@ public sealed class MultiActionStepTests
     {
         // Arrange
         await using var editor = await OpenEditor();
-        editor.Drop(PagedAction.ActionName);
-        editor.Drop(LockComputer);
+        editor.Add(PagedAction.ActionName);
+        editor.Add(LockComputer);
         editor.Catalog.SetEnabled(LampPlugin.PluginId, enabled: false);
         await editor.SettleAsync();
         var card = editor.Main.SelectedUnavailable!;

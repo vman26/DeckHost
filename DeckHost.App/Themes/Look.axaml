@@ -119,4 +119,20 @@
         <Setter Property="CornerRadius" Value="12" />
         <Setter Property="Padding" Value="14" />
     </Style>
+    <!-- In the list "What it does": adding to a row, opening a step, its menu. -->
+    <Style Selector="Button.addStep, Button.stepHead, Button.stepMore">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Button.stepHead">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="4,6" />
+    </Style>
+    <Style Selector="Button.stepMore">
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
 </Styles>

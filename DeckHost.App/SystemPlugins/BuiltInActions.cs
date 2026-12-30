@@ -16,6 +16,9 @@ internal sealed class MultiActionAction() : DeckActionBase(
     OutputCapabilities.None,
     "Runs several actions in order. Add steps under Setup, or drop actions onto the control.")
 {
+    /// <summary>Made by the list in Setup, not picked from the actions.</summary>
+    public override bool ShowInPalette => false;
+
     public override bool CanBeMultiActionStep => false;
 
     public override bool CanBeWorkflowStep => false;
@@ -38,6 +41,9 @@ internal sealed class MultiActionSwitchAction() : DeckActionBase(
 {
     private const string FirstTitleKey = "title1";
     private const string SecondTitleKey = "title2";
+
+    /// <summary>Made by the list in Setup, not picked from the actions.</summary>
+    public override bool ShowInPalette => false;
 
     public override bool CanBeMultiActionStep => false;
 
@@ -74,6 +80,9 @@ internal sealed class KeyLogicAction() : DeckActionBase(
     OutputCapabilities.None,
     "Up to three things on one key: one for a press, one for a double press and one for holding it down.")
 {
+    /// <summary>Made by the list in Setup, not picked from the actions.</summary>
+    public override bool ShowInPalette => false;
+
     public override bool CanBeMultiActionStep => false;
 
     public override bool CanBeWorkflowStep => false;

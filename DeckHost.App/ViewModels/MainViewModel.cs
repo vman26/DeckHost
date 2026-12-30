@@ -594,7 +594,11 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     public bool CanDropAction(IDeckAction action, PhysicalControl targetControl) =>
         TryGetActionItem(action, out var actionItem) && actionItem.FitsControl(targetControl);
 
-    public void AssignActionToControl(PhysicalControl control, IDeckAction action)
+    /// <summary>
+    /// Puts an action on a control in place of what it did. A workflow made in the workflow editor gets
+    /// it as its last step instead, unless <paramref name="replaceWorkflow"/>.
+    /// </summary>
+    public void AssignActionToControl(PhysicalControl control, IDeckAction action, bool replaceWorkflow = false)
     {
         if (SelectedProfile is null ||
             !_controlsById.ContainsKey(control.Id) ||
@@ -633,7 +637,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             OpenWorkflowEditor(control.Id);
             return;
         }
-        else if (existing?.IsWorkflow == true && !actionItem.IsMultiActionScaffold)
+        else if (existing is { IsWorkflow: true, IsKeyList: false } && !replaceWorkflow && !actionItem.IsMultiActionScaffold)
         {
             if (!actionItem.CanBeWorkflowStep)
             {
@@ -662,14 +666,8 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
                 ? T($"Created a Multi Action on {Numbered(control.DisplayName)}. Drop more actions on it, or set up its steps on the right.")
                 : T($"Converted {Numbered(control.DisplayName)} into a Multi Action.");
         }
-        else if (existing?.IsMultiAction == true)
+        else if (existing is { IsMultiAction: true, Steps.Count: 0 } && actionItem.CanBeMultiActionStep)
         {
-            if (!actionItem.CanBeMultiActionStep)
-            {
-                StatusMessage = T($"{actionItem.Name} cannot be a Multi Action step.");
-                return;
-            }
-
             var step = new MultiActionStep(existing.Model.Steps.Count, actionItem.ToActionReference(actionItem.NewStepSettings()))
             {
                 Group = StepGroups.For(existing.Model.ActionKind).FirstOrDefault(),
@@ -844,6 +842,8 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             {
                 OnPropertyChanged(nameof(HasEditor));
                 OnPropertyChanged(nameof(ShowsProfile));
+                PickRow = null;
+                UpdateDropPlaces();
             }
         }
     }
@@ -980,6 +980,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             old.OpenWorkflowRequested -= OnEditorOpenWorkflow;
             old.ConvertToWorkflowRequested -= OnEditorConvertToWorkflow;
             old.StepSettingsPageRequested -= OnEditorStepSettingsPage;
+            old.ActionRequested -= OnEditorActionRequested;
         }
 
         if (SelectedControl is null || SelectedProfile is null || HasMultiSelection)
@@ -998,6 +999,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         editor.OpenWorkflowRequested += OnEditorOpenWorkflow;
         editor.ConvertToWorkflowRequested += OnEditorConvertToWorkflow;
         editor.StepSettingsPageRequested += OnEditorStepSettingsPage;
+        editor.ActionRequested += OnEditorActionRequested;
         Editor = editor;
         if (editor.HasSettingsPage && SelectedDevice is { } device)
         {

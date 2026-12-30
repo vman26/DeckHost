@@ -156,16 +156,31 @@ public abstract class SettingFieldViewModel(ActionSettingDefinition definition, 
     public bool HasSectionTitle => !string.IsNullOrEmpty(SectionTitle);
 
     /// <summary>False while the setting doesn't apply (<see cref="ActionSettingDefinition.ShowWhen"/>).</summary>
-    public bool IsVisible { get; private set; } = true;
+    public bool IsVisible => _applies && !IsLeftOut;
+
+    private bool _applies = true;
+
+    /// <summary>Hidden because the place of the action already says it (when a step in a list runs).</summary>
+    internal bool IsLeftOut
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(IsVisible));
+            }
+        }
+    }
 
     internal void ShowWhen(SettingFieldViewModel source, SettingCondition condition)
     {
         void Update()
         {
             var visible = condition.IsMetBy(source.Value);
-            if (visible != IsVisible)
+            if (visible != _applies)
             {
-                IsVisible = visible;
+                _applies = visible;
                 OnPropertyChanged(nameof(IsVisible));
             }
         }

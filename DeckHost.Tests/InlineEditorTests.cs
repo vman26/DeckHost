@@ -45,7 +45,7 @@ public class InlineEditorTests
         var editor = MultiActionEditor(Mute, NextTrack);
 
         // Act
-        var inserted = editor.InsertStep(Item(LockComputer).Action, 1);
+        var inserted = editor.InsertStep(Item(LockComputer).Action, KeyRow.Press, 1);
 
         // Assert
         Assert.That(inserted, Is.True);
@@ -98,7 +98,7 @@ public class InlineEditorTests
         editor.Changed += (_, _) => changes++;
 
         // Act
-        editor.InsertStep(Item(LockComputer).Action, 1);
+        editor.InsertStep(Item(LockComputer).Action, KeyRow.Press, 1);
 
         // Assert
         Assert.That(changes, Is.EqualTo(1));
@@ -125,7 +125,7 @@ public class InlineEditorTests
 
         // Act
         var canInsert = editor.CanInsertStep(Item(MultiAction).Action);
-        var inserted = editor.InsertStep(Item(MultiAction).Action, 0);
+        var inserted = editor.InsertStep(Item(MultiAction).Action, KeyRow.Press, 0);
 
         // Assert
         Assert.That(canInsert, Is.False);
@@ -135,19 +135,19 @@ public class InlineEditorTests
 
     // ---------------------------------------------------------------- reordering
 
-    [TestCase(0, 3, new[] { "B", "C", "A" }, TestName = "MoveStepTo_FirstStepDraggedToTheEnd_MovesItLast")]
-    [TestCase(2, 0, new[] { "C", "A", "B" }, TestName = "MoveStepTo_LastStepDraggedToTheTop_MovesItFirst")]
-    [TestCase(0, 2, new[] { "B", "A", "C" }, TestName = "MoveStepTo_FirstStepDroppedAboveTheThird_MovesItBetween")]
-    [TestCase(1, 1, new[] { "A", "B", "C" }, TestName = "MoveStepTo_StepDroppedWhereItIs_KeepsTheOrder")]
-    [TestCase(1, 2, new[] { "A", "B", "C" }, TestName = "MoveStepTo_StepDroppedJustBelowItself_KeepsTheOrder")]
-    public void MoveStepTo_Scenarios(int from, int to, string[] expected)
+    [TestCase(0, 3, new[] { "B", "C", "A" }, TestName = "MoveToRow_FirstStepDraggedToTheEnd_MovesItLast")]
+    [TestCase(2, 0, new[] { "C", "A", "B" }, TestName = "MoveToRow_LastStepDraggedToTheTop_MovesItFirst")]
+    [TestCase(0, 2, new[] { "B", "A", "C" }, TestName = "MoveToRow_FirstStepDroppedAboveTheThird_MovesItBetween")]
+    [TestCase(1, 1, new[] { "A", "B", "C" }, TestName = "MoveToRow_StepDroppedWhereItIs_KeepsTheOrder")]
+    [TestCase(1, 2, new[] { "A", "B", "C" }, TestName = "MoveToRow_StepDroppedJustBelowItself_KeepsTheOrder")]
+    public void MoveToRow_Scenarios(int from, int to, string[] expected)
     {
         // Arrange
         var names = new Dictionary<string, string> { ["A"] = Mute, ["B"] = NextTrack, ["C"] = Stop };
         var editor = MultiActionEditor(names["A"], names["B"], names["C"]);
 
         // Act
-        editor.MoveStepTo(from, to);
+        editor.MoveToRow(editor.Steps[from], KeyRow.Press, to);
 
         // Assert
         Assert.That(StepNames(editor), Is.EqualTo(expected.Select(letter => names[letter])));
@@ -162,11 +162,11 @@ public class InlineEditorTests
         var editor = MultiActionEditor(Mute, NextTrack);
 
         // Act
-        editor.DropIndex = 1;
+        editor.Rows[0].DropIndex = 1;
 
         // Assert
         Assert.That(editor.Steps.Select(step => step.IsDropBefore), Is.EqualTo(new[] { false, true }));
-        Assert.That(editor.IsDropAtEnd, Is.False);
+        Assert.That(editor.Rows[0].IsDropAtEnd, Is.False);
     }
 
     [Test]
@@ -176,11 +176,11 @@ public class InlineEditorTests
         var editor = MultiActionEditor(Mute, NextTrack);
 
         // Act
-        editor.DropIndex = 2;
+        editor.Rows[0].DropIndex = 2;
 
         // Assert
         Expect.All(editor.Steps, step => Assert.That(step.IsDropBefore, Is.False));
-        Assert.That(editor.IsDropAtEnd, Is.True);
+        Assert.That(editor.Rows[0].IsDropAtEnd, Is.True);
     }
 
     [Test]
@@ -188,13 +188,13 @@ public class InlineEditorTests
     {
         // Arrange
         var editor = MultiActionEditor(Mute, NextTrack);
-        editor.DropIndex = 2;
+        editor.Rows[0].DropIndex = 2;
 
         // Act
-        editor.DropIndex = null;
+        editor.Rows[0].DropIndex = null;
 
         // Assert
-        Assert.That(editor.IsDropAtEnd, Is.False);
+        Assert.That(editor.Rows[0].IsDropAtEnd, Is.False);
     }
 
     // ---------------------------------------------------------------- revert and remove

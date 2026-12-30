@@ -703,6 +703,39 @@
 					<!-- Setup: the selected control. -->
 					<Border Grid.Column="3" Grid.Row="1" x:Name="SetupArea" Background="{DynamicResource C.16181E}">
 						<Panel>
+							<!-- While an action is dragged: where it can go on the selected control. -->
+							<Border x:Name="DropPlacesArea" ZIndex="1" Background="{DynamicResource C.16181E}" IsVisible="{Binding HasDropPlaces}" Padding="14">
+								<StackPanel Spacing="10">
+									<StackPanel Spacing="2">
+										<TextBlock Text="{Binding SelectedControl.DisplayName, FallbackValue=''}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+										<TextBlock Classes="hint" Text="{Binding DropPlacesText}" />
+									</StackPanel>
+									<ItemsControl ItemsSource="{Binding DropPlaces}">
+										<ItemsControl.ItemTemplate>
+											<DataTemplate x:DataType="vm:DropPlaceViewModel">
+												<Panel Margin="0,0,0,8" Background="Transparent" Tag="DropPlace">
+													<Rectangle RadiusX="10" RadiusY="10" Stroke="{DynamicResource C.64748B}" StrokeThickness="1" StrokeDashArray="4,3" IsVisible="{Binding !IsOver}" />
+													<Border CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource C.3B82F6}" Background="{DynamicResource C.1E3A8A}" IsVisible="{Binding IsOver}" />
+													<Grid ColumnDefinitions="90,Auto,*" ColumnSpacing="10" Margin="14,14">
+														<TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" VerticalAlignment="Center" TextWrapping="Wrap" />
+														<Panel Grid.Column="1" Width="28" Height="28">
+															<local:ActionIconView DataContext="{Binding Now.Icon, FallbackValue={x:Null}}" />
+															<Border CornerRadius="7" BorderBrush="{DynamicResource C.64748B}" BorderThickness="1" Background="{DynamicResource C.16181E}" IsVisible="{Binding !HasNow}">
+																<TextBlock Text="+" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
+															</Border>
+														</Panel>
+														<StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
+															<TextBlock Text="{Binding Text}" Foreground="{DynamicResource C.E2E8F0}" TextTrimming="CharacterEllipsis" />
+															<TextBlock Text="{Binding Hint}" Classes="hint" />
+														</StackPanel>
+													</Grid>
+												</Panel>
+											</DataTemplate>
+										</ItemsControl.ItemTemplate>
+									</ItemsControl>
+									<TextBlock Classes="hint" Text="Or drop it on the deck: on this control to replace what it does, on another one to put it there." />
+								</StackPanel>
+							</Border>
 							<Grid RowDefinitions="Auto,*" IsVisible="{Binding HasEditor}">
 								<ScrollViewer MaxHeight="320" HorizontalScrollBarVisibility="Disabled">
 									<StackPanel>
@@ -777,17 +810,24 @@
 
 					<!-- Actions, grouped by plugin. Drag one onto a control (or into a Multi Action's steps). -->
 				<Border Grid.Column="3" Grid.Row="1" x:Name="ActionsArea" IsVisible="False" Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="1,0,0,0">
-					<Grid RowDefinitions="Auto,Auto,*">
-						<Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="12,12,12,4">
+					<Grid RowDefinitions="Auto,Auto,Auto,*">
+						<!-- "Add an action" was pressed in Setup: what the next one is for. -->
+						<Border x:Name="PickHint" IsVisible="{Binding IsPicking}" Margin="12,12,12,0" Padding="12,6,6,6" CornerRadius="10" Background="{DynamicResource C.1E3A8A}">
+							<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+								<TextBlock Text="{Binding PickText}" Foreground="{DynamicResource C.F8FAFC}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" />
+								<Button Grid.Column="1" Content="Cancel" Click="StopPicking_OnClick" />
+							</Grid>
+						</Border>
+						<Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="12,12,12,4">
 							<TextBox x:Name="ActionSearch" PlaceholderText="Search actions" Text="{Binding SearchText, Mode=TwoWay}" />
 							<Button Grid.Column="1" Classes="tool" ToolTip.Tip="Get more plugins" Click="OpenPluginManager_OnClick">
 								<Viewbox Width="18" Height="18"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7Z" /></Canvas></Viewbox>
 							</Button>
 						</Grid>
-						<CheckBox Grid.Row="1" Margin="12,0,12,6" Content="Only actions made for the selected control" FontSize="13"
+						<CheckBox Grid.Row="2" Margin="12,0,12,6" Content="Only actions made for the selected control" FontSize="13"
 								  IsChecked="{Binding OnlyCompatibleActions, Mode=TwoWay}"
 								  ToolTip.Tip="Hide the actions the selected control can't use, and plugin actions made for another kind of control (a dial action on a key). Without this you can still place those; ⚠ says what won't work." />
-						<ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+						<ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled">
 							<ItemsControl ItemsSource="{Binding ActionGroups}" Margin="6,0,6,12">
 								<ItemsControl.ItemTemplate>
 									<DataTemplate x:DataType="vm:PluginActionGroupViewModel">

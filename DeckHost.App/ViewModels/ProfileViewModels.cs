@@ -236,24 +236,17 @@ public class ProfileItemViewModel : ViewModelBase
 /// An immutable binding (<see cref="Model"/>) plus the loaded actions it refers to. Edits create
 /// a new model, and with it a new view model.
 /// </summary>
-public class ControlBindingViewModel : ViewModelBase
+public class ControlBindingViewModel(ControlBinding model, ActionItemViewModel primaryAction, IReadOnlyList<StepItemViewModel> steps) : ViewModelBase
 {
-    public ControlBindingViewModel(ControlBinding model, ActionItemViewModel primaryAction, IReadOnlyList<StepItemViewModel> steps)
-    {
-        Model = model;
-        PrimaryAction = primaryAction;
-        Steps = new ObservableCollection<StepItemViewModel>(steps);
-    }
-
-    public ControlBinding Model { get; }
+    public ControlBinding Model { get; } = model;
 
     public string ControlId => Model.ControlId;
 
-    public ActionItemViewModel PrimaryAction { get; }
+    public ActionItemViewModel PrimaryAction { get; } = primaryAction;
 
     public ActionSettings Settings => Model.Action.EffectiveSettings;
 
-    public ObservableCollection<StepItemViewModel> Steps { get; }
+    public ObservableCollection<StepItemViewModel> Steps { get; } = new(steps);
 
     public string AppearanceText => Model.Appearance.Text ?? string.Empty;
 
@@ -269,15 +262,24 @@ public class ControlBindingViewModel : ViewModelBase
 
     public bool IsDisplayContentOnly => PrimaryAction.IsDisplayContentAction;
 
-    public string DisplayName => IsWorkflow
+    /// <summary>A workflow made by the list in Setup, and still shown as that list.</summary>
+    public bool IsKeyList { get; } = model.ActionKind == ProfileActionKind.Workflow && Core.Workflows.KeyList.Of(model) is not null;
+
+    /// <summary>The first action, and how many more there are.</summary>
+    private string ListName => Steps.Count switch
+    {
+        0 => T("No steps yet"),
+        1 => Steps[0].Name,
+        _ => $"{Steps[0].Name} + {Steps.Count - 1}",
+    };
+
+    public string DisplayName => IsKeyList || IsMultiAction ? ListName : IsWorkflow
         ? Plural(Model.Workflow?.Nodes.Count ?? 0, $"{PrimaryAction.Name} ({Model.Workflow?.Nodes.Count ?? 0} node)", $"{PrimaryAction.Name} ({Model.Workflow?.Nodes.Count ?? 0} nodes)")
-        : IsMultiAction
-        ? Plural(Steps.Count, $"{PrimaryAction.Name} ({Steps.Count} step)", $"{PrimaryAction.Name} ({Steps.Count} steps)")
         : IsDisplayContentOnly ? T("Text / image only") : PrimaryAction.Name;
 
-    public string CapabilitySummary => IsWorkflow
+    public string CapabilitySummary => IsWorkflow && !IsKeyList
         ? Steps.Count == 0 ? T("No actions yet: open the workflow editor.") : string.Join(", ", Steps.Select(static step => step.Name).Distinct())
-        : IsMultiAction
+        : IsMultiAction || IsKeyList
         ? Steps.Count == 0 ? T("No steps yet: add them under Setup.") : string.Join(" → ", Steps.Select(static step => step.Name))
         : PrimaryAction.Summary;
 }

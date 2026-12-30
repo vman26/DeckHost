@@ -2487,7 +2487,8 @@ product and are kept as it grows.
 - **Own text on every action**, in the user's text style (font, size, alignment, wrap).
 - **Per-input settings:** one control can do different things on press, hold, turn left and turn
   right, and swipe.
-- **Key Logic:** press, double press and hold on one key; **Multi Action Switch** for toggles.
+- **One list for what a control does:** press, press twice and hold, each with steps and waits, or two sets that take
+  turns. Multi Action, Multi Action Switch and Key Logic open in it, and what they can't hold is saved as a workflow.
 - **Undo and redo** with merged quick edits; **drag a control onto another** to move, swap or copy.
 - **Several controls at once:** select with Ctrl+click, Shift+click, a rectangle or Ctrl+A; move, copy, paste, delete
   and style them together, each as one undo step.

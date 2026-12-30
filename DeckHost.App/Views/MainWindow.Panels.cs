@@ -53,6 +53,24 @@ public partial class MainWindow
         ActionSearch.Focus();
     }
 
+    /// <summary>The next editor, and the one that is shown, open on "What it does".</summary>
+    private void ShowDoes()
+    {
+        _showsLooks = false;
+        if (EditorHost.Content is ControlCustomizationView view)
+        {
+            view.ShowsLooks = false;
+        }
+    }
+
+    private void StopPicking_OnClick(object? sender, RoutedEventArgs e)
+    {
+        (DataContext as MainViewModel)?.StopPicking();
+        ShowSetup();
+    }
+
+    private void OnPickRequested(object? sender, EventArgs e) => ShowActions();
+
     private void PanelTab_OnChanged(object? sender, RoutedEventArgs e)
     {
         // Each change comes from both buttons, and once before the panels exist.
@@ -60,6 +78,11 @@ public partial class MainWindow
         {
             // The tab before this one is unchecked only after this event.
             _panelTab = tab;
+            if (tab != ActionsTab && !IsSideBySide)
+            {
+                (DataContext as MainViewModel)?.StopPicking();
+            }
+
             ArrangePanels();
         }
     }

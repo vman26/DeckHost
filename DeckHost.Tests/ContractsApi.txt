@@ -732,6 +732,7 @@
   DeckHost.Contracts.Models.Workflow.Find(System.String nodeId) : DeckHost.Contracts.Models.WorkflowNode
   DeckHost.Contracts.Models.Workflow.GetHashCode() : System.Int32
   DeckHost.Contracts.Models.Workflow.Id : System.String {set}
+  DeckHost.Contracts.Models.Workflow.IsKeyList : System.Boolean {set}
   DeckHost.Contracts.Models.Workflow.Links : System.Collections.Generic.IReadOnlyList<DeckHost.Contracts.Models.WorkflowLink> {set}
   DeckHost.Contracts.Models.Workflow.LinksFrom(System.String nodeId, System.String port) : System.Collections.Generic.IEnumerable<DeckHost.Contracts.Models.WorkflowLink>
   DeckHost.Contracts.Models.Workflow.Name : System.String {set}

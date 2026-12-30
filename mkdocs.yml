@@ -42,7 +42,7 @@ nav:
       - The editor: editor.md
       - Profiles, pages and folders: profiles.md
       - Backgrounds: backgrounds.md
-      - Multi Action and Key Logic: multi-actions.md
+      - Several actions on one control: multi-actions.md
       - Workflows: workflows.md
       - Lights: lights.md
       - Ask DeckHost: ask-deckhost.md

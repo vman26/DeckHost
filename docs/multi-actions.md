@@ -1,19 +1,40 @@
-# Multi Action and Key Logic
+# Several actions on one control
 
-These turn one key into several actions. For conditions, loops and branches, use a [workflow](workflows.md).
+A key can do more than one thing. **What it does** in Setup is one list with a row for each way you use the key:
 
-## Multi Action
+- **Press**: what a press runs.
+- **Press twice**: what two quick presses run.
+- **Hold**: what holding the key down runs.
 
-Runs its steps in order. Drop actions onto the steps in its editor (or onto the key), drag ⠿ to reorder, and give a step a wait: the rest runs after it, and the device keeps working meanwhile.
+On a knob the first row is **Turn or press**, since the same action handles both.
 
-## Multi Action Switch
+For conditions, loops and branches, use a [workflow](workflows.md).
 
-Two sets of steps: the first press runs the first set, the next press the second, and so on. Made for on/off pairs such as mute and unmute. Each set can show its own title.
+## Adding an action
 
-## Key Logic
+- **Add a step** or **Add an action** in a row opens the list of actions; the one you click goes in that row.
+- Or drag an action from **Actions** and **hold it over the key** for 3 seconds. Setup then shows the places it can go: **Press** (replaces what a press does), **Then** (runs after it), **Press twice** and **Hold**. Drop it on one. Dropping it on the key itself replaces everything the key did, and a message offers **Undo**.
 
-Up to three things on one key: a **press**, a **double press** and **holding** it. A press waits a moment to see whether a second one follows, but only when there are double-press steps.
+## Steps
+
+A row can have several steps, which run in order. Click a step to see its settings. Drag **⠿** to put it at another place or in another row, or use **⋯** next to it. **Wait first** lets a step wait before it runs; the device keeps working meanwhile. A Stream Deck plugin's step has **Plugin settings…** for the plugin's own page, and each step has settings of its own, also when the same action is there twice.
+
+## Taking turns
+
+With two steps or more under Press you can choose **Take turns** instead of **Same every time**: the first press runs the first set, the next press the second, and so on. Made for pairs such as mute and unmute. Each set can show its own title.
+
+## When a press runs
+
+A press runs at once. When the key also has something under **Hold**, it runs when you let go; with something under **Press twice** it runs a moment after that, to see whether a second press follows. Setup says so below the list.
+
+## Actions that work alone
+
+**Folder**, **Back** and **Sound App** can't share a key with other actions.
+
+## Multi Action, Multi Action Switch and Key Logic
+
+These were actions of their own before 0.2.0. Your keys with them work as they did, and so do the ones in Stream Deck profiles you import: they open in the same list.
 
 ## Turning it into a workflow
 
-**Turn into a workflow…** in the editor makes a workflow that does exactly the same, which you can then extend.
+**Open as workflow** below the list makes a workflow that does exactly the same, which you can then extend. **Undo** takes it back.

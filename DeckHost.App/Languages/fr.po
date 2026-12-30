@@ -171,6 +171,10 @@ msgstr "12 heures avec secondes"
 msgid "1st"
 msgstr "1er"
 
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
+msgid "1st press"
+msgstr "1er appui"
+
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "2. Keys and knobs"
 msgstr "2. Touches et molettes"
@@ -190,6 +194,10 @@ msgstr "24 heures avec secondes"
 #: workflow nodes
 msgid "2nd"
 msgstr "2e"
+
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
+msgid "2nd press"
+msgstr "2e appui"
 
 #. {0} = string.Join(", ", result.Unavailable.Take(6))
 #. {1} = (result.Unavailable.Count > 6 ? ", …" : string.Empty)
@@ -424,6 +432,10 @@ msgstr "Une fenêtre qui ressemble à un vrai appareil et fonctionne comme lui (
 msgid "A window with the Web Deck's keys, on top of other windows."
 msgstr "Une fenêtre avec les touches du Web Deck, au-dessus des autres fenêtres."
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "A workflow that does the same on a canvas, to add conditions (If), loops and variables"
+msgstr "Un workflow qui fait la même chose sur un canevas, pour ajouter des conditions (Si), des boucles et des variables"
+
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "AI service"
 msgstr "Service d'IA"
@@ -505,13 +517,25 @@ msgstr "Ajouter un profil"
 msgid "Add a script or a webhook"
 msgstr "Ajouter un script ou un webhook"
 
+#: DeckHost.App/ViewModels/KeyRowViewModel.cs
+msgid "Add a step"
+msgstr "Ajouter une étape"
+
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Add a window title after a bar to switch on it: chrome | *YouTube* (only YouTube tabs), * | *Zoom Meeting* (any app). * matches any text and ? one character, also in app names: steam_app_* for every Steam game. A rule with a title wins over one without. Window titles are read on Windows and Linux (X11)."
 msgstr "Ajoutez un titre de fenêtre après une barre pour changer selon ce titre : chrome | *YouTube* (seulement les onglets YouTube), * | *Zoom Meeting* (toute application). * remplace n'importe quel texte et ? un caractère, aussi dans les noms d'application : steam_app_* pour chaque jeu Steam. Une règle avec titre l'emporte sur une règle sans. Les titres de fenêtre sont lus sous Windows et Linux (X11)."
 
+#: DeckHost.App/ViewModels/KeyRowViewModel.cs
+msgid "Add an action"
+msgstr "Ajouter une action"
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Add and make a key"
 msgstr "Ajouter et créer une clé"
+
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "Add as the next step"
+msgstr "Ajouter comme étape suivante"
 
 #: DeckHost.App/Views/DeviceManagerView.axaml
 msgid "Add back"
@@ -537,13 +561,13 @@ msgstr "Ajouter une molette"
 msgid "Add new devices by themselves when they are plugged in"
 msgstr "Ajouter automatiquement les nouveaux appareils quand ils sont branchés"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Add step"
-msgstr "Ajouter une étape"
-
 #: DeckHost.App/Assistant/AiAppConnection.cs
 msgid "Add this there and save. If the file already has mcpServers, add only the deckhost part to it:"
 msgstr "Ajoutez ceci puis enregistrez. Si le fichier contient déjà mcpServers, ajoutez-y seulement la partie deckhost :"
+
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "Add to the workflow"
+msgstr "Ajouter au workflow"
 
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.Cases.cs
 msgid "Added a case"
@@ -1339,6 +1363,10 @@ msgstr "Fermer"
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Close and show the actions again"
 msgstr "Fermer et réafficher les actions"
+
+#: DeckHost.App/ViewModels/MultiActionStepEditorViewModel.cs
+msgid "Close plugin settings"
+msgstr "Fermer les réglages du plugin"
 
 #: built-in actions
 msgid "Close tab"
@@ -2367,10 +2395,6 @@ msgstr "Terminé : {0} commandes ont maintenant une action. Vous pouvez les mod
 msgid "Done: {0} controls of your {1} now have an action. Change any of them later."
 msgstr "Terminé : {0} commandes de votre {1} ont maintenant une action. Vous pouvez les modifier plus tard."
 
-#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
-msgid "Double press"
-msgstr "Double appui"
-
 #: workflow nodes
 msgid "Double pressed"
 msgstr "Double appui effectué"
@@ -2478,13 +2502,13 @@ msgstr "Glissez une action ici"
 msgid "Drag an action onto the device, or press one to put it on the selected control"
 msgstr "Glissez une action sur l'appareil, ou cliquez dessus pour la mettre sur la commande sélectionnée"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Drag to change the order, or to another row"
+msgstr "Faites glisser pour changer l'ordre, ou vers une autre ligne"
+
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Drag to make the panel wider or narrower"
 msgstr "Glissez pour élargir ou rétrécir le panneau"
-
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Drag to reorder"
-msgstr "Glissez pour réordonner"
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "Drawn over the color and image above, bottom to top. A layer can follow a variable: the CPU load (system.cpu), the memory load (system.memory) or any variable a workflow sets (vars.name)."
@@ -2501,6 +2525,11 @@ msgstr "Déposez une action compatible sur la commande sélectionnée."
 #: DeckHost.App/ViewModels/ControlItemViewModel.cs
 msgid "Drop action here"
 msgstr "Déposez l'action ici"
+
+#. {0} = action.Name
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "Drop {0} on one of these"
+msgstr "Déposez {0} sur l'un de ces emplacements"
 
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
@@ -2535,6 +2564,10 @@ msgstr "Chaque cas a sa propre sortie sur le nœud ; le premier égal à la val
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 msgid "Each knob its own effect"
 msgstr "Un effet par molette"
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Each press runs all steps in order"
+msgstr "Chaque appui exécute toutes les étapes dans l'ordre"
 
 #: workflow nodes
 msgid "Each time"
@@ -2594,6 +2627,10 @@ msgstr "Sinon"
 #: built-in actions
 msgid "Emoji picker"
 msgstr "Sélecteur d'emojis"
+
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "Empty"
+msgstr "Vide"
 
 #: built-in actions
 msgid "Empty: the next app that has no place yet. With an app it stays here, also while that app is closed."
@@ -2825,10 +2862,6 @@ msgstr "Le firmware n'est téléchargé qu'en HTTPS."
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Firmware {0}."
 msgstr "Firmware {0}."
-
-#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
-msgid "First press"
-msgstr "Premier appui"
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Fit"
@@ -3105,7 +3138,7 @@ msgstr "Masque les actions que l'élément choisi ne peut pas utiliser, et les a
 msgid "Hide this list"
 msgstr "Masquer cette liste"
 
-#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
 #: DeckHost.App/Views/LightStyleEditor.axaml
 msgid "Hold"
 msgstr "Maintien"
@@ -4035,10 +4068,6 @@ msgid "Make a new shared workflow and call it from here"
 msgstr "Créer un nouveau workflow partagé et l'appeler d'ici"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Make a workflow that does the same, to add conditions (If), loops, toggles and variables"
-msgstr "Créer un workflow qui fait la même chose, pour y ajouter conditions (Si), boucles, bascules et variables"
-
-#: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Make this panel wider, or narrow again"
 msgstr "Élargir ce panneau, ou le rétrécir à nouveau"
 
@@ -4108,6 +4137,7 @@ msgstr "D'autres actions se trouvent dans Plugins → Store ; l'aide est sous Pl
 msgid "More ▾"
 msgstr "Plus ▾"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Move down"
@@ -4117,10 +4147,31 @@ msgstr "Descendre"
 msgid "Move down in the picture (drawn earlier)"
 msgstr "Descendre dans l'image (dessiné plus tôt)"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Move or remove this step"
+msgstr "Déplacer ou supprimer cette étape"
+
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Move them: paste them on another place, page or folder (Ctrl+X)"
 msgstr "Les déplacer : collez-les à un autre endroit, sur une page ou dans un dossier (Ctrl+X)"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Move to 2nd press"
+msgstr "Déplacer vers 2e appui"
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Move to Hold"
+msgstr "Déplacer vers Maintien"
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Move to Press"
+msgstr "Déplacer vers Appui"
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Move to Press twice"
+msgstr "Déplacer vers Double appui"
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Move up"
@@ -4481,12 +4532,12 @@ msgid "No shared workflows yet: build one, name it and use Save as shared in the
 msgstr "Pas encore de workflows partagés : créez-en un, nommez-le et utilisez Partager dans la barre d'outils."
 
 #: DeckHost.App/ViewModels/ProfileViewModels.cs
+msgid "No steps yet"
+msgstr "Aucune étape pour l'instant"
+
+#: DeckHost.App/ViewModels/ProfileViewModels.cs
 msgid "No steps yet: add them under Setup."
 msgstr "Pas encore d'étapes : ajoutez-les sous Régler."
-
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "No steps yet: drop an action here."
-msgstr "Pas encore d'étapes : déposez une action ici."
 
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 msgid "No variable name."
@@ -4768,6 +4819,10 @@ msgstr "Ouvrir un deck sur cet écran"
 msgid "Open a window that acts like any device DeckHost supports, without the hardware"
 msgstr "Ouvrir une fenêtre qui se comporte comme n'importe quel appareil pris en charge, sans le matériel"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Open as workflow"
+msgstr "Ouvrir comme workflow"
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Open data folder"
 msgstr "Ouvrir le dossier de données"
@@ -4858,9 +4913,9 @@ msgstr "Nom de variable facultatif"
 msgid "Optional; replaces the action's own label. Press Enter for a new line."
 msgstr "Facultatif ; remplace le libellé de l'action. Entrée pour une nouvelle ligne."
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Or choose an action"
-msgstr "Ou choisissez une action"
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Or drop it on the deck: on this control to replace what it does, on another one to put it there."
+msgstr "Ou déposez-la sur le deck : sur cette commande pour remplacer ce qu'elle fait, sur une autre pour la placer là."
 
 #: lists
 msgid "Other"
@@ -5028,9 +5083,11 @@ msgstr "Prélever une couleur à l'écran (clic ou Espace ; Échap annule)"
 msgid "Pick a running app"
 msgstr "Choisir une application ouverte"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Pick an action under the steps to add it, or drag one from Actions onto them: hold it on Setup to get here. Drag ⠿ to change the order."
-msgstr "Choisissez une action sous les étapes pour l'ajouter, ou glissez-en une depuis Actions : maintenez-la sur Régler pour arriver ici. Glissez ⠿ pour changer l'ordre."
+#. {0} = editor.TitleOf(row)
+#. {1} = editor.DisplayName
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "Pick an action for {0} on {1}"
+msgstr "Choisissez une action pour {0} sur {1}"
 
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
 msgid "Pick an app"
@@ -5134,6 +5191,19 @@ msgstr "Les touches des plugins gardent leurs réglages. Les comptes et mots de 
 msgid "Plugin packages (DeckHost, Stream Deck)"
 msgstr "Paquets de plugins (DeckHost, Stream Deck)"
 
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+msgid "Plugin settings"
+msgstr "Réglages du plugin"
+
+#. {0} = step.Name
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+msgid "Plugin settings of {0}"
+msgstr "Réglages du plugin de {0}"
+
+#: DeckHost.App/ViewModels/MultiActionStepEditorViewModel.cs
+msgid "Plugin settings…"
+msgstr "Réglages du plugin…"
+
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Plugin updates"
 msgstr "Mises à jour des plugins"
@@ -5168,11 +5238,19 @@ msgstr "Port de l'API locale"
 msgid "Preset colors"
 msgstr "Couleurs prédéfinies"
 
-#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
 #: built-in actions
 #: lists
 msgid "Press"
 msgstr "Appui"
+
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
+msgid "Press runs a moment after you let go, to see whether you press twice."
+msgstr "L'appui s'exécute un instant après le relâchement, pour voir si vous appuyez deux fois."
+
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
+msgid "Press runs when you let go, to see whether you hold it."
+msgstr "L'appui s'exécute au relâchement, pour voir si vous maintenez."
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Press the control (or Run) to see each step light up and appear here."
@@ -5186,6 +5264,10 @@ msgstr "Appuyez maintenant sur la combinaison (Échap annule)."
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
 msgid "Press the key now (and let go)."
 msgstr "Appuyez maintenant sur la touche (et relâchez)."
+
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
+msgid "Press twice"
+msgstr "Double appui"
 
 #: built-in actions
 #: workflow nodes
@@ -5764,9 +5846,18 @@ msgstr "Exécute un programme ou un script en arrière-plan et indique s'il a r�
 msgid "Runs a shared workflow from its When node on, then goes on. If it can't run, it goes on at On error when that has a link."
 msgstr "Exécute un workflow partagé depuis son nœud Quand, puis continue. S'il ne peut pas s'exécuter, la suite est à En cas d'erreur si cette sortie a un lien."
 
+#. {0} = steps[^1].Name
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "Runs after {0}"
+msgstr "S'exécute après {0}"
+
 #: workflow nodes
 msgid "Runs an action. Drop an action from the list onto the canvas to add one."
 msgstr "Exécute une action. Déposez une action de la liste sur le canevas pour en ajouter une."
+
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "Runs as its last step"
+msgstr "S'exécute comme dernière étape"
 
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Runs as its own program with your user's rights."
@@ -5798,10 +5889,6 @@ msgstr "L'exécute maintenant, comme si on avait appuyé ou balayé sur l'appare
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Runs its action as if the control was pressed (or swiped), like a double-click"
 msgstr "Exécute son action comme si on avait appuyé sur la commande (ou balayé), comme un double-clic"
-
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Runs on"
-msgstr "Réagit à"
 
 #: built-in actions
 msgid "Runs several actions in order. Add steps under Setup, or drop actions onto the control."
@@ -5842,6 +5929,10 @@ msgstr "Mode sans échec : le navigateur intégré est désactivé."
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Same as the system"
 msgstr "Comme le système"
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Same every time"
+msgstr "Toujours pareil"
 
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 #: DeckHost.App/Views/VariablesView.axaml
@@ -5989,10 +6080,6 @@ msgstr "Chercher sur l'Elgato Marketplace dans le navigateur"
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Search…"
 msgstr "Rechercher…"
-
-#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
-msgid "Second press"
-msgstr "Deuxième appui"
 
 #: built-in actions
 msgid "Seconds"
@@ -6279,6 +6366,11 @@ msgstr "Affiche une autre page de ce profil : la suivante, la précédente ou un
 msgid "Shows the actions: press one to put it here, or drag it onto the device"
 msgstr "Affiche les actions : cliquez sur l'une d'elles pour la mettre ici, ou glissez-la sur l'appareil"
 
+#. {0} = Title
+#: DeckHost.App/ViewModels/KeyRowViewModel.cs
+msgid "Shows the actions: press one to put it under {0}"
+msgstr "Affiche les actions : cliquez sur l'une d'elles pour la placer sous {0}"
+
 #: built-in actions
 msgid "Shows the control's text and image."
 msgstr "Affiche le texte et l'image de la commande."
@@ -6493,21 +6585,9 @@ msgstr "Étape {0}"
 msgid "Step {0} of {1}"
 msgstr "Étape {0} sur {1}"
 
-#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
-msgid "Steps (each press runs the next set)"
-msgstr "Étapes (chaque appui lance le groupe suivant)"
-
-#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
-msgid "Steps (for a press, a double press or holding)"
-msgstr "Étapes (pour un appui, un double appui ou un maintien)"
-
 #: DeckHost.App/Views/LightStyleEditor.axaml
 msgid "Steps (played in order, then from the start)"
 msgstr "Étapes (jouées dans l'ordre, puis depuis le début)"
-
-#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
-msgid "Steps (run in this order)"
-msgstr "Étapes (exécutées dans cet ordre)"
 
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 msgid "Still running: input ignored."
@@ -6670,6 +6750,7 @@ msgstr "{0} et {1} échangés."
 msgid "Swapped {0} with {1} on {2} of {3}."
 msgstr "{0} échangé avec {1} sur {2} de {3}."
 
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
 #: lists
 msgid "Swipe"
 msgstr "Balayage"
@@ -6781,6 +6862,10 @@ msgstr "Le retirer de la liste. Ses profils sont conservés pour quand il sera a
 #: DeckHost.App/Views/WorkflowCanvas.cs
 msgid "Take off its links"
 msgstr "Défaire ses liens"
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Take turns"
+msgstr "À tour de rôle"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Take webhooks from other devices on my network"
@@ -7081,6 +7166,10 @@ msgstr "Le firmware est fourni sans somme de contrôle, DeckHost ne peut donc pa
 msgid "The first 4000 characters of what it prints, for Show Variable and workflows."
 msgstr "Les 4000 premiers caractères de sa sortie, pour Afficher une variable et les workflows."
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "The first press runs one set of steps, the next press the other: on, then off"
+msgstr "Le premier appui exécute un groupe d'étapes, le suivant l'autre : activer, puis désactiver"
+
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
 msgid "The gradient's last color follows the variable."
 msgstr "La dernière couleur du dégradé suit la variable."
@@ -7342,6 +7431,7 @@ msgstr "Leurs touches ont gardé titre et image et sont marquées sur l'appareil
 msgid "Theme"
 msgstr "Thème"
 
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 #: workflow nodes
 msgid "Then"
 msgstr "Puis"
@@ -7412,6 +7502,10 @@ msgstr "Ce DeckHost n'a pas été installé par Velopack."
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "This action isn't loaded (its plugin is disabled or uninstalled). It is skipped when the workflow runs."
 msgstr "Cette action n'est pas chargée (son plugin est désactivé ou désinstallé). Elle est ignorée à l'exécution du workflow."
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "This action works alone: it can't share a control with other actions."
+msgstr "Cette action fonctionne seule : elle ne peut pas partager une commande avec d'autres actions."
 
 #. {0} = CurrentVersion
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
@@ -7611,9 +7705,9 @@ msgstr "Réessayer le navigateur intégré"
 msgid "Try the simulator"
 msgstr "Essayer le simulateur"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Turn into a workflow…"
-msgstr "Transformer en workflow…"
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
+msgid "Turn"
+msgstr "Tourner"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Turn it off"
@@ -7626,6 +7720,10 @@ msgstr "L'activer"
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 msgid "Turn off"
 msgstr "Éteindre"
+
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
+msgid "Turn or press"
+msgstr "Tourner ou appuyer"
 
 #: DeckHost.App/Views/DesktopDeckWindow.cs
 msgid "Turn the Web Deck on in the Plugins page to get a deck here."
@@ -8056,13 +8154,18 @@ msgstr "Pas de volume par cran"
 msgid "Wait"
 msgstr "Attendre"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Wait before (ms)"
-msgstr "Attendre avant (ms)"
-
 #: workflow nodes
 msgid "Wait between rounds"
 msgstr "Attendre entre les tours"
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Wait first (seconds)"
+msgstr "Attendre d'abord (secondes)"
+
+#. {0} = _delayMilliseconds / 1000m
+#: DeckHost.App/ViewModels/MultiActionStepEditorViewModel.cs
+msgid "Wait {0:0.##} s"
+msgstr "Attendre {0:0.##} s"
 
 #. {0} = WorkflowEngine.FormatDuration(Math.Clamp(settings.GetInt(WorkflowKeys.Milliseconds, 500), 0, WorkflowKeys.MaxWaitMs))
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
@@ -8989,6 +9092,11 @@ msgstr "{0:X2}{1:X2}{2:X2} : cliquez (ou appuyez sur Espace) pour la prendre, �
 msgid "{0} (OpenAction plugin)."
 msgstr "{0} (plugin OpenAction)."
 
+#. {0} = Action.Name
+#: DeckHost.App/ViewModels/MultiActionStepEditorViewModel.cs
+msgid "{0} (as when held)"
+msgstr "{0} (comme maintenu)"
+
 #. {0} = root.Name
 #. {1} = pages
 #: DeckHost.Core/Profiles/LayoutMapper.cs
@@ -9018,14 +9126,6 @@ msgid "{0} ({1} node)"
 msgid_plural "{0} ({1} nodes)"
 msgstr[0] "{0} ({1} nœud)"
 msgstr[1] "{0} ({1} nœuds)"
-
-#. {0} = PrimaryAction.Name
-#. {1} = Steps.Count
-#: DeckHost.App/ViewModels/ProfileViewModels.cs
-msgid "{0} ({1} step)"
-msgid_plural "{0} ({1} steps)"
-msgstr[0] "{0} ({1} étape)"
-msgstr[1] "{0} ({1} étapes)"
 
 #. {0} = result.Error
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
@@ -9069,6 +9169,11 @@ msgid "{0} can be pushed now ({1})."
 msgstr "{0} : l'appui fonctionne maintenant ({1})."
 
 #. {0} = action.Name
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "{0} can't be combined with other actions."
+msgstr "{0} ne peut pas être combiné avec d'autres actions."
+
+#. {0} = action.Name
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "{0} can't be part of a workflow."
 msgstr "{0} ne peut pas faire partie d'un workflow."
@@ -9089,11 +9194,6 @@ msgstr "{0} ne peut pas tourner dans le navigateur intégré : {1}"
 #: DeckHost.App/Platform/WebView2PluginHost.cs
 msgid "{0} can't run: the Microsoft Edge WebView2 runtime isn't installed."
 msgstr "{0} ne peut pas tourner : le runtime Microsoft Edge WebView2 n'est pas installé."
-
-#. {0} = actionItem.Name
-#: DeckHost.App/ViewModels/MainViewModel.cs
-msgid "{0} cannot be a Multi Action step."
-msgstr "{0} ne peut pas être une étape de Multi-action."
 
 #. {0} = actionItem.Name
 #: DeckHost.App/ViewModels/MainViewModel.cs
@@ -9262,6 +9362,11 @@ msgstr "{0} en échec, dernier : {1} ({2:T})"
 msgid "{0} failed: {1}"
 msgstr "{0} a échoué : {1}"
 
+#. {0} = action.Name
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "{0} goes here"
+msgstr "{0} ira ici"
+
 #. {0} = name
 #: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
 msgid "{0} has access. Above you see its key and an example to try."
@@ -9342,6 +9447,12 @@ msgstr "{0} est verrouillé par la protection anticopie (DRM) de l'Elgato Market
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "{0} is not compatible with {1}."
 msgstr "{0} n'est pas compatible avec {1}."
+
+#. {0} = item.Name
+#. {1} = editor.TitleOf(row)
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "{0} is on {1} now"
+msgstr "{0} est maintenant sur {1}"
 
 #. {0} = PluginName
 #: DeckHost.App/ViewModels/UnavailableActionViewModel.cs
@@ -9487,6 +9598,11 @@ msgstr "{0} retiré."
 msgid "{0} replaced {1}"
 msgstr "{0} a remplacé {1}"
 
+#. {0} = action.Name
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "{0} replaces it"
+msgstr "{0} le remplace"
+
 #. {0} = _reportCount
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
 msgid "{0} report received. The last one:"
@@ -9540,6 +9656,13 @@ msgstr "{0} montre maintenant {1}."
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
 msgid "{0} stays on {1}."
 msgstr "{0} reste sur {1}."
+
+#. {0} = steps.Count
+#: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
+msgid "{0} step"
+msgid_plural "{0} steps"
+msgstr[0] "{0} étape"
+msgstr[1] "{0} étapes"
 
 #. {0} = Plugin.Name
 #: DeckHost.App/ViewModels/StoppedPluginViewModel.cs

@@ -18,6 +18,9 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - Your profiles are in a list on the left, with their pages and folders under them. Every level collapses, and right-click renames, copies,
   moves or deletes. Drag a key onto a page or folder in the list to move it there.
 - A **knob and its touch screen** are set up next to each other: two buttons at the top of Setup go from one to the other, and a dashed line on the deck shows that they belong together. A screen shows the knob, or an action of its own with the knob in a strip along the edge if you like.
+- **What a key does is one list**: **Press**, **Press twice** and **Hold**, each with one action or several steps, on every key and knob. Steps can wait, and **Take turns** makes
+  each press run the other of two sets. This takes the place of the separate Multi Action, Multi Action Switch and Key Logic actions; the keys you have with them keep working and open in the same list.
+- Drag an action and **hold it over a key that is in use**: Setup shows where it can go (Press, Then, Press twice, Hold), and you drop it on one.
 - The bar for **swiping** says what a swipe does. **Try** in Setup runs a control right away.
 - Click a **profile** in the list and its name, background, apps, copying and exporting are in Setup. **+** adds a profile or imports one.
 - Pages can have a **name**.
@@ -73,6 +76,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Changed
 
+- Dropping an action on a Multi Action's key now replaces what the key did, like on every other key, with **Undo**. Hold it over the key to add it as a step instead.
 - Installing a Stream Deck plugin that the Elgato Marketplace locked with copy protection (DRM) now says so, and points you to the
   author's own download, instead of only saying that its manifest can't be read.
 - A Stream Deck profile import keeps more of what you set up: the key combinations of hotkeys, the settings of plugins' keys

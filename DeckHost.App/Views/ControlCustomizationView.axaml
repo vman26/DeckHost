@@ -197,9 +197,9 @@
 						</StackPanel>
 					</Border>
 				</Panel>
-				<!-- Action and its settings -->
-				<Border Classes="card" IsVisible="{Binding HasAction}">
-					<StackPanel Spacing="12">
+				<!-- An action that works alone (a folder), or a workflow. -->
+				<Border Classes="card" IsVisible="{Binding !IsList}">
+					<StackPanel Spacing="12" IsVisible="{Binding HasAction}">
 						<StackPanel Spacing="2">
 							<TextBlock Text="{Binding ActionPluginName}" Classes="section" />
 							<TextBlock Text="{Binding ActionDescription}" Classes="hint" IsVisible="{Binding HasActionDescription}" />
@@ -215,86 +215,111 @@
 							<Button Content="Open workflow editor" Classes="accent" Command="{Binding OpenWorkflowCommand}" HorizontalAlignment="Left"
 									ToolTip.Tip="Link triggers, actions, waits, conditions and loops on a canvas" />
 						</StackPanel>
-						<Button Content="Turn into a workflow…" Command="{Binding ConvertToWorkflowCommand}" IsVisible="{Binding CanConvertToWorkflow}" HorizontalAlignment="Left"
-								ToolTip.Tip="Make a workflow that does the same, to add conditions (If), loops, toggles and variables" />
 						<Button Content="Open folder" Classes="accent" Command="{Binding OpenFolderCommand}" IsVisible="{Binding IsFolder}" HorizontalAlignment="Left"
 								ToolTip.Tip="Show the folder's keys here (and on the device); Back above the device returns" />
+						<TextBlock Classes="hint" IsVisible="{Binding WorksAlone}" Text="This action works alone: it can't share a control with other actions." />
 						<TextBlock Classes="hint" IsVisible="{Binding HasSettingsPage}"
 								   Text="This plugin has its own settings, shown below. They are saved straight to the plugin." />
 					</StackPanel>
 				</Border>
 
-				<!-- Multi Action steps: drop actions from the list to add them at a place, drag ⠿ to reorder. -->
-				<Border Classes="card" IsVisible="{Binding IsMultiAction}">
-					<StackPanel Spacing="10">
-						<TextBlock Classes="section" Text="{Binding StepsTitle}" />
-						<TextBlock Classes="hint" Text="Pick an action under the steps to add it, or drag one from Actions onto them: hold it on Setup to get here. Drag ⠿ to change the order." />
-						<Border Name="StepsDropZone" Background="{DynamicResource C.0B1120}" BorderBrush="{DynamicResource C.334155}" BorderThickness="1" CornerRadius="10" Padding="8" MinHeight="64"
-								DragDrop.AllowDrop="True">
-							<StackPanel Spacing="0">
-								<TextBlock Classes="hint" IsVisible="{Binding HasNoSteps}" Margin="8,14" HorizontalAlignment="Center"
-										   Text="No steps yet: drop an action here." />
-								<ItemsControl Name="StepsList" ItemsSource="{Binding Steps}">
-									<ItemsControl.ItemTemplate>
-										<DataTemplate x:DataType="vm:MultiActionStepEditorViewModel">
-											<StackPanel>
-												<!-- Where a dragged action or step lands. -->
-												<Border Height="3" Margin="4,2" CornerRadius="2" Background="{DynamicResource C.3B82F6}" IsVisible="{Binding IsDropBefore}" />
-												<Border Background="{DynamicResource C.111827}" BorderBrush="{DynamicResource C.334155}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,3">
-													<StackPanel Spacing="10">
-														<Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
-															<TextBlock Text="⠿" FontSize="18" Foreground="{DynamicResource C.64748B}" VerticalAlignment="Center" Cursor="SizeAll"
-																	   Background="Transparent" ToolTip.Tip="Drag to reorder" PointerPressed="StepHandle_OnPointerPressed" />
-															<Border Grid.Column="1" Width="28" Height="28" CornerRadius="7" Background="{DynamicResource C.1E293B}">
-																<TextBlock Text="{Binding Position}" FontWeight="SemiBold" Foreground="{DynamicResource C.93C5FD}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-															</Border>
-															<StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
-																<TextBlock Text="{Binding Action.Name}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
-																<TextBlock Text="{Binding PluginName}" Classes="hint" />
+				<!-- What it does as one list: press, press twice, hold. Drag ⠿ to change the order or the row. -->
+				<StackPanel Name="KeyList" Spacing="8" IsVisible="{Binding IsList}">
+					<Border IsVisible="{Binding HasPlacementWarning}" Background="{DynamicResource C.1E293B}" BorderBrush="{DynamicResource C.FBBF24}"
+							BorderThickness="1" CornerRadius="8" Padding="10,8">
+						<TextBlock Text="{Binding PlacementWarning, StringFormat='⚠ {0}'}" FontSize="13" Foreground="{DynamicResource C.FDE68A}" TextWrapping="Wrap" />
+					</Border>
+					<ItemsControl Name="RowsList" ItemsSource="{Binding Rows}" DragDrop.AllowDrop="True">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate x:DataType="vm:KeyRowViewModel">
+								<Border Classes="card" Padding="12,10" Margin="0,0,0,8" Tag="KeyRow" Background="{DynamicResource C.0F172A}" IsVisible="{Binding IsVisible}">
+									<StackPanel Spacing="8">
+										<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" MinHeight="30">
+											<TextBlock Text="{Binding Title}" Classes="section" VerticalAlignment="Center" />
+											<Button Grid.Column="1" Classes="addStep" Command="{Binding AddCommand}" ToolTip.Tip="{Binding AddToolTip}">
+												<StackPanel Orientation="Horizontal" Spacing="6">
+													<Viewbox Width="13" Height="13"><Canvas Width="24" Height="24"><Path Fill="{DynamicResource C.93C5FD}" Data="F0 M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7Z" /></Canvas></Viewbox>
+													<TextBlock Text="{Binding AddText}" Foreground="{DynamicResource C.93C5FD}" FontSize="13" />
+												</StackPanel>
+											</Button>
+										</Grid>
+										<Border Classes="segments" IsVisible="{Binding ShowsTurns}">
+											<UniformGrid Rows="1" DataContext="{Binding $parent[local:ControlCustomizationView].((vm:ControlCustomizationViewModel)DataContext)}" x:DataType="vm:ControlCustomizationViewModel">
+												<RadioButton Theme="{StaticResource SegmentTheme}" Content="Same every time" IsChecked="{Binding SameEveryTime, Mode=TwoWay, FallbackValue=True}" ToolTip.Tip="Each press runs all steps in order" />
+												<RadioButton Theme="{StaticResource SegmentTheme}" Content="Take turns" IsChecked="{Binding TakesTurns, Mode=TwoWay, FallbackValue=False}" ToolTip.Tip="The first press runs one set of steps, the next press the other: on, then off" />
+											</UniformGrid>
+										</Border>
+										<StackPanel Spacing="4" IsVisible="{Binding HasTitleField}">
+											<TextBlock Classes="label" Text="{Binding TitleField.Label, FallbackValue=''}" />
+											<TextBox Text="{Binding TitleField.Value, Mode=TwoWay, FallbackValue=''}" PlaceholderText="{Binding TitleField.Placeholder, FallbackValue=''}" />
+										</StackPanel>
+										<ItemsControl ItemsSource="{Binding Steps}" IsVisible="{Binding !IsEmpty}">
+											<ItemsControl.ItemTemplate>
+												<DataTemplate x:DataType="vm:MultiActionStepEditorViewModel">
+													<StackPanel Tag="KeyStep">
+														<!-- Where a dragged step lands. -->
+														<Border Height="3" Margin="4,1" CornerRadius="2" Background="{DynamicResource C.3B82F6}" IsVisible="{Binding IsDropBefore}" />
+														<StackPanel Orientation="Horizontal" Spacing="6" Margin="36,4,0,2" IsVisible="{Binding HasDelay}">
+															<Viewbox Width="13" Height="13"><Canvas Width="24" Height="24"><Path Fill="{DynamicResource C.94A3B8}" Data="F0 M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18ZM12 5a7 7 0 1 1 0 14a7 7 0 1 1 0-14ZM11 7h2v5l3.5 2.1l-1 1.7L11 13Z" /></Canvas></Viewbox>
+															<TextBlock Classes="hint" Text="{Binding DelayText}" />
+														</StackPanel>
+														<Border Background="{DynamicResource C.111827}" BorderBrush="{DynamicResource C.334155}" BorderThickness="1" CornerRadius="10" Margin="0,3">
+															<StackPanel>
+																<Grid ColumnDefinitions="Auto,*,Auto" Background="Transparent">
+																	<TextBlock Text="⠿" FontSize="16" Foreground="{DynamicResource C.64748B}" VerticalAlignment="Center" Cursor="SizeAll" Padding="8,8,4,8"
+																			   Background="Transparent" ToolTip.Tip="Drag to change the order, or to another row" PointerPressed="StepHandle_OnPointerPressed" />
+																	<Button Grid.Column="1" Classes="stepHead" Command="{Binding ToggleExpandedCommand}" AutomationProperties.Name="{Binding Name}">
+																		<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+																			<local:ActionIconView DataContext="{Binding Action.Icon}" />
+																			<TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{DynamicResource C.F8FAFC}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PluginName}" />
+																			<Panel Grid.Column="2" VerticalAlignment="Center">
+																				<Viewbox Width="16" Height="16" IsVisible="{Binding !IsExpanded}"><Canvas Width="24" Height="24"><Path Fill="{DynamicResource C.94A3B8}" Data="F0 M9.4 6L8 7.4l4.6 4.6L8 16.6L9.4 18l6-6Z" /></Canvas></Viewbox>
+																				<Viewbox Width="16" Height="16" IsVisible="{Binding IsExpanded}"><Canvas Width="24" Height="24"><Path Fill="{DynamicResource C.94A3B8}" Data="F0 M7.4 8L6 9.4l6 6l6-6L16.6 8L12 12.6Z" /></Canvas></Viewbox>
+																			</Panel>
+																		</Grid>
+																	</Button>
+																	<Button Grid.Column="2" Classes="stepMore" Content="⋯" ToolTip.Tip="Move or remove this step">
+																		<Button.Flyout>
+																			<MenuFlyout Placement="BottomEdgeAlignedRight">
+																				<MenuItem Header="Move up" Command="{Binding MoveUpCommand}" IsVisible="{Binding CanMoveUp}" />
+																				<MenuItem Header="Move down" Command="{Binding MoveDownCommand}" IsVisible="{Binding CanMoveDown}" />
+																				<MenuItem Header="Move to Press" Command="{Binding MoveToPressCommand}" IsVisible="{Binding CanMoveToPress}" />
+																				<MenuItem Header="Move to 2nd press" Command="{Binding MoveToSecondPressCommand}" IsVisible="{Binding CanMoveToSecondPress}" />
+																				<MenuItem Header="Move to Press twice" Command="{Binding MoveToPressTwiceCommand}" IsVisible="{Binding CanMoveToPressTwice}" />
+																				<MenuItem Header="Move to Hold" Command="{Binding MoveToHoldCommand}" IsVisible="{Binding CanMoveToHold}" />
+																				<Separator />
+																				<MenuItem Header="Remove" Command="{Binding RemoveCommand}" />
+																			</MenuFlyout>
+																		</Button.Flyout>
+																	</Button>
+																</Grid>
+																<StackPanel Spacing="10" Margin="12,4,12,12" IsVisible="{Binding IsExpanded}">
+																	<TextBlock Classes="hint" Text="{Binding Action.Description}" />
+																	<ContentControl Content="{Binding Settings}" IsVisible="{Binding HasSettings}" />
+																	<!-- A Stream Deck plugin's step: its own page, shown below the list. -->
+																	<Button Content="{Binding SettingsPageLabel}" Command="{Binding ToggleSettingsPageCommand}" IsVisible="{Binding OffersSettingsPage}" />
+																	<Grid ColumnDefinitions="*,130" ColumnSpacing="8" IsVisible="{Binding OffersWait}">
+																		<TextBlock Text="Wait first (seconds)" Classes="label" VerticalAlignment="Center" />
+																		<NumericUpDown Grid.Column="1" Value="{Binding Delay, Mode=TwoWay}" Minimum="0" Maximum="60" Increment="0.5"
+																					   FormatString="0.##" ToolTip.Tip="Waits this long before the step runs; the device keeps working meanwhile" />
+																	</Grid>
+																</StackPanel>
 															</StackPanel>
-															<Button Grid.Column="3" Content="Remove" Command="{Binding RemoveCommand}" VerticalAlignment="Center" />
-														</Grid>
-														<!-- Which set it's in (switch, key logic) and how long it waits first. -->
-														<Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
-															<TextBlock Text="Runs on" Classes="hint" VerticalAlignment="Center" IsVisible="{Binding HasGroup}" />
-															<ComboBox Grid.Column="1" ItemsSource="{Binding GroupOptions}" SelectedItem="{Binding Group, Mode=TwoWay}"
-																	  DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" IsVisible="{Binding HasGroup}" />
-															<TextBlock Grid.Row="1" Text="Wait before (ms)" Classes="hint" VerticalAlignment="Center" />
-															<NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Delay, Mode=TwoWay}" Minimum="0" Maximum="60000" Increment="100"
-																		   FormatString="0" HorizontalAlignment="Stretch" ToolTip.Tip="Waits this long before the step runs; the device keeps working meanwhile" />
-														</Grid>
-														<ContentControl Content="{Binding Settings}" IsVisible="{Binding HasSettings}" />
-														<!-- A Stream Deck plugin's step: its own page, shown below the steps. -->
-														<Button Content="{Binding SettingsPageLabel}" Command="{Binding ToggleSettingsPageCommand}" IsVisible="{Binding HasSettingsPage}" />
+														</Border>
 													</StackPanel>
-												</Border>
-											</StackPanel>
-										</DataTemplate>
-									</ItemsControl.ItemTemplate>
-								</ItemsControl>
-								<Border Height="3" Margin="4,2" CornerRadius="2" Background="{DynamicResource C.3B82F6}" IsVisible="{Binding IsDropAtEnd}" />
-							</StackPanel>
-						</Border>
-						<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-							<ComboBox ItemsSource="{Binding AvailableStepActions}"
-									  SelectedItem="{Binding SelectedStepAction, Mode=TwoWay}"
-									  HorizontalAlignment="Stretch"
-									  PlaceholderText="Or choose an action">
-								<ComboBox.ItemTemplate>
-									<DataTemplate x:DataType="vm:ActionItemViewModel">
-										<TextBlock>
-											<Run Text="{Binding Name}" />
-											<Run Text="  ·  " Foreground="{DynamicResource C.64748B}" />
-											<Run Text="{Binding PluginName}" Foreground="{DynamicResource C.64748B}" />
-										</TextBlock>
-									</DataTemplate>
-								</ComboBox.ItemTemplate>
-							</ComboBox>
-							<Button Grid.Column="1" Content="Add step" Classes="accent" Command="{Binding AddStepCommand}" />
-						</Grid>
-					</StackPanel>
-				</Border>
-
+												</DataTemplate>
+											</ItemsControl.ItemTemplate>
+										</ItemsControl>
+										<Border Height="3" Margin="4,1" CornerRadius="2" Background="{DynamicResource C.3B82F6}" IsVisible="{Binding IsDropAtEnd}" />
+									</StackPanel>
+								</Border>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+					<TextBlock Classes="hint" Text="{Binding ReleaseHint}" IsVisible="{Binding ShowsReleaseHint}" />
+					<Button Content="Open as workflow" Command="{Binding ConvertToWorkflowCommand}" IsVisible="{Binding CanConvertToWorkflow}" HorizontalAlignment="Left"
+							ToolTip.Tip="A workflow that does the same on a canvas, to add conditions (If), loops and variables" />
+				</StackPanel>
 			</StackPanel>
 			<!-- The plugin's own settings page (Stream Deck property inspector), shown in the built-in browser. -->
 			<Border Grid.Row="1" MinHeight="360" Margin="0" IsVisible="{Binding ShowSettingsPage}" Background="{DynamicResource C.2D2D2D}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="0,1" ClipToBounds="True">

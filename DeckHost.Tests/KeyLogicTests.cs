@@ -291,31 +291,32 @@ public sealed class KeyLogicTests : IAsyncDisposable
     }
 
     [Test]
-    public void StepGroupOptions_KeyLogicEditor_OffersPressDoublePressAndHold()
+    public void Rows_KeyLogicEditor_ArePressPressTwiceAndHold()
     {
         // Arrange
         var editor = KeyLogicEditor();
 
         // Act
-        var labels = editor.StepGroupOptions.Select(option => option.Label);
+        var titles = editor.Rows.Where(row => row.IsVisible).Select(row => row.Title);
 
         // Assert
-        Assert.That(labels, Is.EqualTo(new[] { "Press", "Double press", "Hold" }));
+        Assert.That(titles, Is.EqualTo(new[] { "Press", "Press twice", "Hold" }));
     }
 
     [Test]
-    public void BuildBinding_StepGivenAnotherSetAndWait_KeepsEachStepsSetAndWait()
+    public void BuildBinding_StepMovedToAnotherRowAndGivenAWait_StaysKeyLogicWithEachStepsSetAndWait()
     {
         // Arrange
         var editor = KeyLogicEditor();
-        editor.Steps[1].Group = editor.StepGroupOptions[1];
-        editor.Steps[1].DelayMilliseconds = EditorDelayMilliseconds;
+        var stop = editor.RowOf(KeyRow.Press).Steps[0];
+        editor.MoveToRow(stop, KeyRow.PressTwice);
+        stop.DelayMilliseconds = EditorDelayMilliseconds;
 
         // Act
         var built = editor.BuildBinding()!;
 
         // Assert
         Assert.That(built.ActionKind, Is.EqualTo(ProfileActionKind.KeyLogic));
-        Assert.That(built.Steps.Select(step => (step.Group, step.DelayMs)), Is.EqualTo(new[] { (StepGroups.Hold, FirstDelayMilliseconds), (StepGroups.DoublePress, EditorDelayMilliseconds) }));
+        Assert.That(built.Steps.Select(step => (step.Group, step.DelayMs)), Is.EqualTo(new[] { (StepGroups.DoublePress, EditorDelayMilliseconds), (StepGroups.Hold, FirstDelayMilliseconds) }));
     }
 }

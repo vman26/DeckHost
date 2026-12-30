@@ -1,11 +1,13 @@
 using System;
-using System.IO;
 using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using DeckHost.App.Platform;
 using DeckHost.App.ViewModels;
 
@@ -24,9 +26,9 @@ public partial class ControlCustomizationView : UserControl
         AddHandler(KeyDownEvent, OnRecorderKeyDown, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, OnRecorderKeyUp, RoutingStrategies.Tunnel);
 
-        StepsDropZone.AddHandler(DragDrop.DragOverEvent, Steps_OnDragOver);
-        StepsDropZone.AddHandler(DragDrop.DragLeaveEvent, Steps_OnDragLeave);
-        StepsDropZone.AddHandler(DragDrop.DropEvent, Steps_OnDrop);
+        RowsList.AddHandler(DragDrop.DragOverEvent, Steps_OnDragOver);
+        RowsList.AddHandler(DragDrop.DragLeaveEvent, Steps_OnDragLeave);
+        RowsList.AddHandler(DragDrop.DropEvent, Steps_OnDrop);
     }
 
     /// <summary>Raised when the user picks the other tab, so the next control opens on it.</summary>
@@ -80,27 +82,22 @@ public partial class ControlCustomizationView : UserControl
         finally
         {
             DragGhost.Hide(this);
-            vm.DropIndex = null;
+            ShowDrop(vm, null);
         }
     }
 
     private void Steps_OnDragOver(object? sender, DragEventArgs e)
     {
-        if (DataContext is not ControlCustomizationViewModel vm)
+        // An action from the list has places of its own to drop it on (the main window).
+        if (DataContext is not ControlCustomizationViewModel vm || e.DataTransfer.TryGetValue(DragFormats.Step) is null)
         {
             return;
         }
 
-        var isStep = e.DataTransfer.TryGetValue(DragFormats.Step) is not null;
-        var action = e.DataTransfer.TryGetValue(DragFormats.Action);
-        if (!isStep && (action is null || e.DataTransfer.TryGetValue(DragFormats.Control) is not null || !vm.CanInsertStep(action)))
-        {
-            return; // Not for the steps: the main window decides.
-        }
-
         e.Handled = true;
-        e.DragEffects = isStep ? DragDropEffects.Move : DragDropEffects.Copy;
-        vm.DropIndex = DropIndexAt(e);
+        var place = DropPlaceAt(e);
+        e.DragEffects = place is null ? DragDropEffects.None : DragDropEffects.Move;
+        ShowDrop(vm, place);
         DragGhost.Move(this, e);
     }
 
@@ -108,47 +105,47 @@ public partial class ControlCustomizationView : UserControl
     {
         if (DataContext is ControlCustomizationViewModel vm)
         {
-            vm.DropIndex = null;
+            ShowDrop(vm, null);
         }
     }
 
     private void Steps_OnDrop(object? sender, DragEventArgs e)
     {
-        if (DataContext is not ControlCustomizationViewModel vm)
+        if (DataContext is not ControlCustomizationViewModel vm ||
+            e.DataTransfer.TryGetValue(DragFormats.Step) is not { } from ||
+            !int.TryParse(from, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var index) || index >= vm.Steps.Count)
         {
             return;
         }
 
-        var index = DropIndexAt(e);
-        vm.DropIndex = null;
-        if (e.DataTransfer.TryGetValue(DragFormats.Step) is { } from &&
-            int.TryParse(from, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var fromIndex))
+        e.Handled = true;
+        ShowDrop(vm, null);
+        if (DropPlaceAt(e) is { } place)
         {
-            e.Handled = true;
-            vm.MoveStepTo(fromIndex, index);
-        }
-        else if (e.DataTransfer.TryGetValue(DragFormats.Control) is null &&
-                 e.DataTransfer.TryGetValue(DragFormats.Action) is { } action && vm.CanInsertStep(action))
-        {
-            e.Handled = true;
-            vm.InsertStep(action, index);
+            vm.MoveToRow(vm.Steps[index], place.Row.Id, place.Index);
         }
     }
 
-    /// <summary>The step the pointer is above (by the middle of each step), or the end.</summary>
-    private int DropIndexAt(DragEventArgs e)
+    private static void ShowDrop(ControlCustomizationViewModel vm, (KeyRowViewModel Row, int Index)? place)
     {
-        var count = StepsList.ItemCount;
-        for (var index = 0; index < count; index++)
+        foreach (var row in vm.Rows)
         {
-            if (StepsList.ContainerFromIndex(index) is { } container &&
-                e.GetPosition(container).Y < container.Bounds.Height / 2)
-            {
-                return index;
-            }
+            row.DropIndex = place?.Row == row ? place?.Index : null;
+        }
+    }
+
+    /// <summary>The row under the pointer, and the step in it that the pointer is above (by the middle of each step) or the end.</summary>
+    private static (KeyRowViewModel Row, int Index)? DropPlaceAt(DragEventArgs e)
+    {
+        var card = (e.Source as Avalonia.Visual)?.GetSelfAndVisualAncestors().OfType<Border>().FirstOrDefault(static border => border.Tag is "KeyRow");
+        if (card?.DataContext is not KeyRowViewModel row)
+        {
+            return null;
         }
 
-        return count;
+        var steps = card.GetVisualDescendants().OfType<StackPanel>().Where(static panel => panel.Tag is "KeyStep").ToList();
+        var index = steps.FindIndex(step => e.GetPosition(step).Y < step.Bounds.Height / 2);
+        return (row, index < 0 ? row.Steps.Count : index);
     }
 
     private void HotkeyRecord_OnIsCheckedChanged(object? sender, RoutedEventArgs e)

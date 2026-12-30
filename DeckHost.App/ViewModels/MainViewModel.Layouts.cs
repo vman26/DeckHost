@@ -64,12 +64,12 @@ public partial class MainViewModel
     /// Puts an action from the list on a control, as <see cref="AssignActionToControl"/> does, and offers
     /// Undo when it took the place of another one. False when it doesn't fit there.
     /// </summary>
-    public bool PlaceAction(PhysicalControl control, IDeckAction action)
+    public bool PlaceAction(PhysicalControl control, IDeckAction action, bool replace = false)
     {
         ArgumentNullException.ThrowIfNull(control);
         ArgumentNullException.ThrowIfNull(action);
         var before = SelectedProfile?.GetBinding(control.Id);
-        AssignActionToControl(control, action);
+        AssignActionToControl(control, action, replace);
         var after = SelectedProfile?.GetBinding(control.Id);
         if (ReferenceEquals(before?.Model, after?.Model))
         {

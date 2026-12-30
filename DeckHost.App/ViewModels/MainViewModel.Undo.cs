@@ -101,7 +101,8 @@ public partial class MainViewModel
     /// <summary>Another action (or none) is a step of its own, however soon it follows.</summary>
     private static bool SameAction(ControlBinding? before, ControlBinding? after) =>
         before is not null && after is not null && before.ActionKind == after.ActionKind &&
-        before.Action.PluginId == after.Action.PluginId && before.Action.ActionId == after.Action.ActionId;
+        before.Action.PluginId == after.Action.PluginId && before.Action.ActionId == after.Action.ActionId &&
+        before.StepActions.Select(static step => (step.PluginId, step.ActionId)).SequenceEqual(after.StepActions.Select(static step => (step.PluginId, step.ActionId)));
 
     /// <summary>
     /// Several binding changes as one step (a move, a swap, a starter layout). Quick steps with the same

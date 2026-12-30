@@ -61,7 +61,7 @@ internal sealed class TestEditor(MainViewModel main, DeviceHostService host, Var
 
         private static DeviceDefinition Device(string id, IEnumerable<PhysicalControl> more) => new(id, id,
             [.. Enumerable.Range(0, 2).Select(static index => new PhysicalControl($"key.{index}", $"Key {index + 1}", ControlType.Key,
-                new Rect(index * 10, 0, 10, 10), InputCapabilities.Press | InputCapabilities.Release, OutputCapabilities.ColorImage | OutputCapabilities.Text, 8, 8)),
+                new Rect(index * 10, 0, 10, 10), InputCapabilities.Press | InputCapabilities.Release | InputCapabilities.LongPress, OutputCapabilities.ColorImage | OutputCapabilities.Text, 8, 8)),
                 .. more],
             true);
 
