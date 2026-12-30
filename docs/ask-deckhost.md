@@ -4,7 +4,7 @@ Say what you want, and DeckHost sets it up: "Put media controls on the empty key
 
 ![The Ask DeckHost panel next to the device: a question, the changes it made, the answer and an Undo button](images/ask-deckhost.png)
 
-Click the chat button at the top right of the window. The panel takes the place of the action list; click it again to get the list back.
+Click **Ask** at the top of the panel on the right.
 
 ## Choose which AI answers
 

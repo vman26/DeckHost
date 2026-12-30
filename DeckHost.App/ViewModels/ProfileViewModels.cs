@@ -88,6 +88,40 @@ public class ProfileItemViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The name the user gave this page (a profile: its first page); null for one called by its number.</summary>
+    public string? PageName
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, NullIfEmpty(value ?? string.Empty)))
+            {
+                OnPropertyChanged(nameof(PageTitle));
+            }
+        }
+    }
+
+    /// <summary>The page's number in its profile, from 1 (a folder: the number of the page it is on).</summary>
+    public int PageNumber
+    {
+        get
+        {
+            var page = PageLayout;
+            for (var index = 0; index < PageLayouts.Count; index++)
+            {
+                if (PageLayouts[index] == page)
+                {
+                    return index + 1;
+                }
+            }
+
+            return 1;
+        }
+    }
+
+    /// <summary>What a page is called: its own name, else "Page 2".</summary>
+    public string PageTitle => PageName ?? T($"Page {PageNumber}");
+
     public string DeviceId { get; }
 
     /// <summary>Profile background color (#RRGGBB) behind every control.</summary>
@@ -180,6 +214,7 @@ public class ProfileItemViewModel : ViewModelBase
     {
         ParentId = ParentId,
         Kind = Kind,
+        PageName = PageName,
         OverridesBackground = OverridesBackground,
         SoundAppLook = SoundAppLook,
     };

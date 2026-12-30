@@ -30,14 +30,15 @@
 		</Style>
 	</UserControl.Styles>
 
-	<StackPanel Margin="20,14,20,20" Spacing="12">
+	<ScrollViewer HorizontalScrollBarVisibility="Disabled">
+	<StackPanel Margin="16,10,16,20" Spacing="12">
 		<!-- Which controls, and what can be done with all of them. -->
-		<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+		<Grid RowDefinitions="Auto,Auto" RowSpacing="8">
 			<StackPanel Spacing="2">
 				<TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
 				<TextBlock Classes="hint" Text="{Binding Names}" />
 			</StackPanel>
-			<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsEnabled="{Binding HasActions}">
+			<StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" IsEnabled="{Binding HasActions}">
 				<Button Content="Copy" Command="{Binding CopyCommand}" ToolTip.Tip="Copy them, to paste them on another place, page or folder (Ctrl+C)" />
 				<Button Content="Cut" Command="{Binding CutCommand}" ToolTip.Tip="Move them: paste them on another place, page or folder (Ctrl+X)" />
 				<Button Content="Remove" Command="{Binding DeleteCommand}" ToolTip.Tip="Remove the actions from these controls (Delete)" />
@@ -105,4 +106,5 @@
 			</Border>
 		</Grid>
 	</StackPanel>
+	</ScrollViewer>
 </UserControl>

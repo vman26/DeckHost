@@ -691,6 +691,7 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `string Kind { get; init; }` | What this layout is: null for a profile, `Page` or `Folder`. |
 | `string Name { get; init; }` |  |
 | `bool? OverridesBackground { get; init; }` | Whether this layout uses `Background` instead of the default background for all profiles. Null (files from before the checkbox) means yes when it has a background. Off keeps the background stored but unused, so turning it on again brings it back. |
+| `string PageName { get; init; }` | The name the user gave this page; null for a page that is only called by its number. On a profile it names its first page (`Name` is the profile's name). |
 | `string ParentId { get; init; }` | For a page or folder: the layout it belongs to. A page belongs to its profile; a folder to the page (or folder) whose key opens it. Null for a profile (its own first page). |
 | `SoundAppParts SoundAppLook { get; init; }` | What Sound App keys show on this profile and its pages and folders; null for what DeckHost's settings say. Only read on a profile itself, not on a page or folder. |
 

@@ -25,6 +25,13 @@ namespace DeckHost.Contracts.Models
         public string? Kind { get; init; }
 
         /// <summary>
+        /// The name the user gave this page; null for a page that is only called by its number. On a profile it
+        /// names its first page (<see cref="Name"/> is the profile's name).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("pageName")]
+        public string? PageName { get; init; }
+
+        /// <summary>
         /// Whether this layout uses <see cref="Background"/> instead of the default background for all profiles. Null (files from before
         /// the checkbox) means yes when it has a background. Off keeps the background stored but unused, so turning it on again brings it back.
         /// </summary>

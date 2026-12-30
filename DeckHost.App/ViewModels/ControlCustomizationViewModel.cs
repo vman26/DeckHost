@@ -810,7 +810,11 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     public bool HasLightError => LightError is not null;
 
-    public bool ShowNothingToCustomize => !SupportsAppearance && !HasActionSettings && !IsMultiAction && !IsWorkflow && !SupportsLight;
+    /// <summary>Nothing runs when it's used (a text or picture alone counts as nothing).</summary>
+    public bool IsEmpty => !HasAction && !IsMultiAction && !IsWorkflow;
+
+    /// <summary>Neither a display nor a light: there is nothing under "How it looks".</summary>
+    public bool HasNoLooks => !SupportsAppearance && !SupportsLight;
 
     // ---------------------------------------------------------------- result
 

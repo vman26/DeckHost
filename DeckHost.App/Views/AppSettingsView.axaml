@@ -264,14 +264,14 @@
 				<CheckBox Content="Show the debug panel" IsChecked="{Binding ShowDebugPanel}" />
 				<TextBlock Classes="hint" Text="Next to the editor: the selected control's inputs and outputs, the runtime connection and the runtime log." />
 				<CheckBox Content="Device simulator" IsChecked="{Binding DeviceSimulator}" />
-				<TextBlock Classes="hint" Text="Adds ☰ → Device simulator: a window that acts like any device DeckHost supports, for trying devices and plugins without the hardware. Off, no simulator can connect." />
+				<TextBlock Classes="hint" Text="Adds More → Device simulator: a window that acts like any device DeckHost supports, for trying devices and plugins without the hardware. Off, no simulator can connect." />
 			</StackPanel>
 		</Border>
 
 		<Border Classes="card">
 			<StackPanel Spacing="8">
 				<TextBlock Text="Help" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
-				<TextBlock Classes="hint" Margin="0" Text="The documentation, reporting a problem, a support bundle for a bug report, and crash reports. Also in the ☰ menu." />
+				<TextBlock Classes="hint" Margin="0" Text="The documentation, reporting a problem, a support bundle for a bug report, and crash reports. Also under More, at the bottom left." />
 				<Button Content="Help and support" Click="OpenSupport_OnClick" HorizontalAlignment="Left" />
 			</StackPanel>
 		</Border>

@@ -28,15 +28,15 @@ The first start opens a short tour:
 3. **Preferences**: start with your sign-in, keep running in the tray when you close the window, check for updates, the look, and offer to report crashes.
 4. **How it works**: four short tips and a link to this documentation.
 
-After the tour three tips point at the action list, the device and the pickers in the header. Show them again from **☰ → Show tips**.
+After the tour three tips point at the action list, the device, and the devices and profiles on the left. Show them again from **More → Show tips**.
 
-Open it again from **☰ → Welcome tour**.
+Open it again from **More → Welcome tour**.
 
 ## Your first key
 
-1. Find an action in the list on the right (search, or open a plugin's group).
-2. Drag it onto a key. The device shows it right away.
-3. Click the key to set it up below the device: the action's settings, the text, icon and background, and the light.
+1. Click a key, then **Choose what it does** on the right (or open **Actions** there and drag an action onto any key).
+2. Search, or open a plugin's group, and click the action. The device shows it right away.
+3. Set it up on the right: the action's settings, the text, icon and background, and the light.
 4. Double-click the key to try it.
 
-Drag an action off a key to remove it, or right-click → **Remove assignment**.
+Drag an action off a key to remove it, or right-click → **Delete**.

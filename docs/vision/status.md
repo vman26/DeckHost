@@ -25,7 +25,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 
 | Requirement | | Where / what's missing |
 |---|---|---|
-| 4.1 Profiles, pages, folders, drag and drop, undo/redo, import/export | ✅ | |
+| 4.1 Profiles, pages, folders, drag and drop, undo/redo, import/export | ✅ | The main window lists profiles, pages and folders on the left; page names; deleting is undoable |
 | 4.1 Device-specific adaptation, live preview, contextual profiles | ✅ | `LayoutMapper`, canvas preview, auto switching |
 | 4.1 Profile inheritance, reusable components, dynamic layouts | ⬜ | |
 | 4.1 Device simulation | 🟡 | Preview and simulated input in the editor; a separate simulator app is planned |

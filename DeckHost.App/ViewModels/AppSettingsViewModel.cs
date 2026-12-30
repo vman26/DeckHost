@@ -435,7 +435,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
 
     public double HoverOpenMaximum => HoverToOpen.MaximumDelay.TotalSeconds;
 
-    /// <summary>Developer option: the device simulator (☰ → Device simulator; DeckHost listens for simulator windows).</summary>
+    /// <summary>Developer option: the device simulator (More → Device simulator; DeckHost listens for simulator windows).</summary>
     public bool DeviceSimulator
     {
         get => _deviceSimulator;

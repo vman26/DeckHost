@@ -92,6 +92,10 @@ public partial class MainViewModel
         }
 
         layout.Name = name;
+        if (layout.Kind == ProfileKinds.Page)
+        {
+            layout.PageName = name == T($"Page {layout.PageNumber}") ? null : name;
+        }
     }
 
     /// <summary>Changes a binding, on the canvas too when its layout is shown.</summary>
@@ -188,6 +192,7 @@ public partial class MainViewModel
                 SoundAppLook = layout.SoundAppLook,
                 ParentId = isTop && source.IsRoot ? null : layout.ParentId,
                 Kind = layout.Kind,
+                PageName = isTop && !source.IsRoot && !string.IsNullOrWhiteSpace(name) ? wanted : layout.PageName,
                 Owner = source.IsRoot ? isTop ? null : made[0] : root,
             };
             foreach (var binding in layout.Bindings)

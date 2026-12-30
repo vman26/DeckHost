@@ -9,7 +9,7 @@ All of them ship as bundled plugin packages (see below).
 
 !!! tip "No code needed for input-only USB devices"
     A button box, pedal or jog wheel that only sends input can usually be added with
-    **☰ → Add a USB device**: press each key, turn each knob, save. Write a device plugin when the
+    **Device button (top left) → Add a USB device**: press each key, turn each knob, save. Write a device plugin when the
     device has screens or lights, or a protocol the device creator can't learn.
 
 !!! note "Device plugins are packages, like action plugins"
@@ -146,7 +146,7 @@ Report connection changes with `context.ReportConnectionStatus(deviceId, "Connec
 
 Implement the optional `IDeviceModelCatalog` (`DescribeModels()`): every model your plugin drives,
 as an unplugged `DeviceDefinition`. The device simulator (**DeckHost settings → Developer → Device
-simulator**, then **☰ → Device simulator** or `DeckHost --simulator`) then offers them; a simulator window acting as one appears as a connected
+simulator**, then **More → Device simulator** or `DeckHost --simulator`) then offers them; a simulator window acting as one appears as a connected
 device (`simulator.<your device id>`), so you can try your layout, rendering and input mapping
 without the hardware. The simulator uses only the descriptor, so a good descriptor (control bounds,
 displays, `LedIndex`, `DisplayControlId`, capabilities such as `Haptics`) is what makes it look

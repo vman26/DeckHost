@@ -22,7 +22,7 @@ namespace DeckHost.App.Views;
 /// A deck on the desktop: a small window, on top of the others if you like, that shows a device's
 /// keys as DeckHost draws them and presses them when you click (the Web Deck by default, so it
 /// works without hardware; any other device can be picked). Clicks go through the host like the
-/// device's own input (<see cref="IDeviceHostService.SimulateInput"/>). Opened from ☰ and the tray,
+/// device's own input (<see cref="IDeviceHostService.SimulateInput"/>). Opened from the header, More and the tray,
 /// where it appears next to the mouse pointer on Windows.
 /// </summary>
 public sealed class DesktopDeckWindow : Window

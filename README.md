@@ -92,9 +92,9 @@ Memory is about 150–250 MB. The numbers for each release are on the
 
 ### Elgato Stream Deck and the Web Deck
 
-DeckHost talks to Elgato Stream Decks directly over USB, without Elgato's software. Close the Stream Deck app first: it keeps the device to itself. Each deck you plug in appears in the device picker in the header (with its own profiles) and stays listed while unplugged. The models of the current generation are supported (Stream Deck MK.2 and Original v2, XL, Neo, Stream Deck + with its dials and touch strip, Pedal) and the older ones (first-edition Stream Deck, Stream Deck Mini). This support is new and was written from the protocol, not yet tested on every model: please report what works.
+DeckHost talks to Elgato Stream Decks directly over USB, without Elgato's software. Close the Stream Deck app first: it keeps the device to itself. Each deck you plug in appears behind the device button at the top left (with its own profiles) and stays listed while unplugged. The models of the current generation are supported (Stream Deck MK.2 and Original v2, XL, Neo, Stream Deck + with its dials and touch strip, Pedal) and the older ones (first-edition Stream Deck, Stream Deck Mini). This support is new and was written from the protocol, not yet tested on every model: please report what works.
 
-**Other USB devices** (button boxes, pedals, jog wheels, game controllers, macro pads with a readable HID interface) become decks through **☰ → Add a USB device**: pick the device, press each key and turn each knob once so DeckHost learns them, place them as they sit, and save. They only send input; Windows doesn't let any program read keyboards and mice directly.
+**Other USB devices** (button boxes, pedals, jog wheels, game controllers, macro pads with a readable HID interface) become decks through **Device button (top left) → Add a USB device**: pick the device, press each key and turn each knob once so DeckHost learns them, place them as they sit, and save. They only send input; Windows doesn't let any program read keyboards and mice directly.
 
 The **Web Deck** is a deck in a web browser. Pick *Web Deck* in the device picker, open **Device settings** and choose *This computer only* (an on-screen deck in a browser window) or *Phones and tablets on this network*, the number of columns and rows, then open the address shown there on the phone and enter the pairing code (and the PIN, if you set one). **New pairing code** disconnects every phone that used the old one. On a phone, "Add to Home Screen" makes it a full-screen app. Allow DeckHost through the firewall when your system asks, or the phone can't reach it.
 
@@ -144,7 +144,7 @@ Versions come from git ([GitVersion](https://gitversion.net), rules in `GitVersi
 - Once a `release/*` branch exists, `develop` moves on to the minor after it (`release/1.4.0` → `develop` builds `1.5.0-alpha.N`).
 - Every version that isn't a release ends in `+<commit>`: the first 7 characters of the commit it was built from (`git show 4b09090`). Release versions don't need it, the tag points at the commit.
 - Package file names use `-` instead of `+` (`DeckHost-1.4.0-alpha.3-4b09090-linux-x64.tar.gz`), since GitHub renames some characters in release files.
-- The app shows its version in **☰ → DeckHost settings** and in the log. Builds need the full git history (not a shallow clone); a source archive without `.git` builds as 1.0.0.
+- The app shows its version in **Settings** and in the log. Builds need the full git history (not a shallow clone); a source archive without `.git` builds as 1.0.0.
 
 To release, tag and push:
 
@@ -181,19 +181,18 @@ Media keys, hotkeys, typing and locking use Windows `SendInput`, the tools liste
 
 ### The main window
 
-The window is laid out like the Stream Deck app:
 
-- **Header:** the ☰ menu, the device with its connection state, the **profile picker** (and **Manage…**), an update notice when there is one, and buttons for **Test** mode, Profiles, Plugins and store, Device settings and DeckHost settings.
-- **The device** on top, at a fixed size, so it doesn't move when you open plugin groups or the editor (drag the divider below it for more or less room).
-- **The editor** below the device for the control you select: click a control and set it up right there (what used to be the Customize window). Changes show on the device right away; **Revert** puts the control back as it was when you selected it, **Remove** clears it.
-- **Actions** on the right, grouped by plugin like the Stream Deck app: each plugin and action with its icon, groups folded until you open them (a search opens every match). Drag an action onto a control; while you drag, its icon and name follow the pointer.
-- Settings, plugins, profiles, device settings and the update notes open as pages inside the window; **Back** (or Esc) returns.
+- **On the left:** the device (pick another one, its settings, all devices), its **profiles** with their pages and folders, and Variables, Plugins, Settings and **More**. Every level of the list collapses; right-click a profile, page or folder to rename, copy, move or delete it.
+- **The device** in the middle, as large as the window allows, with the profile's pages above it.
+- **On the right:** **Setup** for the control you select (**What it does** and **How it looks**; changes show on the device right away, and **Revert** puts the control back as it was when you selected it), **Actions**, grouped by plugin with a search, and **Ask**, a chat that sets up your deck. Click an action to put it on the selected control, or drag it onto any control. **Side by side** at the top right keeps Setup and Actions open together.
+- DeckHost remembers the window's size and place, the panel's width and what you collapsed.
+- Settings, plugins, profiles, device settings and the update notes open as pages next to the list on the left; **Back** (or Esc) returns.
 - **DeckHost settings → Show the debug panel** adds a panel with the selected control's inputs and outputs, the runtime connection and the runtime log.
 
 **Pages and folders**, like the Stream Deck app:
 
-- **Pages:** a profile can have several pages of keys. **+** under the device adds one; the numbers switch between them (right-click one to remove it). On the device, the **Pages** action goes to the next, the previous or a specific page (on a knob: turn to flip through them), and swiping a touch strip that has no action of its own flips pages like a phone (swipe left for the next page).
-- **Folders:** drop the **Folder** action on a key and it gets a layout of its own, with a **Back** key in its first key. Press it on the device, double-click it, or use **Open folder** in its editor to fill it; **Back** under the device (or the Back key) returns. Folders can hold folders. Removing the Folder key removes its folder.
+- **Pages:** a profile can have several pages of keys. **+** above the device adds one; its buttons switch between them (right-click one to delete it), and they can have a name. On the device, the **Pages** action goes to the next, the previous or a specific page (on a knob: turn to flip through them), and swiping a touch strip that has no action of its own flips pages like a phone (swipe left for the next page).
+- **Folders:** drop the **Folder** action on a key and it gets a layout of its own, with a **Back** key in its first key. Press it on the device, double-click it, or use **Open folder** in its editor to fill it; **Back** above the device (or the Back key) returns. Folders can hold folders. Removing the Folder key removes its folder.
 - Profile switching (Switch Profile, apps) always lands on a profile's first page; pages and folders use the profile's background unless they get their own.
 
 **Sharing and backups** (Profiles page):
@@ -216,9 +215,9 @@ Drag a mapped control onto another control to move it (the two swap if the targe
 
 ## Profiles
 
-Profiles are the pages of a device. **☰ → Open Profile Manager** (or **Manage…** next to the profile list) creates, duplicates, renames, reorders and deletes them. The order is also what the Next/Previous Profile actions follow.
+Profiles are the pages of a device. **More → Backgrounds, import and backups** and the list on the left create, duplicate, rename, reorder and delete them. The order is also what the Next/Previous Profile actions follow.
 
-**Automatic switching (Windows, macOS, Linux on X11):** give a profile one or more apps (process names such as `obs64` or `chrome`, or pick a running app) and it becomes active while that app's window is in front. When the focused app isn't listed anywhere, DeckHost returns to the profile you picked yourself. DeckHost's own windows never trigger a switch. Turn it off with the switch in the Profile Manager or the ☰ menu.
+**Automatic switching (Windows, macOS, Linux on X11):** give a profile one or more apps (process names such as `obs64` or `chrome`, or pick a running app) and it becomes active while that app's window is in front. When the focused app isn't listed anywhere, DeckHost returns to the profile you picked yourself. DeckHost's own windows never trigger a switch. Turn it off with the switch on the Profiles page or under **More**.
 
 Duplicating a profile copies everything: bindings, action settings, Stream Deck plugin settings, apps and background.
 
@@ -267,7 +266,7 @@ Text, image and text style set on a knob are used there too. Actions that show a
 
 ### Plugin store and Stream Deck plugins
 
-**☰ → Open Plugin Manager** (or **Plugins…** next to the action search) → **Store** shows one list, which you can filter by source, category, status and search text:
+**Plugins** (or **Plugins…** next to the action search) → **Store** shows one list, which you can filter by source, category, status and search text:
 
 - **DeckHost**: the [DeckHost plugin catalog](https://github.com/vman26/deckhost-plugins) (one file per plugin, added by pull request; see [the catalog guide](docs/maintainers/plugin-store.md)), plus the sources under **Store → Sources**, one per line. A source is a catalog URL, a local catalog file, or a local folder such as `E:\Projects\DeckHost\plugins`. Folders are searched for packages (`.zip`, `.dhplugin`, `.streamDeckPlugin`) and built plugin folders (a `plugin.json` next to its assembly, e.g. a project's `bin` output), so plugins you are developing show up without packaging them. A catalog is a JSON object keyed by plugin id (or an array) with `name`, `author`, `description`, `version`, `category`, `download_url`, `repository` and `icon`. Entries can also carry `sha256` (a download that doesn't match is refused), `permissions` (shown in the store), and for paid plugins `purchase_url` and `price` (the store shows **Buy**). The list is saved in `%AppData%/DeckHost/store.json`.
 - **OpenAction**: the open-source Stream Deck plugin catalog (`openactionapi.github.io/plugins`). Packages come from the plugin's download link or its latest GitHub release.
@@ -296,11 +295,11 @@ You can also install a `.streamDeckPlugin` file with **Install plugin…**.
 
 ### Device settings
 
-**☰ → Device settings** (or **Settings…** next to a device in the Plugin Manager) holds the device plugin's own settings. For the N4 Pro: vibration, the start-up animation, LED and key-light behavior, screen and LED brightness, and the **idle / start-up screen** the device shows when DeckHost isn't running. Settings start at their default (switches on, brightness 100), which DeckHost doesn't send until you change something; setting a value back to its default sends the default once, so the device really returns to it. After writing the idle screen DeckHost sends all key images again. If an old image is stuck on the display when DeckHost is closed, set the idle screen to **Black** (or pick an image) and save. Settings are stored in `%AppData%/DeckHost/devices/<device>.json` and applied again whenever the device connects.
+**Device button (top left) → Device settings** (or **Settings…** next to a device in the Plugin Manager) holds the device plugin's own settings. For the N4 Pro: vibration, the start-up animation, LED and key-light behavior, screen and LED brightness, and the **idle / start-up screen** the device shows when DeckHost isn't running. Settings start at their default (switches on, brightness 100), which DeckHost doesn't send until you change something; setting a value back to its default sends the default once, so the device really returns to it. After writing the idle screen DeckHost sends all key images again. If an old image is stuck on the display when DeckHost is closed, set the idle screen to **Black** (or pick an image) and save. Settings are stored in `%AppData%/DeckHost/devices/<device>.json` and applied again whenever the device connects.
 
 ### DeckHost settings and the tray
 
-**☰ → DeckHost settings** (or **Settings…** in the tray menu):
+**Settings** (or **Settings…** in the tray menu):
 
 - **Start DeckHost when I sign in**: Windows: the `HKCU\…\Run` key; Linux: `~/.config/autostart/deckhost.desktop`; macOS: a LaunchAgent (`~/Library/LaunchAgents/app.deckhost.DeckHost.plist`). No admin rights needed.
 - **Start in the tray when started at sign-in**: the device works without the window.
@@ -335,7 +334,7 @@ The Plugin Manager shows these paths and has **Plugins folder** and **Logs folde
 
 ### Installable plugins
 
-Other plugins are installed from a package with **☰ → Open Plugin Manager → Install plugin…**. A package is a `.zip` with a `plugin.json` and the plugin's assemblies:
+Other plugins are installed from a package with **Plugins → Install plugin…**. A package is a `.zip` with a `plugin.json` and the plugin's assemblies:
 
 ```json
 {

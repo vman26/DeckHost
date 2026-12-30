@@ -18,7 +18,7 @@ This page was made through the AI tools: seven keys and a workflow that starts f
 
 ## Give an app access
 
-It is **off** until you turn it on in ☰ → DeckHost settings → **Local API and AI**. After that, still no app has access until you add it.
+It is **off** until you turn it on in Settings → **Local API and AI**. After that, still no app has access until you add it.
 
 - **An AI app:** choose it under **Connect an AI app** and click **Connect**. That also turns the API on. DeckHost does its part and shows what is left to do, see [AI control](#ai-control).
 - **A script or a webhook:** turn on **Let other apps on this computer control DeckHost**. Under **Add a script or a webhook**, type a name, choose what it may do and click **Add and make a key**. You see its key, and an example you can copy and try right away.

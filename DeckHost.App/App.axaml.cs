@@ -113,6 +113,7 @@ public partial class App : Application
 
             var mainViewModel = services.GetRequiredService<MainViewModel>();
             var mainWindow = new MainWindow { DataContext = mainViewModel };
+            mainWindow.RememberLayout(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DeckHost", "window.json"));
             var settings = Platform.AppSettings.Load();
             var exiting = false;
             var osShutdown = false;
@@ -283,6 +284,7 @@ public partial class App : Application
 
             desktop.Exit += (_, _) =>
             {
+                mainWindow.SaveLayout();
                 session.Dispose();
                 hotkeys.Dispose();
                 localApi.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(1));

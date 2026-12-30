@@ -3,7 +3,7 @@
 DeckHost comes in English, Dutch, German and French. You can improve those or add your own language. You don't
 need to program or build anything: a language is one text file, and DeckHost shows it as soon as you put it in a folder.
 
-The language is under **☰ → DeckHost settings → Look → Language**. DeckHost follows your system unless you pick one; a new choice shows after a restart.
+The language is under **Settings → Look → Language**. DeckHost follows your system unless you pick one; a new choice shows after a restart.
 
 ## Add or improve a language
 

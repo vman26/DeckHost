@@ -1,14 +1,16 @@
 # Profiles, pages and folders
 
-- A **profile** is what the whole device shows. Each device has its own profiles. Create, duplicate, rename, reorder and delete them on the **Profiles** page (the grid icon at the top right).
-- A profile has **pages**: the page bar under the device adds and removes them. Swipe the touch strip, or use a **Page** action, to flip through them.
-- A **folder** is a key that opens a set of keys, with a Back key in the first place. Drop the **Folder** action on a key, then double-click it (or **Open folder**) to fill it.
+- A **profile** is what the whole device shows. Each device has its own profiles. They are in the list on the left: click one to open it, **+** adds one, and right-click it to rename, duplicate, move or delete it. Its background, its apps, exporting and backups are on the **Profiles** page (**More → Backgrounds, import and backups**).
+- A profile has **pages**: they are under the profile in the list, and as buttons above the device, where **+** adds one. Give a page a name with right-click → **Rename** (or F2); an empty name brings its number back. Swipe the touch strip, or use a **Page** action, to flip through them.
+- A **folder** is a key that opens a set of keys, with a Back key in the first place. Drop the **Folder** action on a key, then double-click it (or **Open folder**) to fill it. It is in the list under the page its key is on.
+
+Every level collapses: with the arrow in front of it, a double-click, or **←** and **→**. The button above the list, and the right-click menu, collapse or expand all. DeckHost remembers it. Deleted a profile, page or folder by mistake? **Undo** brings it back with everything on it.
 
 ![The Profiles page: profiles, the background, backups and copy to another device](images/profiles.png)
 
 ## Switching by app
 
-Give a profile one or more apps (Profiles page): it turns on by itself while one of them is in front, and DeckHost goes back to the profile you chose by hand when you leave it. Turn this off in the **☰** menu. On Linux this works for X11 and XWayland apps and needs `xprop`.
+Give a profile one or more apps (Profiles page): it turns on by itself while one of them is in front, and DeckHost goes back to the profile you chose by hand when you leave it. Turn this off under **More**. On Linux this works for X11 and XWayland apps and needs `xprop`.
 
 An entry can be more than a name:
 

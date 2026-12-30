@@ -8,7 +8,7 @@ using DeckHost.Contracts.Models;
 namespace DeckHost.App.ViewModels;
 
 /// <summary>
-/// The editor below the device while several controls are selected: what they have in common of their
+/// The editor on the right while several controls are selected: what they have in common of their
 /// look (text style, background, picture fit). A field that differs between them says so, and only the
 /// field that is changed goes to all of them; the rest of each control stays its own.
 /// </summary>

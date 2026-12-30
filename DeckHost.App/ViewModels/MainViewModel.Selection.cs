@@ -23,7 +23,7 @@ public partial class MainViewModel
 
     public bool HasMultiSelection => ControlItems.Count(static item => item.IsSelected) > 1;
 
-    /// <summary>The editor below the device while several controls are selected (<see cref="Editor"/> is null then).</summary>
+    /// <summary>The editor on the right while several controls are selected (<see cref="Editor"/> is null then).</summary>
     public MultiSelectionViewModel? MultiEditor
     {
         get => _multiEditor;
@@ -278,6 +278,7 @@ public partial class MainViewModel
             SyncProfilesToHost();
         });
         StatusMessage = $"Removed the actions from {Count(models.Count)}{(layout == SelectedProfile ? string.Empty : $" of {LayoutName(layout)}")}.";
+        OfferUndo(T($"{models.Count} controls cleared"));
     }
 
     /// <summary>Several clips on a layout: the first one of the target's kind goes on <paramref name="target"/>, the others keep their places around it.</summary>

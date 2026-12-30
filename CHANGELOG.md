@@ -12,6 +12,14 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Added
 
+- **A new main window.** Your deck is in the middle and grows with the window. On the right is one panel: **Setup** for the key you
+  selected, with **What it does** and **How it looks**, next to **Actions** and **Ask**. Click a key and then an action to put it there, or drag it as before.
+  A button at the top right keeps Setup and Actions open side by side.
+- Your profiles are in a list on the left, with their pages and folders under them. Every level collapses, and right-click renames, copies,
+  moves or deletes. Drag a key onto a page or folder in the list to move it there.
+- Pages can have a **name**.
+- Deleting a profile, page or folder, and replacing or clearing a key, offers **Undo** right away. Undo brings a deleted profile back with everything on it.
+- DeckHost remembers the window's size and place, the width of the panel and what you collapsed in the list.
 - Work on several controls at once: select them with Ctrl+click, Shift+click, a rectangle or Ctrl+A, then drag, cut, copy, paste or delete them together,
   or give them the same text style, background and picture fit in one go. Copy one control and select several to paste it on all of them. Each is one undo step.
 - DeckHost now speaks Dutch, German and French besides English. It follows your system's language; choose another under
@@ -53,7 +61,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   It can say what a key would do without running it, change one step of a workflow, move or swap keys, tidy up profiles, pages and variables,
   and make or restore a backup.
 - **Counter:** keep the count in a variable, so other keys and workflows can read and set it.
-- **Ask DeckHost:** click the chat button at the top right and say what you want on your keys, pages and workflows. You see each change
+- **Ask DeckHost:** open **Ask** on the right and say what you want on your keys, pages and workflows. You see each change
   as it is made and can take all of them back with one click. It asks you first before it presses a key or adds something that runs a program.
   You choose which AI answers: Claude, DeepSeek, Gemini, Grok, Mistral, OpenAI, OpenRouter or another service with your own
   API key, or a model on your computer (Ollama, LM Studio). With a ChatGPT, Claude, GitHub Copilot or Google AI plan,

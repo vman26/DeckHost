@@ -22,7 +22,7 @@ namespace DeckHost.App.Platform;
 /// <param name="AutoUpdatePlugins">Install plugin updates from the store catalogs by themselves.</param>
 /// <param name="InstallUpdatesAutomatically">Download a new DeckHost in the background and install it when DeckHost closes.</param>
 /// <param name="OnlyCompatibleActions">The action list shows only the actions made for the selected control.</param>
-/// <param name="DeviceSimulator">Developer option: let device simulator windows connect (☰ → Device simulator).</param>
+/// <param name="DeviceSimulator">Developer option: let device simulator windows connect (More → Device simulator).</param>
 /// <param name="CollapsedPluginSections">The sections of the Plugins page the user folded up (<c>PluginManagerViewModel</c> section ids).</param>
 /// <param name="DesktopDeckOnTop">The desktop deck window stays on top of other windows.</param>
 /// <param name="DesktopDeckDevice">The device the desktop deck shows (null: the Web Deck).</param>

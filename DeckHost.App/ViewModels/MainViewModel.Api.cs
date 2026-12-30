@@ -148,6 +148,7 @@ public partial class MainViewModel : IDeckEditor
         {
             ParentId = root.Id,
             Kind = ProfileKinds.Page,
+            PageName = string.IsNullOrWhiteSpace(name) ? null : NameForApi(name),
             Owner = root,
         };
         root.Layouts.Add(page);

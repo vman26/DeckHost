@@ -14,7 +14,7 @@ public enum CoachMarkTarget
     /// <summary>The device canvas.</summary>
     Device,
 
-    /// <summary>The header's device and profile pickers.</summary>
+    /// <summary>The device and profiles on the left.</summary>
     Pickers,
 }
 
@@ -31,7 +31,7 @@ public sealed partial class CoachMarksViewModel : ViewModelBase
     public static readonly IReadOnlyList<CoachMark> Marks =
     [
         new(CoachMarkTarget.Actions, T("Drag an action from here…")),
-        new(CoachMarkTarget.Device, T("…onto a key, knob or touch zone. Click a control to set it up below.")),
+        new(CoachMarkTarget.Device, T("…onto a key, knob or touch zone. Click a control to set it up on the right.")),
         new(CoachMarkTarget.Pickers, T("Profiles, pages and devices live here.")),
     ];
 

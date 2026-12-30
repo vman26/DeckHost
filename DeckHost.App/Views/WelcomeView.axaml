@@ -210,9 +210,9 @@
 				<StackPanel Spacing="12" IsVisible="{Binding IsTipsStep}">
 					<TextBlock Classes="heading" Text="How DeckHost works" />
 					<Border Classes="tip"><TextBlock Classes="hint" Text="Drag an action from the list on the right onto a key, knob or touch zone; drag it off to remove it." /></Border>
-					<Border Classes="tip"><TextBlock Classes="hint" Text="Click a control to set it up below the device. Double-click it to try it. Ctrl+Z undoes." /></Border>
+					<Border Classes="tip"><TextBlock Classes="hint" Text="Click a control to set it up on the right. Double-click it to try it. Ctrl+Z undoes." /></Border>
 					<Border Classes="tip"><TextBlock Classes="hint" Text="Profiles switch the whole device, pages flip with a swipe, folders open a set of keys." /></Border>
-					<Border Classes="tip"><TextBlock Classes="hint" Text="More actions are in Plugins → Store; help is in the ☰ menu." /></Border>
+					<Border Classes="tip"><TextBlock Classes="hint" Text="More actions are in Plugins → Store; help is under More, at the bottom left." /></Border>
 					<Button Content="Open the documentation" Command="{Binding OpenDocumentationCommand}" HorizontalAlignment="Left" />
 					<TextBlock Classes="status" Text="{Binding CommandsStatus}" IsVisible="{Binding IsTipsStep}" />
 				</StackPanel>

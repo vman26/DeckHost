@@ -16,7 +16,7 @@ internal sealed class PageAction() : DeckActionBase(
     "Pages",
     InputCapabilities.None,
     OutputCapabilities.None,
-    "Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + under the device.")
+    "Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + above the device.")
 {
     private const string ModeKey = "mode";
     private const string PageKey = "page";
@@ -102,7 +102,7 @@ internal sealed class FolderAction() : DeckActionBase(
     "Folder",
     InputCapabilities.Press,
     OutputCapabilities.None,
-    "A key that opens a layout of its own, with a Back key to return. Double-click it (or use Open folder below) to fill it.")
+    "A key that opens a layout of its own, with a Back key to return. Double-click it, or press Open folder on the right, to fill it.")
 {
     public const string ActionId = "builtin.folder";
 

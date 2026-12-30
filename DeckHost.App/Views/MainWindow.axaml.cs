@@ -17,9 +17,9 @@ using System.Linq;
 namespace DeckHost.App.Views;
 
 /// <summary>
-/// The main window, laid out like the Stream Deck app: the device on top (a fixed size, so it
-/// doesn't move while you work), the selected control's editor below it, the actions on the right.
-/// Settings, plugins, profiles and updates open as pages inside the window (<see cref="IPageHost"/>).
+/// The main window: the device in the middle, its profiles with their pages and folders on the left,
+/// and Setup (the selected control), Actions or Ask on the right (MainWindow.Panels.cs).
+/// Settings, plugins, profiles and updates open as pages next to the list on the left (<see cref="IPageHost"/>).
 /// </summary>
 public partial class MainWindow : Window, IPageHost, IDragGhostHost
 {
@@ -81,7 +81,11 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             UpdatePreviewShown();
         };
         AppSettingsViewModel.Changed += settings => Avalonia.Threading.Dispatcher.UIThread.Post(() => ApplyDebugSetting(settings));
-        SizeChanged += (_, _) => PlaceCoachMark();
+        SizeChanged += (_, _) =>
+        {
+            ArrangePanels();
+            PlaceCoachMark();
+        };
     }
 
     private MainViewModel? _workflowSource;
@@ -111,19 +115,6 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             ShowEditor();
         }
     }
-
-    /// <summary>
-    /// A new editor view for each control, never a reused one: a reused view's choice boxes keep the
-    /// previous control's selection while their items change, and wrote it into the new control
-    /// (selecting a tile key after a transparent one turned its tile off).
-    /// </summary>
-    private void ShowEditor() =>
-        EditorHost.Content = _workflowSource switch
-        {
-            { Editor: { } editor } => new ControlCustomizationView { DataContext = editor },
-            { MultiEditor: { } several } => new MultiSelectionView { DataContext = several },
-            _ => null,
-        };
 
     /// <summary>The workflow editor as a page (one at a time: a second one replaces the first).</summary>
     private void OpenWorkflowEditor(WorkflowEditorViewModel editor)
@@ -208,6 +199,10 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private void ShowTopPage()
     {
+        VariablesNav.Classes.Set("current", _pages.Any(static entry => entry.Page is VariablesView));
+        PluginsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is PluginManagerView));
+        SettingsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is AppSettingsView));
+
         // The workspace is hidden under a page: a plugin's settings page is a native web view,
         // which would otherwise stay on top of the page (native windows draw above Avalonia).
         Workspace.IsVisible = _pages.Count == 0;
@@ -307,7 +302,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
-        // The clipboard keys belong to the device, not to a field of the editor below it.
+        // The clipboard keys belong to the device, not to a field of the panel next to it.
         var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
         var onDevice = focused?.FindAncestorOfType<ControlCustomizationView>(includeSelf: true) is null &&
             focused?.FindAncestorOfType<MultiSelectionView>(includeSelf: true) is null;
@@ -500,7 +495,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
     }
 
-    /// <summary>The tips over the window, from the first one (☰ → Show tips).</summary>
+    /// <summary>The tips over the window, from the first one (More → Show tips).</summary>
     public void ShowCoachMarks()
     {
         if (_coachMarks is not null)
@@ -509,7 +504,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         // One of the tips points at the actions.
-        AssistantButton.IsChecked = false;
+        ShowActionsForTips();
         var marks = new CoachMarksViewModel();
         marks.PropertyChanged += (_, e) =>
         {
@@ -543,6 +538,14 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         MenuButton.Flyout?.Hide();
         GoHome();
         ShowCoachMarks();
+    }
+
+    private void ShowActionsForTips()
+    {
+        if (!IsSideBySide)
+        {
+            ActionsTab.IsChecked = true;
+        }
     }
 
     /// <summary>The tips point at the workspace, so they wait while a page covers it.</summary>
@@ -636,26 +639,6 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
     }
 
-    /// <summary>Shows the Ask DeckHost chat in the place of the actions, or the actions again.</summary>
-    private void Assistant_OnChanged(object? sender, RoutedEventArgs e)
-    {
-        var open = AssistantButton.IsChecked == true;
-        if (open && AssistantArea.Child is null && TryResolve<AssistantViewModel>() is { } assistant)
-        {
-            var view = new AssistantView { DataContext = assistant };
-            view.CloseRequested += () => AssistantButton.IsChecked = false;
-            AssistantArea.Child = view;
-        }
-
-        AssistantArea.IsVisible = open;
-        ActionsArea.IsVisible = !open;
-        if (open)
-        {
-            GoHome();
-            (AssistantArea.Child as AssistantView)?.FocusQuestion();
-        }
-    }
-
     private void OpenVariables_OnClick(object? sender, RoutedEventArgs e)
     {
         if (TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>() is { } host)
@@ -715,7 +698,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     // ---------------------------------------------------------------- hover to open while dragging
 
     /// <summary>What the drag rests on: a page button, a Folder or Back key, the Back button or + (and what opening it does).</summary>
-    private static (string Key, Control Element, Action Open)? FindHoverTarget(DragEventArgs e, MainViewModel vm, IReadOnlyList<string> sourceIds, bool sameLayout)
+    private (string Key, Control Element, Action Open)? FindHoverTarget(DragEventArgs e, MainViewModel vm, IReadOnlyList<string> sourceIds, bool sameLayout)
     {
         if (e.Source is not Visual visual)
         {
@@ -728,6 +711,11 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             {
                 case Button { DataContext: PageTabViewModel tab } button:
                     return tab.Page == vm.SelectedProfile ? null : ("page:" + tab.Page.Id, button, () => vm.SelectedProfile = tab.Page);
+                case Control { Tag: "TreeRow", DataContext: ProfileTreeRowViewModel row } line:
+                    return HoverOnRow(row, line, vm);
+                case RadioButton { Name: "SetupTab" } setup:
+                    // An action for the steps of the selected control: they are under Setup.
+                    return setup.IsChecked == true ? null : ("setup", setup, ShowSetup);
                 case Button { Name: "FolderBackButton" } back:
                     return ("back", back, vm.CloseFolder);
                 case Button { Name: "AddPageButton" } add:
@@ -738,11 +726,41 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
                         return null;
                     }
 
-                    return vm.LayoutBehind(controlItem.Id) is { } layout ? ("layout:" + layout.Id, card, () => vm.SelectedProfile = layout) : null;
+                    if (vm.LayoutBehind(controlItem.Id) is { } layout)
+                    {
+                        return ("layout:" + layout.Id, card, () => vm.SelectedProfile = layout);
+                    }
+
+                    // An action from the list held over a control with steps opens them, to drop it between them.
+                    return sourceIds is [""] && vm.SelectedProfile?.GetBinding(controlItem.Id)?.IsMultiAction == true
+                        ? ("steps:" + controlItem.Id, card, () =>
+                        {
+                            vm.SelectControl(controlItem.Control);
+                            _showsLooks = false;
+                            ShowEditor();
+                            ShowSetup();
+                        })
+                        : null;
             }
         }
 
         return null;
+    }
+
+    /// <summary>A collapsed row expands, then a page or folder opens. Only in the profile on the canvas.</summary>
+    private static (string Key, Control Element, Action Open)? HoverOnRow(ProfileTreeRowViewModel row, Control line, MainViewModel vm)
+    {
+        if (row.Layout.RootProfile != vm.SelectedRootProfile)
+        {
+            return null;
+        }
+
+        if (row is { HasChildren: true, IsExpanded: false })
+        {
+            return ("expand:" + row.Key, line, () => row.SetExpanded(true));
+        }
+
+        return row.IsProfile || row.IsCurrent ? null : ("row:" + row.Key, line, row.Open);
     }
 
     private void UpdateHover(DragEventArgs e, MainViewModel vm, IReadOnlyList<string> sourceIds, bool sameLayout)
@@ -824,27 +842,72 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     // ---------------------------------------------------------------- dragging actions and controls
 
-    private async void ActionCard_OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    private (ActionItemViewModel Action, Point Start, PointerPressedEventArgs Press)? _pendingActionDrag;
+
+    /// <summary>A press on an action puts it on the selected control; moving first drags it onto the device.</summary>
+    private void ActionCard_OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ||
-            sender is not Control { DataContext: ActionItemViewModel actionItem })
+        _pendingActionDrag = null;
+        if (sender is Control { DataContext: ActionItemViewModel actionItem } card && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            e.Handled = true;
+            card.Focus();
+            _pendingActionDrag = (actionItem, e.GetPosition(this), e);
+        }
+    }
+
+    private async void ActionCard_OnPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_pendingActionDrag is not { } pending || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;
         }
 
-        var dataTransfer = new DataTransfer();
-        dataTransfer.Add(DataTransferItem.Create(DragFormats.Action, actionItem.Action));
+        var offset = e.GetPosition(this) - pending.Start;
+        if (Math.Abs(offset.X) < DragThreshold && Math.Abs(offset.Y) < DragThreshold)
+        {
+            return;
+        }
 
-        e.Handled = true;
-        ShowGhost(actionItem.Name, actionItem.Action);
+        _pendingActionDrag = null;
+        var dataTransfer = new DataTransfer();
+        dataTransfer.Add(DataTransferItem.Create(DragFormats.Action, pending.Action.Action));
+        ShowGhost(pending.Action.Name, pending.Action.Action);
         MoveGhost(e.GetPosition(this));
         try
         {
-            await DragDrop.DoDragDropAsync(e, dataTransfer, DragDropEffects.Copy);
+            await DragDrop.DoDragDropAsync(pending.Press, dataTransfer, DragDropEffects.Copy);
         }
         finally
         {
             HideGhost();
+        }
+    }
+
+    private void ActionCard_OnPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_pendingActionDrag is { } pressed && e.InitialPressMouseButton == MouseButton.Left)
+        {
+            _pendingActionDrag = null;
+            PutOnSelected(pressed.Action);
+        }
+    }
+
+    /// <summary>Puts an action from the list on the selected control and shows its settings.</summary>
+    private void PutOnSelected(ActionItemViewModel action)
+    {
+        if (DataContext is MainViewModel { SelectedControl: { } selected } vm)
+        {
+            PutOn(vm, selected.Control, action.Action);
+        }
+    }
+
+    private void PutOn(MainViewModel vm, PhysicalControl control, IDeckAction action)
+    {
+        _showsLooks = false;
+        if (vm.PlaceAction(control, action))
+        {
+            ShowSetup();
         }
     }
 
@@ -864,6 +927,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         {
             case Key.Enter:
                 vm.SelectControl(controlItem.Control);
+                ShowSetup();
                 break;
             case Key.Space when e.KeyModifiers.HasFlag(CommandModifier):
                 vm.ToggleSelection(controlItem);
@@ -930,13 +994,13 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     private void ActionCard_OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Handled || e.Key is not (Key.Enter or Key.Space) || DataContext is not MainViewModel vm ||
-            sender is not Control { DataContext: ActionItemViewModel actionItem } || vm.SelectedControl is not { } selected)
+            sender is not Control { DataContext: ActionItemViewModel actionItem } || vm.SelectedControl is null)
         {
             return;
         }
 
         e.Handled = true;
-        vm.AssignActionToControl(selected.Control, actionItem.Action);
+        PutOnSelected(actionItem);
     }
 
     private void ControlCard_OnPointerPressed(object? sender, PointerPressedEventArgs e)
@@ -977,9 +1041,10 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
-        // Selecting a control opens its editor below the device; a double-click presses it
+        // Selecting a control opens its Setup on the right; a double-click presses it
         // (it runs the real action, as the device would).
         vm.SelectControl(controlItem.Control);
+        ShowSetup();
         if (e.ClickCount >= 2)
         {
             _pendingControlDrag = null;
@@ -1313,7 +1378,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
-        vm.AssignActionToControl(targetControl, action);
+        PutOn(vm, targetControl, action);
     }
 
     /// <summary>
@@ -1335,6 +1400,10 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             {
                 case Control { DataContext: PageTabViewModel tab }:
                     layout = tab.Page;
+                    return true;
+                case Control { DataContext: ProfileTreeRowViewModel row }:
+                    // Another profile's rows take nothing (and dropping there doesn't remove it either).
+                    layout = !row.IsProfile && row.Layout.RootProfile == vm.SelectedRootProfile ? row.Layout : null;
                     return true;
                 case Control { Name: "FolderBackButton" }:
                     layout = vm.FolderParent;

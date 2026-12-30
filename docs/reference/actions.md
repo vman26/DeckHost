@@ -39,7 +39,7 @@ Goes on: keys, knobs. Not available as a Multi Action step.
 
 ### Folder
 
-A key that opens a layout of its own, with a Back key to return. Double-click it (or use Open folder below) to fill it.
+A key that opens a layout of its own, with a Back key to return. Double-click it, or press Open folder on the right, to fill it.
 
 Goes on: keys, knobs. Not available as a Multi Action step.
 
@@ -79,7 +79,7 @@ Goes on: keys, knobs. Not available as a Multi Action step.
 
 ### Pages
 
-Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + under the device.
+Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + above the device.
 
 Goes on: keys, knobs.
 

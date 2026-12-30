@@ -13,7 +13,7 @@ Ten keys, a touch strip with four zones and swipes, four knobs with LED rings. E
 
 ### Other StreamDock models (preview)
 
-DeckHost knows every model in MiraBox's SDK. Their layouts come from that SDK and haven't been tried on the hardware yet: if a key shows its picture in the wrong place or a knob turns the wrong way, please report it (**☰ → Help and support → Report a problem**).
+DeckHost knows every model in MiraBox's SDK. Their layouts come from that SDK and haven't been tried on the hardware yet: if a key shows its picture in the wrong place or a knob turns the wrong way, please report it (**More → Help and support → Report a problem**).
 
 | Model | What DeckHost uses |
 |---|---|
@@ -87,9 +87,9 @@ How it works:
 
 ## Devices you no longer use
 
-**☰ → Devices** (also **N devices…** on the Plugins page) lists every device DeckHost knows, plugged in or not: what each one is and can do, the plugin that connects it, its firmware, and **Settings…** for its own settings. It's also where you take one out of the list.
+**Device button (top left) → Devices** (also **N devices…** on the Plugins page) lists every device DeckHost knows, plugged in or not: what each one is and can do, the plugin that connects it, its firmware, and **Settings…** for its own settings. It's also where you take one out of the list.
 
-- **Your devices** are the ones in the header's device picker. **Remove** takes one out, whether or not it is plugged in, after you confirm. Its profiles are kept, so adding it again brings them back. DeckHost always keeps one device in the list.
+- **Your devices** are the ones behind the device button at the top left. **Remove** takes one out, whether or not it is plugged in, after you confirm. Its profiles are kept, so adding it again brings them back. DeckHost always keeps one device in the list.
 - **Removed** devices stay out of the list. DeckHost lets go of a removed Stream Deck or USB device (from the device creator), so another app such as Elgato's Stream Deck app or Bitfocus Companion can use it while DeckHost keeps running; **Add back** takes it again. MiraBox devices are still held by MiraBox's SDK while DeckHost runs. A removed device that is plugged in again after you unplugged it shows up under **Found**, with **Add** and **Keep ignoring**. **Add back** is there for the others.
 - **Found** devices are new devices waiting for your decision. By default DeckHost adds a new device by itself when it is plugged in; switch **Add new devices by themselves** off and a new device waits under **Found** instead (a **N new devices** button appears in the header).
 
@@ -98,7 +98,7 @@ DeckHost remembers every MiraBox and Stream Deck it has seen, so you can edit th
 ## Device simulator
 
 Try DeckHost with any device it supports, without the hardware. It's a developer option: turn on
-**DeckHost settings → Developer → Device simulator**, then **☰ → Device simulator** opens a window
+**DeckHost settings → Developer → Device simulator**, then **More → Device simulator** opens a window
 that acts like the device you pick. DeckHost lists it as a connected device (**Simulated …**
 in the device picker), sends it the same images and lights it sends the hardware, and takes its
 input like the real thing.
@@ -126,7 +126,7 @@ input like the real thing.
 
 ## Other USB devices (device creator)
 
-Button boxes, foot pedals, jog wheels, game controllers and other USB devices DeckHost doesn't know can be made into a deck: **☰ → Add a USB device**.
+Button boxes, foot pedals, jog wheels, game controllers and other USB devices DeckHost doesn't know can be made into a deck: **Device button (top left) → Add a USB device**.
 
 1. **Pick the device.** The list shows every USB HID interface on the computer; a device can have several. Pick one and press a key: **What it sends** shows the device's reports. If nothing changes when you press, try the device's other interface.
 2. **Add its keys and knobs.** Click **Add key** and press the key; DeckHost works out where it shows up in the reports. **Add knob**, turn it to the right a few clicks and click **Done turning**. For a knob you can push, select it and click **Learn push**. Pressing a key you already added says so. Keys light up on the canvas as you press them, and knobs show their turns.
@@ -167,7 +167,7 @@ Switch on **Use HTTPS (encrypted)** in the Web Deck's settings to serve the page
 
 ### A deck on your desktop
 
-**☰ → Desktop deck** (also in the tray menu) opens a small window with a deck: click its keys like a Stream Deck's, scroll over a knob to turn it. It shows the Web Deck by default, so it works without any hardware (set its columns and rows in the Web Deck's settings); pick any other device at the top to click its keys from the screen. **On top** keeps it above other windows. On Windows the tray item opens it next to the mouse pointer.
+**More → Desktop deck** (also in the tray menu) opens a small window with a deck: click its keys like a Stream Deck's, scroll over a knob to turn it. It shows the Web Deck by default, so it works without any hardware (set its columns and rows in the Web Deck's settings); pick any other device at the top to click its keys from the screen. **On top** keeps it above other windows. On Windows the tray item opens it next to the mouse pointer.
 
 ### Connecting a phone with a QR code
 

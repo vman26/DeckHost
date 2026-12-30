@@ -15,6 +15,14 @@
 		Icon="/Assets/deckhost.ico"
 		Title="DeckHost Studio">
 
+	<Window.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceInclude Source="avares://DeckHost.App/Themes/Segments.axaml" />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</Window.Resources>
+
 	<Window.Styles>
 		<!-- Header buttons: an icon on a plain background, a soft highlight on hover. -->
 		<Style Selector="Button.tool, ToggleButton.tool">
@@ -60,7 +68,62 @@
 		<Style Selector="ToggleButton.groupHeader:pointerover /template/ ContentPresenter, ToggleButton.groupHeader:checked /template/ ContentPresenter">
 			<Setter Property="Background" Value="{DynamicResource C.1E222B}" />
 		</Style>
-		<!-- Page buttons under the device: small pills, the current one filled. -->
+		<!-- A choice of two or three in one bar (Setup, Actions, Ask): the current one is filled. -->
+		<Style Selector="Border.segments">
+			<Setter Property="Padding" Value="3" />
+			<Setter Property="CornerRadius" Value="10" />
+			<Setter Property="Background" Value="{DynamicResource C.0B0D12}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource C.262B36}" />
+			<Setter Property="BorderThickness" Value="1" />
+		</Style>
+		<!-- The list on the left. -->
+		<Style Selector="Border.treeRow">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="CornerRadius" Value="8" />
+			<Setter Property="Height" Value="34" />
+			<Setter Property="Padding" Value="4,0,10,0" />
+			<Setter Property="Cursor" Value="Hand" />
+		</Style>
+		<Style Selector="Border.treeRow:pointerover">
+			<Setter Property="Background" Value="{DynamicResource C.1E222B}" />
+		</Style>
+		<Style Selector="Border.treeRow.current">
+			<Setter Property="Background" Value="{DynamicResource C.1E3A8A}" />
+		</Style>
+		<Style Selector="Border.treeRow TextBlock.name">
+			<Setter Property="Foreground" Value="{DynamicResource C.E2E8F0}" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+			<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+		</Style>
+		<Style Selector="Border.treeRow.current TextBlock.name, Border.treeRow.inside TextBlock.name">
+			<Setter Property="Foreground" Value="{DynamicResource C.93C5FD}" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+		</Style>
+		<Style Selector="Button.fold">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="Width" Value="22" />
+			<Setter Property="Height" Value="26" />
+			<Setter Property="HorizontalContentAlignment" Value="Center" />
+			<Setter Property="VerticalContentAlignment" Value="Center" />
+		</Style>
+		<Style Selector="Button.nav">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Padding" Value="10,8" />
+			<Setter Property="CornerRadius" Value="8" />
+			<Setter Property="HorizontalAlignment" Value="Stretch" />
+			<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+			<Setter Property="Foreground" Value="{DynamicResource C.E2E8F0}" />
+		</Style>
+		<Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource C.1E222B}" />
+		</Style>
+		<Style Selector="Button.nav.current /template/ ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource C.262B36}" />
+		</Style>
+		<!-- Page buttons above the device: small pills, the current one filled. -->
 		<Style Selector="Button.page">
 			<Setter Property="MinWidth" Value="30" />
 			<Setter Property="Height" Value="24" />
@@ -96,7 +159,7 @@
 	</Window.Styles>
 
 	<Window.DataTemplates>
-		<!-- The selected control's editor, below the device. -->
+		<!-- The selected control's editor, on the right. -->
 		<DataTemplate DataType="vm:ControlCustomizationViewModel">
 			<local:ControlCustomizationView />
 		</DataTemplate>
@@ -125,80 +188,16 @@
 			</Border>
 		</StackPanel>
 		<Grid RowDefinitions="Auto,*">
-			<!-- Header: menu, device and profile, update notice, tools. -->
-			<Border Padding="16,10" Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="0,0,0,1">
-				<Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="14">
-					<Button x:Name="MenuButton" Classes="tool" Width="40" Height="40" FontSize="18" Content="☰" ToolTip.Tip="Menu">
-						<Button.Flyout>
-							<Flyout Placement="BottomEdgeAlignedLeft">
-								<StackPanel Width="250" Spacing="8" Margin="6">
-									<Button Content="Profiles" HorizontalAlignment="Stretch" Click="OpenProfileManager_OnClick" />
-									<Button Content="Variables" HorizontalAlignment="Stretch" Click="OpenVariables_OnClick" ToolTip.Tip="CPU, memory, the app in front and the variables your workflows set" />
-									<Button Content="Plugins and store" HorizontalAlignment="Stretch" Click="OpenPluginManager_OnClick" />
-									<Button Content="{Binding DevicesMenuText}" HorizontalAlignment="Stretch" Click="OpenDevices_OnClick" ToolTip.Tip="Remove devices, and add the ones DeckHost found" />
-									<Button Content="Device settings" HorizontalAlignment="Stretch" Click="OpenDeviceSettings_OnClick" />
-									<Button Content="Desktop deck" HorizontalAlignment="Stretch" Click="OpenDesktopDeck_OnClick" ToolTip.Tip="A deck in a small window on your desktop, on top of other windows: click its keys like a Stream Deck" />
-									<Button Content="Add a USB device" HorizontalAlignment="Stretch" Click="OpenDeviceCreator_OnClick" ToolTip.Tip="Make a button box, pedal, jog wheel or other USB device into a deck" />
-									<Button Content="Device simulator" HorizontalAlignment="Stretch" Click="OpenSimulator_OnClick" IsVisible="{Binding ShowDeviceSimulator}" ToolTip.Tip="Open a window that acts like any device DeckHost supports, without the hardware" />
-									<Button Content="DeckHost settings" HorizontalAlignment="Stretch" Click="OpenAppSettings_OnClick" />
-									<Button Content="Help and support" HorizontalAlignment="Stretch" Click="OpenSupport_OnClick" />
-									<Button Content="Welcome tour" HorizontalAlignment="Stretch" Click="OpenWelcome_OnClick" />
-									<Button Content="Show tips" HorizontalAlignment="Stretch" Click="ShowCoachMarks_OnClick" ToolTip.Tip="Show the tips over this window again: where the actions are, where they go, and where profiles and devices are picked" />
-									<Separator />
-									<CheckBox Content="Switch profiles with the active app"
-											  IsChecked="{Binding AutoSwitchEnabled}"
-											  IsEnabled="{Binding AutoSwitchSupported}" />
-								</StackPanel>
-							</Flyout>
-						</Button.Flyout>
-					</Button>
-
-					<StackPanel Grid.Column="1" x:Name="PickersArea" Spacing="0" VerticalAlignment="Center">
-						<StackPanel Orientation="Horizontal" Spacing="8">
-							<Image Source="/Assets/deckhost-64.png" Width="22" Height="22" VerticalAlignment="Center" ToolTip.Tip="DeckHost" />
-							<TextBlock Text="{Binding DeviceName}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" VerticalAlignment="Center" IsVisible="{Binding !HasSeveralDevices}" />
-							<!-- Several devices (N4 Pro, Stream Decks, the web deck): pick the one to edit. -->
-							<ComboBox ItemsSource="{Binding DeviceChoices}"
-									  SelectedItem="{Binding PickedDevice, Mode=TwoWay}"
-									  IsVisible="{Binding HasSeveralDevices}"
-									  MinWidth="180"
-									  FontSize="16"
-									  FontWeight="SemiBold"
-									  Background="Transparent"
-									  BorderThickness="0"
-									  Padding="0,2"
-									  ToolTip.Tip="The device you're editing">
-								<ComboBox.ItemTemplate>
-									<DataTemplate>
-										<TextBlock Text="{Binding Label}" />
-									</DataTemplate>
-								</ComboBox.ItemTemplate>
-							</ComboBox>
-							<Border Padding="7,2" CornerRadius="999" Background="{DynamicResource C.1E293B}" VerticalAlignment="Center">
-								<TextBlock Text="{Binding ConnectionStatus}" FontSize="11" Foreground="{DynamicResource C.93C5FD}" />
-							</Border>
-						</StackPanel>
-						<!-- The profile picker, like the Stream Deck app's profile name under the device. -->
-						<StackPanel Orientation="Horizontal" Spacing="4">
-							<ComboBox ItemsSource="{Binding Profiles}"
-									  SelectedItem="{Binding SelectedRootProfile, Mode=TwoWay}"
-									  MinWidth="160"
-									  Background="Transparent"
-									  BorderThickness="0"
-									  Padding="0,2"
-									  ToolTip.Tip="The profile you're editing (and the device shows)">
-								<ComboBox.ItemTemplate>
-									<DataTemplate x:DataType="vm:ProfileItemViewModel">
-										<TextBlock Text="{Binding Name}" Foreground="{DynamicResource C.CBD5E1}" />
-									</DataTemplate>
-								</ComboBox.ItemTemplate>
-							</ComboBox>
-							<Button Classes="tool" Padding="6,2" FontSize="12" Content="Manage…" Foreground="{DynamicResource C.64748B}" Click="OpenProfileManager_OnClick" />
-						</StackPanel>
+			<!-- Header: the logo, an available update, new devices and the tools. -->
+			<Border Padding="16,8" Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="0,0,0,1">
+				<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+					<StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+						<Image Source="/Assets/deckhost-64.png" Width="24" Height="24" VerticalAlignment="Center" />
+						<TextBlock Text="DeckHost" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" VerticalAlignment="Center" />
 					</StackPanel>
 
 					<!-- An available update (DataContext: the update service, set in code). -->
-					<Border Grid.Column="2"
+					<Border Grid.Column="1"
 							x:Name="UpdateBanner"
 							HorizontalAlignment="Right"
 							VerticalAlignment="Center"
@@ -228,10 +227,10 @@
 						</Grid>
 					</Border>
 
-					<StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+					<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
 						<Button Classes="accent" IsVisible="{Binding HasDiscoveredDevices}" Content="{Binding DiscoveredDevicesText}" Click="OpenDevices_OnClick" Margin="0,0,8,0" ToolTip.Tip="DeckHost found a device that isn't in the list yet" />
-						<ToggleButton x:Name="AssistantButton" Classes="tool" IsCheckedChanged="Assistant_OnChanged" ToolTip.Tip="Ask DeckHost: say what you want on your deck">
-							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8l-6 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M12 5.5l-1.3 3.7L7 10.5l3.7 1.3L12 15.5l1.3-3.7l3.7-1.3l-3.7-1.3Z" /></Canvas></Viewbox>
+						<ToggleButton x:Name="SideBySideButton" Classes="tool" IsCheckedChanged="SideBySide_OnChanged" ToolTip.Tip="Keep the actions open next to Setup">
+							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M3 4h18v16H3Z M5 6v12h6V6Z M13 6v12h6V6Z" /></Canvas></Viewbox>
 						</ToggleButton>
 						<Button Classes="tool" ToolTip.Tip="{Binding UndoTip}" IsEnabled="{Binding CanUndo}" Command="{Binding UndoCommand}">
 							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M9 4 3 10l6 6v-4.5h5a4.5 4.5 0 0 1 0 9h-3V23h3a7 7 0 0 0 0-14H9Z" /></Canvas></Viewbox>
@@ -239,27 +238,194 @@
 						<Button Classes="tool" ToolTip.Tip="{Binding RedoTip}" IsEnabled="{Binding CanRedo}" Command="{Binding RedoCommand}">
 							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M15 4l6 6-6 6v-4.5h-5a4.5 4.5 0 0 0 0 9h3V23h-3a7 7 0 0 1 0-14h5Z" /></Canvas></Viewbox>
 						</Button>
-						<Button Classes="tool" ToolTip.Tip="Profiles" Click="OpenProfileManager_OnClick">
-							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M4 4h7v7H4Z M13 4h7v7h-7Z M4 13h7v7H4Z M13 13h7v7h-7Z" /></Canvas></Viewbox>
-						</Button>
-						<Button Classes="tool" ToolTip.Tip="Plugins and store" Click="OpenPluginManager_OnClick">
-							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M10 3a2 2 0 0 1 4 0v2h4v4h2a2 2 0 0 1 0 4h-2v6h-5v-2a2 2 0 0 0-4 0v2H4v-6h2a2 2 0 0 0 0-4H4V5h6Z" /></Canvas></Viewbox>
-						</Button>
-						<Button Classes="tool" ToolTip.Tip="Device settings" Click="OpenDeviceSettings_OnClick">
-							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M3 5h18v14H3Z M5 7v10h14V7Z M7 9h4v3H7Z M13 9h4v3h-4Z M8 14h8v1.5H8Z" /></Canvas></Viewbox>
-						</Button>
-						<Button Classes="tool" ToolTip.Tip="DeckHost settings" Click="OpenAppSettings_OnClick">
-							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M10.3 2h3.4l.5 2.6 1.7.9 2.4-1.2 2.4 2.4-1.2 2.4.9 1.7 2.6.5v3.4l-2.6.5-.9 1.7 1.2 2.4-2.4 2.4-2.4-1.2-1.7.9-.5 2.6h-3.4l-.5-2.6-1.7-.9-2.4 1.2-2.4-2.4 1.2-2.4-.9-1.7L2 13.7v-3.4l2.6-.5.9-1.7-1.2-2.4 2.4-2.4 2.4 1.2 1.7-.9Z M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7Z" /></Canvas></Viewbox>
+						<Button Classes="tool" ToolTip.Tip="Desktop deck: your keys in a small window on top of other windows" Click="OpenDesktopDeck_OnClick">
+							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M3 5h18v6h-2V7H5v10h5v2H3Z M12 12h9v7h-9Z" /></Canvas></Viewbox>
 						</Button>
 					</StackPanel>
 				</Grid>
 			</Border>
 
-			<!-- The workspace: the device and the selected control's editor, the debug panel, the actions. -->
-			<Grid Grid.Row="1" x:Name="Workspace" ColumnDefinitions="*,Auto,Auto">
-				<Grid RowDefinitions="400,5,*" MinWidth="560">
-					<!-- The device, at a fixed size: opening plugins or the editor doesn't resize it. -->
-					<Grid x:Name="DeviceBackground" Background="{DynamicResource C.111318}" Focusable="True" IsTabStop="False"
+			<Grid Grid.Row="1" ColumnDefinitions="236,*">
+				<!-- On the left: the device, its profiles with their pages and folders, and DeckHost's pages. -->
+				<Border Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="0,0,1,0">
+					<Grid RowDefinitions="*,Auto" Margin="10,12">
+						<Grid x:Name="PickersArea" RowDefinitions="Auto,Auto,*">
+							<Button x:Name="DeviceButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,9" CornerRadius="10"
+									Background="{DynamicResource C.1E222B}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="1" ToolTip.Tip="The device you're editing, and its settings">
+								<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+									<StackPanel Spacing="2">
+										<TextBlock Text="{Binding DeviceName}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" TextTrimming="CharacterEllipsis" />
+										<TextBlock Text="{Binding ConnectionStatus}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" TextTrimming="CharacterEllipsis" />
+									</StackPanel>
+									<Viewbox Grid.Column="1" Width="14" Height="14"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M4 8.5L5.5 7L12 13.5L18.5 7L20 8.5L12 16.5Z" /></Canvas></Viewbox>
+								</Grid>
+								<Button.Flyout>
+									<Flyout Placement="BottomEdgeAlignedLeft">
+										<StackPanel Width="240" Spacing="2" Margin="0,2">
+											<ListBox ItemsSource="{Binding DeviceChoices}" SelectedItem="{Binding PickedDevice, Mode=TwoWay}" IsVisible="{Binding HasSeveralDevices}"
+													 Background="Transparent" MaxHeight="280" Tapped="DeviceChoices_OnTapped" AutomationProperties.Name="Devices">
+												<ListBox.ItemTemplate>
+													<DataTemplate x:DataType="vm:DeviceChoiceViewModel">
+														<TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+													</DataTemplate>
+												</ListBox.ItemTemplate>
+											</ListBox>
+											<Separator IsVisible="{Binding HasSeveralDevices}" />
+											<Button Classes="nav" Content="Device settings" Click="OpenDeviceSettings_OnClick" ToolTip.Tip="Brightness, lights, idle screen and firmware of this device" />
+											<Button Classes="nav" Content="{Binding DevicesMenuText}" Click="OpenDevices_OnClick" ToolTip.Tip="Remove devices, and add the ones DeckHost found" />
+											<Button Classes="nav" Content="Add a USB device" Click="OpenDeviceCreator_OnClick" ToolTip.Tip="Make a button box, pedal, jog wheel or other USB device into a deck" />
+										</StackPanel>
+									</Flyout>
+								</Button.Flyout>
+							</Button>
+							<Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="10,14,0,4">
+								<TextBlock Classes="panelTitle" Text="Profiles" VerticalAlignment="Center" />
+								<Button Grid.Column="1" x:Name="FoldAllButton" Classes="tool" Padding="6" DataContext="{Binding ProfileTree}" Command="{Binding ToggleAllCommand}" ToolTip.Tip="{Binding ToggleAllText}" AutomationProperties.Name="{Binding ToggleAllText}">
+									<Panel>
+										<Viewbox Width="16" Height="16" IsVisible="{Binding AnyExpanded}"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M12 4L18 10L16.6 11.4L12 6.8L7.4 11.4L6 10Z M12 12L18 18L16.6 19.4L12 14.8L7.4 19.4L6 18Z" /></Canvas></Viewbox>
+										<Viewbox Width="16" Height="16" IsVisible="{Binding !AnyExpanded}"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M12 12L18 6L16.6 4.6L12 9.2L7.4 4.6L6 6Z M12 20L18 14L16.6 12.6L12 17.2L7.4 12.6L6 14Z" /></Canvas></Viewbox>
+									</Panel>
+								</Button>
+								<Button Grid.Column="2" x:Name="AddProfileButton" Classes="tool" Padding="6" Click="AddProfile_OnClick" ToolTip.Tip="Add a profile">
+									<Viewbox Width="16" Height="16"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7Z" /></Canvas></Viewbox>
+								</Button>
+							</Grid>
+							<ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+								<ItemsControl x:Name="ProfileTree" ItemsSource="{Binding ProfileTree.Rows}">
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="vm:ProfileTreeRowViewModel">
+											<Border Classes="treeRow" Classes.current="{Binding IsCurrent}" Classes.inside="{Binding ContainsCurrent}" Tag="TreeRow"
+													Focusable="True" IsTabStop="True" DragDrop.AllowDrop="True"
+													AutomationProperties.Name="{Binding AccessibleName}"
+													PointerPressed="TreeRow_OnPointerPressed"
+													DoubleTapped="TreeRow_OnDoubleTapped"
+													KeyDown="TreeRow_OnKeyDown">
+												<Border.ContextMenu>
+													<ContextMenu>
+														<MenuItem Header="Rename" InputGesture="F2" Command="{Binding StartRenameCommand}" />
+														<MenuItem Header="Duplicate" Command="{Binding DuplicateCommand}" IsVisible="{Binding CanDuplicate}" />
+														<MenuItem Header="Move up" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}" IsVisible="{Binding !IsFolder}" />
+														<MenuItem Header="Move down" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}" IsVisible="{Binding !IsFolder}" />
+														<MenuItem Header="Background, apps and export…" Click="OpenProfileManager_OnClick" IsVisible="{Binding IsProfile}" />
+														<Separator />
+														<MenuItem Header="Collapse all" Command="{Binding CollapseAllCommand}" />
+														<MenuItem Header="Expand all" Command="{Binding ExpandAllCommand}" />
+														<Separator />
+														<MenuItem Header="Delete" InputGesture="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}" />
+													</ContextMenu>
+												</Border.ContextMenu>
+												<Grid ColumnDefinitions="22,Auto,*,Auto" Margin="{Binding LevelMargin}">
+													<Button Classes="fold" IsVisible="{Binding HasChildren}" Command="{Binding ToggleFoldCommand}" IsTabStop="False" ToolTip.Tip="{Binding FoldText}" AutomationProperties.Name="{Binding FoldText}">
+														<Panel>
+															<Viewbox Width="12" Height="12" IsVisible="{Binding !IsExpanded}"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M8.5 4L7 5.5L13.5 12L7 18.5L8.5 20L16.5 12Z" /></Canvas></Viewbox>
+															<Viewbox Width="12" Height="12" IsVisible="{Binding IsExpanded}"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M4 8.5L5.5 7L12 13.5L18.5 7L20 8.5L12 16.5Z" /></Canvas></Viewbox>
+														</Panel>
+													</Button>
+													<Panel Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center">
+														<Border IsVisible="{Binding IsPage}" MinWidth="18" Height="18" CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource C.475569}" Padding="3,0">
+															<TextBlock Text="{Binding Number}" FontSize="11" Foreground="{DynamicResource C.94A3B8}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+														</Border>
+														<Viewbox IsVisible="{Binding IsFolder}" Width="16" Height="16"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M3 5h7l2 2.5h9V19H3Z M5 9.5V17h14V9.5Z" /></Canvas></Viewbox>
+													</Panel>
+													<TextBlock Grid.Column="2" Classes="name" Text="{Binding Name}" IsVisible="{Binding !IsRenaming}" />
+													<TextBox Grid.Column="2" Grid.ColumnSpan="2" Text="{Binding NewName, Mode=TwoWay}" IsVisible="{Binding IsRenaming}" MinHeight="26" Padding="6,2" VerticalAlignment="Center"
+															 AutomationProperties.Name="Name" AttachedToVisualTree="TreeRename_OnAttached" KeyDown="TreeRename_OnKeyDown" LostFocus="TreeRename_OnLostFocus" />
+													<TextBlock Grid.Column="3" Text="{Binding Note}" IsVisible="{Binding !IsRenaming}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" VerticalAlignment="Center" Margin="8,0,0,0" />
+												</Grid>
+											</Border>
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+							</ScrollViewer>
+						</Grid>
+						<StackPanel Grid.Row="1" Spacing="2" Margin="0,8,0,0">
+							<Button x:Name="VariablesNav" Classes="nav" Click="OpenVariables_OnClick" ToolTip.Tip="CPU, memory, the app in front and the variables your workflows set">
+									<Grid ColumnDefinitions="18,*,Auto" ColumnSpacing="10">
+										<Viewbox Width="18" Height="18"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M4 5h16v2H4Z M4 11h10v2H4Z M4 17h13v2H4Z M17 10.5h3v3h-3Z" /></Canvas></Viewbox>
+										<TextBlock Grid.Column="1" Text="Variables" VerticalAlignment="Center" />
+									</Grid>
+								</Button>
+							<Button x:Name="PluginsNav" Classes="nav" Click="OpenPluginManager_OnClick">
+									<Grid ColumnDefinitions="18,*,Auto" ColumnSpacing="10">
+										<Viewbox Width="18" Height="18"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M10 3a2 2 0 0 1 4 0v2h4v4h2a2 2 0 0 1 0 4h-2v6h-5v-2a2 2 0 0 0-4 0v2H4v-6h2a2 2 0 0 0 0-4H4V5h6Z" /></Canvas></Viewbox>
+										<TextBlock Grid.Column="1" Text="Plugins" VerticalAlignment="Center" />
+									</Grid>
+								</Button>
+							<Button x:Name="SettingsNav" Classes="nav" Click="OpenAppSettings_OnClick">
+									<Grid ColumnDefinitions="18,*,Auto" ColumnSpacing="10">
+										<Viewbox Width="18" Height="18"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M10.3 2h3.4l.5 2.6 1.7.9 2.4-1.2 2.4 2.4-1.2 2.4.9 1.7 2.6.5v3.4l-2.6.5-.9 1.7 1.2 2.4-2.4 2.4-2.4-1.2-1.7.9-.5 2.6h-3.4l-.5-2.6-1.7-.9-2.4 1.2-2.4-2.4 1.2-2.4-.9-1.7L2 13.7v-3.4l2.6-.5.9-1.7-1.2-2.4 2.4-2.4 2.4 1.2 1.7-.9Z M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7Z" /></Canvas></Viewbox>
+										<TextBlock Grid.Column="1" Text="Settings" VerticalAlignment="Center" />
+									</Grid>
+								</Button>
+							<Button x:Name="MenuButton" Classes="nav">
+								<Grid ColumnDefinitions="18,*" ColumnSpacing="10">
+									<Viewbox Width="18" Height="18"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M4 10h4v4H4Z M10 10h4v4h-4Z M16 10h4v4h-4Z" /></Canvas></Viewbox>
+									<TextBlock Grid.Column="1" Text="More" VerticalAlignment="Center" />
+								</Grid>
+								<Button.Flyout>
+									<Flyout Placement="TopEdgeAlignedLeft">
+										<StackPanel Width="260" Spacing="2" Margin="0,2">
+											<Button Classes="nav" Content="Backgrounds, import and backups" Click="OpenProfileManager_OnClick" ToolTip.Tip="Everything about your profiles: their background and apps, importing and exporting, and backups" />
+											<Button Classes="nav" Content="Desktop deck" Click="OpenDesktopDeck_OnClick" ToolTip.Tip="A deck in a small window on your desktop, on top of other windows: click its keys like a Stream Deck" />
+											<Button Classes="nav" Content="Device simulator" Click="OpenSimulator_OnClick" IsVisible="{Binding ShowDeviceSimulator}" ToolTip.Tip="Open a window that acts like any device DeckHost supports, without the hardware" />
+											<Button Classes="nav" Content="Help and support" Click="OpenSupport_OnClick" />
+											<Button Classes="nav" Content="Welcome tour" Click="OpenWelcome_OnClick" />
+											<Button Classes="nav" Content="Show tips" Click="ShowCoachMarks_OnClick" ToolTip.Tip="Show the tips over this window again: where the actions are, where they go, and where profiles and devices are picked" />
+											<Separator />
+											<CheckBox Margin="10,2" Content="Switch profiles with the active app" IsChecked="{Binding AutoSwitchEnabled}" IsEnabled="{Binding AutoSwitchSupported}" />
+										</StackPanel>
+									</Flyout>
+								</Button.Flyout>
+							</Button>
+						</StackPanel>
+					</Grid>
+				</Border>
+
+				<!-- The workspace: the device in the middle, the debug panel, and Setup, Actions or Ask on the right. -->
+				<Grid Grid.Column="1" x:Name="Workspace" ColumnDefinitions="*,Auto,5,372,Auto" RowDefinitions="Auto,*">
+					<Grid Grid.RowSpan="2" RowDefinitions="Auto,*">
+						<!-- Where this layout is, and the profile's pages. -->
+						<Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10" Margin="20,12,16,0" MinHeight="34">
+							<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding IsInFolder}">
+								<Button Name="FolderBackButton" Classes="tool" Padding="8,3" Click="CloseFolder_OnClick" DragDrop.AllowDrop="True"
+										ToolTip.Tip="Leave the folder (drop a control here to move it out of the folder, Ctrl to copy; hold it here to open the folder's page and drop it on a key)">
+									<StackPanel Orientation="Horizontal" Spacing="4">
+										<Viewbox Width="12" Height="12"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M15.5 4L17 5.5L10.5 12L17 18.5L15.5 20L7.5 12Z" /></Canvas></Viewbox>
+										<TextBlock Text="Back" FontSize="12" Foreground="{DynamicResource C.CBD5E1}" VerticalAlignment="Center" />
+									</StackPanel>
+								</Button>
+								<TextBlock Text="{Binding FolderTrail}" Foreground="{DynamicResource C.F8FAFC}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+							</StackPanel>
+							<TextBlock Grid.Column="1" Text="{Binding SelectedRootProfile.Name}" IsVisible="{Binding !IsInFolder}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="320" />
+							<ScrollViewer Grid.Column="2" HorizontalAlignment="Right" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" AllowAutoHide="True">
+								<StackPanel Orientation="Horizontal" Spacing="6">
+									<ItemsControl ItemsSource="{Binding PageTabs}" IsVisible="{Binding HasPages}">
+									<ItemsControl.ItemsPanel>
+										<ItemsPanelTemplate>
+											<StackPanel Orientation="Horizontal" Spacing="6" />
+										</ItemsPanelTemplate>
+									</ItemsControl.ItemsPanel>
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="vm:PageTabViewModel">
+											<Button Classes="page" Classes.current="{Binding IsCurrent}" Content="{Binding Title}" Command="{Binding SelectCommand}"
+													DragDrop.AllowDrop="True"
+													ToolTip.Tip="Page (drop a control here to move it to this page, Ctrl to copy, or hold it here to open the page and drop it on a key; right-click to remove)">
+												<Button.ContextMenu>
+													<ContextMenu>
+														<MenuItem Header="Delete page" IsEnabled="{Binding CanDelete}" Command="{Binding DeleteCommand}" />
+													</ContextMenu>
+												</Button.ContextMenu>
+											</Button>
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+								<Button Name="AddPageButton" Classes="page" Content="+" ToolTip.Tip="Add a page to this profile (or hold a dragged control on it to add a page and drop it there)" Click="AddPage_OnClick"
+										DragDrop.AllowDrop="True" />
+								</StackPanel>
+							</ScrollViewer>
+						</Grid>
+						<!-- The device in the middle: it grows with the window. -->
+					<Grid Grid.Row="1" x:Name="DeviceBackground" Background="{DynamicResource C.111318}" Focusable="True" IsTabStop="False"
 						  PointerPressed="DeviceBackground_OnPointerPressed"
 						  PointerMoved="DeviceBackground_OnPointerMoved"
 						  PointerReleased="DeviceBackground_OnPointerReleased"
@@ -271,7 +437,7 @@
 								<MenuItem Header="Device settings" Click="OpenDeviceSettings_OnClick" />
 							</ContextMenu>
 						</Grid.ContextMenu>
-						<Viewbox x:Name="DeviceArea" Stretch="Uniform" StretchDirection="Both" Margin="24,16,24,64" HorizontalAlignment="Center" VerticalAlignment="Center">
+						<Viewbox x:Name="DeviceArea" Stretch="Uniform" StretchDirection="Both" Margin="28,12,28,56" HorizontalAlignment="Center" VerticalAlignment="Center">
 							<Panel x:Name="DevicePanel" Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}">
 								<!-- The device as the simulator draws it: its body, and its screens in the profile's background color. -->
 								<local:DeviceBodyView Geometry="{Binding CanvasGeometry}"
@@ -439,66 +605,102 @@
 								BorderBrush="{DynamicResource C.3B82F6}"
 								BorderThickness="1">
 							<StackPanel Spacing="2">
-								<TextBlock Text="Drag an action here  →" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource C.F8FAFC}" />
-								<TextBlock Text="from the action list on the right, onto a key, knob or touch zone" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
+								<TextBlock Text="Drag an action here" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource C.F8FAFC}" />
+								<TextBlock Text="from Actions on the right, or select a key and press an action there" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
 							</StackPanel>
 						</Border>
-						<!-- Pages of the profile (and where an open folder is), like the Stream Deck app's page dots. -->
-						<StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="20,0,20,6" Spacing="4">
+						<!-- What just happened: a refused drop, something to undo, or the last message. -->
+						<StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="20,0,20,10" Spacing="6">
 							<!-- A refused drop or paste (a full folder, a control it doesn't fit): it stays where it was, and this says why. -->
 							<Border IsVisible="{Binding HasDropWarning}" HorizontalAlignment="Center" Background="{DynamicResource C.7F1D1D}" CornerRadius="8" Padding="12,5">
 								<TextBlock Text="{Binding DropWarning}" Foreground="{DynamicResource C.FBBF24}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="560" />
 							</Border>
-							<StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" IsVisible="{Binding IsInFolder}">
-								<Button Name="FolderBackButton" Classes="tool" Padding="8,3" Click="CloseFolder_OnClick" DragDrop.AllowDrop="True"
-										ToolTip.Tip="Leave the folder (drop a control here to move it out of the folder, Ctrl to copy; hold it here to open the folder's page and drop it on a key)">
-									<StackPanel Orientation="Horizontal" Spacing="4">
-										<Viewbox Width="12" Height="12"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M15.5 4L17 5.5L10.5 12L17 18.5L15.5 20L7.5 12Z" /></Canvas></Viewbox>
-										<TextBlock Text="Back" FontSize="12" Foreground="{DynamicResource C.CBD5E1}" VerticalAlignment="Center" />
-									</StackPanel>
-								</Button>
-								<TextBlock Text="{Binding FolderTrail}" FontSize="12" Foreground="{DynamicResource C.FBBF24}" VerticalAlignment="Center" />
-							</StackPanel>
-							<StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-								<ItemsControl ItemsSource="{Binding PageTabs}" IsVisible="{Binding HasPages}">
-									<ItemsControl.ItemsPanel>
-										<ItemsPanelTemplate>
-											<StackPanel Orientation="Horizontal" Spacing="6" />
-										</ItemsPanelTemplate>
-									</ItemsControl.ItemsPanel>
-									<ItemsControl.ItemTemplate>
-										<DataTemplate x:DataType="vm:PageTabViewModel">
-											<Button Classes="page" Classes.current="{Binding IsCurrent}" Content="{Binding Number}" Command="{Binding SelectCommand}"
-													DragDrop.AllowDrop="True"
-													ToolTip.Tip="Page (drop a control here to move it to this page, Ctrl to copy, or hold it here to open the page and drop it on a key; right-click to remove)">
-												<Button.ContextMenu>
-													<ContextMenu>
-														<MenuItem Header="Remove page" IsEnabled="{Binding CanDelete}" Command="{Binding DeleteCommand}" />
-													</ContextMenu>
-												</Button.ContextMenu>
-											</Button>
-										</DataTemplate>
-									</ItemsControl.ItemTemplate>
-								</ItemsControl>
-								<Button Name="AddPageButton" Classes="page" Content="+" ToolTip.Tip="Add a page to this profile (or hold a dragged control on it to add a page and drop it there)" Click="AddPage_OnClick"
-										DragDrop.AllowDrop="True" />
-							</StackPanel>
+							<Border x:Name="UndoOffer" IsVisible="{Binding HasUndoOffer}" HorizontalAlignment="Center" Background="{DynamicResource C.262B36}" CornerRadius="10" Padding="14,6,6,6">
+								<StackPanel Orientation="Horizontal" Spacing="10">
+									<TextBlock Text="{Binding UndoOffer}" Foreground="{DynamicResource C.F8FAFC}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+									<Button Content="Undo" Command="{Binding UndoCommand}" ToolTip.Tip="Ctrl+Z" />
+									<Button Classes="tool" Content="✕" Padding="8,4" Command="{Binding DismissUndoOfferCommand}" ToolTip.Tip="Dismiss" />
+								</StackPanel>
+							</Border>
 							<TextBlock Text="{Binding StatusMessage}"
+									   IsVisible="{Binding !HasUndoOffer}"
 									   HorizontalAlignment="Center"
 									   FontSize="12"
-									   Foreground="{DynamicResource C.64748B}"
+									   Foreground="{DynamicResource C.94A3B8}"
 									   TextTrimming="CharacterEllipsis" />
 						</StackPanel>
+						</Grid>
 					</Grid>
 
-					<GridSplitter Grid.Row="1" Background="{DynamicResource C.262B36}" ResizeDirection="Rows" ToolTip.Tip="Drag to give the device or the editor more room" />
+					<!-- Debug panel (DeckHost settings → Show the debug panel). -->
+				<Border Grid.Column="1" Grid.RowSpan="2" Width="300" IsVisible="{Binding ShowDebugPanel}" Background="{DynamicResource C.13161C}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="1,0,0,0">
+					<ScrollViewer HorizontalScrollBarVisibility="Disabled">
+						<StackPanel Margin="14" Spacing="10">
+							<TextBlock Classes="panelTitle" Text="DEBUG" />
+							<Border Classes="debugCard">
+								<StackPanel Spacing="3">
+									<TextBlock Text="Selected control" FontSize="11" Foreground="{DynamicResource C.64748B}" />
+									<TextBlock Text="{Binding SelectedControlName}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+									<TextBlock Text="{Binding SelectedControlType}" Foreground="{DynamicResource C.CBD5E1}" />
+								</StackPanel>
+							</Border>
+							<Border Classes="debugCard">
+								<StackPanel Spacing="3">
+									<TextBlock Text="Inputs" FontSize="11" Foreground="{DynamicResource C.64748B}" />
+									<TextBlock Text="{Binding SelectedControlInputs}" Foreground="{DynamicResource C.E2E8F0}" TextWrapping="Wrap" />
+									<TextBlock Text="Outputs" FontSize="11" Foreground="{DynamicResource C.64748B}" Margin="0,6,0,0" />
+									<TextBlock Text="{Binding SelectedControlOutputs}" Foreground="{DynamicResource C.E2E8F0}" TextWrapping="Wrap" />
+								</StackPanel>
+							</Border>
+							<Border Classes="debugCard">
+								<StackPanel Spacing="3">
+									<TextBlock Text="Assigned action" FontSize="11" Foreground="{DynamicResource C.64748B}" />
+									<TextBlock Text="{Binding SelectedAssignmentName}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+									<TextBlock Text="{Binding SelectedAssignmentCapabilities}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
+								</StackPanel>
+							</Border>
+							<Border Classes="debugCard">
+								<StackPanel Spacing="3">
+									<TextBlock Text="Runtime connection" FontSize="11" Foreground="{DynamicResource C.64748B}" />
+									<TextBlock Text="{Binding ConnectionStatus}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+									<TextBlock Text="{Binding ConnectionDetail}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
+								</StackPanel>
+							</Border>
+							<Border Classes="debugCard">
+								<StackPanel Spacing="4">
+									<TextBlock Text="Runtime log" FontSize="11" Foreground="{DynamicResource C.64748B}" />
+									<ItemsControl ItemsSource="{Binding RuntimeLogs}">
+										<ItemsControl.ItemTemplate>
+											<DataTemplate>
+												<TextBlock FontSize="11" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" Text="{Binding Message}" />
+											</DataTemplate>
+										</ItemsControl.ItemTemplate>
+									</ItemsControl>
+								</StackPanel>
+							</Border>
+						</StackPanel>
+					</ScrollViewer>
+				</Border>
 
-					<!-- The selected control's editor (what Customize was). -->
-					<Border Grid.Row="2" Background="{DynamicResource C.16181E}">
+					<GridSplitter Grid.Column="2" Grid.RowSpan="2" Background="{DynamicResource C.262B36}" ResizeDirection="Columns" ToolTip.Tip="Drag to make the panel wider or narrower" DragCompleted="PanelSplitter_OnDragCompleted" />
+
+					<Border Grid.Column="3" Background="{DynamicResource C.16181E}" Padding="14,12,14,8">
+						<Border Classes="segments">
+							<UniformGrid x:Name="PanelTabs" Rows="1">
+								<RadioButton x:Name="SetupTab" Theme="{StaticResource SegmentTheme}" GroupName="Panel" Content="Setup" IsChecked="True" IsCheckedChanged="PanelTab_OnChanged" DragDrop.AllowDrop="True" ToolTip.Tip="What the selected control does and how it looks" />
+								<RadioButton x:Name="ActionsTab" Theme="{StaticResource SegmentTheme}" GroupName="Panel" Content="Actions" IsCheckedChanged="PanelTab_OnChanged" ToolTip.Tip="Drag an action onto the device, or press one to put it on the selected control" />
+								<RadioButton x:Name="AssistantButton" Theme="{StaticResource SegmentTheme}" GroupName="Panel" Content="Ask" IsCheckedChanged="PanelTab_OnChanged" ToolTip.Tip="Ask DeckHost: say what you want on your deck" />
+							</UniformGrid>
+						</Border>
+					</Border>
+
+					<!-- Setup: the selected control. -->
+					<Border Grid.Column="3" Grid.Row="1" x:Name="SetupArea" Background="{DynamicResource C.16181E}">
 						<Panel>
-							<ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasEditor}">
-								<StackPanel>
-									<!-- The selected control's action can't run here: install or turn on its plugin, or remove it. -->
+							<Grid RowDefinitions="Auto,*" IsVisible="{Binding HasEditor}">
+								<ScrollViewer MaxHeight="320" HorizontalScrollBarVisibility="Disabled">
+									<StackPanel>
+										<!-- The selected control's action can't run here: install or turn on its plugin, or remove it. -->
 									<Border IsVisible="{Binding HasSelectedUnavailable}" Margin="16,12,16,0" Padding="14" CornerRadius="10"
 											Background="{DynamicResource C.0F172A}" BorderBrush="{DynamicResource C.FBBF24}" BorderThickness="1">
 										<StackPanel Spacing="8" DataContext="{Binding SelectedUnavailable}" x:DataType="vm:UnavailableActionViewModel">
@@ -554,78 +756,30 @@
 											<TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
 										</StackPanel>
 									</Border>
-									<!-- Filled in code: a new view per control (see ShowEditor). -->
-									<ContentControl x:Name="EditorHost" />
-								</StackPanel>
-							</ScrollViewer>
+									</StackPanel>
+								</ScrollViewer>
+								<!-- Filled in code: a new view per control (see ShowEditor). -->
+								<ContentControl Grid.Row="1" x:Name="EditorHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+							</Grid>
 							<TextBlock IsVisible="{Binding !HasEditor}"
-									   Text="Select a control to configure its action."
-									   Foreground="{DynamicResource C.64748B}"
-									   FontSize="15"
+									   Text="Select a key, knob or touch zone to set it up."
+									   Foreground="{DynamicResource C.94A3B8}"
+									   TextWrapping="Wrap"
+									   TextAlignment="Center"
+									   Margin="24"
 									   HorizontalAlignment="Center"
 									   VerticalAlignment="Center" />
 						</Panel>
 					</Border>
-				</Grid>
 
-				<!-- Debug panel (DeckHost settings → Show the debug panel). -->
-				<Border Grid.Column="1" Width="300" IsVisible="{Binding ShowDebugPanel}" Background="{DynamicResource C.13161C}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="1,0,0,0">
-					<ScrollViewer HorizontalScrollBarVisibility="Disabled">
-						<StackPanel Margin="14" Spacing="10">
-							<TextBlock Classes="panelTitle" Text="DEBUG" />
-							<Border Classes="debugCard">
-								<StackPanel Spacing="3">
-									<TextBlock Text="Selected control" FontSize="11" Foreground="{DynamicResource C.64748B}" />
-									<TextBlock Text="{Binding SelectedControlName}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
-									<TextBlock Text="{Binding SelectedControlType}" Foreground="{DynamicResource C.CBD5E1}" />
-								</StackPanel>
-							</Border>
-							<Border Classes="debugCard">
-								<StackPanel Spacing="3">
-									<TextBlock Text="Inputs" FontSize="11" Foreground="{DynamicResource C.64748B}" />
-									<TextBlock Text="{Binding SelectedControlInputs}" Foreground="{DynamicResource C.E2E8F0}" TextWrapping="Wrap" />
-									<TextBlock Text="Outputs" FontSize="11" Foreground="{DynamicResource C.64748B}" Margin="0,6,0,0" />
-									<TextBlock Text="{Binding SelectedControlOutputs}" Foreground="{DynamicResource C.E2E8F0}" TextWrapping="Wrap" />
-								</StackPanel>
-							</Border>
-							<Border Classes="debugCard">
-								<StackPanel Spacing="3">
-									<TextBlock Text="Assigned action" FontSize="11" Foreground="{DynamicResource C.64748B}" />
-									<TextBlock Text="{Binding SelectedAssignmentName}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
-									<TextBlock Text="{Binding SelectedAssignmentCapabilities}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
-								</StackPanel>
-							</Border>
-							<Border Classes="debugCard">
-								<StackPanel Spacing="3">
-									<TextBlock Text="Runtime connection" FontSize="11" Foreground="{DynamicResource C.64748B}" />
-									<TextBlock Text="{Binding ConnectionStatus}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
-									<TextBlock Text="{Binding ConnectionDetail}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
-								</StackPanel>
-							</Border>
-							<Border Classes="debugCard">
-								<StackPanel Spacing="4">
-									<TextBlock Text="Runtime log" FontSize="11" Foreground="{DynamicResource C.64748B}" />
-									<ItemsControl ItemsSource="{Binding RuntimeLogs}">
-										<ItemsControl.ItemTemplate>
-											<DataTemplate>
-												<TextBlock FontSize="11" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" Text="{Binding Message}" />
-											</DataTemplate>
-										</ItemsControl.ItemTemplate>
-									</ItemsControl>
-								</StackPanel>
-							</Border>
-						</StackPanel>
-					</ScrollViewer>
-				</Border>
+					<!-- Ask DeckHost: a chat that sets up the deck (made when it is first opened). -->
+					<Border Grid.Column="3" Grid.Row="1" x:Name="AssistantArea" IsVisible="False" Background="{DynamicResource C.16181E}" />
 
-				<!-- Ask DeckHost: a chat that sets up the deck, in the place of the actions (made when it is first opened). -->
-				<Border Grid.Column="2" x:Name="AssistantArea" Width="380" IsVisible="False" Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="1,0,0,0" />
-
-				<!-- Actions, grouped by plugin. Drag one onto a control (or into a Multi Action's steps). -->
-				<Border Grid.Column="2" x:Name="ActionsArea" Width="320" Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="1,0,0,0">
+					<!-- Actions, grouped by plugin. Drag one onto a control (or into a Multi Action's steps). -->
+				<Border Grid.Column="3" Grid.Row="1" x:Name="ActionsArea" IsVisible="False" Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="1,0,0,0">
 					<Grid RowDefinitions="Auto,Auto,*">
 						<Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="12,12,12,4">
-							<TextBox PlaceholderText="Search actions" Text="{Binding SearchText, Mode=TwoWay}" />
+							<TextBox x:Name="ActionSearch" PlaceholderText="Search actions" Text="{Binding SearchText, Mode=TwoWay}" />
 							<Button Grid.Column="1" Classes="tool" ToolTip.Tip="Get more plugins" Click="OpenPluginManager_OnClick">
 								<Viewbox Width="18" Height="18"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7Z" /></Canvas></Viewbox>
 							</Button>
@@ -671,7 +825,9 @@
 																AutomationProperties.Name="{Binding Name}"
 																AutomationProperties.HelpText="Enter puts it on the selected control."
 																KeyDown="ActionCard_OnKeyDown"
-																PointerPressed="ActionCard_OnPointerPressed">
+																PointerPressed="ActionCard_OnPointerPressed"
+																PointerMoved="ActionCard_OnPointerMoved"
+																PointerReleased="ActionCard_OnPointerReleased">
 															<Border.ContextMenu>
 																<ContextMenu>
 																	<MenuItem Header="Plugin documentation" Click="ActionDocs_OnClick" />
@@ -699,10 +855,10 @@
 						</ScrollViewer>
 					</Grid>
 				</Border>
-			</Grid>
+				</Grid>
 
-			<!-- Pages (settings, plugins, profiles, updates) open here, over the workspace. -->
-			<Border Grid.Row="1" x:Name="PageHost" IsVisible="False" Background="{DynamicResource C.111318}">
+				<!-- Pages (settings, plugins, profiles, updates) open here, over the workspace; the list on the left stays. -->
+				<Border Grid.Column="1" x:Name="PageHost" IsVisible="False" Background="{DynamicResource C.111318}">
 				<Grid RowDefinitions="Auto,*">
 					<Border Padding="12,8" Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="0,0,0,1">
 						<StackPanel Orientation="Horizontal" Spacing="12">
@@ -725,9 +881,10 @@
 					<ContentControl Grid.Row="1" x:Name="PageContent" MaxWidth="1100" HorizontalAlignment="Stretch" />
 				</Grid>
 			</Border>
+			</Grid>
 		</Grid>
 
-		<!-- Tips over the window after the welcome tour (☰ → Show tips): a highlight around the part they explain and a card. -->
+		<!-- Tips over the window after the welcome tour (More → Show tips): a highlight around the part they explain and a card. -->
 		<Canvas x:Name="CoachLayer" IsVisible="False" ZIndex="90">
 			<Border x:Name="CoachHighlight" IsHitTestVisible="False" CornerRadius="12" BorderBrush="{DynamicResource C.3B82F6}" BorderThickness="2" />
 			<Border x:Name="CoachCard" Width="300" Padding="14,12" CornerRadius="12" Background="{DynamicResource C.1E293B}" BorderBrush="{DynamicResource C.3B82F6}" BorderThickness="1"

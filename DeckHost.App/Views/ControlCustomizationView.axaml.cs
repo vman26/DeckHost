@@ -14,6 +14,7 @@ namespace DeckHost.App.Views;
 public partial class ControlCustomizationView : UserControl
 {
     private HotkeySettingField? _recordingField;
+    private bool _showsLooks;
 
     public ControlCustomizationView()
     {
@@ -23,34 +24,39 @@ public partial class ControlCustomizationView : UserControl
         AddHandler(KeyDownEvent, OnRecorderKeyDown, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, OnRecorderKeyUp, RoutingStrategies.Tunnel);
 
-        // Two columns when there is room, else one.
-        Columns.SizeChanged += (_, e) => Arrange(e.NewSize.Width);
-
         StepsDropZone.AddHandler(DragDrop.DragOverEvent, Steps_OnDragOver);
         StepsDropZone.AddHandler(DragDrop.DragLeaveEvent, Steps_OnDragLeave);
         StepsDropZone.AddHandler(DragDrop.DropEvent, Steps_OnDrop);
     }
 
-    /// <summary>Below this width the cards go in one column.</summary>
-    private const double TwoColumnWidth = 820;
+    /// <summary>Raised when the user picks the other tab, so the next control opens on it.</summary>
+    public event EventHandler? TabChanged;
 
-    private bool? _twoColumns;
-
-    private void Arrange(double width)
+    /// <summary>"How it looks" is shown instead of "What it does".</summary>
+    public bool ShowsLooks
     {
-        var two = width >= TwoColumnWidth;
-        if (_twoColumns == two)
+        get => _showsLooks;
+        set => (value ? LooksTab : DoesTab).IsChecked = true;
+    }
+
+    private void Tab_OnChanged(object? sender, RoutedEventArgs e)
+    {
+        // Each change comes from both buttons, and once before the page itself is made.
+        if (sender is not RadioButton { IsChecked: true } || LooksScroll is null)
         {
             return;
         }
 
-        _twoColumns = two;
-        Columns.ColumnDefinitions = new ColumnDefinitions(two ? "*,*" : "*");
-        Columns.RowDefinitions = new RowDefinitions(two ? "Auto" : "Auto,Auto");
-        Grid.SetColumn(SecondaryColumn, two ? 1 : 0);
-        Grid.SetRow(SecondaryColumn, two ? 0 : 1);
-        SecondaryColumn.Margin = two ? default : new Avalonia.Thickness(0, 14, 0, 0);
+        // The other button is unchecked only after this one was checked.
+        _showsLooks = sender == LooksTab;
+        LooksScroll.IsVisible = _showsLooks;
+        DoesScroll.IsVisible = !_showsLooks;
+        TabChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    private void ChooseAction_OnClick(object? sender, RoutedEventArgs e) => (TopLevel.GetTopLevel(this) as MainWindow)?.ShowActions();
+
+    private void Wider_OnClick(object? sender, RoutedEventArgs e) => (TopLevel.GetTopLevel(this) as MainWindow)?.ToggleWidePanel();
 
     // ---------------------------------------------------------------- Multi Action steps: drag and drop
 
