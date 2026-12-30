@@ -43,6 +43,20 @@ public class TranslationTests
         }
     }
 
+    /// <summary>A text in a static field stays in the language it was first read in: use a property, or <see cref="PerLanguage{T}"/>.</summary>
+    [Test]
+    public void StaticFields_WithTexts_AreMadePerLanguage()
+    {
+        // Arrange
+        var root = Path.GetFullPath(Path.Combine(LanguagesDirectory(), "..", ".."));
+
+        // Act
+        var kept = TranslationTexts.KeptInStaticFields(root);
+
+        // Assert
+        Assert.That(kept, Is.Empty);
+    }
+
     [TestCaseSource(nameof(LanguageFiles))]
     public void LanguageFile_ItsTranslations_KeepThePlaceholders(string name)
     {

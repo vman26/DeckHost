@@ -411,7 +411,7 @@ public partial class MainWindow
         if (DataContext is MainViewModel vm)
         {
             vm.ProfileTree.LoadFolded(_layout.Folded);
-            vm.ProfileTree.FoldedChanged += (_, _) => RememberLayoutSoon();
+            vm.ProfileTree.FoldedChanged += OnFoldedChanged;
         }
 
         // Only now: putting it back is not a change.
@@ -419,6 +419,8 @@ public partial class MainWindow
         PositionChanged += (_, _) => RememberLayoutSoon();
         SizeChanged += (_, _) => RememberLayoutSoon();
     }
+
+    private void OnFoldedChanged(object? sender, EventArgs e) => RememberLayoutSoon();
 
     /// <summary>Written once, shortly after the last change (a drag changes the size many times).</summary>
     private void RememberLayoutSoon()

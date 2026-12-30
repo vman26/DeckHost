@@ -1,3 +1,4 @@
+using DeckHost.Core.Localization;
 using CommunityToolkit.Mvvm.Input;
 using DeckHost.Contracts.Models;
 using DeckHost.Core.Devices;
@@ -17,7 +18,7 @@ namespace DeckHost.App.ViewModels;
 /// </summary>
 public sealed partial class LightStyleEditorViewModel : ViewModelBase
 {
-    private static readonly Dictionary<string, string> Labels = new()
+    private static readonly PerLanguage<Dictionary<string, string>> Labels = new(static () => new()
     {
         [LightEffects.Solid] = T("Steady color"),
         [LightEffects.Breathe] = T("Breathing"),
@@ -30,7 +31,7 @@ public sealed partial class LightStyleEditorViewModel : ViewModelBase
         [LightEffects.Candle] = T("Candle"),
         [LightEffects.Sparkle] = T("Sparkle"),
         [LightEffects.Custom] = T("Custom (compose your own)"),
-    };
+    });
 
     private readonly string _offValue;
     private string _effect;
@@ -47,7 +48,7 @@ public sealed partial class LightStyleEditorViewModel : ViewModelBase
         Effects =
         [
             new ActionSettingOption(offValue, offLabel),
-            .. LightEffects.All.Where(static effect => effect != LightEffects.Off).Select(static effect => new ActionSettingOption(effect, Labels[effect])),
+            .. LightEffects.All.Where(static effect => effect != LightEffects.Off).Select(static effect => new ActionSettingOption(effect, Labels.Value[effect])),
         ];
 
         _loading = true;
@@ -183,7 +184,9 @@ public sealed partial class LightStyleEditorViewModel : ViewModelBase
     public string CustomLengthText => T($"One round takes {LightEffectMath.CustomLength(ToStyle(forPreview: true) ?? new LightStyle()):0.#} s.");
 
     /// <summary>Ready-made custom effects to start from.</summary>
-    public static IReadOnlyList<LightPreset> Presets { get; } =
+    public static IReadOnlyList<LightPreset> Presets => MadePresets.Value;
+
+    private static readonly PerLanguage<IReadOnlyList<LightPreset>> MadePresets = new(static () =>
     [
         new(T("Police"), [new("FF0000", 0, 0.25), new("000000", 0, 0.1), new("0000FF", 0, 0.25), new("000000", 0, 0.1)]),
         new(T("Sunset"), [new("FF5E00", 2, 1), new("FF006E", 2, 1), new("7A00FF", 2, 1)]),
@@ -191,7 +194,7 @@ public sealed partial class LightStyleEditorViewModel : ViewModelBase
         new(T("Traffic light"), [new("FF0000", 0.2, 2), new("FFA500", 0.2, 0.8), new("00FF00", 0.2, 2)]),
         new(T("Fire"), [new("FF2200", 0.15, 0.05), new("FF7700", 0.1, 0.05), new("FF3300", 0.2, 0.1), new("FFAA00", 0.1, 0.02)]),
         new(T("Alert"), [new("FF0000", 0.05, 0.15), new("000000", 0.05, 0.15)]),
-    ];
+    ]);
 
     public LightPreset? SelectedPreset
     {

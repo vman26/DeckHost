@@ -113,7 +113,7 @@ public partial class WorkflowEditorView : UserControl, IWidePage
 
     // ---------------------------------------------------------------- sharing
 
-    private static readonly FilePickerFileType WorkflowFiles = new(T("DeckHost workflow")) { Patterns = ["*.deckhostworkflow"] };
+    private static FilePickerFileType WorkflowFiles => new(T("DeckHost workflow")) { Patterns = ["*.deckhostworkflow"] };
 
     private async void Export_OnClick(object? sender, RoutedEventArgs e)
     {

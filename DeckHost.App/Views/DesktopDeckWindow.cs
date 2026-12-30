@@ -34,7 +34,7 @@ public sealed class DesktopDeckWindow : Window
     private readonly IDeviceHostService _host;
     private readonly Canvas _canvas = new();
     private readonly ComboBox _devicePicker = new() { MinWidth = 160 };
-    private readonly CheckBox _onTop = new() { Content = T("On top") };
+    private readonly CheckBox _onTop = new();
     private readonly Dictionary<string, (Image Image, WriteableBitmap? Bitmap)> _images = new(StringComparer.Ordinal);
     private readonly HashSet<string> _held = new(StringComparer.Ordinal);
     private DeviceDefinition? _device;
@@ -48,7 +48,7 @@ public sealed class DesktopDeckWindow : Window
     public DesktopDeckWindow(IDeviceHostService host)
     {
         _host = host;
-        Title = T("DeckHost deck");
+        SetTexts();
         Width = 420;
         Height = 260;
         MinWidth = 160;
@@ -62,7 +62,6 @@ public sealed class DesktopDeckWindow : Window
             Topmost = _onTop.IsChecked == true;
             AppSettings.Save(AppSettings.Load() with { DesktopDeckOnTop = Topmost });
         };
-        Avalonia.Automation.AutomationProperties.SetName(_devicePicker, T("Device"));
         _devicePicker.SelectionChanged += (_, _) =>
         {
             if (!_filling && _devicePicker.SelectedItem is DeviceChoice choice && choice.Id != _device?.Id)
@@ -95,6 +94,16 @@ public sealed class DesktopDeckWindow : Window
         };
         FillPicker(settings.DesktopDeckDevice ?? DefaultDeviceId);
     }
+
+    private void SetTexts()
+    {
+        Title = T("DeckHost deck");
+        _onTop.Content = T("On top");
+        Avalonia.Automation.AutomationProperties.SetName(_devicePicker, T("Device"));
+    }
+
+    /// <summary>Another language was picked: the open deck says its few texts in that one.</summary>
+    public static void FollowLanguage() => s_open?.SetTexts();
 
     /// <summary>Opens the desktop deck (or brings it forward), next to the mouse pointer where the system tells where it is.</summary>
     public static void ShowDeck(IDeviceHostService host)

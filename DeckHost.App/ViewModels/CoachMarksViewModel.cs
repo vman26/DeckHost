@@ -1,3 +1,4 @@
+using DeckHost.Core.Localization;
 using System;
 using System.Collections.Generic;
 using Avalonia;
@@ -28,12 +29,14 @@ public sealed record CoachMark(CoachMarkTarget Target, string Text);
 /// </summary>
 public sealed partial class CoachMarksViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<CoachMark> Marks =
+    public static IReadOnlyList<CoachMark> Marks => MadeMarks.Value;
+
+    private static readonly PerLanguage<IReadOnlyList<CoachMark>> MadeMarks = new(static () =>
     [
         new(CoachMarkTarget.Actions, T("Drag an action from here…")),
         new(CoachMarkTarget.Device, T("…onto a key, knob or touch zone. Click a control to set it up on the right.")),
         new(CoachMarkTarget.Pickers, T("Profiles, pages and devices live here.")),
-    ];
+    ]);
 
     private int _index;
     private bool _isFinished;

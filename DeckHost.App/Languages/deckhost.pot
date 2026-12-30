@@ -116,8 +116,8 @@ msgstr ""
 msgid ", plus and minus to turn"
 msgstr ""
 
-#. {0} = _restarts
 #. {0} = running.Restarts
+#. {0} = times
 #: DeckHost.Core/Plugins/Isolation/PluginProcessHost.cs
 #: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
 msgid ", restarted {0}×"
@@ -2117,10 +2117,6 @@ msgstr ""
 msgid "DeckHost sees this window as “{0}”. Pick it in DeckHost's device list."
 msgstr ""
 
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "DeckHost shows the new language after a restart."
-msgstr ""
-
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 msgid "DeckHost starts when you sign in."
 msgstr ""
@@ -2142,6 +2138,7 @@ msgstr ""
 msgid "DeckHost {0} is available"
 msgstr ""
 
+#. {0} = _result!.Newer[0].Version
 #. {0} = result.Newer[0].Version
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
 msgid "DeckHost {0} is available."
@@ -5876,10 +5873,6 @@ msgstr ""
 msgid "Restart normally"
 msgstr ""
 
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "Restart now"
-msgstr ""
-
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/PluginPageView.axaml
 msgid "Restart plugin"
@@ -6875,8 +6868,8 @@ msgstr ""
 msgid "Stopped by pressing again."
 msgstr ""
 
-#. {0} = _restarts
 #. {0} = running.Restarts
+#. {0} = shown
 #. {1} = RestartDelays.Count
 #: DeckHost.Core/Plugins/Isolation/PluginProcessHost.cs
 #: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
@@ -10027,7 +10020,7 @@ msgid "{0} stopped {1} times in a row, so DeckHost stopped restarting it. Use Re
 msgstr ""
 
 #. {0} = _manifest.Name
-#. {1} = _restarts + 1
+#. {1} = stops
 #: DeckHost.Core/Plugins/Isolation/PluginProcessHost.cs
 msgid "{0} stopped {1} times, so DeckHost stopped restarting it. Use Restart plugin to try again; the log has the details."
 msgstr ""

@@ -112,8 +112,6 @@ public partial class App : Application
             deviceHostService.SetApplicationPlugins(pluginCatalog.EnabledApplicationPlugins);
 
             var mainViewModel = services.GetRequiredService<MainViewModel>();
-            var mainWindow = new MainWindow { DataContext = mainViewModel };
-            mainWindow.RememberLayout(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DeckHost", "window.json"));
             var settings = Platform.AppSettings.Load();
             var exiting = false;
             var osShutdown = false;
@@ -121,47 +119,67 @@ public partial class App : Application
 
             // DeckHost keeps running in the tray: the device works without the window.
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            mainWindow.Closing += (_, e) =>
+            MainWindow mainWindow = null!;
+            mainWindow = CreateMainWindow();
+            MainWindow CreateMainWindow()
             {
-                var outcome = Platform.TrayCloseNotice.Decide(e.CloseReason, exiting, settings);
-                if (outcome == Platform.WindowCloseOutcome.HideToTray)
+                var window = new MainWindow { DataContext = mainViewModel };
+                window.RememberLayout(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DeckHost", "window.json"));
+                window.Closing += (_, e) =>
                 {
-                    e.Cancel = true;
-                    mainWindow.Hide();
-                }
-                else if (outcome == Platform.WindowCloseOutcome.AskFirst)
-                {
-                    // The first close to the tray says so once, and lets the user quit instead.
-                    e.Cancel = true;
-                    mainWindow.AskTrayNotice(keepRunning =>
+                    if (!ReferenceEquals(window, mainWindow))
                     {
-                        settings = Platform.TrayCloseNotice.Answer(Platform.AppSettings.Load(), keepRunning);
-                        try
-                        {
-                            Platform.AppSettings.Save(settings);
-                        }
-                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                        {
-                            logger.LogWarning(ex, "Could not remember the tray notice");
-                        }
+                        // Another window took its place (another language).
+                        return;
+                    }
 
-                        if (keepRunning)
+                    var outcome = Platform.TrayCloseNotice.Decide(e.CloseReason, exiting, settings);
+                    if (outcome == Platform.WindowCloseOutcome.HideToTray)
+                    {
+                        e.Cancel = true;
+                        window.Hide();
+                    }
+                    else if (outcome == Platform.WindowCloseOutcome.AskFirst)
+                    {
+                        // The first close to the tray says so once, and lets the user quit instead.
+                        e.Cancel = true;
+                        window.AskTrayNotice(keepRunning =>
                         {
-                            mainWindow.Hide();
-                        }
-                        else
-                        {
-                            ExitApplication();
-                        }
-                    });
-                }
-                else if (e.CloseReason is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown)
+                            settings = Platform.TrayCloseNotice.Answer(Platform.AppSettings.Load(), keepRunning);
+                            try
+                            {
+                                Platform.AppSettings.Save(settings);
+                            }
+                            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                            {
+                                logger.LogWarning(ex, "Could not remember the tray notice");
+                            }
+
+                            if (keepRunning)
+                            {
+                                window.Hide();
+                            }
+                            else
+                            {
+                                ExitApplication();
+                            }
+                        });
+                    }
+                    else if (e.CloseReason is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown)
+                    {
+                        exiting = true;
+                        osShutdown = e.CloseReason == WindowCloseReason.OSShutdown;
+                    }
+                };
+                window.Closed += (_, _) =>
                 {
-                    exiting = true;
-                    osShutdown = e.CloseReason == WindowCloseReason.OSShutdown;
-                }
-            };
-            mainWindow.Closed += (_, _) => desktop.Shutdown();
+                    if (ReferenceEquals(window, mainWindow))
+                    {
+                        desktop.Shutdown();
+                    }
+                };
+                return window;
+            }
 
             void ShowMainWindow()
             {
@@ -182,11 +200,8 @@ public partial class App : Application
 
             // The safety net's notice, and the way out of safe mode: forget the failures and start again.
             Platform.CrashReporter.Recovered += _ => Avalonia.Threading.Dispatcher.UIThread.Post(mainViewModel.ShowRecoveredNotice);
-            mainViewModel.RestartNormallyRequested += () => RestartApplication();
-            
-            // Another language: DeckHost comes back on the page where it was chosen.
-            AppSettingsViewModel.RestartRequested += () => RestartApplication(SettingsPage.Look);
-            void RestartApplication(string? settingsPage = null)
+            mainViewModel.RestartNormallyRequested += RestartApplication;
+            void RestartApplication()
             {
                 Platform.CrashReporter.Guard?.ClearFailures();
                 if (Environment.ProcessPath is { } executable)
@@ -194,12 +209,6 @@ public partial class App : Application
                     var start = new System.Diagnostics.ProcessStartInfo(executable) { UseShellExecute = false };
                     start.ArgumentList.Add("--after-exit");
                     start.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
-                    if (settingsPage is not null)
-                    {
-                        start.ArgumentList.Add(Program.SettingsPageArgument);
-                        start.ArgumentList.Add(settingsPage);
-                    }
-
                     System.Diagnostics.Process.Start(start)?.Dispose();
                 }
 
@@ -213,7 +222,7 @@ public partial class App : Application
                 ExitApplication();
             };
 
-            CreateTrayIcon(
+            var setTrayTexts = CreateTrayIcon(
                 ShowMainWindow,
                 () =>
                 {
@@ -228,6 +237,27 @@ public partial class App : Application
                     mainWindow.OpenUpdates();
                 });
             ListenForActivation(ShowMainWindow);
+
+            // Another language: only the window is made again, on the page where it was picked. The devices, the plugins
+            // and what was edited stay as they are. Posted: the list the language was picked in closes first.
+            AppSettingsViewModel.LanguageChanged += () => Dispatcher.UIThread.Post(() =>
+            {
+                Localization.Languages.Apply();
+                Localization.ViewTexts.Install();
+                var old = mainWindow;
+                old.LetGo();
+                mainViewModel.FollowLanguage();
+                updates.FollowLanguage();
+                services.GetRequiredService<PluginUpdatesViewModel>().FollowLanguage();
+                setTrayTexts();
+                Views.DesktopDeckWindow.FollowLanguage();
+
+                mainWindow = CreateMainWindow();
+                desktop.MainWindow = mainWindow;
+                mainWindow.Show();
+                mainWindow.OpenAppSettings(SettingsPage.Look);
+                old.Close();
+            });
             updates.StartAutomaticChecks();
             services.GetRequiredService<PluginUpdatesViewModel>().StartAutomaticChecks();
 
@@ -248,11 +278,6 @@ public partial class App : Application
                 {
                     startPagesShown = true;
                     mainWindow.ShowStartPages();
-                    if (Program.SettingsPage is { } settingsPage)
-                    {
-                        mainWindow.OpenAppSettings(settingsPage);
-                    }
-
                     // Staying up for a while is what makes a run "healthy" (safe mode counts runs that didn't).
                     Avalonia.Threading.DispatcherTimer.RunOnce(() => Platform.CrashReporter.Guard?.MarkHealthy(), Platform.StartupGuard.HealthyAfter);
                 }
@@ -323,10 +348,11 @@ public partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    private void CreateTrayIcon(Action open, Action openSettings, Action exit, UpdateViewModel updates, Action showUpdate)
+    /// <returns>Writes its texts again, in the language DeckHost is shown in now.</returns>
+    private Action CreateTrayIcon(Action open, Action openSettings, Action exit, UpdateViewModel updates, Action showUpdate)
     {
         var menu = new NativeMenu();
-        var openItem = new NativeMenuItem(T("Open DeckHost"));
+        var openItem = new NativeMenuItem();
         openItem.Click += (_, _) => open();
 
         // While the window is in the tray, the tray menu announces an update.
@@ -341,11 +367,11 @@ public partial class App : Application
             }
         };
         menu.Items.Add(updateItem);
-        var deckItem = new NativeMenuItem(T("Desktop deck"));
+        var deckItem = new NativeMenuItem();
         deckItem.Click += (_, _) => Views.DesktopDeckWindow.ShowDeck(Ioc.Default.GetRequiredService<IDeviceHostService>());
-        var settingsItem = new NativeMenuItem(T("Settings…"));
+        var settingsItem = new NativeMenuItem();
         settingsItem.Click += (_, _) => openSettings();
-        var exitItem = new NativeMenuItem(T("Exit"));
+        var exitItem = new NativeMenuItem();
         exitItem.Click += (_, _) => exit();
         menu.Items.Add(openItem);
         menu.Items.Add(deckItem);
@@ -360,7 +386,18 @@ public partial class App : Application
             Menu = menu,
         };
         tray.Clicked += (_, _) => open();
+        SetTexts();
         TrayIcon.SetIcons(this, [tray]);
+        return SetTexts;
+
+        void SetTexts()
+        {
+            openItem.Header = T("Open DeckHost");
+            deckItem.Header = T("Desktop deck");
+            settingsItem.Header = T("Settings…");
+            exitItem.Header = T("Exit");
+            updateItem.Header = T($"Update to DeckHost {updates.Latest?.Version}…");
+        }
     }
 
     /// <summary>A second launch signals this instance to show its window instead of starting again.</summary>

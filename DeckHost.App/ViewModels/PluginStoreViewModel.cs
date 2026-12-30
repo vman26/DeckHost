@@ -34,10 +34,10 @@ public partial class PluginStoreViewModel : ViewModelBase
     public const string AnySystem = "Any system";
 
     /// <summary>Plugins made for this system, and the ones whose systems nobody listed (the default).</summary>
-    public static string WorksHereSystem { get; } = T($"Works on {PluginPlatforms.DisplayName(PluginPlatforms.Current)}");
+    public static string WorksHereSystem => T($"Works on {PluginPlatforms.DisplayName(PluginPlatforms.Current)}");
 
     /// <summary>Only the plugins known to be made for this system.</summary>
-    public static string ListedHereSystem { get; } = T($"Made for {PluginPlatforms.DisplayName(PluginPlatforms.Current)}");
+    public static string ListedHereSystem => T($"Made for {PluginPlatforms.DisplayName(PluginPlatforms.Current)}");
 
     private static readonly HttpClient Http = PluginStore.CreateHttpClient();
     private static readonly HttpClient MediaHttp = CreateMediaClient();

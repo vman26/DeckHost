@@ -2552,8 +2552,9 @@ product and are kept as it grows.
 
 **Application**
 
-- **Languages:** Dutch, German and French besides English, following the system; anyone can add or
-  improve one with a `.po` file and try it from the `languages` folder without building.
+- **Languages:** Dutch, German and French besides English, following the system, changed while
+  DeckHost runs (no restart); anyone can add or improve one with a `.po` file and try it from the `languages` folder
+  without building.
 - **Updates:** checked against checksums and build provenance; install now, or automatically when
   DeckHost closes.
 - **Crash reports** offered (never sent without asking) and **support bundles**.

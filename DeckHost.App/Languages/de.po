@@ -116,8 +116,8 @@ msgstr ", zuletzt {0:T}"
 msgid ", plus and minus to turn"
 msgstr ", Plus und Minus zum Drehen"
 
-#. {0} = _restarts
 #. {0} = running.Restarts
+#. {0} = times
 #: DeckHost.Core/Plugins/Isolation/PluginProcessHost.cs
 #: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
 msgid ", restarted {0}×"
@@ -2117,10 +2117,6 @@ msgstr "DeckHost hat abgelehnt."
 msgid "DeckHost sees this window as “{0}”. Pick it in DeckHost's device list."
 msgstr "DeckHost sieht dieses Fenster als „{0}“. Wähle es in der Geräteliste von DeckHost."
 
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "DeckHost shows the new language after a restart."
-msgstr "DeckHost zeigt die neue Sprache nach einem Neustart."
-
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 msgid "DeckHost starts when you sign in."
 msgstr "DeckHost startet, wenn du dich anmeldest."
@@ -2142,6 +2138,7 @@ msgstr "DeckHost-Workflow"
 msgid "DeckHost {0} is available"
 msgstr "DeckHost {0} ist verfügbar"
 
+#. {0} = _result!.Newer[0].Version
 #. {0} = result.Newer[0].Version
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
 msgid "DeckHost {0} is available."
@@ -5876,10 +5873,6 @@ msgstr "Neu starten"
 msgid "Restart normally"
 msgstr "Normal neu starten"
 
-#: DeckHost.App/Views/AppSettingsView.axaml
-msgid "Restart now"
-msgstr "Jetzt neu starten"
-
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/PluginPageView.axaml
 msgid "Restart plugin"
@@ -6875,8 +6868,8 @@ msgstr "Nach {0} Schritten gestoppt."
 msgid "Stopped by pressing again."
 msgstr "Durch erneutes Drücken gestoppt."
 
-#. {0} = _restarts
 #. {0} = running.Restarts
+#. {0} = shown
 #. {1} = RestartDelays.Count
 #: DeckHost.Core/Plugins/Isolation/PluginProcessHost.cs
 #: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
@@ -10027,7 +10020,7 @@ msgid "{0} stopped {1} times in a row, so DeckHost stopped restarting it. Use Re
 msgstr "{0} wurde {1} Mal hintereinander beendet, deshalb startet DeckHost es nicht mehr neu. Versuche es mit „Plugin neu starten“ noch einmal; das Protokoll liegt im Ordner der Plugin-Protokolle."
 
 #. {0} = _manifest.Name
-#. {1} = _restarts + 1
+#. {1} = stops
 #: DeckHost.Core/Plugins/Isolation/PluginProcessHost.cs
 msgid "{0} stopped {1} times, so DeckHost stopped restarting it. Use Restart plugin to try again; the log has the details."
 msgstr "{0} wurde {1} Mal beendet, deshalb startet DeckHost es nicht mehr neu. Versuche es mit „Plugin neu starten“ noch einmal; die Details stehen im Protokoll."

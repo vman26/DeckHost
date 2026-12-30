@@ -1919,7 +1919,13 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         _deviceHostService.SetApplicationPlugins(_pluginCatalog.EnabledApplicationPlugins);
         RebuildActions();
         _storeLookups.Clear();
+        ResolveBindingsAgain();
+        ApplyProfileBindings();
+        SyncProfilesToHost();
+    }
 
+    private void ResolveBindingsAgain()
+    {
         // Bindings to a disabled plugin become "unavailable" (kept); re-enabled ones come back.
         foreach (var profile in EveryLayout.ToList())
         {
@@ -1935,9 +1941,30 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Another language was picked: the names of actions, controls and devices are made again in it. The selection, undo
+    /// and what was cut stay. The devices are drawn again too, for actions that write words on their key.
+    /// </summary>
+    public void FollowLanguage()
+    {
+        var selected = SelectedControls.Select(static item => item.Id).ToHashSet(StringComparer.Ordinal);
+        var primary = SelectedControl?.Id;
+        RebuildActions();
+        ResolveBindingsAgain();
+        if (SelectedDevice is { } device)
+        {
+            UseDevice(device);
+        }
 
         ApplyProfileBindings();
-        SyncProfilesToHost();
+        SetSelection([.. ControlItems.Where(item => selected.Contains(item.Id))], primary is null ? null : _controlsById.GetValueOrDefault(primary));
+        RefreshDeviceList();
+        ConnectionStatus = T("Not Started");
+        ConnectionDetail = T("The runtime host has not started yet.");
+        RefreshConnectionStatus();
+        _deviceHostService.RedrawDevices();
     }
 
     private void RebuildActions()

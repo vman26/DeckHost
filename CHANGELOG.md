@@ -99,7 +99,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Fixed
 
-- After you choose another language, **Restart now** brings you back to the same page in Settings.
+- Another language shows as soon as you choose it. DeckHost no longer restarts for it: your deck and plugins keep running,
+  and what you did can still be undone.
 - Windows: a window that a Stream Deck plugin's settings page opens, for example to sign in, opens as a window that can report back to the page instead of a tab in your browser.
 - The workflow editor shows the whole workflow when it opens, and its buttons fit on one row; exporting, importing and going back to the start are under **⋯**.
 - The notice about safe mode no longer covers the top of the window.

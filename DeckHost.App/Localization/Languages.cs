@@ -35,7 +35,7 @@ public static class Languages
     public static string UserDirectory { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DeckHost", "languages");
 
-    /// <summary>Shows DeckHost in the language of the settings, from here on. A file that can't be read leaves it in English.</summary>
+    /// <summary>Shows DeckHost in the language of the settings, from here on; what is on the screen already has to be made again. A file that can't be read leaves it in English.</summary>
     public static void Apply()
     {
         var code = Resolve(AppSettings.Load().Language, CultureInfo.CurrentUICulture, [.. Codes(UserDirectory)]);

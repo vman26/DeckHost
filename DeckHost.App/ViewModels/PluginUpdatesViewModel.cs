@@ -119,6 +119,15 @@ public sealed partial class PluginUpdatesViewModel : ViewModelBase
     public PluginUpdate? For(string pluginId) =>
         Available.FirstOrDefault(update => string.Equals(update.Id, pluginId, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>Another language was picked: what the last check said in the old one goes away.</summary>
+    public void FollowLanguage()
+    {
+        if (!IsBusy)
+        {
+            Status = string.Empty;
+        }
+    }
+
     /// <summary>Checks a minute after start, then every <see cref="CheckInterval"/>; installs when switched on.</summary>
     public void StartAutomaticChecks()
     {

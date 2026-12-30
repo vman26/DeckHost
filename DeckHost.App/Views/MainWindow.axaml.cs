@@ -84,7 +84,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             ShowEditor();
             UpdatePreviewShown();
         };
-        AppSettingsViewModel.Changed += settings => Avalonia.Threading.Dispatcher.UIThread.Post(() => ApplyDebugSetting(settings));
+        AppSettingsViewModel.Changed += OnSettingsChanged;
         SizeChanged += (_, _) =>
         {
             ArrangePanels();
@@ -93,6 +93,39 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     }
 
     private MainViewModel? _workflowSource;
+
+    private void OnSettingsChanged(AppSettingsData settings) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ApplyDebugSetting(settings));
+
+    /// <summary>
+    /// Lets go of everything that outlives this window, before another one takes its place (another language): the pages'
+    /// and panels' view models, the settings and the updates. Its place and size are saved first.
+    /// </summary>
+    public void LetGo()
+    {
+        SaveLayout();
+        _layoutPath = null;
+        CloseSearch();
+        GoHome();
+        _hoverTimer.Stop();
+        AppSettingsViewModel.Changed -= OnSettingsChanged;
+        if (TryResolve<UpdateViewModel>() is { } updates)
+        {
+            updates.DetailsRequested -= OpenUpdates;
+        }
+
+        if (AssistantArea.Child is { } assistant)
+        {
+            assistant.DataContext = null;
+            AssistantArea.Child = null;
+        }
+
+        if (DataContext is MainViewModel main)
+        {
+            main.ProfileTree.FoldedChanged -= OnFoldedChanged;
+        }
+
+        DataContext = null;
+    }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -136,12 +169,14 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private void ApplyDebugSetting(AppSettingsData settings)
     {
-        if (DataContext is MainViewModel vm)
+        if (DataContext is not MainViewModel vm)
         {
-            vm.ShowDebugPanel = settings.ShowDebugPanel;
-            vm.LoadOnlyCompatibleActions(settings.OnlyCompatibleActions);
-            vm.ShowDeviceSimulator = settings.DeviceSimulator;
+            return;
         }
+
+        vm.ShowDebugPanel = settings.ShowDebugPanel;
+        vm.LoadOnlyCompatibleActions(settings.OnlyCompatibleActions);
+        vm.ShowDeviceSimulator = settings.DeviceSimulator;
 
         if (TryResolve<DeckHost.Core.Plugins.PluginCatalog>() is { } catalog)
         {

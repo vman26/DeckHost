@@ -18,7 +18,6 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     private bool _closeToTray;
     private bool _showDebugPanel;
     private bool _deviceSimulator;
-    private bool _languageNeedsRestart;
     private string _status = string.Empty;
 
     private readonly SoundAppOptionsStore _soundApps;
@@ -164,7 +163,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     public IReadOnlyList<Localization.LanguageChoice> AvailableLanguages { get; } =
         [new(Localization.Languages.System, T("Same as the system")), .. Localization.Languages.All()];
 
-    /// <summary>The language DeckHost is shown in, from the next start on.</summary>
+    /// <summary>The language DeckHost is shown in; another one shows at once (<see cref="LanguageChanged"/>).</summary>
     public Localization.LanguageChoice Language
     {
         get
@@ -182,22 +181,12 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
 
             AppSettings.Save(AppSettings.Load() with { Language = value.Code });
             OnPropertyChanged();
-            LanguageNeedsRestart = true;
+            LanguageChanged?.Invoke();
         }
     }
 
-    /// <summary>Another language was chosen: texts are made once, so it shows after a restart.</summary>
-    public bool LanguageNeedsRestart
-    {
-        get => _languageNeedsRestart;
-        private set => SetProperty(ref _languageNeedsRestart, value);
-    }
-
-    /// <summary>Raised by <b>Restart now</b>: the app closes the normal way and starts again.</summary>
-    public static event Action? RestartRequested;
-
-    [RelayCommand]
-    private static void RestartForLanguage() => RestartRequested?.Invoke();
+    /// <summary>Another language was picked and saved: the app makes its window again in that language.</summary>
+    public static event Action? LanguageChanged;
 
     /// <summary>How to translate DeckHost, for someone whose language is missing or incomplete.</summary>
     [RelayCommand]

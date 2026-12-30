@@ -1,3 +1,4 @@
+using DeckHost.Core.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -61,12 +62,14 @@ public sealed class GradientStopRowViewModel : ViewModelBase
 /// <summary>One background layer as a card in the Background Studio.</summary>
 public sealed class BackgroundLayerRowViewModel : ViewModelBase
 {
-    public static IReadOnlyList<BindingTargetOption> TargetOptions { get; } =
+    public static IReadOnlyList<BindingTargetOption> TargetOptions => MadeTargetOptions.Value;
+
+    private static readonly PerLanguage<IReadOnlyList<BindingTargetOption>> MadeTargetOptions = new(static () =>
     [
         new(BackgroundBindingTargets.Color, T("its color (from one color to another)")),
         new(BackgroundBindingTargets.Opacity, T("its opacity (more visible as the value grows)")),
         new(BackgroundBindingTargets.Visible, T("whether it shows (above a value)")),
-    ];
+    ]);
 
     private readonly BackgroundLayersViewModel _owner;
     private bool _visible;
