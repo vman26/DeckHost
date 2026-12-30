@@ -135,11 +135,8 @@
 							<Viewbox Width="26" Height="26" IsVisible="{Binding Place.IsSwipe, FallbackValue=False}"><Canvas Width="24" Height="24"><Path Fill="{DynamicResource C.CBD5E1}" Data="F0 M7 6.5L8.4 7.9L5.3 11H18.7L15.6 7.9L17 6.5L22.5 12L17 17.5L15.6 16.1L18.7 13H5.3L8.4 16.1L7 17.5L1.5 12Z" /></Canvas></Viewbox>
 						</Panel>
 					</Border>
-					<Panel Width="52" Height="52" IsVisible="{Binding Place.Item.IsKnob, FallbackValue=False}">
-						<Ellipse Stroke="{Binding Place.Item.LightBrush}" StrokeThickness="3" />
-						<Ellipse Margin="7" Fill="{DynamicResource C.334155}" />
-						<Border Width="3" Height="10" CornerRadius="1.5" Background="{DynamicResource C.F8FAFC}" VerticalAlignment="Top" Margin="0,11,0,0" />
-					</Panel>
+					<local:ControlFaceView Width="52" Height="52" Margin="4" IsVisible="{Binding Place.Item.IsKnob, FallbackValue=False}"
+										   Shown="{Binding Place.Item.Control, FallbackValue={x:Null}}" Light="{Binding Place.Item.Light, FallbackValue={x:Null}}" Turned="{Binding Place.Item.Turned, FallbackValue=0}" />
 				</Panel>
 				<StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
 					<TextBlock Name="PlaceTitle" Text="{Binding Place.Title, FallbackValue=''}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Place.Title, FallbackValue=''}" />

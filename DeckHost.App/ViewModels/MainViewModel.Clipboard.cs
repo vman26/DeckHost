@@ -8,7 +8,7 @@ namespace DeckHost.App.ViewModels;
 
 /// <summary>
 /// Cut, copy and paste of what a control does, and moving it to another page or folder (dragging a
-/// control onto a page button, a Folder key, the folder's Back key or Back button). A copy carries
+/// control onto a page in the list, a Folder key, the folder's Back key or Back button). A copy carries
 /// the binding with its settings, appearance and steps, the plugins' own settings, and for a Folder
 /// key a copy of the folder; a cut Folder key takes its folder along to where it's pasted.
 /// </summary>
@@ -18,7 +18,7 @@ public partial class MainViewModel
     private string _dropWarning = string.Empty;
     private Avalonia.Threading.DispatcherTimer? _warningTimer;
 
-    /// <summary>How long a refused drop or paste is shown above the page buttons.</summary>
+    /// <summary>How long a refused drop or paste is shown above the device.</summary>
     public static readonly TimeSpan WarningShownFor = TimeSpan.FromSeconds(6);
 
     /// <summary>Why the last drop or paste didn't happen (a full folder, a control it doesn't fit), shown for a few seconds; empty otherwise.</summary>
@@ -36,7 +36,7 @@ public partial class MainViewModel
 
     public bool HasDropWarning => DropWarning.Length > 0;
 
-    /// <summary>A drop or paste was refused: the binding stays where it was, and the reason shows above the page buttons.</summary>
+    /// <summary>A drop or paste was refused: the binding stays where it was, and the reason shows above the device.</summary>
     private void Warn(string message)
     {
         StatusMessage = message;
@@ -295,6 +295,26 @@ public partial class MainViewModel
         }
 
         MoveAcross(source, sourceControlId, target, placeId, copy);
+    }
+
+    /// <summary>Moves (or copies) controls to a page that is made for them and shown: a drop on New page in the list.</summary>
+    public void MoveToNewPage(ProfileItemViewModel source, IReadOnlyList<string> controlIds, bool copy)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(controlIds);
+        if (!controlIds.Any(id => source.GetBinding(id) is not null) || AddPage(source.RootProfile) is not { } page)
+        {
+            return;
+        }
+
+        if (controlIds.Count == 1)
+        {
+            MoveToLayout(source, controlIds[0], page, copy);
+        }
+        else
+        {
+            MoveToLayout(source, controlIds, page, copy);
+        }
     }
 
     /// <summary>
@@ -589,7 +609,7 @@ public partial class MainViewModel
     }
 
     private static string LayoutName(ProfileItemViewModel layout) =>
-        layout.IsFolder ? T($"the {layout.Name} folder") : PageName(layout);
+        layout.IsFolder ? T($"the {layout.Name} folder") : layout.PageTitle;
 
     /// <summary>
     /// What was cut or copied: the binding as it was, where it came from (for the plugins'

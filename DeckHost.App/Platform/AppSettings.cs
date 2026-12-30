@@ -28,7 +28,7 @@ namespace DeckHost.App.Platform;
 /// <param name="DesktopDeckDevice">The device the desktop deck shows (null: the Web Deck).</param>
 /// <param name="TrayNoticeShown">The user was told once that closing the window keeps DeckHost running in the tray.</param>
 /// <param name="CoachMarksShown">The tips over the main window (action list, device, pickers) were shown after the welcome tour.</param>
-/// <param name="HoverOpenSeconds">How long a dragged control rests on a page button, Folder key, Back or + before it opens (<c>HoverToOpen</c>; 0.5–10 s).</param>
+/// <param name="HoverOpenSeconds">How long a dragged control rests on a page in the list, New page, a Folder key or Back before it opens (<c>HoverToOpen</c>; 0.5–10 s).</param>
 /// <param name="LastSeenVersion">The DeckHost version (without build metadata) last started: a newer one opens What's new once (null: none yet, a fresh install).</param>
 /// <param name="WhenLocked">What the devices do while the computer is locked (<see cref="LockedDeckModes"/>).</param>
 /// <param name="LockBackground">What the keys show while the computer is locked, with <see cref="LockedDeckModes.Background"/>.</param>

@@ -16,7 +16,7 @@ internal sealed class PageAction() : DeckActionBase(
     "Pages",
     InputCapabilities.None,
     OutputCapabilities.None,
-    "Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + above the device.")
+    "Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with New page in the list on the left.")
 {
     private const string ModeKey = "mode";
     private const string PageKey = "page";

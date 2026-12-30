@@ -496,10 +496,6 @@ msgid "Add a When node: it decides what starts the workflow."
 msgstr "Ajoutez un nœud Quand : il décide de ce qui démarre le workflow."
 
 #: DeckHost.App/Views/MainWindow.axaml
-msgid "Add a page to this profile (or hold a dragged control on it to add a page and drop it there)"
-msgstr "Ajouter une page à ce profil (ou maintenez une commande glissée ici pour ajouter une page et l'y déposer)"
-
-#: DeckHost.App/Views/MainWindow.axaml
 msgid "Add a profile"
 msgstr "Ajouter un profil"
 
@@ -2204,10 +2200,6 @@ msgstr "Par défaut{0} : {1}. Tapez ou choisissez une couleur pour la modifier.
 msgid "Delete"
 msgstr "Supprimer"
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Delete page"
-msgstr "Supprimer la page"
-
 #. {0} = profile.Name
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Deleted profile {0}."
@@ -2593,7 +2585,7 @@ msgstr "Vous modifiez le profil {0}."
 msgid "Editing the folder {0} of {1}."
 msgstr "Vous modifiez le dossier {0} de {1}."
 
-#. {0} = InSentence(PageName(page))
+#. {0} = InSentence(page.PageTitle)
 #. {1} = page.RootProfile.Name
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Editing {0} of {1}."
@@ -3206,8 +3198,8 @@ msgid "How it works"
 msgstr "Comment ça marche"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
-msgid "How long a dragged control rests on a page button, a Folder key, Back or + before that page or folder opens (or a page is added). Shorter is quicker; longer avoids opening pages while passing over them. Default 3 seconds."
-msgstr "Combien de temps une commande glissée doit rester sur un bouton de page, une touche Dossier, Retour ou + avant que la page ou le dossier s'ouvre (ou qu'une page s'ajoute). Plus court est plus rapide ; plus long évite d'ouvrir des pages en passant. Par défaut 3 secondes."
+msgid "How long a dragged control rests on a page in the list, New page, a Folder key or Back before that page or folder opens (or a page is added). Shorter is quicker; longer avoids opening pages while passing over them. Default 3 seconds."
+msgstr "Durée pendant laquelle un élément glissé reste sur une page de la liste, Nouvelle page, une touche Dossier ou Retour avant que cette page ou ce dossier s'ouvre (ou qu'une page soit ajoutée). Plus court est plus rapide ; plus long évite d'ouvrir des pages en passant dessus. 3 secondes par défaut."
 
 #: DeckHost.App/Views/MainWindow.Search.cs
 msgid "How long to hold a dragged key to open a page or folder"
@@ -4412,6 +4404,16 @@ msgstr "Nouveautés de DeckHost {0}"
 msgid "New key"
 msgstr "Nouvelle clé"
 
+#: DeckHost.App/ViewModels/ProfileTreeViewModel.cs
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "New page"
+msgstr "Nouvelle page"
+
+#. {0} = Layout.Name
+#: DeckHost.App/ViewModels/ProfileTreeViewModel.cs
+msgid "New page in {0}"
+msgstr "Nouvelle page dans {0}"
+
 #: devices
 msgid "New pairing code"
 msgstr "Nouveau code d'appairage"
@@ -5122,10 +5124,6 @@ msgstr "Paquet introuvable : {0}"
 #: built-in actions
 msgid "Page"
 msgstr "Page"
-
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Page (drop a control here to move it to this page, Ctrl to copy, or hold it here to open the page and drop it on a key; right-click to remove)"
-msgstr "Page (déposez une commande ici pour la déplacer sur cette page, Ctrl pour copier, ou maintenez-la ici pour ouvrir la page et la déposer sur une touche ; clic droit pour retirer)"
 
 #. {0} = Number
 #. {0} = PageNumber
@@ -6567,8 +6565,8 @@ msgid "Shows an app that has sound and changes its volume: any open app, one app
 msgstr "Montre une app qui a du son et change son volume : n'importe quelle app ouverte, une app, l'app au premier plan ou la dernière app choisie. Sur un bouton rotatif, tournez pour le volume et appuyez pour couper le son. Windows et Linux ; macOS n'a pas de volume par app."
 
 #: built-in actions
-msgid "Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + above the device."
-msgstr "Affiche une autre page de ce profil : la suivante, la précédente ou une page précise. Sur une molette, tourner fait défiler les pages. Ajoutez des pages avec + au-dessus de l'appareil."
+msgid "Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with New page in the list on the left."
+msgstr "Affiche une autre page de ce profil : la suivante, la précédente ou une page précise. Sur un bouton rotatif, tournez pour parcourir les pages. Ajoutez des pages avec Nouvelle page dans la liste à gauche."
 
 #. {0} = Title
 #: DeckHost.App/ViewModels/KeyRowViewModel.cs
@@ -7847,6 +7845,10 @@ msgstr "Titre avant le premier appui"
 #: built-in actions
 msgid "Title before the second press"
 msgstr "Titre avant le deuxième appui"
+
+#: DeckHost.App/ViewModels/ProfileTreeViewModel.cs
+msgid "To a new page"
+msgstr "Vers une nouvelle page"
 
 #: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
 msgid "To try it: paste this in a terminal. It answers with your devices and their keys."

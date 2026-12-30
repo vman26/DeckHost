@@ -756,8 +756,6 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     // ---------------------------------------------------------------- pages and folders
 
-    private void AddPage_OnClick(object? sender, RoutedEventArgs e) => (DataContext as MainViewModel)?.AddPage();
-
     private void CloseFolder_OnClick(object? sender, RoutedEventArgs e) => (DataContext as MainViewModel)?.CloseFolder();
 
     // ---------------------------------------------------------------- drag ghost
@@ -784,11 +782,15 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     {
         DragGhostVisual.IsVisible = false;
         StopHover();
+        if (DataContext is MainViewModel vm)
+        {
+            ShowNewPageDrop(vm, null);
+        }
     }
 
     // ---------------------------------------------------------------- hover to open while dragging
 
-    /// <summary>What the drag rests on: a page button, a Folder or Back key, the Back button or + (and what opening it does).</summary>
+    /// <summary>What the drag rests on: a row of the profile list, a Folder or Back key or the Back button (and what opening it does).</summary>
     private (string Key, Control Element, Action Open)? FindHoverTarget(DragEventArgs e, MainViewModel vm, IReadOnlyList<string> sourceIds, bool sameLayout)
     {
         if (e.Source is not Visual visual)
@@ -800,8 +802,6 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         {
             switch (ancestor)
             {
-                case Button { DataContext: PageTabViewModel tab } button:
-                    return tab.Page == vm.SelectedProfile ? null : ("page:" + tab.Page.Id, button, () => vm.SelectedProfile = tab.Page);
                 case Control { Tag: "TreeRow", DataContext: ProfileTreeRowViewModel row } line:
                     return HoverOnRow(row, line, vm);
                 case RadioButton { Name: "SetupTab" } setup:
@@ -809,8 +809,6 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
                     return setup.IsChecked == true ? null : ("setup", setup, ShowSetup);
                 case Button { Name: "FolderBackButton" } back:
                     return ("back", back, vm.CloseFolder);
-                case Button { Name: "AddPageButton" } add:
-                    return ("add", add, vm.AddPage);
                 case Control { Tag: "ControlCard", DataContext: ControlItemViewModel controlItem } card:
                     if (sameLayout && sourceIds.Contains(controlItem.Id, StringComparer.OrdinalIgnoreCase))
                     {
@@ -843,6 +841,11 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         if (row.Layout.RootProfile != vm.SelectedRootProfile)
         {
             return null;
+        }
+
+        if (row.IsNewPage)
+        {
+            return ("new-page", line, () => vm.AddPage());
         }
 
         if (row is { HasChildren: true, IsExpanded: false })
@@ -927,6 +930,10 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         if (position.X <= 0 || position.Y <= 0 || position.X >= Bounds.Width || position.Y >= Bounds.Height)
         {
             StopHover();
+            if (DataContext is MainViewModel vm)
+            {
+                ShowNewPageDrop(vm, null);
+            }
         }
     }
 
@@ -1401,9 +1408,17 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         var sameLayout = source is null || source == vm.SelectedProfile;
         var sourceIds = DraggedControls(e, sourceId);
         UpdateHover(e, vm, sourceIds, sameLayout);
+        var newPage = fromControl ? NewPageRowAt(e, vm) : null;
+        ShowNewPageDrop(vm, newPage);
+        if (newPage is not null)
+        {
+            e.DragEffects = IsCopyRequested(e) ? DragDropEffects.Copy : DragDropEffects.Move;
+            return;
+        }
+
         if (fromControl && TryGetDropLayout(e, vm, sourceIds, sameLayout, out var layout))
         {
-            // Onto a page button, a Folder key, a Back key or the Back button: to that page or folder.
+            // Onto a page in the list, a Folder key, a Back key or the Back button: to that page or folder.
             // Allowed even when it's full, so the drop arrives and says why it stays where it was.
             e.DragEffects = layout is null ? DragDropEffects.None : IsCopyRequested(e) ? DragDropEffects.Copy : DragDropEffects.Move;
             return;
@@ -1411,8 +1426,8 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
         if (!TryGetDropTargetControl(e, out var targetControl))
         {
-            // An assignment dragged off its control can be dropped anywhere to remove it (not on +, which adds a page).
-            e.DragEffects = fromControl && !IsOnAddPage(e) ? DragDropEffects.Move : DragDropEffects.None;
+            // An assignment dragged off its control can be dropped anywhere to remove it.
+            e.DragEffects = fromControl ? DragDropEffects.Move : DragDropEffects.None;
             return;
         }
 
@@ -1460,6 +1475,12 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         var sameLayout = source is null || source == vm.SelectedProfile;
         var sourceIds = DraggedControls(e, sourceId);
         var several = sourceIds.Count > 1;
+        if (fromControl && source is not null && NewPageRowAt(e, vm) is not null)
+        {
+            vm.MoveToNewPage(source, sourceIds, copy: IsCopyRequested(e));
+            return;
+        }
+
         if (fromControl && source is not null && TryGetDropLayout(e, vm, sourceIds, sameLayout, out var layout))
         {
             if (layout is not null && several)
@@ -1477,7 +1498,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
         if (!TryGetDropTargetControl(e, out var targetControl))
         {
-            if (fromControl && source is not null && !IsOnAddPage(e))
+            if (fromControl && source is not null)
             {
                 vm.RemoveFromLayout(source, sourceIds);
             }
@@ -1512,7 +1533,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     }
 
     /// <summary>
-    /// Whether a control is dropped where it goes to another layout: a page button, the folder's Back
+    /// Whether a control is dropped where it goes to another layout: a page or folder in the list, the folder's Back
     /// button, or another control that is a Folder key or a Back key. <paramref name="layout"/> is
     /// that page or folder (null when there is none, e.g. a Back key outside a folder).
     /// </summary>
@@ -1528,9 +1549,6 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         {
             switch (ancestor)
             {
-                case Control { DataContext: PageTabViewModel tab }:
-                    layout = tab.Page;
-                    return true;
                 case Control { DataContext: ProfileTreeRowViewModel row }:
                     // Another profile's rows take nothing (and dropping there doesn't remove it either).
                     layout = !row.IsProfile && row.Layout.RootProfile == vm.SelectedRootProfile ? row.Layout : null;
@@ -1556,8 +1574,19 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     private static ProfileItemViewModel? SourceLayout(DragEventArgs e, MainViewModel vm) =>
         vm.FindLayout(e.DataTransfer.TryGetValue(DragFormats.Layout));
 
-    private static bool IsOnAddPage(DragEventArgs e) =>
-        e.Source is Visual visual && visual.GetSelfAndVisualAncestors().Any(static ancestor => ancestor is Button { Name: "AddPageButton" });
+    /// <summary>The New page row under the drag, in the profile on the canvas.</summary>
+    private static ProfileTreeRowViewModel? NewPageRowAt(DragEventArgs e, MainViewModel vm) =>
+        (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Control>().FirstOrDefault(static control => control.Tag is "TreeRow")?.DataContext
+            is ProfileTreeRowViewModel { IsNewPage: true } row && row.Layout == vm.SelectedRootProfile ? row : null;
+
+    /// <summary>The New page row says that a drop makes a page, as long as a control is over it.</summary>
+    private static void ShowNewPageDrop(MainViewModel vm, ProfileTreeRowViewModel? over)
+    {
+        foreach (var row in vm.ProfileTree.Rows)
+        {
+            row.IsDropTarget = row == over;
+        }
+    }
 
     /// <summary>Every control of the drag: the grabbed one, and the ones selected with it.</summary>
     private static IReadOnlyList<string> DraggedControls(DragEventArgs e, string sourceId) =>

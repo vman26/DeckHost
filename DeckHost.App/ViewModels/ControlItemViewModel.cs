@@ -9,9 +9,6 @@ public class ControlItemViewModel : ViewModelBase
 {
     private const double CompactHeight = 60;
 
-    private static readonly IBrush SelectedBrush = new SolidColorBrush(Color.Parse("#6F98FF"));
-    private static readonly IBrush DefaultBrush = new SolidColorBrush(Color.Parse("#17181B"));
-
     private ControlBindingViewModel? _assignedBinding;
     private bool _isSelected;
     private bool _isCut;
@@ -61,8 +58,17 @@ public class ControlItemViewModel : ViewModelBase
 
     public bool ShowDetails => !IsCompact && !IsKnob;
 
-    /// <summary>Keys and zones show their name until the first frame arrives; a knob shows no text (its tooltip names it), like a key.</summary>
-    public bool ShowName => !IsKnob;
+    /// <summary>Keys and zones show their name until the first frame arrives; a knob shows no text (its tooltip names it).</summary>
+    public bool ShowName => Control.HasImageOutput;
+
+    /// <summary>The texts on a key or screen until its first picture comes.</summary>
+    public bool ShowsPlaceholder => !HasPreview && Control.HasImageOutput;
+
+    /// <summary>A button without a screen says what it does in the middle; a small round one has no room for it.</summary>
+    public bool ShowButtonName => !Control.HasImageOutput && !IsKnob && !IsSwipe && !Views.ControlFaceView.IsRound(Control);
+
+    /// <summary>As large as the bar for a swipe allows.</summary>
+    public double SwipeTextSize => Math.Clamp(Height * 0.6, 6, 11);
 
     public string InputsLabel { get; }
 
@@ -111,6 +117,7 @@ public class ControlItemViewModel : ViewModelBase
             {
                 OnPropertyChanged(nameof(HasPreview));
                 OnPropertyChanged(nameof(ShowTextPreview));
+                OnPropertyChanged(nameof(ShowsPlaceholder));
             }
         }
     }
@@ -167,6 +174,9 @@ public class ControlItemViewModel : ViewModelBase
                 IsPressed = false;
                 return;
             case Contracts.Enums.InputCapabilities.Rotate:
+                Turned = (Turned + (value * Views.DeviceLook.DegreesPerStep)) % 360;
+                Flash(value < 0 ? "◀" : "▶");
+                return;
             case Contracts.Enums.InputCapabilities.Swipe:
                 Flash(value < 0 ? "◀" : "▶");
                 return;
@@ -205,9 +215,7 @@ public class ControlItemViewModel : ViewModelBase
         {
             if (SetProperty(ref _isSelected, value))
             {
-                OnPropertyChanged(nameof(SurfaceBrush));
-                OnPropertyChanged(nameof(OutlineBrush));
-                OnPropertyChanged(nameof(OutlineThickness));
+                OnPropertyChanged(nameof(Layer));
             }
         }
     }
@@ -216,14 +224,29 @@ public class ControlItemViewModel : ViewModelBase
     public bool IsLinked
     {
         get;
-        set => SetProperty(ref field, value);
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(Layer));
+            }
+        }
     }
 
-    /// <summary>The rounding of the dashed line, the same as the card's.</summary>
-    public double CornerSize => CornerRadius.TopLeft;
+    /// <summary>The selected control and its other half lie over their neighbors, so the line around them stays whole.</summary>
+    public int Layer => IsSelected ? 2 : IsLinked ? 1 : 0;
+
+    /// <summary>How far outside the control the line around the selected one is.</summary>
+    internal const double RingDistance = 5;
+
+    /// <summary>The rounding of that line: it runs along the control's own edge.</summary>
+    public Avalonia.CornerRadius RingRadius => new(CornerRadius.TopLeft + RingDistance);
+
+    /// <summary>The same for the dashed line, which takes a number.</summary>
+    public double RingSize => RingRadius.TopLeft;
 
     /// <summary>The bar that stands for a swipe over the whole touch strip: it has no picture of its own.</summary>
-    public bool IsSwipe => Control.Inputs.HasFlag(InputCapabilities.Swipe) && !Control.Inputs.HasFlag(InputCapabilities.Press) && Control.Outputs == OutputCapabilities.None;
+    public bool IsSwipe => Views.ControlFaceView.IsSwipe(Control);
 
     /// <summary>What a control without a picture says on the canvas: its name, or what a swipe does.</summary>
     public string CardText => !IsSwipe ? DisplayName : AssignedBinding is { } binding ? T($"Swipe: {binding.DisplayName}") : IsUnavailable ? DisplayName : T("Swipe: pages");
@@ -321,16 +344,6 @@ public class ControlItemViewModel : ViewModelBase
 
     public bool ShowPreviewLabel => SupportsAppearance;
 
-    /// <summary>Every control is the same dark surface (keys, the touch strip and knobs alike); the image shows its content.</summary>
-    public IBrush SurfaceBrush => DefaultBrush;
-
-    private static readonly IBrush OutlineDefaultBrush = new SolidColorBrush(Color.Parse("#33353C"));
-
-    /// <summary>A thin rim; the selected control a blue one.</summary>
-    public IBrush OutlineBrush => IsSelected ? SelectedBrush : OutlineDefaultBrush;
-
-    public Avalonia.Thickness OutlineThickness => new(IsSelected ? 2.5 : 1.5);
-
     /// <summary>What a screen reader says for this control: its name and what it does.</summary>
     public string AccessibleName => AssignedBinding is null
         ? IsUnavailable ? $"{DisplayName}, {UnavailableText}" : T($"{DisplayName}, empty")
@@ -347,41 +360,35 @@ public class ControlItemViewModel : ViewModelBase
         : T($"{DisplayName}: {AssignedBinding.DisplayName}. Double-click to press it{(IsKnob ? T(", scroll to turn it") : string.Empty)}; drag to move, Ctrl+drag to copy.");
 
     /// <summary>Knobs are round, keys and zones rounded rectangles (a CornerRadius, so the binding takes it).</summary>
-    public Avalonia.CornerRadius CornerRadius => new(IsKnob ? Width / 2d : Math.Min(14d, Height / 3d));
+    public Avalonia.CornerRadius CornerRadius => new(
+        Views.ControlFaceView.IsRound(Control) ? Math.Min(Width, Height) / 2d
+        : IsSwipe ? Height / 2d
+        : Views.DeviceLook.KeyRadius(Width, Height));
 
     public bool IsKnob => Type == ControlType.Encoder;
 
-    private static readonly IBrush LightOffBrush = new SolidColorBrush(Color.Parse("#33353C"));
-    private IBrush _lightBrush = LightOffBrush;
-    private bool _isLightOn;
-
-    /// <summary>The LED's current color (the host reports it, effects included), for the ring around a knob.</summary>
-    public IBrush LightBrush
+    /// <summary>How far the drawing of the knob is turned, in degrees: it follows the real one.</summary>
+    public double Turned
     {
-        get => _lightBrush;
-        private set => SetProperty(ref _lightBrush, value);
+        get;
+        private set => SetProperty(ref field, value);
     }
 
-    public bool IsLightOn
+    /// <summary>The LED's current color (the host reports it, effects included), for the ring around a knob; null when it is dark.</summary>
+    public Color? Light
     {
-        get => _isLightOn;
-        private set => SetProperty(ref _isLightOn, value);
+        get;
+        private set => SetProperty(ref field, value);
     }
 
-    public void SetLight(byte red, byte green, byte blue)
-    {
-        IsLightOn = red > 0 || green > 0 || blue > 0;
-        LightBrush = IsLightOn ? new SolidColorBrush(Color.FromRgb(red, green, blue)) : LightOffBrush;
-    }
-
+    public void SetLight(byte red, byte green, byte blue) =>
+        Light = red > 0 || green > 0 || blue > 0 ? Color.FromRgb(red, green, blue) : null;
 
     private void RefreshComputedState()
     {
         OnPropertyChanged(nameof(HasAssignment));
         OnPropertyChanged(nameof(ShowRemoveHint));
         OnPropertyChanged(nameof(AssignmentLabel));
-        OnPropertyChanged(nameof(SurfaceBrush));
-        OnPropertyChanged(nameof(OutlineBrush));
         OnPropertyChanged(nameof(PreviewText));
         OnPropertyChanged(nameof(CardText));
         OnPropertyChanged(nameof(PreviewImageLabel));

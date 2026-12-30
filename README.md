@@ -191,7 +191,7 @@ Media keys, hotkeys, typing and locking use Windows `SendInput`, the tools liste
 
 **Pages and folders**, like the Stream Deck app:
 
-- **Pages:** a profile can have several pages of keys. **+** above the device adds one; its buttons switch between them (right-click one to delete it), and they can have a name. On the device, the **Pages** action goes to the next, the previous or a specific page (on a knob: turn to flip through them), and swiping a touch strip that has no action of its own flips pages like a phone (swipe left for the next page).
+- **Pages:** a profile can have several pages of keys. They are in the list on the left, where **New page** adds one; click a page to open it, right-click it to rename, move or delete it, and drag keys onto it. On the device, the **Pages** action goes to the next, the previous or a specific page (on a knob: turn to flip through them), and swiping a touch strip that has no action of its own flips pages like a phone (swipe left for the next page).
 - **Folders:** drop the **Folder** action on a key and it gets a layout of its own, with a **Back** key in its first key. Press it on the device, double-click it, or use **Open folder** in its editor to fill it; **Back** above the device (or the Back key) returns. Folders can hold folders. Removing the Folder key removes its folder.
 - Profile switching (Switch Profile, apps) always lands on a profile's first page; pages and folders use the profile's background unless they get their own.
 

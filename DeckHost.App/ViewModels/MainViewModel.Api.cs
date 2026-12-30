@@ -152,7 +152,7 @@ public partial class MainViewModel : IDeckEditor
             Owner = root,
         };
         root.Layouts.Add(page);
-        RefreshPageTabs();
+        RefreshPages();
         SyncProfilesToHost();
         StatusMessage = $"{ApiActor} added page {number} to {root.Name}.";
         _changeLog?.AddLayout(page.Id);

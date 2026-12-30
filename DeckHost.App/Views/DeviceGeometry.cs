@@ -22,6 +22,12 @@ public sealed record DeviceGeometry(double Width, double Height, Rect Body, IRea
     /// <summary>How far a screen reaches beyond the controls on it.</summary>
     public const double DisplayMargin = 6;
 
+    /// <summary>
+    /// The black glass around each screen, without its rim: the screen, and the bar for a swipe when it is
+    /// right next to it (a swipe goes over the whole touch strip, so it belongs to that glass).
+    /// </summary>
+    public IReadOnlyList<Rect> Glass { get; init; } = Displays;
+
     public static DeviceGeometry Empty { get; } = new(0, 0, default, new Dictionary<string, Rect>(), []);
 
     public static DeviceGeometry Of(DeviceDefinition device) => Of(device.Controls, device.Displays);
@@ -70,7 +76,18 @@ public sealed record DeviceGeometry(double Width, double Height, Rect Body, IRea
             .Select(static rects => Inflate(Union(rects), DisplayMargin))
             .ToList();
 
-        return new DeviceGeometry(left + body.Width + right, top + body.Height + bottom, body, placed, screens);
+        return new DeviceGeometry(left + body.Width + right, top + body.Height + bottom, body, placed, screens)
+        {
+            Glass = [.. screens.Select(screen => Union([screen, .. controls.Where(ControlFaceView.IsSwipe).Select(Placed).Where(bar => Touches(screen, bar))]))],
+        };
+
+        Rect Placed(PhysicalControl control) => placed[control.Id];
+    }
+
+    private static bool Touches(Rect screen, Rect bar)
+    {
+        var near = Inflate(screen, DisplayMargin);
+        return bar.X < near.X + near.Width && bar.X + bar.Width > near.X && bar.Y < near.Y + near.Height && bar.Y + bar.Height > near.Y;
     }
 
     /// <summary>On the front (or back) of the device, so inside its body.</summary>

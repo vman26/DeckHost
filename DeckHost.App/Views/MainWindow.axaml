@@ -91,6 +91,16 @@
 			<Setter Property="Foreground" Value="{DynamicResource C.93C5FD}" />
 			<Setter Property="FontWeight" Value="SemiBold" />
 		</Style>
+		<!-- New page is something to do, not a page: quieter until a dragged control is over it. -->
+		<Style Selector="Border.treeRow.newPage TextBlock.name">
+			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
+		</Style>
+		<Style Selector="Border.treeRow.drop">
+			<Setter Property="Background" Value="{DynamicResource C.1E3A8A}" />
+		</Style>
+		<Style Selector="Border.treeRow.drop TextBlock.name">
+			<Setter Property="Foreground" Value="{DynamicResource C.F8FAFC}" />
+		</Style>
 		<Style Selector="Button.fold">
 			<Setter Property="Background" Value="Transparent" />
 			<Setter Property="BorderThickness" Value="0" />
@@ -114,26 +124,6 @@
 		</Style>
 		<Style Selector="Button.nav.current /template/ ContentPresenter">
 			<Setter Property="Background" Value="{DynamicResource C.262B36}" />
-		</Style>
-		<!-- Page buttons above the device: small pills, the current one filled. -->
-		<Style Selector="Button.page">
-			<Setter Property="MinWidth" Value="30" />
-			<Setter Property="Height" Value="24" />
-			<Setter Property="Padding" Value="8,0" />
-			<Setter Property="FontSize" Value="13" />
-			<Setter Property="CornerRadius" Value="12" />
-			<Setter Property="HorizontalContentAlignment" Value="Center" />
-			<Setter Property="VerticalContentAlignment" Value="Center" />
-			<Setter Property="Background" Value="{DynamicResource C.262B36}" />
-			<Setter Property="Foreground" Value="{DynamicResource C.CBD5E1}" />
-		</Style>
-		<Style Selector="Button.page.current">
-			<Setter Property="Background" Value="{DynamicResource C.E2E8F0}" />
-			<Setter Property="Foreground" Value="{DynamicResource C.111318}" />
-		</Style>
-		<Style Selector="Button.page.current:pointerover /template/ ContentPresenter">
-			<Setter Property="Background" Value="{DynamicResource C.F8FAFC}" />
-			<Setter Property="Foreground" Value="{DynamicResource C.111318}" />
 		</Style>
 		<Style Selector="TextBlock.panelTitle">
 			<Setter Property="FontSize" Value="13" />
@@ -302,7 +292,7 @@
 								<ItemsControl x:Name="ProfileTree" ItemsSource="{Binding ProfileTree.Rows}">
 									<ItemsControl.ItemTemplate>
 										<DataTemplate x:DataType="vm:ProfileTreeRowViewModel">
-											<Border Classes="treeRow" Classes.current="{Binding IsCurrent}" Classes.inside="{Binding ContainsCurrent}" Tag="TreeRow"
+											<Border Classes="treeRow" Classes.current="{Binding IsCurrent}" Classes.inside="{Binding ContainsCurrent}" Classes.newPage="{Binding IsNewPage}" Classes.drop="{Binding IsDropTarget}" Tag="TreeRow"
 													Focusable="True" IsTabStop="True" DragDrop.AllowDrop="True"
 													AutomationProperties.Name="{Binding AccessibleName}"
 													PointerPressed="TreeRow_OnPointerPressed"
@@ -310,16 +300,17 @@
 													KeyDown="TreeRow_OnKeyDown">
 												<Border.ContextMenu>
 													<ContextMenu>
-														<MenuItem Header="Rename" InputGesture="F2" Command="{Binding StartRenameCommand}" />
+														<MenuItem Header="New page" Command="{Binding AddPageCommand}" IsVisible="{Binding !IsFolder}" />
+														<MenuItem Header="Rename" InputGesture="F2" Command="{Binding StartRenameCommand}" IsVisible="{Binding IsLayout}" />
 														<MenuItem Header="Duplicate" Command="{Binding DuplicateCommand}" IsVisible="{Binding CanDuplicate}" />
-														<MenuItem Header="Move up" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}" IsVisible="{Binding !IsFolder}" />
-														<MenuItem Header="Move down" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}" IsVisible="{Binding !IsFolder}" />
+														<MenuItem Header="Move up" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}" IsVisible="{Binding CanDuplicate}" />
+														<MenuItem Header="Move down" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}" IsVisible="{Binding CanDuplicate}" />
 														<MenuItem Header="Background, apps and export" Click="TreeRowSettings_OnClick" IsVisible="{Binding IsProfile}" />
 														<Separator />
 														<MenuItem Header="Collapse all" Command="{Binding CollapseAllCommand}" />
 														<MenuItem Header="Expand all" Command="{Binding ExpandAllCommand}" />
 														<Separator />
-														<MenuItem Header="Delete" InputGesture="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}" />
+														<MenuItem Header="Delete" InputGesture="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}" IsVisible="{Binding IsLayout}" />
 													</ContextMenu>
 												</Border.ContextMenu>
 												<Grid ColumnDefinitions="22,Auto,*,Auto" Margin="{Binding LevelMargin}">
@@ -330,9 +321,8 @@
 														</Panel>
 													</Button>
 													<Panel Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center">
-														<Border IsVisible="{Binding IsPage}" MinWidth="18" Height="18" CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource C.475569}" Padding="3,0">
-															<TextBlock Text="{Binding Number}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-														</Border>
+														<Viewbox IsVisible="{Binding IsPage}" Width="16" Height="16"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M4 3h16v18H4Z M6 5v14h12V5Z M8 8h8v2H8Z M8 12h5v2H8Z" /></Canvas></Viewbox>
+														<Viewbox IsVisible="{Binding IsNewPage}" Width="16" Height="16"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7Z" /></Canvas></Viewbox>
 														<Viewbox IsVisible="{Binding IsFolder}" Width="16" Height="16"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M3 5h7l2 2.5h9V19H3Z M5 9.5V17h14V9.5Z" /></Canvas></Viewbox>
 													</Panel>
 													<TextBlock Grid.Column="2" Classes="name" Text="{Binding Name}" IsVisible="{Binding !IsRenaming}" />
@@ -393,8 +383,8 @@
 				<!-- The workspace: the device in the middle, the debug panel, and Setup, Actions or Ask on the right. -->
 				<Grid Grid.Column="1" x:Name="Workspace" ColumnDefinitions="*,Auto,5,372,Auto" RowDefinitions="Auto,*">
 					<Grid Grid.RowSpan="2" RowDefinitions="Auto,*">
-						<!-- Where this layout is, and the profile's pages. -->
-						<Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10" Margin="20,12,16,0" MinHeight="34">
+						<!-- Which page or folder this is, and the way out of a folder. The pages themselves are in the list on the left. -->
+						<Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="20,12,16,0" MinHeight="34">
 							<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding IsInFolder}">
 								<Button Name="FolderBackButton" Classes="tool" Padding="8,3" Click="CloseFolder_OnClick" DragDrop.AllowDrop="True"
 										ToolTip.Tip="Leave the folder (drop a control here to move it out of the folder, Ctrl to copy; hold it here to open the folder's page and drop it on a key)">
@@ -403,35 +393,10 @@
 										<TextBlock Text="Back" FontSize="13" Foreground="{DynamicResource C.CBD5E1}" VerticalAlignment="Center" />
 									</StackPanel>
 								</Button>
-								<TextBlock Text="{Binding FolderTrail}" Foreground="{DynamicResource C.F8FAFC}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420" />
 							</StackPanel>
-							<TextBlock Grid.Column="1" Text="{Binding SelectedRootProfile.Name}" IsVisible="{Binding !IsInFolder}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="320" />
-							<ScrollViewer Grid.Column="2" HorizontalAlignment="Right" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" AllowAutoHide="True">
-								<StackPanel Orientation="Horizontal" Spacing="6">
-									<ItemsControl ItemsSource="{Binding PageTabs}" IsVisible="{Binding HasPages}">
-									<ItemsControl.ItemsPanel>
-										<ItemsPanelTemplate>
-											<StackPanel Orientation="Horizontal" Spacing="6" />
-										</ItemsPanelTemplate>
-									</ItemsControl.ItemsPanel>
-									<ItemsControl.ItemTemplate>
-										<DataTemplate x:DataType="vm:PageTabViewModel">
-											<Button Classes="page" Classes.current="{Binding IsCurrent}" Content="{Binding Title}" Command="{Binding SelectCommand}"
-													DragDrop.AllowDrop="True"
-													ToolTip.Tip="Page (drop a control here to move it to this page, Ctrl to copy, or hold it here to open the page and drop it on a key; right-click to remove)">
-												<Button.ContextMenu>
-													<ContextMenu>
-														<MenuItem Header="Delete page" IsEnabled="{Binding CanDelete}" Command="{Binding DeleteCommand}" />
-													</ContextMenu>
-												</Button.ContextMenu>
-											</Button>
-										</DataTemplate>
-									</ItemsControl.ItemTemplate>
-								</ItemsControl>
-								<Button Name="AddPageButton" Classes="page" Content="+" ToolTip.Tip="Add a page to this profile (or hold a dragged control on it to add a page and drop it there)" Click="AddPage_OnClick"
-										DragDrop.AllowDrop="True" />
-								</StackPanel>
-							</ScrollViewer>
+							<TextBlock Grid.Column="1" x:Name="ShownLayout" FontSize="16" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+								<Run Text="{Binding ShownLayoutPath, Mode=OneWay}" Foreground="{DynamicResource C.94A3B8}" /><Run Text="{Binding ShownLayoutName, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
+							</TextBlock>
 						</Grid>
 						<!-- The device in the middle: it grows with the window. -->
 					<Grid Grid.Row="1" x:Name="DeviceBackground" Background="{DynamicResource C.111318}" Focusable="True" IsTabStop="False"
@@ -446,13 +411,11 @@
 								<MenuItem Header="Device settings" Click="OpenDeviceSettings_OnClick" />
 							</ContextMenu>
 						</Grid.ContextMenu>
-						<Viewbox x:Name="DeviceArea" Stretch="Uniform" StretchDirection="Both" Margin="28,12,28,56" HorizontalAlignment="Center" VerticalAlignment="Center">
+						<Viewbox x:Name="DeviceArea" ClipToBounds="False" Stretch="Uniform" StretchDirection="Both" Margin="28,12,28,56" HorizontalAlignment="Center" VerticalAlignment="Center">
 							<Panel x:Name="DevicePanel" Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}">
 								<!-- The device as the simulator draws it: its body, and its screens in the profile's background color. -->
 								<local:DeviceBodyView Geometry="{Binding CanvasGeometry}"
-													  Screen="{Binding CanvasBackground}"
-													  Body="{DynamicResource C.1B1E25}"
-													  Edge="{DynamicResource C.2C313C}" />
+													  Screen="{Binding CanvasBackground}" />
 								<ItemsControl ItemsSource="{Binding ControlItems}"
 											  Width="{Binding CanvasWidth}"
 											  Height="{Binding CanvasHeight}">
@@ -461,14 +424,18 @@
 											<Canvas Background="Transparent" />
 										</ItemsPanelTemplate>
 									</ItemsControl.ItemsPanel>
+									<ItemsControl.Styles>
+										<Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:ControlItemViewModel">
+											<Setter Property="ZIndex" Value="{Binding Layer}" />
+										</Style>
+									</ItemsControl.Styles>
 									<ItemsControl.ItemTemplate>
 										<DataTemplate x:DataType="vm:ControlItemViewModel">
 											<!-- Shows the exact image the device shows (rendered by the host), with live press feedback. -->
 											<Border Width="{Binding Width}"
 													Height="{Binding Height}"
-													Background="{Binding SurfaceBrush}"
+													Background="Transparent"
 													CornerRadius="{Binding CornerRadius}"
-													ClipToBounds="True"
 													Opacity="{Binding CardOpacity}"
 													Cursor="Hand"
 													Focusable="True"
@@ -518,27 +485,42 @@
 													<TranslateTransform X="{Binding X}" Y="{Binding Y}" />
 												</Border.RenderTransform>
 												<Grid>
-													<!-- A knob: a flat circle like the keys, inside its LED ring in the light's live color. -->
-													<Ellipse IsVisible="{Binding SupportsLight}" Stroke="{Binding LightBrush}" StrokeThickness="3" Margin="3" IsHitTestVisible="False" />
-													<Image Source="{Binding PreviewBitmap}"
-														   IsVisible="{Binding HasPreview}"
-														   Stretch="Fill" />
+													<!-- What it is made of: a knob in the light's live color, a button, a wheel, or a dark key until its picture comes. -->
+													<local:ControlFaceView Shown="{Binding Control}" Light="{Binding Light}" Turned="{Binding Turned}" IsHitTestVisible="False" />
+													<Border CornerRadius="{Binding CornerRadius}" ClipToBounds="True" IsVisible="{Binding HasPreview}">
+														<Image Source="{Binding PreviewBitmap}" Stretch="Fill" />
+													</Border>
+													<TextBlock Text="{Binding CardText, StringFormat='‹   {0}   ›'}"
+															   IsVisible="{Binding IsSwipe}"
+															   FontSize="{Binding SwipeTextSize}"
+															   HorizontalAlignment="Center"
+															   VerticalAlignment="Center"
+															   Foreground="{x:Static local:DeviceLook.Text}" />
+
+													<TextBlock Text="{Binding PreviewText}"
+															   IsVisible="{Binding ShowButtonName}"
+															   FontSize="11"
+															   Margin="4,0"
+															   TextTrimming="CharacterEllipsis"
+															   HorizontalAlignment="Center"
+															   VerticalAlignment="Center"
+															   Foreground="{x:Static local:DeviceLook.Text}" />
 
 													<Grid RowDefinitions="Auto,*,Auto"
 														  RowSpacing="4"
 														  Margin="8,7"
-														  IsVisible="{Binding !HasPreview}">
+														  IsVisible="{Binding ShowsPlaceholder}">
 														<TextBlock Text="{Binding CardText}"
 																   IsVisible="{Binding ShowName}"
 																   FontSize="11"
 																   FontWeight="SemiBold"
 																   HorizontalAlignment="Center"
-																   Foreground="{DynamicResource C.64748B}" />
+																   Foreground="{x:Static local:DeviceLook.Text}" />
 														<TextBlock Grid.Row="1"
 																   IsVisible="{Binding ShowTextPreview}"
 																   Text="{Binding PreviewText}"
 																   FontSize="11"
-																   Foreground="{DynamicResource C.E2E8F0}"
+																   Foreground="{x:Static local:DeviceLook.Text}"
 																   TextWrapping="Wrap"
 																   TextAlignment="Center"
 																   HorizontalAlignment="Center"
@@ -548,23 +530,34 @@
 																   Text="{Binding TypeLabel}"
 																   HorizontalAlignment="Center"
 																   FontSize="10"
-																   Foreground="{DynamicResource C.475569}" />
+																   Foreground="{x:Static local:DeviceLook.Text}" />
 													</Grid>
 
-													<!-- The outline lies over the picture, so its corners stay whole. -->
-													<Border BorderBrush="{Binding OutlineBrush}"
-															BorderThickness="{Binding OutlineThickness}"
+													<!-- The light on a key's edge, over the picture so its corners stay whole. -->
+													<Border IsVisible="{Binding HasPreview}"
+															BorderBrush="{x:Static local:DeviceLook.KeyRim}"
+															BorderThickness="1"
 															CornerRadius="{Binding CornerRadius}"
 															IsHitTestVisible="False" />
 
-													<!-- The other half of the selected knob or screen. -->
-													<Rectangle IsVisible="{Binding IsLinked}" Stroke="{DynamicResource C.93C5FD}" StrokeThickness="2.5" StrokeDashArray="3,2.5"
-															   RadiusX="{Binding CornerSize}" RadiusY="{Binding CornerSize}" IsHitTestVisible="False" />
-
 													<!-- Press feedback from the device or a double-click. -->
 													<Border Background="{DynamicResource C.66FFFFFF}"
+															CornerRadius="{Binding CornerRadius}"
 															IsVisible="{Binding IsPressed}"
 															IsHitTestVisible="False" />
+
+													<!-- The selected control: a line around it, so its picture stays as the device shows it. -->
+													<Border IsVisible="{Binding IsSelected}"
+															Margin="-5"
+															BorderBrush="White"
+															BorderThickness="2.5"
+															BoxShadow="0 0 0 1 #50000000"
+															CornerRadius="{Binding RingRadius}"
+															IsHitTestVisible="False" />
+
+													<!-- The other half of the selected knob or screen. -->
+													<Rectangle IsVisible="{Binding IsLinked}" Margin="-5" Stroke="#B0FFFFFF" StrokeThickness="2" StrokeDashArray="3,2.5"
+															   RadiusX="{Binding RingSize}" RadiusY="{Binding RingSize}" IsHitTestVisible="False" />
 													<!-- The action's plugin is missing or off: a mark in the corner (the tooltip and the editor say which). -->
 													<Border IsVisible="{Binding IsUnavailable}"
 															IsHitTestVisible="False"
@@ -973,7 +966,7 @@
 
 		<!-- The drag ghost: what is being dragged (the action's icon and name) follows the pointer. -->
 		<Canvas x:Name="DragLayer" IsHitTestVisible="False">
-			<!-- Hover to open: fills clockwise around a page button, Folder key, Back or + while a drag rests on it. -->
+			<!-- Hover to open: fills clockwise around a page in the list, New page, a Folder key or Back while a drag rests on it. -->
 			<local:HoldProgressRing x:Name="HoverRing" IsVisible="False" Stroke="{DynamicResource C.3B82F6}" Thickness="3" Radius="10" />
 			<Border x:Name="DragGhostVisual" IsVisible="False" Padding="10,7" CornerRadius="10" Background="{DynamicResource C.E61E222B}" BorderBrush="{DynamicResource C.3B82F6}" BorderThickness="1"
 					BoxShadow="0 6 18 0 #80000000">

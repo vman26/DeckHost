@@ -40,7 +40,7 @@ public sealed class ProfileTreeTests
         await using var editor = await OpenWork();
 
         // Assert
-        Assert.That(Names(editor.Main), Is.EqualTo(new[] { "Work", "Page 1", "Tools", "Page 2" }));
+        Assert.That(Names(editor.Main), Is.EqualTo(new[] { "Work", "Page 1", "Tools", "Page 2", "New page" }));
     }
 
     [AvaloniaTest]
@@ -83,7 +83,7 @@ public sealed class ProfileTreeTests
         editor.Main.ProfileTree.ToggleAll();
 
         // Assert
-        Assert.That(Names(editor.Main), Is.EqualTo(new[] { "Work", "Page 1", "Tools", "Page 2" }));
+        Assert.That(Names(editor.Main), Is.EqualTo(new[] { "Work", "Page 1", "Tools", "Page 2", "New page" }));
     }
 
     [AvaloniaTest]
@@ -99,15 +99,16 @@ public sealed class ProfileTreeTests
         next.LoadFolded(remembered);
 
         // Assert
-        Assert.That(next.Rows.Select(static row => row.Name), Is.EqualTo(new[] { "Work", "Page 1", "Page 2" }));
+        Assert.That(next.Rows.Select(static row => row.Name), Is.EqualTo(new[] { "Work", "Page 1", "Page 2", "New page" }));
     }
 
     [AvaloniaTest]
-    public async Task EndRename_PageGetsAName_ShowsItInTheListAndOnThePageButton()
+    public async Task EndRename_PageGetsAName_ShowsItInTheListAndAboveTheDevice()
     {
         // Arrange
         await using var editor = await OpenWork();
         var row = Row(editor.Main, "Page 2");
+        row.Open();
         row.StartRename();
         row.NewName = "Chat";
 
@@ -115,7 +116,7 @@ public sealed class ProfileTreeTests
         row.EndRename(keep: true);
 
         // Assert
-        Assert.That((row.Name, editor.Main.PageTabs[1].Title, editor.Main.Profiles[0].PageLayouts[1].ToModel().PageName), Is.EqualTo(("Chat", "Chat", "Chat")));
+        Assert.That((row.Name, editor.Main.ShownLayoutName, editor.Main.Profiles[0].PageLayouts[1].ToModel().PageName), Is.EqualTo(("Chat", "Chat", "Chat")));
     }
 
     [AvaloniaTest]
@@ -130,7 +131,7 @@ public sealed class ProfileTreeTests
         editor.Main.RenameLayout(page, " ", isPage: true);
 
         // Assert
-        Assert.That((page.PageTitle, page.PageName, editor.Main.PageTabs[1].Title), Is.EqualTo(("Page 2", (string?)null, "2")));
+        Assert.That((page.PageTitle, page.PageName), Is.EqualTo(("Page 2", (string?)null)));
     }
 
     [AvaloniaTest]
@@ -143,7 +144,7 @@ public sealed class ProfileTreeTests
         editor.Main.RenameLayout(editor.Main.Profiles[0], "Main", isPage: true);
 
         // Assert
-        Assert.That(Names(editor.Main), Is.EqualTo(new[] { "Work", "Main", "Tools", "Page 2" }));
+        Assert.That(Names(editor.Main), Is.EqualTo(new[] { "Work", "Main", "Tools", "Page 2", "New page" }));
     }
 
     [AvaloniaTest]
@@ -226,6 +227,67 @@ public sealed class ProfileTreeTests
         Row(main, "Chat").MoveDown();
 
         // Assert
-        Assert.That(main.PageTabs.Select(static tab => tab.Title), Is.EqualTo(new[] { "1", "2", "Chat" }));
+        Assert.That(main.Profiles[0].PageLayouts.Select(static page => page.PageTitle), Is.EqualTo(new[] { "Page 1", "Page 2", "Chat" }));
+    }
+
+    [AvaloniaTest]
+    public async Task Open_NewPage_AddsAPageAndAsksForItsName()
+    {
+        // Arrange
+        await using var editor = await OpenWork();
+        var main = editor.Main;
+
+        // Act
+        Row(main, "New page").Open();
+
+        // Assert
+        Assert.That(Names(main), Is.EqualTo(new[] { "Work", "Page 1", "Tools", "Page 2", "Page 3", "New page" }));
+        Assert.That((main.ShownLayoutName, Row(main, "Page 3").IsRenaming), Is.EqualTo(("Page 3", true)));
+    }
+
+    [AvaloniaTest]
+    public async Task Open_NewPageOfAnotherProfile_AddsItToThatProfile()
+    {
+        // Arrange
+        await using var editor = await OpenWork();
+        var main = editor.Main;
+        var games = main.CreateProfile("Games");
+        main.ProfileTree.SetExpanded(Row(main, "Games"), true);
+
+        // Act
+        main.ProfileTree.Rows.Last(static row => row.IsNewPage).Open();
+
+        // Assert
+        Assert.That((games.PageLayouts.Count, main.Profiles[0].PageLayouts.Count, main.SelectedRootProfile), Is.EqualTo((2, 2, games)));
+    }
+
+    [AvaloniaTest]
+    public async Task StartRenameAndDelete_NewPageRow_DoNothing()
+    {
+        // Arrange
+        await using var editor = await OpenWork();
+        var row = Row(editor.Main, "New page");
+        var before = Names(editor.Main);
+
+        // Act
+        row.StartRename();
+        row.Delete();
+
+        // Assert
+        Assert.That((row.IsRenaming, row.CanDelete), Is.EqualTo((false, false)));
+        Assert.That(Names(editor.Main), Is.EqualTo(before));
+    }
+
+    [AvaloniaTest]
+    public async Task ShownLayoutPath_FolderShown_SaysTheProfileAndThePage()
+    {
+        // Arrange
+        await using var editor = await OpenWork();
+
+        // Act
+        Row(editor.Main, "Tools").Open();
+
+        // Assert
+        Assert.That(editor.Main.ShownLayoutPath + editor.Main.ShownLayoutName, Is.EqualTo("Work  ›  Page 1  ›  Tools"));
     }
 }

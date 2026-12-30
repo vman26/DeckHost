@@ -1,7 +1,7 @@
 # Profiles, pages and folders
 
 - A **profile** is what the whole device shows. Each device has its own profiles. They are in the list on the left: click one to open it and to see its own settings in **Setup**: name, background, apps, copying, exporting and deleting. **+** adds or imports one, and right-click it to rename, duplicate, move or delete it.
-- A profile has **pages**: they are under the profile in the list, and as buttons above the device, where **+** adds one. Give a page a name with right-click → **Rename** (or F2); an empty name brings its number back. Swipe the touch strip, or use a **Page** action, to flip through them.
+- A profile has **pages**: they are under the profile in the list on the left. **New page**, below the last one, adds one, and you can type its name right away. Later, right-click it → **Rename** (or F2); without a name it is called Page 1, Page 2 and so on. Swipe the touch strip, or use a **Page** action, to flip through them.
 - A **folder** is a key that opens a set of keys, with a Back key in the first place. Drop the **Folder** action on a key, then double-click it (or **Open folder**) to fill it. It is in the list under the page its key is on.
 
 Every level collapses: with the arrow in front of it, a double-click, or **←** and **→**. The button above the list, and the right-click menu, collapse or expand all. DeckHost remembers it. Deleted a profile, page or folder by mistake? **Undo** brings it back with everything on it.

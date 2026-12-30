@@ -112,7 +112,7 @@ public partial class MainViewModel
             Grouped(T($"renaming {layout.Name}"), () => Rename(layout, clean));
         }
 
-        RefreshPageTabs();
+        RefreshPages();
         OnPropertyChanged(nameof(SelectedRootProfile));
         NotifyProfilesEdited();
     }
@@ -134,7 +134,7 @@ public partial class MainViewModel
         }
 
         Reposition(layout, position);
-        RefreshPageTabs();
+        RefreshPages();
         SyncProfilesToHost();
     }
 
@@ -208,7 +208,7 @@ public partial class MainViewModel
             _removedGroup?.AddRange(RemoveLayoutTree(folder));
             _orderGroup = order;
         });
-        RefreshPageTabs();
+        RefreshPages();
         SyncProfilesToHost();
         StatusMessage = T($"Deleted the folder {name}.");
         OfferUndo(T($"{name} deleted"));

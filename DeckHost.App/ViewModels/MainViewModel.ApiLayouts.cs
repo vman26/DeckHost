@@ -62,7 +62,7 @@ public partial class MainViewModel
             _changeLog?.AddOther(() => EveryLayout.Contains(layout) && PositionOf(layout) == position && Done(() => Reposition(layout, positionBefore)));
         }
 
-        RefreshPageTabs();
+        RefreshPages();
         OnPropertyChanged(nameof(SelectedRootProfile));
         NotifyProfilesEdited();
         StatusMessage = $"{ApiActor} changed {layout.Name}.";
@@ -226,7 +226,7 @@ public partial class MainViewModel
             }
         }
 
-        RefreshPageTabs();
+        RefreshPages();
         NotifyProfilesEdited();
         StatusMessage = $"{ApiActor} copied {source.Name} as {top.Name}.";
         var asMade = PrintOf(top);
@@ -294,7 +294,7 @@ public partial class MainViewModel
 
         // The history may have steps for controls that are gone.
         ClearUndo();
-        RefreshPageTabs();
+        RefreshPages();
         NotifyProfilesEdited();
     }
 

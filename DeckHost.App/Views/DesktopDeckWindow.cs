@@ -180,12 +180,12 @@ public sealed class DesktopDeckWindow : Window
                 {
                     Width = control.Bounds.Width,
                     Height = control.Bounds.Height,
-                    CornerRadius = new CornerRadius(control.Shape == ControlShape.Round ? control.Bounds.Width / 2 : 8),
+                    CornerRadius = new CornerRadius(ControlFaceView.IsRound(control) ? control.Bounds.Width / 2 : DeviceLook.KeyRadius(control.Bounds.Width, control.Bounds.Height)),
                     ClipToBounds = true,
-                    Background = Brush("C.1E222B") ?? Brushes.DimGray,
+                    Background = DeviceLook.EmptyKey,
                     Child = image,
                 }
-                : new Ellipse { Width = control.Bounds.Width, Height = control.Bounds.Height, Fill = Brush("C.334155") ?? Brushes.Gray };
+                : new ControlFaceView { Width = control.Bounds.Width, Height = control.Bounds.Height, Shown = control };
             face.Cursor = new Cursor(StandardCursorType.Hand);
             ToolTip.SetTip(face, control.DisplayName);
             Avalonia.Automation.AutomationProperties.SetName(face, control.DisplayName);

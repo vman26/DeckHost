@@ -119,6 +119,21 @@ public class DeviceGeometryTests
     }
 
     [Test]
+    public void Of_N4Pro_HasTheBarForASwipeInTheGlassOfTheTouchStrip()
+    {
+        // Arrange
+        var device = Device(MiraBoxModels.N4Pro);
+
+        // Act
+        var geometry = DeviceGeometry.Of(device);
+
+        // Assert
+        var bar = geometry.Place(device.FindControl(MiraBoxModels.SwipeControlId)!);
+        Assert.That(geometry.Glass.Count(glass => glass.Y <= bar.Y && glass.Y + glass.Height >= bar.Y + bar.Height), Is.EqualTo(1));
+        Assert.That(geometry.Displays.Any(screen => screen.Y + screen.Height >= bar.Y + bar.Height), Is.False, "the screen itself ends above it");
+    }
+
+    [Test]
     public void Of_N4Pro_PutsAScreenBehindTheFirstKey()
     {
         // Arrange

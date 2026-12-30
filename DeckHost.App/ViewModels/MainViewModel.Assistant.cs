@@ -116,7 +116,7 @@ public partial class MainViewModel
 
         if (log.Others.Count > 0)
         {
-            RefreshPageTabs();
+            RefreshPages();
             NotifyProfilesEdited();
         }
 

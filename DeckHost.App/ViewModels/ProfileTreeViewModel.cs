@@ -14,6 +14,9 @@ public enum ProfileTreeKind
     Profile,
     Page,
     Folder,
+
+    /// <summary>The last row under a profile's pages: a click adds a page, and a control can be dropped on it.</summary>
+    NewPage,
 }
 
 /// <summary>
@@ -73,6 +76,9 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>The row of a page or folder, when the levels above it are open.</summary>
+    public ProfileTreeRowViewModel? RowOf(ProfileItemViewModel layout) => Rows.FirstOrDefault(row => (row.IsPage || row.IsFolder) && row.Layout == layout);
+
     public void Toggle(ProfileTreeRowViewModel row)
     {
         ArgumentNullException.ThrowIfNull(row);
@@ -121,6 +127,8 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
                 {
                     AddLayout(known, wanted, page, ProfileTreeKind.Page, 1, number++);
                 }
+
+                wanted.Add(Row(known, ProfileTreeKind.NewPage, profile, 1, number, hasChildren: false));
             }
         }
 
@@ -172,11 +180,21 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
 
         var shown = _main.SelectedProfile;
         var expanded = hasChildren && !(_folded.TryGetValue(key, out var folded) ? folded : kind == ProfileTreeKind.Profile && shown?.RootProfile != layout);
-        var isShown = kind == ProfileTreeKind.Profile ? shown?.RootProfile == layout : shown == layout;
+        var isShown = kind switch
+        {
+            ProfileTreeKind.Profile => shown?.RootProfile == layout,
+            ProfileTreeKind.NewPage => false,
+            _ => shown == layout,
+        };
 
         // Setup shows either the profile or a control on the page: that row is filled, and the shown page keeps its color.
         var isCurrent = isShown && (kind == ProfileTreeKind.Profile) == _main.ShowsProfile;
-        var inside = kind == ProfileTreeKind.Profile ? isShown && !expanded : (isShown && !isCurrent) || (!isShown && !expanded && IsInside(shown, layout));
+        var inside = kind switch
+        {
+            ProfileTreeKind.Profile => isShown && !expanded,
+            ProfileTreeKind.NewPage => false,
+            _ => (isShown && !isCurrent) || (!isShown && !expanded && IsInside(shown, layout)),
+        };
         row.Update(level, number, hasChildren, expanded, isCurrent, containsCurrent: inside && !isCurrent, isShownProfile: kind == ProfileTreeKind.Profile && isShown);
         return row;
     }
@@ -195,7 +213,12 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
         return false;
     }
 
-    private static string KeyOf(ProfileTreeKind kind, ProfileItemViewModel layout) => (kind == ProfileTreeKind.Profile ? "profile:" : "layout:") + layout.Id;
+    private static string KeyOf(ProfileTreeKind kind, ProfileItemViewModel layout) => kind switch
+    {
+        ProfileTreeKind.Profile => "profile:",
+        ProfileTreeKind.NewPage => "new-page:",
+        _ => "layout:",
+    } + layout.Id;
 
     private void Watch()
     {
@@ -216,8 +239,8 @@ public sealed partial class ProfileTreeViewModel : ViewModelBase, IDisposable
 
     private void OnMainChanged(object? sender, PropertyChangedEventArgs e)
     {
-        // FolderTrail is raised whenever the pages are read again (another layout, a moved folder).
-        if (e.PropertyName is nameof(MainViewModel.SelectedProfile) or nameof(MainViewModel.FolderTrail) or nameof(MainViewModel.ShowsProfile))
+        // ShownLayoutPath is raised whenever the pages are read again (another layout, a moved folder).
+        if (e.PropertyName is nameof(MainViewModel.SelectedProfile) or nameof(MainViewModel.ShownLayoutPath) or nameof(MainViewModel.ShowsProfile))
         {
             Refresh();
         }
@@ -272,7 +295,27 @@ public sealed partial class ProfileTreeRowViewModel : ViewModelBase
 
     public bool IsFolder => Kind == ProfileTreeKind.Folder;
 
-    public string Name => IsPage ? Layout.PageTitle : Layout.Name;
+    public bool IsNewPage => Kind == ProfileTreeKind.NewPage;
+
+    /// <summary>A profile, page or folder: what can be renamed, moved and deleted.</summary>
+    public bool IsLayout => !IsNewPage;
+
+    public string Name => IsPage ? Layout.PageTitle
+        : !IsNewPage ? Layout.Name
+        : IsDropTarget ? T("To a new page") : T("New page");
+
+    /// <summary>A dragged control is over the row for a new page: a drop makes one and puts the control on it.</summary>
+    public bool IsDropTarget
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(Name));
+            }
+        }
+    }
 
     public int Level { get; private set; }
 
@@ -306,20 +349,22 @@ public sealed partial class ProfileTreeRowViewModel : ViewModelBase
     {
         ProfileTreeKind.Profile => T("Profile"),
         ProfileTreeKind.Page => T($"Page {Number}"),
+        ProfileTreeKind.NewPage => T("New page"),
         _ => T("Folder"),
     };
 
     /// <summary>What a screen reader says: the kind and the name, and whether it's the one shown.</summary>
-    public string AccessibleName => IsCurrent ? T($"{KindText}, {Name}, shown") : T($"{KindText}, {Name}");
+    public string AccessibleName => IsNewPage ? T($"New page in {Layout.Name}") : IsCurrent ? T($"{KindText}, {Name}, shown") : T($"{KindText}, {Name}");
 
     public bool CanDelete => Kind switch
     {
         ProfileTreeKind.Profile => _main.Profiles.Count > 1,
         ProfileTreeKind.Page => !Layout.IsRoot,
+        ProfileTreeKind.NewPage => false,
         _ => true,
     };
 
-    public bool CanDuplicate => !IsFolder;
+    public bool CanDuplicate => IsProfile || IsPage;
 
     public bool CanMoveUp => CanMove(-1);
 
@@ -350,9 +395,25 @@ public sealed partial class ProfileTreeRowViewModel : ViewModelBase
     [RelayCommand]
     public void Open()
     {
+        if (IsNewPage)
+        {
+            AddPage();
+            return;
+        }
+
         if (!IsProfile || _main.SelectedProfile?.RootProfile != Layout)
         {
             _main.SelectedProfile = Layout;
+        }
+    }
+
+    /// <summary>Adds a page to the profile, shows it, and lets its name be typed right away.</summary>
+    [RelayCommand]
+    public void AddPage()
+    {
+        if (_main.AddPage(Layout) is { } page)
+        {
+            _tree.RowOf(page)?.StartRename();
         }
     }
 
@@ -370,6 +431,11 @@ public sealed partial class ProfileTreeRowViewModel : ViewModelBase
     [RelayCommand]
     public void StartRename()
     {
+        if (IsNewPage)
+        {
+            return;
+        }
+
         NewName = Name;
         IsRenaming = true;
     }

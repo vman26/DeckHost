@@ -56,7 +56,7 @@ Goes on: keys, knobs. Not available as a Multi Action step.
 
 ### Pages
 
-Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + above the device.
+Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with New page in the list on the left.
 
 Goes on: keys, knobs.
 

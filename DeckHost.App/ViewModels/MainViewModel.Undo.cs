@@ -299,7 +299,7 @@ public partial class MainViewModel
 
                 if (step.Parents.Count > 0 || step.Removed.Count > 0 || step.RemovedProfile is not null)
                 {
-                    RefreshPageTabs();
+                    RefreshPages();
                     SyncProfilesToHost();
                 }
             });

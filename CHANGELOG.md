@@ -32,7 +32,9 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   the page by any word on it. Device settings apply by themselves; there is no Save button any more.
 - The bar for **swiping** says what a swipe does. **Try** in Setup runs a control right away.
 - Click a **profile** in the list and its name, background, apps, copying and exporting are in Setup. **+** adds a profile or imports one.
-- Pages can have a **name**.
+- Pages can have a **name**. They are in the list on the left, where **New page** adds one: type its name right away, or drop a key on New page to make a page for it.
+- **The device looks like the real thing**: a body with depth, black glass around the screens, and knobs with a glowing light ring and a mark that turns along. This goes for every model, also in the
+  desktop deck and the device simulator. A white line around a key shows that it is selected.
 - Deleting a profile, page or folder, and replacing or clearing a key, offers **Undo** right away. Undo brings a deleted profile back with everything on it.
 - **A new look**, dark and light: calm grays, blue only for what is selected, larger text, and the same cards, buttons and fields on every page.
 - DeckHost remembers the window's size and place, the width of the panel and what you collapsed in the list.

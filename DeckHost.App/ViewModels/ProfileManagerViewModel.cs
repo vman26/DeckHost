@@ -622,7 +622,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
                 OnPropertyChanged(nameof(ProfileSummary));
                 OnPropertyChanged(nameof(CanDelete));
                 break;
-            case nameof(MainViewModel.FolderTrail):
+            case nameof(MainViewModel.ShownLayoutPath):
                 OnPropertyChanged(nameof(ProfileSummary));
                 break;
             case nameof(MainViewModel.CanvasBackground):

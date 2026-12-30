@@ -219,7 +219,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
                 OnPropertyChanged(nameof(SelectedProfileName));
                 OnPropertyChanged(nameof(SelectedProfileSummary));
                 OnPropertyChanged(nameof(SelectedRootProfile));
-                RefreshPageTabs();
+                RefreshPages();
                 ApplyProfileBindings();
                 if (!_suppressHostSync)
                 {
@@ -332,37 +332,39 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
     }
 
-    /// <summary>The page buttons above the device: one per page of the profile.</summary>
-    public ObservableCollection<PageTabViewModel> PageTabs { get; } = [];
-
     public bool IsInFolder => SelectedProfile?.IsFolder == true;
 
-    /// <summary>Where the open folder is: "Page 2 › Tools › Audio".</summary>
-    public string FolderTrail
+    /// <summary>What the layout on the canvas is in, before its own name: "Streaming › Main › " for a folder on the page Main.</summary>
+    public string ShownLayoutPath
     {
         get
         {
-            if (SelectedProfile is not { IsFolder: true } folder)
+            if (SelectedProfile is not { } shown)
             {
                 return string.Empty;
             }
 
             var names = new List<string>();
-            for (ProfileItemViewModel? current = folder; current is not null && names.Count < 32; current = current.IsFolder ? current.ParentLayout : null)
+            for (var current = shown.IsFolder ? shown.ParentLayout : null; current is not null && names.Count < 32; current = current.IsFolder ? current.ParentLayout : null)
             {
-                names.Insert(0, current.IsFolder ? current.Name : PageName(current));
+                names.Insert(0, current.IsFolder ? current.Name : current.PageTitle);
             }
 
-            return string.Join("  ›  ", names);
+            names.Insert(0, shown.RootProfile.Name);
+            return string.Concat(names.Select(static name => name + "  ›  "));
         }
     }
 
-    /// <summary>Adds a page to the profile and shows it.</summary>
-    public void AddPage()
+    /// <summary>The name of the page or folder on the canvas.</summary>
+    public string ShownLayoutName => SelectedProfile is not { } shown ? string.Empty : shown.IsFolder ? shown.Name : shown.PageTitle;
+
+    /// <summary>Adds a page to a profile (the shown one when not given) and shows it.</summary>
+    /// <returns>The new page; null when there is no profile.</returns>
+    public ProfileItemViewModel? AddPage(ProfileItemViewModel? profile = null)
     {
-        if (SelectedProfile?.RootProfile is not { } root)
+        if ((profile ?? SelectedProfile)?.RootProfile is not { } root)
         {
-            return;
+            return null;
         }
 
         var number = root.PageLayouts.Count + 1;
@@ -375,6 +377,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         root.Layouts.Add(page);
         SelectedProfile = page;
         StatusMessage = T($"Added page {number}. Put a Pages action on a key (or swipe the touch strip) to flip between pages on the device.");
+        return page;
     }
 
     /// <summary>Removes a page (not the first) with its folders.</summary>
@@ -397,7 +400,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
         else
         {
-            RefreshPageTabs();
+            RefreshPages();
             SyncProfilesToHost();
         }
 
@@ -423,28 +426,13 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
     }
 
-    private static string PageName(ProfileItemViewModel layout) => layout.PageTitle;
-
-    private void RefreshPageTabs()
+    /// <summary>The pages and folders of the shown profile changed, or their names or places: the list and the title above the device read them again.</summary>
+    private void RefreshPages()
     {
-        PageTabs.Clear();
-        if (SelectedProfile is { } current)
-        {
-            var currentPage = current.PageLayout;
-            var number = 1;
-            foreach (var page in current.RootProfile.PageLayouts)
-            {
-                PageTabs.Add(new PageTabViewModel(this, page, number++, page == currentPage));
-            }
-        }
-
         OnPropertyChanged(nameof(IsInFolder));
-        OnPropertyChanged(nameof(FolderTrail));
-        OnPropertyChanged(nameof(HasPages));
+        OnPropertyChanged(nameof(ShownLayoutPath));
+        OnPropertyChanged(nameof(ShownLayoutName));
     }
-
-    /// <summary>A layout is shown: the page bar shows its pages (always at least page 1) and +.</summary>
-    public bool HasPages => PageTabs.Count > 0;
 
     private static string NewLayoutId(ProfileItemViewModel root, string kind) => $"{root.Id}.{kind}.{Guid.NewGuid():N}"[..Math.Min(80, root.Id.Length + kind.Length + 34)];
 
@@ -1792,7 +1780,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         BackUpProfiles();
         LoadProfiles(document);
         ApplyProfileBindings();
-        RefreshPageTabs();
+        RefreshPages();
         OnPropertyChanged(nameof(SelectedRootProfile));
         SyncProfilesToHost();
         StatusMessage = T($"Restored the profiles from {Path.GetFileNameWithoutExtension(path)}.");
@@ -2564,7 +2552,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         {
             null => T("No profile selected."),
             { IsFolder: true } folder => T($"Editing the folder {folder.Name} of {folder.RootProfile.Name}."),
-            { IsRoot: false } page => T($"Editing {InSentence(PageName(page))} of {page.RootProfile.Name}."),
+            { IsRoot: false } page => T($"Editing {InSentence(page.PageTitle)} of {page.RootProfile.Name}."),
             { } profile => T($"Editing profile {profile.Name}."),
         };
     }
@@ -2769,7 +2757,6 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     }
 }
 
-/// <summary>A page button above the device.</summary>
 /// <summary>A device in the header's device picker.</summary>
 public sealed class DeviceChoiceViewModel(DeviceDefinition device)
 {
@@ -2782,22 +2769,4 @@ public sealed class DeviceChoiceViewModel(DeviceDefinition device)
         : T($"{device.Name} (offline)");
 
     public override string ToString() => Label;
-}
-
-public sealed class PageTabViewModel(MainViewModel owner, ProfileItemViewModel page, int number, bool isCurrent)
-{
-    public ProfileItemViewModel Page { get; } = page;
-
-    public int Number { get; } = number;
-
-    /// <summary>The page's name, or its number when it has none.</summary>
-    public string Title { get; } = page.PageName ?? number.ToString(System.Globalization.CultureInfo.CurrentCulture);
-
-    public bool IsCurrent { get; } = isCurrent;
-
-    public bool CanDelete => !Page.IsRoot;
-
-    public CommunityToolkit.Mvvm.Input.RelayCommand SelectCommand { get; } = new(() => owner.SelectedProfile = page);
-
-    public CommunityToolkit.Mvvm.Input.RelayCommand DeleteCommand { get; } = new(() => owner.DeletePage(page));
 }

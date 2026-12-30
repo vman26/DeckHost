@@ -397,7 +397,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Seconds a dragged control rests on a page button, Folder key, Back or + before it opens
+    /// Seconds a dragged control rests on a page in the list, New page, a Folder key or Back before it opens
     /// (<see cref="HoverToOpen"/>; used from the next drag).
     /// </summary>
     public double HoverOpenSeconds

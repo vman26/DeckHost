@@ -39,9 +39,9 @@
 			</ListBox.ItemTemplate>
 		</ListBox>
 
-		<Viewbox Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="300" HorizontalAlignment="Left">
+		<Viewbox ClipToBounds="False" Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="300" HorizontalAlignment="Left">
 			<Panel Width="{Binding Geometry.Width}" Height="{Binding Geometry.Height}">
-				<local:DeviceBodyView Geometry="{Binding Geometry}" Screen="#000000" Body="{DynamicResource C.1B1E25}" Edge="{DynamicResource C.2C313C}" />
+				<local:DeviceBodyView Geometry="{Binding Geometry}" Screen="#000000" />
 				<ItemsControl ItemsSource="{Binding SelectedLayout.Tiles}">
 					<ItemsControl.ItemsPanel>
 						<ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
