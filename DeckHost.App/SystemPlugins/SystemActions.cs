@@ -13,66 +13,39 @@ using System.Linq;
 namespace DeckHost.App.SystemPlugins;
 
 internal sealed class LaunchAppAction() : DeckActionBase(
-    "system.launch",
+    LaunchAppAction.ActionId,
     "Launch App",
     InputCapabilities.Press,
     OutputCapabilities.None,
-    "Starts a program, script or shortcut.")
+    "Starts a program, script or shortcut, or closes an app.")
 {
+    internal const string ActionId = "system.launch";
     private const string PathKey = "path";
     private const string ArgumentsKey = "arguments";
     private const string WorkingDirectoryKey = "workingDirectory";
     private const string ShowRunningKey = "showRunning";
-    private const string HoldToCloseKey = "holdToClose";
+    internal const string DoesKey = "does";
+    internal const string Starts = "start";
+    internal const string Closes = "close";
     private const uint RunningDotColor = 0xFF22C55E;
-
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> _pressed = new(StringComparer.Ordinal);
 
     protected override IReadOnlyList<ActionSettingDefinition> OwnSettings { get; } =
     [
+        new(DoesKey, "What it does", ActionSettingKind.Choice, Starts, Options: [new(Starts, "Start the app"), new(Closes, "Close the app")]),
         new(PathKey, "Program", ActionSettingKind.FilePath, Placeholder: @"C:\Program Files\App\app.exe", Description: "An .exe, a shortcut (.lnk) or any file Windows can open."),
-        new(ArgumentsKey, "Arguments", Placeholder: "Optional"),
-        new(WorkingDirectoryKey, "Start in", Placeholder: "Optional folder"),
+        new(ArgumentsKey, "Arguments", Placeholder: "Optional") { ShowWhen = new(DoesKey, Starts) },
+        new(WorkingDirectoryKey, "Start in", Placeholder: "Optional folder") { ShowWhen = new(DoesKey, Starts) },
         new(ShowRunningKey, "Show a green dot while it runs", ActionSettingKind.Toggle, "true"),
-        new(HoldToCloseKey, "Hold the key to close it", ActionSettingKind.Toggle, "false", "A short press then starts it when you let go; holding asks the app to close."),
     ];
 
+    /// <summary>"Close Spotify" for the one that closes.</summary>
+    public override string NameWith(ActionSettings settings) => settings.Get(DoesKey) == Closes ? StepNameWith(settings) : base.NameWith(settings);
+
+    public override string StepNameWith(ActionSettings settings) => settings.Get(DoesKey) != Closes
+        ? base.StepNameWith(settings)
+        : settings.Get(PathKey) is { Length: > 0 } path ? T($"Close {Path.GetFileNameWithoutExtension(path)}") : T("Close the app");
+
     public override TimeSpan? RefreshInterval => TimeSpan.FromSeconds(2);
-
-    private static string StateKey(ActionContext context) => $"{context.DeviceId}|{context.ControlId}";
-
-    /// <summary>With "Hold to close": a press waits; a hold closes the app, a release before it starts it.</summary>
-    protected override bool HandleInput(ActionContext context)
-    {
-        if (!context.Settings.GetBool(HoldToCloseKey) || context.Settings.Get(TriggerKey, "press") != "press")
-        {
-            return false;
-        }
-
-        switch (context.EventType)
-        {
-            case InputCapabilities.Press:
-                _pressed[StateKey(context)] = true;
-                return true;
-            case InputCapabilities.LongPress:
-                if (_pressed.TryRemove(StateKey(context), out _))
-                {
-                    var name = RunningApps.ProcessName(context.Settings.Get(PathKey));
-                    RunInBackground(context, () => RunningApps.Close(name));
-                }
-
-                return true;
-            case InputCapabilities.Release:
-                if (_pressed.TryRemove(StateKey(context), out _))
-                {
-                    RunNow(context);
-                }
-
-                return true;
-            default:
-                return false;
-        }
-    }
 
     public override void Render(IRenderContext context)
     {
@@ -91,6 +64,12 @@ internal sealed class LaunchAppAction() : DeckActionBase(
         var path = context.Settings.Get(PathKey);
         var arguments = context.Settings.Get(ArgumentsKey);
         var workingDirectory = context.Settings.Get(WorkingDirectoryKey);
+        if (context.Settings.Get(DoesKey) == Closes)
+        {
+            var name = RunningApps.ProcessName(path);
+            RunInBackground(context, () => RunningApps.Close(name));
+            return;
+        }
 
         RunInBackground(context, () =>
         {

@@ -314,6 +314,22 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
 
     // ---------------------------------------------------------------- drawing helpers (the canvas)
 
+    /// <summary>An action node's own settings; for an action that does two things (a Timer) the choice says which one.</summary>
+    private IReadOnlyList<ActionSettingDefinition> ActionNodeSettings(WorkflowNode node)
+    {
+        if (node.Action is not { } action || !_actionsByKey.TryGetValue(EditorActionIds.Key(action.PluginId, action.ActionId), out var item) || item.TwoThings is not { } things)
+        {
+            return WorkflowNodeTypes.ActionFailureSettings;
+        }
+
+        return [.. WorkflowNodeTypes.ActionFailureSettings.Select(setting => setting.Key != WorkflowKeys.RunAs ? setting : setting with
+        {
+            Label = "What it does",
+            Description = null,
+            Options = [new(WorkflowKeys.RunAsPress, things.OnPress), new(WorkflowKeys.RunAsLongPress, things.OnHold)],
+        })];
+    }
+
     public static WorkflowNodeType TypeOf(WorkflowNode node) => WorkflowNodeTypes.Of(node.Kind);
 
     public string HeaderOf(WorkflowNode node) =>
@@ -508,7 +524,7 @@ public sealed partial class WorkflowEditorViewModel : ViewModelBase, IDisposable
 
             RebuildCases();
             FailureOptions = node is { Kind: WorkflowNodeKinds.Action }
-                ? new SettingsEditorViewModel(WorkflowNodeTypes.ActionFailureSettings, node.EffectiveSettings, Control.Inputs)
+                ? new SettingsEditorViewModel(ActionNodeSettings(node), node.EffectiveSettings, Control.Inputs)
                 : null;
             if (_failureOptions is not null)
             {

@@ -2153,6 +2153,11 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     private ControlBindingViewModel? Resolve(ControlBinding binding)
     {
         binding = SystemPlugins.OldSoundApp.Upgrade(binding, Platform.SoundAppOptionsStore.Shared.Current.Step);
+        if (_actionsByKey.TryGetValue(EditorActionIds.Key(EditorActionIds.BuiltInPluginId, SystemPlugins.WorkflowAction.ActionId), out var workflow))
+        {
+            binding = SystemPlugins.OldHoldToClose.Upgrade(binding, workflow.ToActionReference());
+        }
+
         if (!_actionsByKey.TryGetValue(EditorActionIds.Key(binding.Action.PluginId, binding.Action.ActionId), out var primary))
         {
             return null;

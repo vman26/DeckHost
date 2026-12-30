@@ -324,7 +324,7 @@ internal sealed class CounterAction() : DeckActionBase(
     "Counter",
     InputCapabilities.None,
     OutputCapabilities.Text,
-    "Counts presses (or knob steps). Long-press a key to reset it to zero.")
+    "Counts presses or the steps of a knob, and can go back to zero.")
 {
     protected override string? PaletteIcon => Icons.Counter;
 
@@ -338,6 +338,8 @@ internal sealed class CounterAction() : DeckActionBase(
     ];
 
     public override bool CanBeMultiActionStep => false;
+
+    public override (string OnPress, string OnHold)? TwoThings => (T("Count"), T("Back to zero"));
 
     protected override InputCapabilities ReactsTo => InputCapabilities.Press | InputCapabilities.LongPress | InputCapabilities.Rotate | InputCapabilities.Swipe;
 

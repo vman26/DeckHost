@@ -126,7 +126,7 @@ public static class WorkflowNodeTypes
             Range = WaitRange,
         },
         new(WorkflowKeys.RunAs, "Run the action as", ActionSettingKind.Choice, WorkflowKeys.RunAsPress,
-            "A long press is what holding the key does on its own: a Counter or Timer resets.",
+            "Some actions do something else when the key is held.",
             [
                 new(WorkflowKeys.RunAsPress, "A press"),
                 new(WorkflowKeys.RunAsLongPress, "A long press (held down)"),

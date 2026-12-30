@@ -2507,7 +2507,7 @@ product and are kept as it grows.
   Enter, Space, +/−, Delete and arrow keys work on controls (`CanvasNavigation`), and icon buttons
   take their tooltip as their accessible name (`AccessibleNames`, guarded by `AccessibilityTests`).
 - **Built-in tools:** volume per app (`AppVolume`) in one action, with keys that fill themselves with the sound apps (`SoundAppDeck`), soundboard, microphone mute and push to talk, timer and stopwatch, run command,
-  web request, hotkey presets, Launch App's running dot and hold to close.
+  web request, hotkey presets, Launch App's running dot and closing an app.
 
 **Profiles**
 

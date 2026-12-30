@@ -28,7 +28,7 @@ Goes on: keys, knobs. Redraws every 1 s. Not available as a Multi Action step.
 
 ### Counter
 
-Counts presses (or knob steps). Long-press a key to reset it to zero.
+Counts presses or the steps of a knob, and can go back to zero.
 
 Goes on: keys, knobs. Not available as a Multi Action step.
 
@@ -89,7 +89,7 @@ Goes on: keys, knobs.
 
 ### Timer
 
-A countdown or a stopwatch: press to start or pause, hold to reset.
+A countdown or a stopwatch on a key, to start, pause and reset.
 
 Goes on: keys. Redraws every 500 ms. Not available as a Multi Action step.
 
@@ -258,18 +258,18 @@ Goes on: keys, knobs.
 
 ### Launch App
 
-Starts a program, script or shortcut.
+Starts a program, script or shortcut, or closes an app.
 
 Goes on: keys, knobs. Redraws every 2 s.
 
 | Setting | Kind | |
 |---|---|---|
 | Run when | choice | Which input on this control runs the action. Options: Pressed, Released, Held down (long press), Turned left, Turned right, Swiped left, Swiped right. Default: Pressed. |
+| What it does | choice | Options: Start the app, Close the app. Default: Start the app. |
 | Program | file | An.exe, a shortcut (.lnk) or any file Windows can open. |
 | Arguments | text |  |
 | Start in | text |  |
 | Show a green dot while it runs | toggle | Default: true. |
-| Hold the key to close it | toggle | A short press then starts it when you let go; holding asks the app to close. Default: false. |
 
 ### Lock Computer
 

@@ -356,6 +356,15 @@
 																</Grid>
 																<StackPanel Spacing="10" Margin="12,4,12,12" IsVisible="{Binding IsExpanded}">
 																	<TextBlock Classes="hint" Text="{Binding Action.Description}" />
+																	<StackPanel Spacing="4" IsVisible="{Binding HasTwoThings}">
+																		<TextBlock Classes="label" Text="What it does" />
+																		<Border Classes="segments">
+																			<UniformGrid Rows="1">
+																				<RadioButton Theme="{StaticResource SegmentTheme}" Content="{Binding FirstThing}" IsChecked="{Binding DoesFirst, Mode=TwoWay}" />
+																				<RadioButton Theme="{StaticResource SegmentTheme}" Content="{Binding SecondThing}" IsChecked="{Binding DoesSecond, Mode=TwoWay}" />
+																			</UniformGrid>
+																		</Border>
+																	</StackPanel>
 																	<ContentControl Content="{Binding Settings}" IsVisible="{Binding HasSettings}" />
 																	<!-- A Stream Deck plugin's step: its own page, shown below the list. -->
 																	<Button Content="{Binding SettingsPageLabel}" Command="{Binding ToggleSettingsPageCommand}" IsVisible="{Binding OffersSettingsPage}" />

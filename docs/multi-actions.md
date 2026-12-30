@@ -20,6 +20,16 @@ For conditions, loops and branches, use a [workflow](workflows.md).
 
 A row can have several steps, which run in order. Click a step to see its settings. Drag **⠿** to put it at another place or in another row, or use **⋯** next to it. Point between two steps and choose **Set delay** to let the second one wait (also in its **⋯** menu); the device keeps working meanwhile. A Stream Deck plugin's step has **Plugin settings…** for the plugin's own page, and each step has settings of its own, also when the same action is there twice.
 
+## Actions that do two things
+
+Some actions can do more than one thing. Under **What it does** in the step you choose which:
+
+- **Timer**: start or pause, or reset.
+- **Counter**: count, or back to zero.
+- **Launch App**: start the app, or close it.
+
+Each works under **Press**, **Press twice** and **Hold**. A new Timer or Counter comes with both: a press starts or counts, and holding resets. Remove or change either one as you like; a Timer you add under **Hold** later is the reset again. The reset uses the settings of the Timer it belongs to, so you set those once.
+
 ## Taking turns
 
 With two steps or more under Press you can choose **Take turns** instead of **Same every time**: the first press runs the first set, the next press the second, and so on. Made for pairs such as mute and unmute. Each set can show its own title.

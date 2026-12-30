@@ -10,7 +10,8 @@ namespace DeckHost.App.ViewModels;
 public partial class MultiActionStepEditorViewModel : ViewModelBase
 {
     private readonly ControlCustomizationViewModel _owner;
-    private readonly ActionSettings _stored;
+    private ActionSettings _stored;
+    private bool _asLongPress;
     private int _delayMilliseconds;
     private bool _isExpanded;
     private bool _isSettingsPageOpen;
@@ -21,23 +22,55 @@ public partial class MultiActionStepEditorViewModel : ViewModelBase
         _owner = owner;
         _stored = settings;
         Action = action;
-        if (action.HasSettings)
-        {
-            Settings = new SettingsEditorViewModel(action.SettingDefinitions, settings, owner.ControlInputs);
-            if (action.Action is DeckActionBase own)
-            {
-                // Applied once the list knows whether this is its only action.
-                Settings.LimitOptions((key, value, now) => own.OffersOption(key, value, now, isStep: !owner.IsOneAction, owner.ControlId));
-            }
+        Settings = EditorFor(settings);
+    }
 
-            Settings.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+    private SettingsEditorViewModel? EditorFor(ActionSettings settings)
+    {
+        if (!Action.HasSettings)
+        {
+            return null;
         }
+
+        var editor = new SettingsEditorViewModel(Action.SettingDefinitions, settings, _owner.ControlInputs);
+        if (Action.Action is DeckActionBase own)
+        {
+            // Applied once the list knows whether this is its only action.
+            editor.LimitOptions((key, value, now) => own.OffersOption(key, value, now, isStep: !_owner.IsOneAction, _owner.ControlId));
+        }
+
+        editor.Changed += (_, _) =>
+        {
+            OnPropertyChanged(nameof(Name));
+            Changed?.Invoke(this, EventArgs.Empty);
+        };
+        return editor;
+    }
+
+    /// <summary>
+    /// The step whose settings this one uses: a Timer's reset belongs to the Timer that starts, so its
+    /// minutes are set in one place. Null for a step with settings of its own.
+    /// </summary>
+    internal MultiActionStepEditorViewModel? Follows { get; private set; }
+
+    /// <summary>Uses the settings of <paramref name="step"/> from now on; null: keeps the ones it has as its own.</summary>
+    internal void Follow(MultiActionStepEditorViewModel? step)
+    {
+        if (Follows == step)
+        {
+            return;
+        }
+
+        _stored = ToSettings();
+        Follows = step;
+        Settings = step is null ? EditorFor(_stored) : null;
+        OnPropertyChanged(string.Empty);
     }
 
     public event EventHandler? Changed;
 
     /// <summary>The step's settings; an action without fields keeps what was stored (a Stream Deck plugin's step name).</summary>
-    public ActionSettings ToSettings() => Settings?.ToSettings() ?? _stored;
+    public ActionSettings ToSettings() => Follows?.ToSettings() ?? Settings?.ToSettings() ?? _stored;
 
     /// <summary>With these settings it can't share the control with other steps.</summary>
     internal bool WorksAlone => Action.WorksAloneWith(ToSettings());
@@ -45,8 +78,40 @@ public partial class MultiActionStepEditorViewModel : ViewModelBase
     /// <summary>When it runs. Changed through <see cref="ControlCustomizationViewModel.MoveToRow"/>.</summary>
     public KeyRow Row { get; internal set; }
 
-    /// <summary>The action gets a long press: what it does by itself when the key is held (a Counter resets).</summary>
-    public bool AsLongPress { get; internal set; }
+    /// <summary>The action gets a long press: what it does by itself when the key is held (a Counter goes back to zero).</summary>
+    public bool AsLongPress
+    {
+        get => _asLongPress;
+        internal init => _asLongPress = value;
+    }
+
+    /// <summary>The action does two things, and this step is one of them, whatever starts it.</summary>
+    public bool HasTwoThings => Action.TwoThings is not null;
+
+    public string FirstThing => Action.TwoThings?.OnPress ?? string.Empty;
+
+    public string SecondThing => Action.TwoThings?.OnHold ?? string.Empty;
+
+    public bool DoesFirst
+    {
+        get => !_asLongPress;
+        set => SetAsLongPress(!value);
+    }
+
+    public bool DoesSecond
+    {
+        get => _asLongPress;
+        set => SetAsLongPress(value);
+    }
+
+    private void SetAsLongPress(bool value)
+    {
+        if (_asLongPress != value)
+        {
+            _asLongPress = value;
+            _owner.OnThingChanged();
+        }
+    }
 
     /// <summary>How long to wait before this step, in milliseconds.</summary>
     public int DelayMilliseconds
@@ -124,11 +189,13 @@ public partial class MultiActionStepEditorViewModel : ViewModelBase
 
     public ActionItemViewModel Action { get; }
 
-    public SettingsEditorViewModel? Settings { get; }
+    public SettingsEditorViewModel? Settings { get; private set; }
 
     public bool HasSettings => Settings is not null;
 
-    public string Name => AsLongPress ? T($"{Action.Name} (as when held)") : Action.Name;
+    public string Name => Action.TwoThings is { } things ? T($"{Action.Name}: {(AsLongPress ? things.OnHold : things.OnPress)}")
+        : AsLongPress ? T($"{Action.Name} (as when held)")
+        : Action.StepNameWith(ToSettings());
 
     public string Title => $"{Position}. {Name}";
 

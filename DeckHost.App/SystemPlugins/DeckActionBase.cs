@@ -79,6 +79,16 @@ internal abstract class DeckActionBase(
     /// <summary>What these settings make of it, for telling two of the same action apart ("Copy" for a Hotkey); its name when they say nothing.</summary>
     public virtual string NameWith(ActionSettings settings) => T(Name);
 
+    /// <summary>
+    /// What it does on a press and what it does when held, in words, for an action that does two things
+    /// (a Timer: "Start or pause" and "Reset"); null for one that does the same however it is run. The
+    /// list in Setup lets the user choose one of the two for each step, whatever starts the step.
+    /// </summary>
+    public virtual (string OnPress, string OnHold)? TwoThings => null;
+
+    /// <summary>What a step with these settings is called in the list; its name unless the settings make it do something else.</summary>
+    public virtual string StepNameWith(ActionSettings settings) => T(Name);
+
     /// <summary>The settings the action gets when it is put on a control by itself; a step gets <paramref name="defaults"/>.</summary>
     public virtual ActionSettings NewControlSettings(ActionSettings defaults) => defaults;
 

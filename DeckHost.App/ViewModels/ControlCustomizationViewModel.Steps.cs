@@ -105,6 +105,12 @@ public partial class ControlCustomizationViewModel
 
         IsList = true;
         loaded.ForEach(Steps.Add);
+        if (_kindBefore == ProfileActionKind.Single)
+        {
+            AddSecondThing(Steps[0]);
+        }
+
+        PairSteps();
         foreach (var step in Steps)
         {
             step.Settings?.ApplyLimits();
@@ -112,7 +118,7 @@ public partial class ControlCustomizationViewModel
 
         _wasOneAction = IsOneAction;
         _wasAlone = IsAlone;
-        if (Steps.Count == 1)
+        if (Steps.Count == 1 || IsOneAction)
         {
             Steps[0].IsExpanded = true;
         }
@@ -127,7 +133,18 @@ public partial class ControlCustomizationViewModel
         return new KeyList { Press = In(KeyRow.Press), SecondPress = In(KeyRow.SecondPress), PressTwice = In(KeyRow.PressTwice), Hold = In(KeyRow.Hold), TakesTurns = _takesTurns };
     }
 
-    private ProfileActionKind KindOf(KeyList list) => list.KindFrom(_kindBefore, Steps.Any(static step => !step.Action.CanBeMultiActionStep));
+    private ProfileActionKind KindOf(KeyList list)
+    {
+        if (_kindBefore is null or ProfileActionKind.Single or ProfileActionKind.Workflow && Steps.FirstOrDefault(static step => step.Row == KeyRow.Press) is { } first && HoldsBySelf(first.Action))
+        {
+            // By itself the action also does its second thing when held: only the list with both is the plain action.
+            return list is { TakesTurns: false, Press: [{ DelayMs: 0, AsLongPress: false } press], PressTwice: [], Hold: [{ DelayMs: 0, AsLongPress: true } hold] } && press.Action.Equals(hold.Action)
+                ? ProfileActionKind.Single
+                : ProfileActionKind.Workflow;
+        }
+
+        return list.KindFrom(_kindBefore, Steps.Any(static step => !step.Action.CanBeMultiActionStep));
+    }
 
     private ProfileActionKind Kind => KindOf(BuildList());
 
@@ -213,7 +230,7 @@ public partial class ControlCustomizationViewModel
     private bool RunsOnRelease => Has(KeyRow.PressTwice) || Has(KeyRow.Hold);
 
     /// <summary>A press waits for the key to come up when there is something for pressing twice or holding.</summary>
-    public bool ShowsReleaseHint => IsList && RunsOnRelease && IsPressed && (Has(KeyRow.Press) || Has(KeyRow.SecondPress));
+    public bool ShowsReleaseHint => IsList && !IsOneAction && RunsOnRelease && IsPressed && (Has(KeyRow.Press) || Has(KeyRow.SecondPress));
 
     /// <summary>What a press is, in the list that says it: "what a press runs waits until you let go".</summary>
     public string ReleaseHint => Has(KeyRow.PressTwice)
@@ -238,15 +255,13 @@ public partial class ControlCustomizationViewModel
 
         if (replace)
         {
-            foreach (var old in Steps.Where(step => step.Row == row).ToList())
-            {
-                Steps.Remove(old);
-            }
+            TakeOut([.. Steps.Where(step => step.Row == row)]);
         }
 
         // The first action keeps a plugin's settings under the control's own name, the next ones under their own.
         var isFirst = Steps.Count == 0;
-        var step = CreateStep(item, settings ?? (isFirst && row == KeyRow.Press && _kindBefore == ProfileActionKind.Single ? item.NewControlSettings : isFirst ? item.DefaultSettings : item.NewStepSettings()), row, 0, asLongPress: false);
+        var step = CreateStep(item, settings ?? (isFirst && row == KeyRow.Press && _kindBefore == ProfileActionKind.Single ? item.NewControlSettings : isFirst ? item.DefaultSettings : item.NewStepSettings()), row, 0,
+            asLongPress: row == KeyRow.Hold && item.TwoThings is not null && Steps.Any(other => other.Action == item && !other.AsLongPress));
         foreach (var other in Steps)
         {
             other.IsExpanded = false;
@@ -254,6 +269,12 @@ public partial class ControlCustomizationViewModel
 
         step.IsExpanded = true;
         Steps.Insert(FlatIndex(row, index), step);
+        if (step.AsLongPress && StartOf(step) is { } start)
+        {
+            step.Follow(start);
+        }
+
+        AddSecondThing(step);
         OnStepsChanged();
         return true;
     }
@@ -290,15 +311,21 @@ public partial class ControlCustomizationViewModel
 
     internal void RemoveStep(MultiActionStepEditorViewModel step)
     {
-        if (Steps.Count == 1 && _kindBefore is ProfileActionKind.Single or ProfileActionKind.Workflow)
+        if (!Steps.Contains(step))
+        {
+            return;
+        }
+
+        var goes = Steps.Where(other => other == step || (other.Follows == step && StartOf(other) == step && Steps.Count(one => one.Action == step.Action && !one.AsLongPress) == 1)).ToList();
+        if (goes.Count == Steps.Count && _kindBefore is ProfileActionKind.Single or ProfileActionKind.Workflow)
         {
             // Nothing is left: the same as Remove, with its undo.
             RemoveRequested?.Invoke(this, EventArgs.Empty);
+            return;
         }
-        else if (Steps.Remove(step))
-        {
-            OnStepsChanged();
-        }
+
+        TakeOut([step]);
+        OnStepsChanged();
     }
 
     private MultiActionStepEditorViewModel CreateStep(ActionItemViewModel action, ActionSettings settings, KeyRow row, int delayMs, bool asLongPress)
@@ -329,11 +356,7 @@ public partial class ControlCustomizationViewModel
         _updatingSteps = true;
         try
         {
-            if (_wasOneAction && !IsOneAction)
-            {
-                KeepWhatHoldingDid();
-            }
-
+            PairSteps();
             SortSteps();
             if (_settingsPageStep is { } shown && !Steps.Contains(shown) || _wasOneAction != IsOneAction)
             {
@@ -358,20 +381,53 @@ public partial class ControlCustomizationViewModel
         RaiseChanged();
     }
 
-    /// <summary>An action that did something of its own when held (a Counter resets) keeps doing it, as a step under Hold.</summary>
-    private void KeepWhatHoldingDid()
-    {
-        if (Steps.FirstOrDefault(static step => step.Row == KeyRow.Press) is not { } first || Has(KeyRow.Hold) || !ShowsRow(KeyRow.Hold))
-        {
-            return;
-        }
+    /// <summary>
+    /// Whether a plain action does its second thing when the key is held: then the list shows that under
+    /// Hold, and leaving it out has to be saved as a list.
+    /// </summary>
+    private bool HoldsBySelf(ActionItemViewModel action) => action.TwoThings is not null && IsPressed && ControlInputs.HasFlag(InputCapabilities.LongPress);
 
-        var ways = first.Action.WorkflowEntries(first.ToSettings(), ControlInputs);
-        if (ways.Count > 1 && ways.Any(static way => way.AsLongPress))
+    private MultiActionStepEditorViewModel? StartOf(MultiActionStepEditorViewModel step) =>
+        Steps.FirstOrDefault(other => other != step && !other.AsLongPress && other.Action == step.Action);
+
+    /// <summary>Puts the second thing of an action (a Timer's reset) under Hold when nothing is there.</summary>
+    private void AddSecondThing(MultiActionStepEditorViewModel first)
+    {
+        if (HoldsBySelf(first.Action) && first is { Row: KeyRow.Press, AsLongPress: false } && !Has(KeyRow.Hold))
         {
-            Steps.Add(CreateStep(first.Action, first.ToSettings(), KeyRow.Hold, 0, asLongPress: true));
+            var second = CreateStep(first.Action, first.ToSettings(), KeyRow.Hold, 0, asLongPress: true);
+            second.Follow(first);
+            Steps.Add(second);
         }
     }
+
+    /// <summary>A reset uses the settings of the step that starts, as long as there is one.</summary>
+    private void PairSteps()
+    {
+        foreach (var step in Steps.Where(static step => step.HasTwoThings))
+        {
+            var start = step.AsLongPress ? StartOf(step) : null;
+            step.Follow(step.Follows is { AsLongPress: false } follows && step.AsLongPress && Steps.Contains(follows) ? follows
+                : start is not null && start.ToSettings().Equals(step.ToSettings()) ? start : null);
+        }
+    }
+
+    /// <summary>Takes steps out, with the resets that have nothing left to reset.</summary>
+    private void TakeOut(IReadOnlyCollection<MultiActionStepEditorViewModel> steps)
+    {
+        foreach (var step in steps)
+        {
+            Steps.Remove(step);
+        }
+
+        foreach (var second in Steps.Where(step => step.Follows is { } start && steps.Contains(start) && StartOf(step) is null).ToList())
+        {
+            Steps.Remove(second);
+        }
+    }
+
+    /// <summary>Another of the two things was chosen for a step.</summary>
+    internal void OnThingChanged() => OnStepsChanged();
 
     private void SortSteps()
     {

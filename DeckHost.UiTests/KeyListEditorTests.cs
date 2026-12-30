@@ -208,6 +208,143 @@ public sealed class KeyListEditorTests
         Assert.That((setup.IsList, setup.WorksAlone, setup.IsFolder), Is.EqualTo((false, true, true)));
     }
 
+    // ---------------------------------------------------------------- actions that do two things
+
+    private const string Timer = "builtin.timer";
+    private const string Launch = "system.launch";
+    private const string Minutes = "minutes";
+
+    private static IEnumerable<(string, bool)> Things(IReadOnlyList<KeyListStep> steps) => steps.Select(static step => (step.Action.ActionId, step.AsLongPress));
+
+    private static void Select(TestEditor editor, string controlId) =>
+        editor.Main.SelectedControl = editor.Main.ControlItems.First(item => item.Id == controlId);
+
+    [AvaloniaTest]
+    public async Task Editor_ANewTimer_ShowsWhatPressAndHoldDo()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+
+        // Act
+        var setup = Put(editor, Key, Timer);
+
+        // Assert
+        Assert.That(setup.Steps.Select(static step => (step.Row, step.Name)), Is.EqualTo(new[] { (KeyRow.Press, "Timer: Start or pause"), (KeyRow.Hold, "Timer: Reset") }));
+        Assert.That((setup.IsOneAction, setup.ShowsReleaseHint, Saved(editor)!.ActionKind), Is.EqualTo((true, false, ProfileActionKind.Single)));
+    }
+
+    [AvaloniaTest]
+    public async Task RemoveStep_TheResetOfATimer_LeavesHoldingWithoutOne()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        var setup = Put(editor, Key, Timer);
+
+        // Act
+        setup.RowOf(KeyRow.Hold).Steps[0].RemoveCommand.Execute(null);
+        Select(editor, OtherKey);
+        Select(editor, Key);
+
+        // Assert
+        Assert.That(WorkflowEngine.TriggersOf(Saved(editor)!.Workflow), Is.EqualTo(new[] { WorkflowTriggers.Down }));
+        Assert.That(editor.Main.Editor!.RowOf(KeyRow.Hold).IsEmpty, Is.True);
+    }
+
+    [AvaloniaTest]
+    public async Task PlaceOnKey_ATimerBackUnderHold_IsTheResetAgain()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        var setup = Put(editor, Key, Timer);
+        setup.RowOf(KeyRow.Hold).Steps[0].RemoveCommand.Execute(null);
+
+        // Act
+        editor.Main.PlaceOnKey(KeyPlace.Hold, Action(editor, Timer));
+
+        // Assert
+        Assert.That(Saved(editor)!.ActionKind, Is.EqualTo(ProfileActionKind.Single));
+        Assert.That(editor.Main.Editor!.RowOf(KeyRow.Hold).Steps[0].DoesSecond, Is.True);
+    }
+
+    [AvaloniaTest]
+    public async Task DoesSecond_ChosenForPressTwice_ResetsThere()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, Key, Timer);
+        editor.Main.PlaceOnKey(KeyPlace.PressTwice, Action(editor, Timer));
+
+        // Act
+        editor.Main.Editor!.RowOf(KeyRow.PressTwice).Steps[0].DoesSecond = true;
+
+        // Assert
+        Assert.That(Things(KeyList.Of(Saved(editor)!)!.PressTwice), Is.EqualTo(new[] { (Timer, true) }));
+    }
+
+    [AvaloniaTest]
+    public async Task Settings_OfATimerWithSteps_ArePassedToItsReset()
+    {
+        // Arrange
+        const string NewMinutes = "25";
+        await using var editor = await TestEditor.OpenAsync();
+        var setup = Put(editor, Key, Timer);
+        editor.Main.PlaceOnKey(KeyPlace.Then, Action(editor, Next));
+
+        // Act
+        setup.Steps[0].Settings!.Fields.First(static field => field.Definition.Key == Minutes).Value = NewMinutes;
+
+        // Assert
+        var list = KeyList.Of(Saved(editor)!)!;
+        Assert.That(list.Hold.Concat(list.Press.Take(1)).Select(static step => step.Action.EffectiveSettings.Get(Minutes)), Is.All.EqualTo(NewMinutes));
+        Assert.That(Things(list.Hold), Is.EqualTo(new[] { (Timer, true) }));
+    }
+
+    [AvaloniaTest]
+    public async Task PlaceOnKey_AnotherActionInPlaceOfATimer_TakesItsResetAlong()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, Key, Timer);
+
+        // Act
+        editor.Main.PlaceOnKey(KeyPlace.Press, Action(editor, Mute));
+
+        // Assert
+        Assert.That((Saved(editor)!.ActionKind, Saved(editor)!.Action.ActionId), Is.EqualTo((ProfileActionKind.Single, Mute)));
+    }
+
+    [AvaloniaTest]
+    public async Task RemoveStep_TheTimerItself_EmptiesTheControl()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        var setup = Put(editor, Key, Timer);
+
+        // Act
+        setup.RowOf(KeyRow.Press).Steps[0].RemoveCommand.Execute(null);
+
+        // Assert
+        Assert.That(Saved(editor), Is.Null);
+    }
+
+    [AvaloniaTest]
+    public async Task ApplyBinding_LaunchAppThatClosedWhenHeld_ShowsClosingUnderHold()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, Key, Launch);
+        var old = Saved(editor)!;
+        var settings = old.Action.EffectiveSettings.With("holdToClose", "true").With("path", "/usr/bin/spotify");
+
+        // Act
+        editor.Main.ApplyBinding(Key, old with { Action = old.Action with { Settings = settings } });
+        Select(editor, OtherKey);
+        Select(editor, Key);
+
+        // Assert
+        Assert.That(editor.Main.Editor!.Steps.Select(static step => (step.Row, step.Name)), Is.EqualTo(new[] { (KeyRow.Press, "Launch App"), (KeyRow.Hold, "Close spotify") }));
+    }
+
     // ---------------------------------------------------------------- picking and dragging
 
     [AvaloniaTest]

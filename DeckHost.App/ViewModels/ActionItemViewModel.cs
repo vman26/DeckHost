@@ -224,6 +224,12 @@ public class ActionItemViewModel : ViewModelBase
     /// <summary>Whether these settings make it work alone on a control (App Volume that fills itself).</summary>
     public bool WorksAloneWith(ActionSettings settings) => Action is SystemPlugins.DeckActionBase own && own.WorksAloneWith(settings);
 
+    /// <summary>What it does on a press and when held, for an action that does two things (<see cref="SystemPlugins.DeckActionBase.TwoThings"/>).</summary>
+    public (string OnPress, string OnHold)? TwoThings => (Action as SystemPlugins.DeckActionBase)?.TwoThings;
+
+    /// <summary>What a step with these settings is called.</summary>
+    public string StepNameWith(ActionSettings settings) => Action is SystemPlugins.DeckActionBase own ? own.StepNameWith(settings) : Name;
+
     /// <summary>What these settings make of it ("Copy" for a Hotkey), else its name.</summary>
     public string NameWith(ActionSettings settings) => Action is SystemPlugins.DeckActionBase own ? own.NameWith(settings) : Name;
 

@@ -17,7 +17,7 @@ using System.Threading;
 namespace DeckHost.App.SystemPlugins;
 
 /// <summary>
-/// A countdown or a stopwatch on a key: press to start or pause, hold to reset. A countdown can
+/// A countdown or a stopwatch on a key: on its own a press starts or pauses it and holding resets it. A countdown can
 /// play a sound when it reaches zero.
 /// </summary>
 internal sealed class TimerAction() : DeckActionBase(
@@ -25,7 +25,7 @@ internal sealed class TimerAction() : DeckActionBase(
     "Timer",
     InputCapabilities.Press | InputCapabilities.LongPress,
     OutputCapabilities.Text,
-    "A countdown or a stopwatch: press to start or pause, hold to reset.")
+    "A countdown or a stopwatch on a key, to start, pause and reset.")
 {
     private const string ModeKey = "mode";
     private const string Countdown = "countdown";
@@ -49,6 +49,8 @@ internal sealed class TimerAction() : DeckActionBase(
     ];
 
     public override bool CanBeMultiActionStep => false;
+
+    public override (string OnPress, string OnHold)? TwoThings => (T("Start or pause"), T("Reset"));
 
     public override TimeSpan? RefreshInterval => TimeSpan.FromMilliseconds(500);
 

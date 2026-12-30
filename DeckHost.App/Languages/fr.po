@@ -279,8 +279,8 @@ msgid "A copy of this profile for another device: keys keep their place where th
 msgstr "Une copie de ce profil pour un autre appareil : les touches gardent leur place quand c'est possible, le reste va sur des pages ajoutées"
 
 #: built-in actions
-msgid "A countdown or a stopwatch: press to start or pause, hold to reset."
-msgstr "Un compte à rebours ou un chronomètre : appuyez pour démarrer ou mettre en pause, maintenez pour remettre à zéro."
+msgid "A countdown or a stopwatch on a key, to start, pause and reset."
+msgstr "Un compte à rebours ou un chronomètre sur une touche, à démarrer, mettre en pause et réinitialiser."
 
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "A crash report is kept on this computer. On the next start DeckHost asks whether you want to report it; nothing is ever sent by itself."
@@ -384,10 +384,6 @@ msgstr "Une exécution commence à un nœud Quand et suit les liens de gauche à
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.Shared.cs
 msgid "A shared workflow runs from its When node; this node goes on when it is done."
 msgstr "Un workflow partagé s'exécute depuis son nœud Quand ; ce nœud continue quand il a terminé."
-
-#: built-in actions
-msgid "A short press then starts it when you let go; holding asks the app to close."
-msgstr "Un appui court la démarre alors quand vous relâchez ; maintenir demande à l'application de se fermer."
 
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "A simulator window opens: pick a model there, and it shows up here as a device. (DeckHost settings → Developer turns it off.)"
@@ -923,6 +919,10 @@ msgstr "Revenir à la valeur par défaut ({0})"
 msgid "Back to v{0}"
 msgstr "Revenir à v{0}"
 
+#: DeckHost.App/SystemPlugins/BuiltInActions.cs
+msgid "Back to zero"
+msgstr "Remettre à zéro"
+
 #. {0} = manual.Name
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Back to {0}."
@@ -1424,6 +1424,16 @@ msgstr "Fermer les réglages du plugin"
 msgid "Close tab"
 msgstr "Fermer l'onglet"
 
+#: DeckHost.App/SystemPlugins/SystemActions.cs
+#: built-in actions
+msgid "Close the app"
+msgstr "Fermer l’application"
+
+#. {0} = Path.GetFileNameWithoutExtension(path)
+#: DeckHost.App/SystemPlugins/SystemActions.cs
+msgid "Close {0}"
+msgstr "Fermer {0}"
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Closing the window keeps DeckHost running in the tray"
 msgstr "Fermer la fenêtre laisse DeckHost tourner dans la zone de notification"
@@ -1921,6 +1931,10 @@ msgstr "Impossible d'activer le simulateur : {0}"
 msgid "Couldn't write {0}: {1}"
 msgstr "Impossible d'écrire {0} : {1}"
 
+#: DeckHost.App/SystemPlugins/BuiltInActions.cs
+msgid "Count"
+msgstr "Compter"
+
 #: built-in actions
 msgid "Counter"
 msgstr "Compteur"
@@ -1930,8 +1944,8 @@ msgid "Counts"
 msgstr "Compte"
 
 #: built-in actions
-msgid "Counts presses (or knob steps). Long-press a key to reset it to zero."
-msgstr "Compte les appuis (ou les crans de molette). Un appui long sur la touche remet à zéro."
+msgid "Counts presses or the steps of a knob, and can go back to zero."
+msgstr "Compte les appuis ou les crans d’un bouton rotatif, et peut revenir à zéro."
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Crash report"
@@ -3228,10 +3242,6 @@ msgstr "Masquer cette liste"
 #: DeckHost.App/Views/LightStyleEditor.axaml
 msgid "Hold"
 msgstr "Maintien"
-
-#: built-in actions
-msgid "Hold the key to close it"
-msgstr "Maintenir la touche pour fermer"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Hold to open while dragging"
@@ -6035,6 +6045,10 @@ msgstr "Signaler…"
 msgid "Required"
 msgstr "Obligatoire"
 
+#: DeckHost.App/SystemPlugins/ToolActions.cs
+msgid "Reset"
+msgstr "Réinitialiser"
+
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Reset the look"
 msgstr "Réinitialiser l'apparence"
@@ -6934,9 +6948,17 @@ msgstr "Démarrer dans"
 msgid "Start in the tray when started at sign-in"
 msgstr "Démarrer dans la zone de notification à l'ouverture de session"
 
+#: DeckHost.App/SystemPlugins/ToolActions.cs
+msgid "Start or pause"
+msgstr "Démarrer ou mettre en pause"
+
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Start over: stop the run that is going and start again (a wait begins again)"
 msgstr "Recommencer : arrêter l'exécution en cours et repartir (une attente reprend du début)"
+
+#: built-in actions
+msgid "Start the app"
+msgstr "Démarrer l’application"
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Start the workflow as if the control was used: the selected When node, else the first"
@@ -6958,8 +6980,8 @@ msgid "Starting…"
 msgstr "Démarrage…"
 
 #: built-in actions
-msgid "Starts a program, script or shortcut."
-msgstr "Démarre un programme, un script ou un raccourci."
+msgid "Starts a program, script or shortcut, or closes an app."
+msgstr "Démarre un programme, un script ou un raccourci, ou ferme une application."
 
 #: workflow nodes
 msgid "Starts the workflow when this happens on the control."
@@ -8809,6 +8831,7 @@ msgid "What goes on the device"
 msgstr "Ce qui va sur l'appareil"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
+#: built-in actions
 msgid "What it does"
 msgstr "Fonction"
 
