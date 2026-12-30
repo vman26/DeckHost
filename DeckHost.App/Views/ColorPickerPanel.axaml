@@ -5,7 +5,7 @@
 			 Width="272">
 	<UserControl.Styles>
 		<Style Selector="TextBlock.caption">
-			<Setter Property="FontSize" Value="11" />
+			<Setter Property="FontSize" Value="12" />
 			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
 			<Setter Property="FontWeight" Value="SemiBold" />
 		</Style>
@@ -58,7 +58,7 @@
 		<TextBlock Name="EyedropperHint" Classes="caption" TextWrapping="Wrap" IsVisible="False" />
 
 		<StackPanel Spacing="6">
-			<TextBlock Classes="caption" Text="PRESET COLORS" />
+			<TextBlock Classes="caption" Text="Preset colors" />
 			<ItemsControl Name="Presets">
 				<ItemsControl.ItemsPanel>
 					<ItemsPanelTemplate>

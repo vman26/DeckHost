@@ -243,7 +243,7 @@ internal sealed class RunCommandAction() : DeckActionBase(
             {
                 if (program.Length == 0)
                 {
-                    throw new InvalidOperationException(T("Choose a program in Customize."));
+                    throw new InvalidOperationException(T("Choose a program under Setup."));
                 }
 
                 var (exitCode, output) = Execute(program, arguments, folder, timeout);

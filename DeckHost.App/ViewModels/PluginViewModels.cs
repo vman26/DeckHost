@@ -137,11 +137,11 @@ public partial class PluginManagerViewModel : ViewModelBase
         set => SetExpanded(FoldersSection, value);
     }
 
-    public string DevicePluginsHeader => Header(T("DEVICE PLUGINS"), DevicePlugins.Count);
+    public string DevicePluginsHeader => Header(T("Device plugins"), DevicePlugins.Count);
 
-    public string SystemPluginsHeader => Header(T("ACTION PLUGINS: BUILT IN"), SystemPlugins.Count);
+    public string SystemPluginsHeader => Header(T("Action plugins: built in"), SystemPlugins.Count);
 
-    public string InstalledPluginsHeader => Header(T("ACTION PLUGINS: INSTALLED"), InstalledPlugins.Count);
+    public string InstalledPluginsHeader => Header(T("Action plugins: installed"), InstalledPlugins.Count);
 
     private static string Header(string title, int count) => $"{title} · {count}";
 

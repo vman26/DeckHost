@@ -62,7 +62,7 @@ Goes on: keys, knobs. Not available as a Multi Action step.
 
 ### Multi Action
 
-Runs several actions in order. Add steps in Customize, or drop actions onto the control.
+Runs several actions in order. Add steps under Setup, or drop actions onto the control.
 
 Goes on: keys, knobs. Not available as a Multi Action step.
 

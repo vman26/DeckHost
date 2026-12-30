@@ -14,7 +14,7 @@ internal sealed class MultiActionAction() : DeckActionBase(
     "Multi Action",
     InputCapabilities.None,
     OutputCapabilities.None,
-    "Runs several actions in order. Add steps in Customize, or drop actions onto the control.")
+    "Runs several actions in order. Add steps under Setup, or drop actions onto the control.")
 {
     public override bool CanBeMultiActionStep => false;
 

@@ -26,13 +26,13 @@ public sealed class WorkflowCanvas : Control
 
     private static readonly Typeface Regular = new(FontFamily.Default);
     private static readonly Typeface Bold = new(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
-    private static readonly IBrush Background = new SolidColorBrush(Color.Parse("#0B1120"));
-    private static readonly IBrush GridDot = new SolidColorBrush(Color.Parse("#1E293B"));
-    private static readonly IBrush NodeFill = new SolidColorBrush(Color.Parse("#111827"));
+    private static readonly IBrush Background = new SolidColorBrush(Color.Parse("#131417"));
+    private static readonly IBrush GridDot = new SolidColorBrush(Color.Parse("#2D2F36"));
+    private static readonly IBrush NodeFill = new SolidColorBrush(Color.Parse("#1F2025"));
     private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#F8FAFC"));
-    private static readonly IBrush HintBrush = new SolidColorBrush(Color.Parse("#94A3B8"));
+    private static readonly IBrush HintBrush = new SolidColorBrush(Color.Parse("#A0A4AF"));
     private static readonly IBrush MissingBrush = new SolidColorBrush(Color.Parse("#FCA5A5"));
-    private static readonly IPen NodeBorder = new Pen(new SolidColorBrush(Color.Parse("#334155")), 1);
+    private static readonly IPen NodeBorder = new Pen(new SolidColorBrush(Color.Parse("#3A3D45")), 1);
     private static readonly IPen SelectedBorder = new Pen(Brushes.White, 2);
     private static readonly IPen PausedBorder = new Pen(new SolidColorBrush(Color.Parse("#F59E0B")), 3.5);
     private static readonly IBrush BreakpointFill = new SolidColorBrush(Color.Parse("#EF4444"));

@@ -9,8 +9,8 @@ public class ControlItemViewModel : ViewModelBase
 {
     private const double CompactHeight = 60;
 
-    private static readonly IBrush SelectedBrush = new SolidColorBrush(Color.Parse("#3B82F6"));
-    private static readonly IBrush DefaultBrush = new SolidColorBrush(Color.Parse("#141A26"));
+    private static readonly IBrush SelectedBrush = new SolidColorBrush(Color.Parse("#6F98FF"));
+    private static readonly IBrush DefaultBrush = new SolidColorBrush(Color.Parse("#17181B"));
 
     private ControlBindingViewModel? _assignedBinding;
     private bool _isSelected;
@@ -308,7 +308,7 @@ public class ControlItemViewModel : ViewModelBase
     /// <summary>Every control is the same dark surface (keys, the touch strip and knobs alike); the image shows its content.</summary>
     public IBrush SurfaceBrush => DefaultBrush;
 
-    private static readonly IBrush OutlineDefaultBrush = new SolidColorBrush(Color.Parse("#2A3446"));
+    private static readonly IBrush OutlineDefaultBrush = new SolidColorBrush(Color.Parse("#33353C"));
 
     /// <summary>A thin rim; the selected control a blue one.</summary>
     public IBrush OutlineBrush => IsSelected ? SelectedBrush : OutlineDefaultBrush;
@@ -335,7 +335,7 @@ public class ControlItemViewModel : ViewModelBase
 
     public bool IsKnob => Type == ControlType.Encoder;
 
-    private static readonly IBrush LightOffBrush = new SolidColorBrush(Color.Parse("#2A3446"));
+    private static readonly IBrush LightOffBrush = new SolidColorBrush(Color.Parse("#33353C"));
     private IBrush _lightBrush = LightOffBrush;
     private bool _isLightOn;
 

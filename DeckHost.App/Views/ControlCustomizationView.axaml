@@ -15,35 +15,6 @@
 		</ResourceDictionary>
 	</UserControl.Resources>
 
-	<UserControl.Styles>
-		<Style Selector="TextBlock.section">
-			<Setter Property="FontSize" Value="13" />
-			<Setter Property="FontWeight" Value="SemiBold" />
-			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
-		</Style>
-		<Style Selector="TextBlock.label">
-			<Setter Property="FontWeight" Value="SemiBold" />
-			<Setter Property="Foreground" Value="{DynamicResource C.E2E8F0}" />
-		</Style>
-		<Style Selector="TextBlock.hint">
-			<Setter Property="FontSize" Value="12" />
-			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
-			<Setter Property="TextWrapping" Value="Wrap" />
-		</Style>
-		<Style Selector="TextBlock.error">
-			<Setter Property="FontSize" Value="12" />
-			<Setter Property="Foreground" Value="{DynamicResource C.FCA5A5}" />
-			<Setter Property="TextWrapping" Value="Wrap" />
-		</Style>
-		<Style Selector="Border.card">
-			<Setter Property="Background" Value="{DynamicResource C.0F172A}" />
-			<Setter Property="BorderBrush" Value="{DynamicResource C.1E293B}" />
-			<Setter Property="BorderThickness" Value="1" />
-			<Setter Property="CornerRadius" Value="12" />
-			<Setter Property="Padding" Value="14" />
-		</Style>
-	</UserControl.Styles>
-
 	<UserControl.DataTemplates>
 		<!-- One editor per setting kind; the fields come from the action's setting definitions. -->
 		<DataTemplate DataType="vm:TextSettingField">
@@ -177,7 +148,7 @@
 				<Border Classes="card" IsVisible="{Binding HasAction}">
 					<StackPanel Spacing="12">
 						<StackPanel Spacing="2">
-							<TextBlock Classes="section" Text="ACTION" />
+							<TextBlock Classes="section" Text="Action" />
 							<TextBlock Text="{Binding ActionName}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
 							<TextBlock Text="{Binding ActionPluginName}" Classes="hint" />
 							<TextBlock Text="{Binding ActionDescription}" Classes="hint" IsVisible="{Binding HasActionDescription}" />
@@ -185,7 +156,7 @@
 						<!-- A plugin action made for another kind of control: what doesn't work here. -->
 						<Border IsVisible="{Binding HasPlacementWarning}" Background="{DynamicResource C.1E293B}" BorderBrush="{DynamicResource C.FBBF24}"
 								BorderThickness="1" CornerRadius="8" Padding="10,8">
-							<TextBlock Text="{Binding PlacementWarning, StringFormat='⚠ {0}'}" FontSize="12" Foreground="{DynamicResource C.FDE68A}" TextWrapping="Wrap" />
+							<TextBlock Text="{Binding PlacementWarning, StringFormat='⚠ {0}'}" FontSize="13" Foreground="{DynamicResource C.FDE68A}" TextWrapping="Wrap" />
 						</Border>
 						<ContentControl Content="{Binding ActionSettings}" IsVisible="{Binding HasActionSettings}" />
 						<StackPanel Spacing="8" IsVisible="{Binding IsWorkflow}">
@@ -279,8 +250,8 @@
 				<Grid RowDefinitions="Auto,*">
 					<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="14,6,8,6">
 						<TextBlock Text="{Binding SettingsPageTitle}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" VerticalAlignment="Center" />
-						<Button Grid.Column="1" Name="WiderButton" Content="Wider" Padding="10,3" FontSize="12" Click="Wider_OnClick" ToolTip.Tip="Make this panel wider, or narrow again" />
-						<Button Grid.Column="2" Content="Open in browser" Padding="10,3" FontSize="12" Command="{Binding OpenSettingsPageInBrowserCommand}" />
+						<Button Grid.Column="1" Name="WiderButton" Content="Wider" Padding="10,3" FontSize="13" Click="Wider_OnClick" ToolTip.Tip="Make this panel wider, or narrow again" />
+						<Button Grid.Column="2" Content="Open in browser" Padding="10,3" FontSize="13" Command="{Binding OpenSettingsPageInBrowserCommand}" />
 					</Grid>
 					<local:SettingsBrowserHost Grid.Row="1" Source="{Binding SettingsPageUri}" />
 				</Grid>
@@ -294,7 +265,7 @@
 				<!-- Text and image -->
 				<Border Classes="card" IsVisible="{Binding SupportsAppearance}">
 					<StackPanel Spacing="10">
-						<TextBlock Classes="section" Text="DISPLAY" />
+						<TextBlock Classes="section" Text="Display" />
 						<!-- A control without a display of its own (a knob) shows itself on the one next to it. -->
 						<StackPanel Spacing="4" IsVisible="{Binding HasLinkedDisplay}">
 							<CheckBox Content="{Binding ShowOnLinkedDisplayLabel}" IsChecked="{Binding ShowOnLinkedDisplay}" />
@@ -352,7 +323,7 @@
 				<!-- Text style -->
 				<Border Classes="card" IsVisible="{Binding SupportsAppearance}">
 					<StackPanel Spacing="10">
-						<TextBlock Classes="section" Text="TEXT STYLE" />
+						<TextBlock Classes="section" Text="Text style" />
 						<Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
 							<TextBlock Classes="label" Text="Color" />
 							<TextBlock Classes="label" Grid.Column="1" Text="Size (px)" />
@@ -386,7 +357,7 @@
 				<!-- LED -->
 				<Border Classes="card" IsVisible="{Binding SupportsLight}">
 					<StackPanel Spacing="10">
-						<TextBlock Classes="section" Text="LIGHT" />
+						<TextBlock Classes="section" Text="Light" />
 						<TextBlock Classes="hint" IsVisible="{Binding ShowLightNeedsAction}"
 								   Text="Assign an action to this control first; the light reacts when the action runs." />
 						<StackPanel Spacing="10" IsVisible="{Binding ShowLightEditor}">

@@ -7,21 +7,9 @@
 		x:DataType="vm:DeviceCreatorViewModel">
 
 	<UserControl.Styles>
-		<Style Selector="TextBlock.hint">
-			<Setter Property="FontSize" Value="12" />
-			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
-			<Setter Property="TextWrapping" Value="Wrap" />
-		</Style>
 		<Style Selector="TextBlock.title">
 			<Setter Property="FontWeight" Value="SemiBold" />
 			<Setter Property="Foreground" Value="{DynamicResource C.E2E8F0}" />
-		</Style>
-		<Style Selector="Border.card">
-			<Setter Property="Background" Value="{DynamicResource C.0F172A}" />
-			<Setter Property="BorderBrush" Value="{DynamicResource C.1E293B}" />
-			<Setter Property="BorderThickness" Value="1" />
-			<Setter Property="CornerRadius" Value="12" />
-			<Setter Property="Padding" Value="14" />
 		</Style>
 		<Style Selector="Border.control">
 			<Setter Property="Background" Value="{DynamicResource C.1E293B}" />
@@ -71,7 +59,7 @@
 								<DataTemplate x:DataType="vm:HidDeviceItem">
 									<StackPanel Spacing="1" Margin="0,2">
 										<TextBlock Text="{Binding Label}" Foreground="{DynamicResource C.E2E8F0}" TextTrimming="CharacterEllipsis" />
-										<TextBlock Text="{Binding Details}" FontSize="11" Foreground="{DynamicResource C.94A3B8}" />
+										<TextBlock Text="{Binding Details}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" />
 									</StackPanel>
 								</DataTemplate>
 							</ListBox.ItemTemplate>
@@ -85,7 +73,7 @@
 					<StackPanel Spacing="6">
 						<TextBlock Classes="title" Text="What it sends" />
 						<TextBlock Classes="hint" Text="{Binding ReportInfo}" />
-						<SelectableTextBlock Text="{Binding LastReport}" FontFamily="monospace" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource C.93C5FD}" />
+						<SelectableTextBlock Text="{Binding LastReport}" FontFamily="monospace" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource C.93C5FD}" />
 					</StackPanel>
 				</Border>
 
@@ -93,7 +81,7 @@
 					<StackPanel Spacing="6">
 						<TextBlock Classes="title" Text="Linux: access to the device" />
 						<TextBlock Classes="hint" Text="DeckHost needs a device rule to open it without root:" />
-						<SelectableTextBlock Text="{Binding UdevRule}" FontFamily="monospace" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource C.E2E8F0}" />
+						<SelectableTextBlock Text="{Binding UdevRule}" FontFamily="monospace" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource C.E2E8F0}" />
 						<TextBlock Classes="hint" Text="{Binding UdevInstructions}" />
 					</StackPanel>
 				</Border>
@@ -175,8 +163,8 @@
 											</ContextMenu>
 										</Border.ContextMenu>
 										<StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="2">
-											<TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource C.E2E8F0}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="64" />
-											<TextBlock Text="{Binding Activity}" FontSize="11" Foreground="{DynamicResource C.93C5FD}" HorizontalAlignment="Center" IsVisible="{Binding IsKnob}" />
+											<TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource C.E2E8F0}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="64" />
+											<TextBlock Text="{Binding Activity}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" HorizontalAlignment="Center" IsVisible="{Binding IsKnob}" />
 										</StackPanel>
 									</Border>
 								</DataTemplate>

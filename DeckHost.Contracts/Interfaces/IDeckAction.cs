@@ -15,7 +15,7 @@ public interface IDeckAction
     InputCapabilities RequiredInputs { get; }
     OutputCapabilities RequiredOutputs { get; }
 
-    /// <summary>One line shown in the action list and the Customize window.</summary>
+    /// <summary>One line shown in the action list and the Setup panel.</summary>
     string? Description => null;
 
     /// <summary>Settings the user fills in per binding; values arrive in <see cref="ActionContext.Settings"/>.</summary>

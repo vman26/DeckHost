@@ -19,6 +19,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   moves or deletes. Drag a key onto a page or folder in the list to move it there.
 - Pages can have a **name**.
 - Deleting a profile, page or folder, and replacing or clearing a key, offers **Undo** right away. Undo brings a deleted profile back with everything on it.
+- **A new look**, dark and light: calm grays, blue only for what is selected, larger text, and the same cards, buttons and fields on every page.
 - DeckHost remembers the window's size and place, the width of the panel and what you collapsed in the list.
 - Work on several controls at once: select them with Ctrl+click, Shift+click, a rectangle or Ctrl+A, then drag, cut, copy, paste or delete them together,
   or give them the same text style, background and picture fit in one go. Copy one control and select several to paste it on all of them. Each is one undo step.
@@ -81,6 +82,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Fixed
 
+- Plugin documentation is readable in the light theme.
 - After the PC wakes from sleep, every device gets its keys, background and lights again, also when its USB connection only comes
   back a moment later. Keys could stay blank or show an old picture.
 - An Elgato Stream Deck or USB device that briefly lost its connection works again by itself instead of only after plugging it in again.

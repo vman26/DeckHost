@@ -6,21 +6,6 @@
 		x:Class="DeckHost.App.Views.VariablesView"
 		x:DataType="vm:VariablesViewModel">
 
-	<UserControl.Styles>
-		<Style Selector="TextBlock.hint">
-			<Setter Property="FontSize" Value="12" />
-			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
-			<Setter Property="TextWrapping" Value="Wrap" />
-		</Style>
-		<Style Selector="Border.card">
-			<Setter Property="Background" Value="{DynamicResource C.0F172A}" />
-			<Setter Property="BorderBrush" Value="{DynamicResource C.1E293B}" />
-			<Setter Property="BorderThickness" Value="1" />
-			<Setter Property="CornerRadius" Value="12" />
-			<Setter Property="Padding" Value="14" />
-		</Style>
-	</UserControl.Styles>
-
 	<ScrollViewer HorizontalScrollBarVisibility="Disabled">
 		<StackPanel Margin="20" Spacing="14">
 			<StackPanel Spacing="4">

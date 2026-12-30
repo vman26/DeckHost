@@ -420,22 +420,6 @@ msgstr "Ein Fenster, das wie ein echtes Gerät aussieht und funktioniert (ein N4
 msgid "A window with the Web Deck's keys, on top of other windows."
 msgstr "Ein Fenster mit den Tasten des Web Decks, über anderen Fenstern."
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "ACTION"
-msgstr "AKTION"
-
-#: DeckHost.App/ViewModels/PluginViewModels.cs
-msgid "ACTION PLUGINS: BUILT IN"
-msgstr "AKTIONS-PLUGINS: EINGEBAUT"
-
-#: DeckHost.App/ViewModels/PluginViewModels.cs
-msgid "ACTION PLUGINS: INSTALLED"
-msgstr "AKTIONS-PLUGINS: INSTALLIERT"
-
-#: DeckHost.App/Views/WorkflowEditorView.axaml
-msgid "ACTIONS"
-msgstr "AKTIONEN"
-
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "AI service"
 msgstr "KI-Dienst"
@@ -444,6 +428,7 @@ msgstr "KI-Dienst"
 msgid "API key"
 msgstr "API-Schlüssel"
 
+#: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 #: workflow nodes
 msgid "Action"
@@ -454,6 +439,14 @@ msgstr "Aktion"
 msgid "Action plugin"
 msgstr "Aktions-Plugin"
 
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Action plugins: built in"
+msgstr "Aktions-Plugins: eingebaut"
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Action plugins: installed"
+msgstr "Aktions-Plugins: installiert"
+
 #. {0} = value.Name
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Action: {0}"
@@ -461,6 +454,7 @@ msgstr "Aktion: {0}"
 
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 #: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Actions"
 msgstr "Aktionen"
 
@@ -872,18 +866,6 @@ msgstr "Automatisches Wechseln braucht eine X11-Sitzung (oder XWayland) und xpro
 msgid "B"
 msgstr "B"
 
-#: DeckHost.App/Views/MultiSelectionView.axaml
-msgid "BACKGROUND AND PICTURES"
-msgstr "HINTERGRUND UND BILDER"
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "BACKGROUND OF THIS PROFILE"
-msgstr "HINTERGRUND DIESES PROFILS"
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "BACKUPS"
-msgstr "SICHERUNGEN"
-
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/WelcomeView.axaml
 #: built-in actions
@@ -931,6 +913,14 @@ msgstr "Alle Profile wurden gesichert."
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Background"
 msgstr "Hintergrund"
+
+#: DeckHost.App/Views/MultiSelectionView.axaml
+msgid "Background and pictures"
+msgstr "Hintergrund und Bilder"
+
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "Background of this profile"
+msgstr "Hintergrund dieses Profils"
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Background, apps and export…"
@@ -1047,10 +1037,6 @@ msgstr "C:\\"
 msgid "C:\\Program Files\\App\\app.exe"
 msgstr "C:\\Program Files\\App\\app.exe"
 
-#: DeckHost.App/Views/WorkflowEditorView.axaml
-msgid "CASES"
-msgstr "FÄLLE"
-
 #: built-in actions
 msgid "CPU usage"
 msgstr "CPU-Auslastung"
@@ -1126,6 +1112,10 @@ msgstr "Ausschneiden von {0} abgebrochen."
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Candle"
 msgstr "Kerze"
+
+#: DeckHost.App/Views/WorkflowEditorView.axaml
+msgid "Cases"
+msgstr "Fälle"
 
 #: lists
 msgid "Center"
@@ -1234,16 +1224,16 @@ msgstr "Firmware-Datei wählen"
 #: DeckHost.App/Platform/RunningApps.cs
 #: DeckHost.App/SystemPlugins/SystemActions.cs
 #: DeckHost.App/SystemPlugins/ToolActions.cs
-msgid "Choose a program in Customize."
-msgstr "Wähle unter Anpassen ein Programm."
+msgid "Choose a program under Setup."
+msgstr "Wähle unter Einrichten ein Programm."
 
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Choose a service"
 msgstr "Wähle einen Dienst"
 
 #: DeckHost.App/SystemPlugins/SoundActions.cs
-msgid "Choose a sound file in Customize."
-msgstr "Wähle unter Anpassen eine Tondatei."
+msgid "Choose a sound file under Setup."
+msgstr "Wähle unter Einrichten eine Klangdatei."
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
@@ -1255,8 +1245,8 @@ msgid "Choose an app"
 msgstr "App auswählen"
 
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
-msgid "Choose an app in Customize."
-msgstr "Wähle unter Anpassen eine App."
+msgid "Choose an app under Setup."
+msgstr "Wähle unter Einrichten eine App."
 
 #: DeckHost.App/Views/IconPickerWindow.axaml
 msgid "Choose an icon"
@@ -1894,25 +1884,9 @@ msgstr "Ausschneiden"
 msgid "Cut {0}. Select a control (on any page or in a folder) and paste it with Ctrl+V or right-click → Paste; Esc cancels."
 msgstr "{0} ausgeschnitten. Wähle ein Bedienelement (auf jeder Seite oder in einem Ordner) und füge es mit Strg+V oder Rechtsklick → Einfügen ein; Esc bricht ab."
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "DEBUG"
-msgstr "DEBUG"
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "DEFAULT BACKGROUND FOR ALL PROFILES"
-msgstr "STANDARDHINTERGRUND FÜR ALLE PROFILE"
-
 #: built-in actions
 msgid "DELETE"
 msgstr "DELETE"
-
-#: DeckHost.App/ViewModels/PluginViewModels.cs
-msgid "DEVICE PLUGINS"
-msgstr "GERÄTE-PLUGINS"
-
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "DISPLAY"
-msgstr "ANZEIGE"
 
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
@@ -1926,6 +1900,10 @@ msgstr "Daten"
 #: lists
 msgid "Date"
 msgstr "Datum"
+
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Debug"
+msgstr "Debug"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
@@ -2175,6 +2153,10 @@ msgstr "Standard ({0})"
 msgid "Default background"
 msgstr "Standardhintergrund"
 
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "Default background for all profiles"
+msgstr "Standardhintergrund für alle Profile"
+
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Default font (type to search)"
 msgstr "Standardschrift (tippen zum Suchen)"
@@ -2247,6 +2229,10 @@ msgstr "Gerätename enthält"
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Device plugin"
 msgstr "Geräte-Plugin"
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Device plugins"
+msgstr "Geräte-Plugins"
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Device settings"
@@ -2328,6 +2314,7 @@ msgid "Dismiss"
 msgstr "Ausblenden"
 
 #: DeckHost.App/ViewModels/ControlItemViewModel.cs
+#: DeckHost.App/Views/ControlCustomizationView.axaml
 #: devices
 msgid "Display"
 msgstr "Anzeige"
@@ -2644,8 +2631,8 @@ msgid "Enter a whole number."
 msgstr "Gib eine ganze Zahl ein."
 
 #: DeckHost.App/SystemPlugins/SystemActions.cs
-msgid "Enter an address in Customize."
-msgstr "Gib unter Anpassen eine Adresse ein."
+msgid "Enter an address under Setup."
+msgstr "Gib unter Einrichten eine Adresse ein."
 
 #: DeckHost.App/SystemPlugins/ToolActions.cs
 msgid "Enter an http:// or https:// address."
@@ -2753,14 +2740,6 @@ msgstr "Exportieren…"
 #: workflow nodes
 msgid "Expression"
 msgstr "Ausdruck"
-
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "FOLDERS"
-msgstr "ORDNER"
-
-#: DeckHost.App/Views/DeviceManagerView.axaml
-msgid "FOUND"
-msgstr "GEFUNDEN"
 
 #: DeckHost.App/Views/LightStyleEditor.axaml
 msgid "Fade"
@@ -2877,6 +2856,10 @@ msgstr "Ordner"
 msgid "Folder name"
 msgstr "Ordnername"
 
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "Folders"
+msgstr "Ordner"
+
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "Follows a variable"
 msgstr "Folgt einer Variable"
@@ -2924,6 +2907,10 @@ msgstr "Formular"
 #: built-in actions
 msgid "Format"
 msgstr "Format"
+
+#: DeckHost.App/Views/DeviceManagerView.axaml
+msgid "Found"
+msgstr "Gefunden"
 
 #. {0} = found.Name
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
@@ -3057,14 +3044,6 @@ msgstr "Verlauf"
 msgid "HEX"
 msgstr "HEX"
 
-#: DeckHost.App/Views/WorkflowEditorView.axaml
-msgid "HOW IT RUNS"
-msgstr "WIE ES LÄUFT"
-
-#: DeckHost.App/Views/WorkflowEditorView.axaml
-msgid "HOW IT WORKS"
-msgstr "SO FUNKTIONIERT ES"
-
 #: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
 msgid "HTML-based plugins need the Microsoft Edge WebView2 runtime, which isn't available here."
 msgstr "HTML-Plugins brauchen die Microsoft Edge WebView2-Runtime, die hier nicht verfügbar ist."
@@ -3154,6 +3133,14 @@ msgstr "So funktioniert DeckHost"
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "How it looks"
 msgstr "Aussehen"
+
+#: DeckHost.App/Views/WorkflowEditorView.axaml
+msgid "How it runs"
+msgstr "Wie er läuft"
+
+#: DeckHost.App/Views/WorkflowEditorView.axaml
+msgid "How it works"
+msgstr "So funktioniert es"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "How long a dragged control rests on a page button, a Folder key, Back or + before that page or folder opens (or a page is added). Shorter is quicker; longer avoids opening pages while passing over them. Default 3 seconds."
@@ -3694,14 +3681,6 @@ msgstr "LED-Helligkeit"
 msgid "LEDs follow the key brightness"
 msgstr "LEDs folgen der Tastenhelligkeit"
 
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "LIGHT"
-msgstr "LICHT"
-
-#: DeckHost.App/Views/WorkflowEditorView.axaml
-msgid "LINK"
-msgstr "VERBINDUNG"
-
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Language"
 msgstr "Sprache"
@@ -3811,6 +3790,7 @@ msgstr "Lizenz"
 
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
+#: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Light"
 msgstr "Hell"
 
@@ -3841,6 +3821,10 @@ msgstr "Rechte Kanten ausrichten"
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Line up their top edges"
 msgstr "Oberkanten ausrichten"
+
+#: DeckHost.App/Views/WorkflowEditorView.axaml
+msgid "Link"
+msgstr "Verbindung"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Link triggers, actions, waits, conditions and loops on a canvas"
@@ -4203,10 +4187,6 @@ msgstr "Meine eigenen Tasten"
 msgid "My packs"
 msgstr "Meine Pakete"
 
-#: DeckHost.App/Views/WorkflowEditorView.axaml
-msgid "NODES"
-msgstr "KNOTEN"
-
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
@@ -4475,8 +4455,8 @@ msgid "No shared workflows yet: build one, name it and use Save as shared in the
 msgstr "Noch keine geteilten Workflows: Baue einen, benenne ihn und nutze Teilen in der Werkzeugleiste."
 
 #: DeckHost.App/ViewModels/ProfileViewModels.cs
-msgid "No steps yet: add them in Customize."
-msgstr "Noch keine Schritte: Füge sie unter Anpassen hinzu."
+msgid "No steps yet: add them under Setup."
+msgstr "Noch keine Schritte: füge sie unter Einrichten hinzu."
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "No steps yet: drop an action here."
@@ -4493,6 +4473,10 @@ msgstr "Auf diesem System ist keine Webansicht verfügbar."
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 msgid "No workflow chosen."
 msgstr "Kein Workflow gewählt."
+
+#: DeckHost.App/Views/WorkflowEditorView.axaml
+msgid "Nodes"
+msgstr "Knoten"
 
 #: DeckHost.App/ViewModels/ControlItemViewModel.cs
 #: DeckHost.App/Views/ColorField.axaml.cs
@@ -4910,14 +4894,6 @@ msgstr "PNG oder JPG, am besten 854×480"
 msgid "POST"
 msgstr "POST"
 
-#: DeckHost.App/Views/ColorPickerPanel.axaml
-msgid "PRESET COLORS"
-msgstr "VORGABEFARBEN"
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "PROFILE"
-msgstr "PROFIL"
-
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "PROFILES (NEXT/PREVIOUS USE THIS ORDER)"
 msgstr "PROFILE (IN DER REIHENFOLGE DES WECHSELS)"
@@ -5160,6 +5136,10 @@ msgstr "Port"
 msgid "Port of the local API"
 msgstr "Port der lokalen API"
 
+#: DeckHost.App/Views/ColorPickerPanel.axaml
+msgid "Preset colors"
+msgstr "Vorgegebene Farben"
+
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
 #: built-in actions
 #: lists
@@ -5231,6 +5211,7 @@ msgstr "Produktivität"
 #: DeckHost.App/SystemPlugins/BuiltInActions.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 #: DeckHost.App/ViewModels/ProfileTreeViewModel.cs
+#: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Profile"
 msgstr "Profil"
 
@@ -5335,17 +5316,9 @@ msgstr "DeckHost beenden"
 msgid "R"
 msgstr "R"
 
-#: DeckHost.App/Views/DeviceManagerView.axaml
-msgid "REMOVED"
-msgstr "ENTFERNT"
-
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "RGB lights"
 msgstr "RGB-Lichter"
-
-#: DeckHost.App/Views/WorkflowEditorView.axaml
-msgid "RUN LOG"
-msgstr "ABLAUFPROTOKOLL"
 
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
 msgid "Radial gradient"
@@ -5492,6 +5465,10 @@ msgstr "Diesen Schritt entfernen"
 #: DeckHost.App/ViewModels/DeviceManagerViewModel.cs
 msgid "Remove {0} from the list? Its profiles are kept: add it again (it shows under Found when it's plugged in) and they come back."
 msgstr "{0} aus der Liste entfernen? Die Profile bleiben erhalten: Füge es wieder hinzu (angeschlossen steht es unter Gefunden), dann sind sie wieder da."
+
+#: DeckHost.App/Views/DeviceManagerView.axaml
+msgid "Removed"
+msgstr "Entfernt"
 
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.Cases.cs
 msgid "Removed a case"
@@ -5727,6 +5704,10 @@ msgid "Run it inside DeckHost"
 msgstr "In DeckHost ausführen"
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
+msgid "Run log"
+msgstr "Ablaufprotokoll"
+
+#: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Run the next node, then hold again"
 msgstr "Den nächsten Knoten ausführen, dann wieder anhalten"
 
@@ -5795,8 +5776,8 @@ msgid "Runs on"
 msgstr "Reagiert auf"
 
 #: built-in actions
-msgid "Runs several actions in order. Add steps in Customize, or drop actions onto the control."
-msgstr "Führt mehrere Aktionen nacheinander aus. Füge Schritte unter Anpassen hinzu oder lege Aktionen auf das Bedienelement."
+msgid "Runs several actions in order. Add steps under Setup, or drop actions onto the control."
+msgstr "Führt mehrere Aktionen nacheinander aus. Füge unter Einrichten Schritte hinzu oder zieh Aktionen auf das Bedienelement."
 
 #: built-in actions
 msgid "Runs the program itself, not a shell. For shell features (pipes, &&) run the shell: cmd with /c …, or sh with -c …"
@@ -5815,30 +5796,6 @@ msgstr "Laufzeitverbindung"
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Runtime log"
 msgstr "Laufzeitprotokoll"
-
-#: DeckHost.App/Views/WorkflowEditorView.axaml
-msgid "SHARED WORKFLOWS"
-msgstr "GETEILTE WORKFLOWS"
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "SOUND APP KEYS ON THIS PROFILE"
-msgstr "SOUND-APP-TASTEN IN DIESEM PROFIL"
-
-#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
-msgid "STEPS (EACH PRESS RUNS THE NEXT SET)"
-msgstr "SCHRITTE (JEDER DRUCK FÜHRT DEN NÄCHSTEN SATZ AUS)"
-
-#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
-msgid "STEPS (FOR A PRESS, A DOUBLE PRESS OR HOLDING)"
-msgstr "SCHRITTE (FÜR DRÜCKEN, DOPPELT DRÜCKEN ODER HALTEN)"
-
-#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
-msgid "STEPS (RUN IN THIS ORDER)"
-msgstr "SCHRITTE (IN DIESER REIHENFOLGE)"
-
-#: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "SWITCH TO THIS PROFILE WHEN THESE APPS ARE IN FRONT"
-msgstr "ZU DIESEM PROFIL WECHSELN, WENN DIESE APPS IM VORDERGRUND SIND"
 
 #: DeckHost.Core/Plugins/PluginCatalog.cs
 msgid "Safe mode is on: plugins can't be installed until DeckHost is restarted normally."
@@ -6170,6 +6127,10 @@ msgstr "Einrichten"
 msgid "Shared by"
 msgstr "Geteilt mit"
 
+#: DeckHost.App/Views/WorkflowEditorView.axaml
+msgid "Shared workflows"
+msgstr "Geteilte Workflows"
+
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Shares the Web Deck with phones on this network and opens a QR code to scan."
 msgstr "Teilt das Web Deck mit Handys in diesem Netzwerk und öffnet einen QR-Code zum Scannen."
@@ -6361,6 +6322,10 @@ msgid "Sound App"
 msgstr "Sound-App"
 
 #: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "Sound App keys on this profile"
+msgstr "Sound-App-Tasten in diesem Profil"
+
+#: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Sound App keys show what DeckHost settings, Sound apps say. Tick the box to choose something else for this profile, its pages and its folders."
 msgstr "Sound-App-Tasten zeigen, was in den DeckHost-Einstellungen unter Sound-Apps gewählt ist. Setze das Häkchen, um für dieses Profil, seine Seiten und Ordner etwas anderes zu wählen."
 
@@ -6494,9 +6459,21 @@ msgstr "Schritt {0}"
 msgid "Step {0} of {1}"
 msgstr "Schritt {0} von {1}"
 
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+msgid "Steps (each press runs the next set)"
+msgstr "Schritte (jeder Druck startet die nächste Gruppe)"
+
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+msgid "Steps (for a press, a double press or holding)"
+msgstr "Schritte (für Drücken, Doppeldruck oder Halten)"
+
 #: DeckHost.App/Views/LightStyleEditor.axaml
 msgid "Steps (played in order, then from the start)"
 msgstr "Schritte (der Reihe nach abgespielt, dann von vorn)"
+
+#: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
+msgid "Steps (run in this order)"
+msgstr "Schritte (laufen in dieser Reihenfolge)"
 
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 msgid "Still running: input ignored."
@@ -6715,6 +6692,10 @@ msgstr "Wechseln zu"
 msgid "Switch to the new installer"
 msgstr "Zum neuen Installationsprogramm wechseln"
 
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "Switch to this profile when these apps are in front"
+msgstr "Zu diesem Profil wechseln, wenn diese Apps vorne sind"
+
 #: devices
 msgid "Switched off in Device Settings."
 msgstr "In den Geräteeinstellungen ausgeschaltet."
@@ -6749,11 +6730,6 @@ msgstr "System-Plugins gehören zu DeckHost und lassen sich ausschalten. Install
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 msgid "Systems not listed"
 msgstr "Systeme nicht angegeben"
-
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-#: DeckHost.App/Views/MultiSelectionView.axaml
-msgid "TEXT STYLE"
-msgstr "TEXTSTIL"
 
 #: DeckHost.App/ViewModels/DeviceManagerViewModel.cs
 msgid "Take it out of the list. Its profiles are kept for when it is added again."
@@ -6796,6 +6772,11 @@ msgstr "Nur Text / Bild"
 #: DeckHost.Core/Workflows/WorkflowExpression.cs
 msgid "Text and numbers can't be combined that way (use number(…) or text(…))."
 msgstr "Text und Zahlen lassen sich so nicht verbinden (nutze number(…) oder text(…))."
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+#: DeckHost.App/Views/MultiSelectionView.axaml
+msgid "Text style"
+msgstr "Textstil"
 
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "Text style, background and picture fit back to the actions' own, on all of them"
@@ -7907,10 +7888,6 @@ msgstr "Gehört zu „Freier Speicherplatz“."
 msgid "Uses: {0}. Shows: {1}."
 msgstr "Nutzt: {0}. Zeigt: {1}."
 
-#: DeckHost.App/Views/WorkflowEditorView.axaml
-msgid "VARIABLES RIGHT NOW"
-msgstr "VARIABLEN IM MOMENT"
-
 #: DeckHost.App/Views/VariablesView.axaml
 #: workflow nodes
 msgid "Value"
@@ -7943,6 +7920,10 @@ msgstr "Variablen schreibst du als [name]; Text-, Zahlen- und Zeitfunktionen ste
 #: workflow nodes
 msgid "Variables are written [name] ([profile:name], [control:name]); the answer counts as Yes when it is true, a number other than 0, or text that isn't empty, \"false\" or \"0\". A bad expression goes to No and says why in the run log."
 msgstr "Variablen schreibst du als [name] ([profile:name], [control:name]); die Antwort gilt als Ja, wenn sie wahr ist, eine Zahl außer 0 oder Text, der nicht leer, \"false\" oder \"0\" ist. Ein fehlerhafter Ausdruck geht zu Nein, und das Ablaufprotokoll sagt, warum."
+
+#: DeckHost.App/Views/WorkflowEditorView.axaml
+msgid "Variables right now"
+msgstr "Variablen im Moment"
 
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 msgid "Version"
@@ -8011,10 +7992,6 @@ msgstr "Lautstärkeschritt in Prozent"
 #: built-in actions
 msgid "Volume steps per click"
 msgstr "Lautstärkeschritte pro Raste"
-
-#: DeckHost.App/Views/WorkflowEditorView.axaml
-msgid "WHEN TRIGGERED AGAIN WHILE RUNNING"
-msgstr "WENN ER ERNEUT AUSGELÖST WIRD, WÄHREND ER LÄUFT"
 
 #: workflow nodes
 msgid "Wait"
@@ -8115,8 +8092,8 @@ msgid "What it sends"
 msgstr "Was es sendet"
 
 #: DeckHost.App/Views/DeviceSettingsView.axaml
-msgid "What the LEDs show while idle, in every profile. A knob can have a light of its own in Customize → Light. Changes show right away."
-msgstr "Was die LEDs in Ruhe zeigen, in jedem Profil. Ein Drehregler kann unter Anpassen → Licht ein eigenes Licht haben. Änderungen sind sofort zu sehen."
+msgid "What the LEDs show while idle, in every profile. A knob can have a light of its own under How it looks. Changes show right away."
+msgstr "Was die LEDs in Ruhe zeigen, in jedem Profil. Ein Drehregler kann unter Aussehen ein eigenes Licht haben. Änderungen sind sofort sichtbar."
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "What the app may do"
@@ -8203,6 +8180,10 @@ msgstr "Was soll passieren, wenn dieselbe Eingabe wieder kommt, bevor der Durchl
 #: DeckHost.App/Views/DeviceManagerView.axaml
 msgid "When this is off, a new device waits under Found until you add it."
 msgstr "Ist das aus, wartet ein neues Gerät unter Gefunden, bis du es hinzufügst."
+
+#: DeckHost.App/Views/WorkflowEditorView.axaml
+msgid "When triggered again while running"
+msgstr "Wenn er beim Laufen erneut ausgelöst wird"
 
 #: inputs
 msgid "When turned left"
@@ -8336,10 +8317,6 @@ msgstr "Läuft auf {0}"
 msgid "Wrap long lines"
 msgstr "Lange Zeilen umbrechen"
 
-#: DeckHost.App/Views/DeviceManagerView.axaml
-msgid "YOUR DEVICES"
-msgstr "DEINE GERÄTE"
-
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 #: workflow nodes
 msgid "Yes"
@@ -8391,6 +8368,7 @@ msgstr "Dein Gerät funktioniert ohne das Fenster weiter; das Symbol im Infobere
 msgid "Your device works right after sign-in; DeckHost waits in the tray."
 msgstr "Dein Gerät funktioniert gleich nach der Anmeldung; DeckHost wartet im Infobereich."
 
+#: DeckHost.App/Views/DeviceManagerView.axaml
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Your devices"
 msgstr "Deine Geräte"

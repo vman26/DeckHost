@@ -128,7 +128,7 @@
 			<Setter Property="MinWidth" Value="30" />
 			<Setter Property="Height" Value="24" />
 			<Setter Property="Padding" Value="8,0" />
-			<Setter Property="FontSize" Value="12" />
+			<Setter Property="FontSize" Value="13" />
 			<Setter Property="CornerRadius" Value="12" />
 			<Setter Property="HorizontalContentAlignment" Value="Center" />
 			<Setter Property="VerticalContentAlignment" Value="Center" />
@@ -144,7 +144,7 @@
 			<Setter Property="Foreground" Value="{DynamicResource C.111318}" />
 		</Style>
 		<Style Selector="TextBlock.panelTitle">
-			<Setter Property="FontSize" Value="12" />
+			<Setter Property="FontSize" Value="13" />
 			<Setter Property="FontWeight" Value="SemiBold" />
 			<Setter Property="Foreground" Value="{DynamicResource C.64748B}" />
 			<Setter Property="LetterSpacing" Value="0.6" />
@@ -212,11 +212,11 @@
 							<TextBlock Text="⬆" FontSize="16" Foreground="{DynamicResource C.93C5FD}" VerticalAlignment="Center" />
 							<StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
 								<TextBlock Text="{Binding AvailableTitle}" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
-								<TextBlock Text="{Binding AvailableSummary}" FontSize="11" Foreground="{DynamicResource C.93C5FD}" IsVisible="{Binding !IsInstalling}" />
+								<TextBlock Text="{Binding AvailableSummary}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" IsVisible="{Binding !IsInstalling}" />
 								<!-- While the update downloads (from the update page or Settings). -->
 								<StackPanel Spacing="2" IsVisible="{Binding IsInstalling}">
 									<ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" IsIndeterminate="{Binding IsProgressIndeterminate}" MinWidth="220" />
-									<TextBlock Text="{Binding ProgressText}" FontSize="11" Foreground="{DynamicResource C.93C5FD}" TextTrimming="CharacterEllipsis" MaxWidth="320" />
+									<TextBlock Text="{Binding ProgressText}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextTrimming="CharacterEllipsis" MaxWidth="320" />
 								</StackPanel>
 							</StackPanel>
 							<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -255,7 +255,7 @@
 								<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
 									<StackPanel Spacing="2">
 										<TextBlock Text="{Binding DeviceName}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" TextTrimming="CharacterEllipsis" />
-										<TextBlock Text="{Binding ConnectionStatus}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" TextTrimming="CharacterEllipsis" />
+										<TextBlock Text="{Binding ConnectionStatus}" FontSize="13" Foreground="{DynamicResource C.94A3B8}" TextTrimming="CharacterEllipsis" />
 									</StackPanel>
 									<Viewbox Grid.Column="1" Width="14" Height="14"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M4 8.5L5.5 7L12 13.5L18.5 7L20 8.5L12 16.5Z" /></Canvas></Viewbox>
 								</Grid>
@@ -323,14 +323,14 @@
 													</Button>
 													<Panel Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center">
 														<Border IsVisible="{Binding IsPage}" MinWidth="18" Height="18" CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource C.475569}" Padding="3,0">
-															<TextBlock Text="{Binding Number}" FontSize="11" Foreground="{DynamicResource C.94A3B8}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+															<TextBlock Text="{Binding Number}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" HorizontalAlignment="Center" VerticalAlignment="Center" />
 														</Border>
 														<Viewbox IsVisible="{Binding IsFolder}" Width="16" Height="16"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M3 5h7l2 2.5h9V19H3Z M5 9.5V17h14V9.5Z" /></Canvas></Viewbox>
 													</Panel>
 													<TextBlock Grid.Column="2" Classes="name" Text="{Binding Name}" IsVisible="{Binding !IsRenaming}" />
 													<TextBox Grid.Column="2" Grid.ColumnSpan="2" Text="{Binding NewName, Mode=TwoWay}" IsVisible="{Binding IsRenaming}" MinHeight="26" Padding="6,2" VerticalAlignment="Center"
 															 AutomationProperties.Name="Name" AttachedToVisualTree="TreeRename_OnAttached" KeyDown="TreeRename_OnKeyDown" LostFocus="TreeRename_OnLostFocus" />
-													<TextBlock Grid.Column="3" Text="{Binding Note}" IsVisible="{Binding !IsRenaming}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" VerticalAlignment="Center" Margin="8,0,0,0" />
+													<TextBlock Grid.Column="3" Text="{Binding Note}" IsVisible="{Binding !IsRenaming}" FontSize="13" Foreground="{DynamicResource C.94A3B8}" VerticalAlignment="Center" Margin="8,0,0,0" />
 												</Grid>
 											</Border>
 										</DataTemplate>
@@ -391,7 +391,7 @@
 										ToolTip.Tip="Leave the folder (drop a control here to move it out of the folder, Ctrl to copy; hold it here to open the folder's page and drop it on a key)">
 									<StackPanel Orientation="Horizontal" Spacing="4">
 										<Viewbox Width="12" Height="12"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M15.5 4L17 5.5L10.5 12L17 18.5L15.5 20L7.5 12Z" /></Canvas></Viewbox>
-										<TextBlock Text="Back" FontSize="12" Foreground="{DynamicResource C.CBD5E1}" VerticalAlignment="Center" />
+										<TextBlock Text="Back" FontSize="13" Foreground="{DynamicResource C.CBD5E1}" VerticalAlignment="Center" />
 									</StackPanel>
 								</Button>
 								<TextBlock Text="{Binding FolderTrail}" Foreground="{DynamicResource C.F8FAFC}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420" />
@@ -458,8 +458,6 @@
 											<Border Width="{Binding Width}"
 													Height="{Binding Height}"
 													Background="{Binding SurfaceBrush}"
-													BorderBrush="{Binding OutlineBrush}"
-													BorderThickness="{Binding OutlineThickness}"
 													CornerRadius="{Binding CornerRadius}"
 													ClipToBounds="True"
 													Opacity="{Binding CardOpacity}"
@@ -519,7 +517,7 @@
 
 													<Grid RowDefinitions="Auto,*,Auto"
 														  RowSpacing="4"
-														  Margin="8,4"
+														  Margin="8,7"
 														  IsVisible="{Binding !HasPreview}">
 														<TextBlock Text="{Binding DisplayName}"
 																   IsVisible="{Binding ShowName}"
@@ -543,6 +541,12 @@
 																   FontSize="10"
 																   Foreground="{DynamicResource C.475569}" />
 													</Grid>
+
+													<!-- The outline lies over the picture, so its corners stay whole. -->
+													<Border BorderBrush="{Binding OutlineBrush}"
+															BorderThickness="{Binding OutlineThickness}"
+															CornerRadius="{Binding CornerRadius}"
+															IsHitTestVisible="False" />
 
 													<!-- Press feedback from the device or a double-click. -->
 													<Border Background="{DynamicResource C.66FFFFFF}"
@@ -606,14 +610,14 @@
 								BorderThickness="1">
 							<StackPanel Spacing="2">
 								<TextBlock Text="Drag an action here" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource C.F8FAFC}" />
-								<TextBlock Text="from Actions on the right, or select a key and press an action there" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
+								<TextBlock Text="from Actions on the right, or select a key and press an action there" FontSize="13" HorizontalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
 							</StackPanel>
 						</Border>
 						<!-- What just happened: a refused drop, something to undo, or the last message. -->
 						<StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="20,0,20,10" Spacing="6">
 							<!-- A refused drop or paste (a full folder, a control it doesn't fit): it stays where it was, and this says why. -->
 							<Border IsVisible="{Binding HasDropWarning}" HorizontalAlignment="Center" Background="{DynamicResource C.7F1D1D}" CornerRadius="8" Padding="12,5">
-								<TextBlock Text="{Binding DropWarning}" Foreground="{DynamicResource C.FBBF24}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="560" />
+								<TextBlock Text="{Binding DropWarning}" Foreground="{DynamicResource C.FBBF24}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="560" />
 							</Border>
 							<Border x:Name="UndoOffer" IsVisible="{Binding HasUndoOffer}" HorizontalAlignment="Center" Background="{DynamicResource C.262B36}" CornerRadius="10" Padding="14,6,6,6">
 								<StackPanel Orientation="Horizontal" Spacing="10">
@@ -625,7 +629,7 @@
 							<TextBlock Text="{Binding StatusMessage}"
 									   IsVisible="{Binding !HasUndoOffer}"
 									   HorizontalAlignment="Center"
-									   FontSize="12"
+									   FontSize="13"
 									   Foreground="{DynamicResource C.94A3B8}"
 									   TextTrimming="CharacterEllipsis" />
 						</StackPanel>
@@ -636,43 +640,43 @@
 				<Border Grid.Column="1" Grid.RowSpan="2" Width="300" IsVisible="{Binding ShowDebugPanel}" Background="{DynamicResource C.13161C}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="1,0,0,0">
 					<ScrollViewer HorizontalScrollBarVisibility="Disabled">
 						<StackPanel Margin="14" Spacing="10">
-							<TextBlock Classes="panelTitle" Text="DEBUG" />
+							<TextBlock Classes="panelTitle" Text="Debug" />
 							<Border Classes="debugCard">
 								<StackPanel Spacing="3">
-									<TextBlock Text="Selected control" FontSize="11" Foreground="{DynamicResource C.64748B}" />
+									<TextBlock Text="Selected control" FontSize="12" Foreground="{DynamicResource C.64748B}" />
 									<TextBlock Text="{Binding SelectedControlName}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
 									<TextBlock Text="{Binding SelectedControlType}" Foreground="{DynamicResource C.CBD5E1}" />
 								</StackPanel>
 							</Border>
 							<Border Classes="debugCard">
 								<StackPanel Spacing="3">
-									<TextBlock Text="Inputs" FontSize="11" Foreground="{DynamicResource C.64748B}" />
+									<TextBlock Text="Inputs" FontSize="12" Foreground="{DynamicResource C.64748B}" />
 									<TextBlock Text="{Binding SelectedControlInputs}" Foreground="{DynamicResource C.E2E8F0}" TextWrapping="Wrap" />
-									<TextBlock Text="Outputs" FontSize="11" Foreground="{DynamicResource C.64748B}" Margin="0,6,0,0" />
+									<TextBlock Text="Outputs" FontSize="12" Foreground="{DynamicResource C.64748B}" Margin="0,6,0,0" />
 									<TextBlock Text="{Binding SelectedControlOutputs}" Foreground="{DynamicResource C.E2E8F0}" TextWrapping="Wrap" />
 								</StackPanel>
 							</Border>
 							<Border Classes="debugCard">
 								<StackPanel Spacing="3">
-									<TextBlock Text="Assigned action" FontSize="11" Foreground="{DynamicResource C.64748B}" />
+									<TextBlock Text="Assigned action" FontSize="12" Foreground="{DynamicResource C.64748B}" />
 									<TextBlock Text="{Binding SelectedAssignmentName}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
 									<TextBlock Text="{Binding SelectedAssignmentCapabilities}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
 								</StackPanel>
 							</Border>
 							<Border Classes="debugCard">
 								<StackPanel Spacing="3">
-									<TextBlock Text="Runtime connection" FontSize="11" Foreground="{DynamicResource C.64748B}" />
+									<TextBlock Text="Runtime connection" FontSize="12" Foreground="{DynamicResource C.64748B}" />
 									<TextBlock Text="{Binding ConnectionStatus}" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
 									<TextBlock Text="{Binding ConnectionDetail}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
 								</StackPanel>
 							</Border>
 							<Border Classes="debugCard">
 								<StackPanel Spacing="4">
-									<TextBlock Text="Runtime log" FontSize="11" Foreground="{DynamicResource C.64748B}" />
+									<TextBlock Text="Runtime log" FontSize="12" Foreground="{DynamicResource C.64748B}" />
 									<ItemsControl ItemsSource="{Binding RuntimeLogs}">
 										<ItemsControl.ItemTemplate>
 											<DataTemplate>
-												<TextBlock FontSize="11" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" Text="{Binding Message}" />
+												<TextBlock FontSize="12" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" Text="{Binding Message}" />
 											</DataTemplate>
 										</ItemsControl.ItemTemplate>
 									</ItemsControl>
@@ -714,10 +718,10 @@
 													<Button Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" ToolTip.Tip="{Binding RemoveToolTip}" />
 												</StackPanel>
 											</Grid>
-											<TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
+											<TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" FontSize="13" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
 											<StackPanel Spacing="6" IsVisible="{Binding IsNotInstalled}">
 												<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Store.HasStoreStatus}">
-													<TextBlock Text="{Binding Store.StoreStatus}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap" VerticalAlignment="Center" />
+													<TextBlock Text="{Binding Store.StoreStatus}" FontSize="13" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap" VerticalAlignment="Center" />
 													<Button Grid.Column="1" Content="Try again" Command="{Binding Store.RetryCommand}" IsVisible="{Binding !Store.IsLoadingStore}" />
 												</Grid>
 												<ItemsControl ItemsSource="{Binding Store.Items}">
@@ -726,9 +730,9 @@
 															<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
 																<StackPanel Spacing="2">
 																	<TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" TextTrimming="CharacterEllipsis" />
-																	<TextBlock Text="{Binding Details}" FontSize="11" Foreground="{DynamicResource C.94A3B8}" />
-																	<TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatusText}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap" />
-																	<TextBlock Text="{Binding Progress}" IsVisible="{Binding HasProgress}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
+																	<TextBlock Text="{Binding Details}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" />
+																	<TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatusText}" FontSize="13" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap" />
+																	<TextBlock Text="{Binding Progress}" IsVisible="{Binding HasProgress}" FontSize="13" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
 																</StackPanel>
 																<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
 																	<Button Content="Install" Classes="accent" Command="{Binding InstallCommand}" IsVisible="{Binding ShowInstall}" />
@@ -753,7 +757,7 @@
 												</StackPanel>
 												<Button Grid.Column="1" Content="Restart plugin" Classes="accent" Command="{Binding RestartCommand}" VerticalAlignment="Top" />
 											</Grid>
-											<TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
+											<TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" FontSize="13" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
 										</StackPanel>
 									</Border>
 									</StackPanel>
@@ -784,7 +788,7 @@
 								<Viewbox Width="18" Height="18"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7Z" /></Canvas></Viewbox>
 							</Button>
 						</Grid>
-						<CheckBox Grid.Row="1" Margin="12,0,12,6" Content="Only actions made for the selected control" FontSize="12"
+						<CheckBox Grid.Row="1" Margin="12,0,12,6" Content="Only actions made for the selected control" FontSize="13"
 								  IsChecked="{Binding OnlyCompatibleActions, Mode=TwoWay}"
 								  ToolTip.Tip="Hide the actions the selected control can't use, and plugin actions made for another kind of control (a dial action on a key). Without this you can still place those; ⚠ says what won't work." />
 						<ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
@@ -808,7 +812,7 @@
 														<Image Source="{Binding Icon.Image}" IsVisible="{Binding Icon.HasImage}" Stretch="Uniform" />
 													</Panel>
 													<TextBlock Grid.Column="2" Text="{Binding PluginName}" FontWeight="SemiBold" Foreground="{DynamicResource C.F1F5F9}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-													<TextBlock Grid.Column="3" Text="{Binding Actions.Count}" FontSize="11" Foreground="{DynamicResource C.64748B}" VerticalAlignment="Center" />
+													<TextBlock Grid.Column="3" Text="{Binding Actions.Count}" FontSize="12" Foreground="{DynamicResource C.64748B}" VerticalAlignment="Center" />
 												</Grid>
 											</ToggleButton>
 											<ItemsControl ItemsSource="{Binding Actions}" IsVisible="{Binding IsExpanded}" Margin="16,0,0,6">
@@ -890,7 +894,7 @@
 			<Border x:Name="CoachCard" Width="300" Padding="14,12" CornerRadius="12" Background="{DynamicResource C.1E293B}" BorderBrush="{DynamicResource C.3B82F6}" BorderThickness="1"
 					BoxShadow="0 6 18 0 #80000000" x:DataType="vm:CoachMarksViewModel">
 				<StackPanel Spacing="10">
-					<TextBlock Text="{Binding StepText}" FontSize="11" Foreground="{DynamicResource C.94A3B8}" />
+					<TextBlock Text="{Binding StepText}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" />
 					<TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" Foreground="{DynamicResource C.F8FAFC}" />
 					<StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
 						<Button Content="Skip" Command="{Binding SkipCommand}" ToolTip.Tip="End the tips (Esc)" />

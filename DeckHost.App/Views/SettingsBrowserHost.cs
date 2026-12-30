@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using DeckHost.App.Platform;
 
@@ -149,12 +150,12 @@ public sealed class SettingsBrowserHost : ContentControl
         panel.Children.Add(new TextBlock
         {
             TextWrapping = TextWrapping.Wrap,
-            Foreground = new SolidColorBrush(Color.Parse("#FCA5A5")),
+            [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("C.FCA5A5"),
             Text = T($"{text} Use Open in browser above; changes there are saved straight to the plugin."),
         });
         if (!string.IsNullOrEmpty(details))
         {
-            panel.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = new SolidColorBrush(Color.Parse("#94A3B8")), Text = details });
+            panel.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12, [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("C.94A3B8"), Text = details });
         }
 
         if (!SafeMode.IsOn)

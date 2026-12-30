@@ -278,6 +278,6 @@ public class ControlBindingViewModel : ViewModelBase
     public string CapabilitySummary => IsWorkflow
         ? Steps.Count == 0 ? T("No actions yet: open the workflow editor.") : string.Join(", ", Steps.Select(static step => step.Name).Distinct())
         : IsMultiAction
-        ? Steps.Count == 0 ? T("No steps yet: add them in Customize.") : string.Join(" → ", Steps.Select(static step => step.Name))
+        ? Steps.Count == 0 ? T("No steps yet: add them under Setup.") : string.Join(" → ", Steps.Select(static step => step.Name))
         : PrimaryAction.Summary;
 }

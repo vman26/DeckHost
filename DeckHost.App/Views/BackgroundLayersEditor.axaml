@@ -11,7 +11,7 @@
 		<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
 			<StackPanel>
 				<TextBlock Text="Layers" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
-				<TextBlock FontSize="12" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap"
+				<TextBlock FontSize="13" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap"
 						   Text="Drawn over the color and image above, bottom to top. A layer can follow a variable: the CPU load (system.cpu), the memory load (system.memory) or any variable a workflow sets (vars.name)." />
 			</StackPanel>
 			<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
@@ -23,7 +23,7 @@
 			</StackPanel>
 		</Grid>
 
-		<TextBlock FontSize="12" Foreground="{DynamicResource C.64748B}" IsVisible="{Binding !HasRows}" Text="No layers yet." />
+		<TextBlock FontSize="13" Foreground="{DynamicResource C.64748B}" IsVisible="{Binding !HasRows}" Text="No layers yet." />
 
 		<ItemsControl ItemsSource="{Binding Rows}">
 			<ItemsControl.ItemsPanel>
@@ -124,7 +124,7 @@
 										<TextBox Grid.Column="3" Text="{Binding Max, Mode=TwoWay}" />
 									</Grid>
 									<StackPanel Spacing="6" IsVisible="{Binding TargetIsColor}">
-										<TextBlock Text="{Binding BoundColorsHint}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" />
+										<TextBlock Text="{Binding BoundColorsHint}" FontSize="13" Foreground="{DynamicResource C.94A3B8}" />
 										<local:ColorField Hex="{Binding FromColor, Mode=TwoWay}" AllowOpacity="True" DefaultHex="#000000" Placeholder="Color at the low end" Width="320" HorizontalAlignment="Left" />
 										<local:ColorField Hex="{Binding BoundToColor, Mode=TwoWay}" AllowOpacity="True" DefaultHex="#FF0000" Placeholder="Color at the high end" Width="320" HorizontalAlignment="Left" />
 									</StackPanel>

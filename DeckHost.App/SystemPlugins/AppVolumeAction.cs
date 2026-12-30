@@ -97,7 +97,7 @@ internal sealed class AppVolumeAction(SoundAppDeck? deck = null) : DeckActionBas
         {
             if (app.Length == 0)
             {
-                throw new InvalidOperationException(T("Choose an app in Customize."));
+                throw new InvalidOperationException(T("Choose an app under Setup."));
             }
 
             // An app without sound isn't an error: the control already says so.

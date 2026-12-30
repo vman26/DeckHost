@@ -17,7 +17,7 @@
 			<Setter Property="Foreground" Value="{DynamicResource C.E2E8F0}" />
 		</Style>
 		<Style Selector="^:checked">
-			<Setter Property="Background" Value="{DynamicResource C.262B36}" />
+			<Setter Property="Background" Value="{DynamicResource C.Raised}" />
 			<Setter Property="Foreground" Value="{DynamicResource C.F8FAFC}" />
 		</Style>
 	</ControlTheme>

@@ -96,7 +96,7 @@ internal sealed class LaunchAppAction() : DeckActionBase(
         {
             if (string.IsNullOrWhiteSpace(path))
             {
-                throw new InvalidOperationException(T("Choose a program in Customize."));
+                throw new InvalidOperationException(T("Choose a program under Setup."));
             }
 
             var startInfo = new ProcessStartInfo(path, arguments) { UseShellExecute = true };
@@ -151,7 +151,7 @@ internal sealed class OpenUrlAction() : DeckActionBase(
         {
             if (string.IsNullOrWhiteSpace(target))
             {
-                throw new InvalidOperationException(T("Enter an address in Customize."));
+                throw new InvalidOperationException(T("Enter an address under Setup."));
             }
 
             // Only web/mail links and existing files or folders: no arbitrary command lines.

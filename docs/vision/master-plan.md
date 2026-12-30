@@ -2442,8 +2442,8 @@ product and are kept as it grows.
   key, touch zone or knob (the action list can hide those made for another kind of control),
   whichever device it was made for (a Stream Deck + dial action, a Neo or
   StreamDock information-display action); the plugin is told the controller that fits, and its
-  pictures are fitted to the control's shape (Customize → Picture fit: automatic, fill, whole,
-  stretch). Where the action was made for another kind of control, the action list and Customize
+  pictures are fitted to the control's shape (Setup → Picture fit: automatic, fill, whole,
+  stretch). Where the action was made for another kind of control, the action list and Setup
   say what doesn't work there.
 - **Lock screen:** while the computer is locked, every device turns dark (the default), shows a lock
   background (color, image, layers) or stays on; input is ignored unless it stays on

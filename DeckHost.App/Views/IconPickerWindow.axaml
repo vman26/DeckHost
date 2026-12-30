@@ -13,11 +13,6 @@
 		Title="Choose an icon">
 
 	<Window.Styles>
-		<Style Selector="TextBlock.hint">
-			<Setter Property="FontSize" Value="12" />
-			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
-			<Setter Property="TextWrapping" Value="Wrap" />
-		</Style>
 		<Style Selector="ListBox.icons ListBoxItem">
 			<Setter Property="Padding" Value="4" />
 			<Setter Property="Margin" Value="3" />
@@ -60,7 +55,7 @@
 								<Border Width="64" Height="64" CornerRadius="10" Background="{DynamicResource C.1E293B}" HorizontalAlignment="Center">
 									<Image Source="{Binding Preview}" Width="44" Height="44" />
 								</Border>
-								<TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource C.CBD5E1}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" MaxWidth="76" />
+								<TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource C.CBD5E1}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" MaxWidth="76" />
 							</StackPanel>
 						</DataTemplate>
 					</ListBox.ItemTemplate>
@@ -85,16 +80,16 @@
 											<TextBlock Text="{Binding Title}" Foreground="{DynamicResource C.F1F5F9}" TextWrapping="Wrap" />
 											<TextBlock Text="{Binding Detail}" Classes="hint" />
 											<StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
-												<Button Content="License" Padding="8,2" FontSize="12">
+												<Button Content="License" Padding="8,2" FontSize="13">
 													<Button.Flyout>
 														<Flyout>
 															<ScrollViewer MaxHeight="300" MaxWidth="420">
-																<TextBlock Text="{Binding License}" TextWrapping="Wrap" FontSize="12" />
+																<TextBlock Text="{Binding License}" TextWrapping="Wrap" FontSize="13" />
 															</ScrollViewer>
 														</Flyout>
 													</Button.Flyout>
 												</Button>
-												<Button Content="Remove" Padding="8,2" FontSize="12"
+												<Button Content="Remove" Padding="8,2" FontSize="13"
 														Command="{Binding $parent[Window].((vm:IconPickerViewModel)DataContext).UninstallCommand}"
 														CommandParameter="{Binding}" />
 											</StackPanel>

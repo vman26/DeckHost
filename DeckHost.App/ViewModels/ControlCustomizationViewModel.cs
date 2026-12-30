@@ -913,9 +913,9 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     /// <summary>What the steps card is called for this kind of binding.</summary>
     public string StepsTitle => _kind switch
     {
-        ProfileActionKind.MultiActionSwitch => T("STEPS (EACH PRESS RUNS THE NEXT SET)"),
-        ProfileActionKind.KeyLogic => T("STEPS (FOR A PRESS, A DOUBLE PRESS OR HOLDING)"),
-        _ => T("STEPS (RUN IN THIS ORDER)"),
+        ProfileActionKind.MultiActionSwitch => T("Steps (each press runs the next set)"),
+        ProfileActionKind.KeyLogic => T("Steps (for a press, a double press or holding)"),
+        _ => T("Steps (run in this order)"),
     };
 
     private static string GroupLabel(string group) => group switch

@@ -283,9 +283,9 @@ public sealed class RenderingTests
         Assert.That(changed, Is.GreaterThan(MinimumLinkPixels), "the link is drawn");
     }
 
-    private const string NodeFillColor = "#111827";
-    private const string CanvasColor = "#0B1120";
-    private const string CanvasDotColor = "#1E293B";
+    private const string NodeFillColor = "#1F2025";
+    private const string CanvasColor = "#131417";
+    private const string CanvasDotColor = "#2D2F36";
     private const int SpacingWindowWidth = 800;
     private const int SpacingWindowHeight = 200;
     private const double FirstNodeX = 20;

@@ -15,7 +15,7 @@
 				<local:BackgroundTilesView Tiles="{Binding Tiles}" />
 			</Panel>
 		</Viewbox>
-		<TextBlock FontSize="12" Foreground="{DynamicResource C.64748B}" IsVisible="{Binding !HasDevice}"
+		<TextBlock FontSize="13" Foreground="{DynamicResource C.64748B}" IsVisible="{Binding !HasDevice}"
 				   Text="Connect a device (or start the simulator) to preview the background." />
 	</Grid>
 </UserControl>

@@ -7,18 +7,9 @@
 		x:DataType="vm:AppSettingsViewModel">
 
 	<UserControl.Styles>
+		<!-- Under a check box, in line with its text. -->
 		<Style Selector="TextBlock.hint">
-			<Setter Property="FontSize" Value="12" />
-			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
-			<Setter Property="TextWrapping" Value="Wrap" />
 			<Setter Property="Margin" Value="28,0,0,0" />
-		</Style>
-		<Style Selector="Border.card">
-			<Setter Property="Background" Value="{DynamicResource C.0F172A}" />
-			<Setter Property="BorderBrush" Value="{DynamicResource C.1E293B}" />
-			<Setter Property="BorderThickness" Value="1" />
-			<Setter Property="CornerRadius" Value="12" />
-			<Setter Property="Padding" Value="14" />
 		</Style>
 	</UserControl.Styles>
 
@@ -39,13 +30,13 @@
 		<Border Classes="card" IsVisible="{Binding HasUpdates}">
 			<StackPanel Spacing="10" DataContext="{Binding Updates}" x:DataType="vm:UpdateViewModel">
 				<TextBlock Text="Updates" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
-				<TextBlock Text="{Binding CurrentVersionText}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" />
+				<TextBlock Text="{Binding CurrentVersionText}" FontSize="13" Foreground="{DynamicResource C.94A3B8}" />
 				<CheckBox Content="Check for updates automatically" IsChecked="{Binding CheckAutomatically}" />
 				<TextBlock Classes="hint" Text="A little after start and every few hours, DeckHost asks GitHub for a new release and shows a notice when there is one." />
 				<CheckBox Content="Install updates automatically" IsChecked="{Binding InstallAutomatically}" IsVisible="{Binding CanInstallAutomatically}" />
 				<TextBlock Classes="hint" IsVisible="{Binding CanInstallAutomatically}" Text="A new version downloads in the background and installs when you close DeckHost. Plugin updates have their own setting on the Plugins page." />
 				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" IsVisible="{Binding IsReadyToInstallOnExit}">
-					<TextBlock Text="{Binding ReadyText}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" VerticalAlignment="Center" />
+					<TextBlock Text="{Binding ReadyText}" FontSize="13" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" VerticalAlignment="Center" />
 					<Button Grid.Column="1" Content="Install now and restart" Command="{Binding InstallCommand}" />
 				</Grid>
 				<CheckBox Content="Include pre-releases" IsChecked="{Binding IncludePrereleases}" />
@@ -57,7 +48,7 @@
 					</StackPanel>
 					<Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalAlignment="Center">
 						<ProgressBar IsIndeterminate="True" Width="60" MinWidth="60" IsVisible="{Binding IsChecking}" />
-						<TextBlock Grid.Column="1" Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" VerticalAlignment="Center" />
+						<TextBlock Grid.Column="1" Text="{Binding Status}" FontSize="13" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" VerticalAlignment="Center" />
 					</Grid>
 				</Grid>
 			</StackPanel>
@@ -149,7 +140,7 @@
 			<StackPanel Spacing="10" DataContext="{Binding LocalApi}" x:DataType="vm:LocalApiSettingsViewModel">
 				<TextBlock Text="Local API and AI" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
 				<CheckBox Content="Let other apps on this computer control DeckHost" IsChecked="{Binding Enabled}" />
-				<TextBlock Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
+				<TextBlock Text="{Binding Status}" FontSize="13" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
 				<Border Background="{DynamicResource C.1E293B}" CornerRadius="8" Padding="12">
 					<StackPanel Spacing="8">
 						<TextBlock Text="Connect an AI app" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
@@ -168,16 +159,16 @@
 										<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
 											<StackPanel VerticalAlignment="Center" Spacing="2">
 												<TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource C.F8FAFC}" />
-												<TextBlock Text="{Binding Activity}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" />
+												<TextBlock Text="{Binding Activity}" FontSize="13" Foreground="{DynamicResource C.94A3B8}" />
 											</StackPanel>
 											<ComboBox Grid.Column="1" ItemsSource="{Binding AccessOptions}" SelectedItem="{Binding Access}" MinWidth="230" VerticalAlignment="Center"
 													  AutomationProperties.Name="{Binding AccessName}" />
 										</Grid>
-										<SelectableTextBlock Text="{Binding ShownKey}" IsVisible="{Binding TakesKey}" FontFamily="monospace" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource C.CBD5E1}" />
+										<SelectableTextBlock Text="{Binding ShownKey}" IsVisible="{Binding TakesKey}" FontFamily="monospace" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource C.CBD5E1}" />
 										<StackPanel Spacing="6" IsVisible="{Binding IsKeyShown}">
 											<TextBlock Text="{Binding ExampleHint}" TextWrapping="Wrap" Foreground="{DynamicResource C.E2E8F0}" />
 											<Border Background="{DynamicResource C.0F172A}" CornerRadius="6" Padding="10,8">
-												<SelectableTextBlock Text="{Binding Example}" FontFamily="Consolas, Menlo, monospace" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource C.CBD5E1}" />
+												<SelectableTextBlock Text="{Binding Example}" FontFamily="Consolas, Menlo, monospace" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource C.CBD5E1}" />
 											</Border>
 											<Button Content="Copy example" Command="{Binding CopyExampleCommand}" />
 										</StackPanel>
@@ -204,10 +195,10 @@
 						<Button Grid.Column="2" Content="Add and make a key" Classes="accent" Command="{Binding AddCommand}" />
 					</Grid>
 					<TextBlock Classes="hint" Margin="0" Text="It gets a key of its own and an example to try. An app that may change keys can put any action on a key, also one that starts a program." />
-					<SelectableTextBlock Text="{Binding Notice}" IsVisible="{Binding HasNotice}" FontSize="12" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
+					<SelectableTextBlock Text="{Binding Notice}" IsVisible="{Binding HasNotice}" FontSize="13" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
 					<Grid ColumnDefinitions="110,*,Auto,Auto" ColumnSpacing="10">
 						<TextBlock Text="Address" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" />
-						<SelectableTextBlock Grid.Column="1" Text="{Binding Address}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
+						<SelectableTextBlock Grid.Column="1" Text="{Binding Address}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource C.94A3B8}" />
 						<Button Grid.Column="2" Content="Copy address" Command="{Binding CopyAddressCommand}" />
 						<Button Grid.Column="3" Content="See what the API can do" Command="{Binding OpenPageCommand}" ToolTip.Tip="Opens a page in your browser with every request, where you can try them with the key of an app" />
 					</Grid>
@@ -299,10 +290,10 @@
 					<Image Source="/Assets/deckhost-64.png" Width="40" Height="40" />
 					<StackPanel VerticalAlignment="Center">
 						<TextBlock Text="DeckHost" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
-						<TextBlock Text="One platform. Unlimited control." Foreground="{DynamicResource C.94A3B8}" FontSize="12" />
+						<TextBlock Text="One platform. Unlimited control." Foreground="{DynamicResource C.94A3B8}" FontSize="13" />
 					</StackPanel>
 				</StackPanel>
-				<SelectableTextBlock Text="{Binding VersionText}" Foreground="{DynamicResource C.94A3B8}" FontSize="12" TextWrapping="Wrap" />
+				<SelectableTextBlock Text="{Binding VersionText}" Foreground="{DynamicResource C.94A3B8}" FontSize="13" TextWrapping="Wrap" />
 				<TextBlock Text="Data" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
 				<SelectableTextBlock Text="{Binding DataDirectory}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
 				<StackPanel Orientation="Horizontal" Spacing="8">

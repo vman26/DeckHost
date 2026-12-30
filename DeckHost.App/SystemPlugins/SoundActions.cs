@@ -64,7 +64,7 @@ internal sealed class PlaySoundAction : DeckActionBase
 
             if (string.IsNullOrWhiteSpace(path))
             {
-                throw new InvalidOperationException(T("Choose a sound file in Customize."));
+                throw new InvalidOperationException(T("Choose a sound file under Setup."));
             }
 
             _owners[id] = (context.Host, context.DeviceId, context.ControlId);
