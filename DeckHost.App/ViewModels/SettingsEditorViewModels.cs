@@ -249,8 +249,10 @@ public sealed class AudioAppSettingField : SuggestionSettingField
     {
         try
         {
+            // The one of now: the list can come after the thread it is for has stopped (another test's application).
+            var ui = Avalonia.Threading.Dispatcher.UIThread;
             var apps = await Task.Run(Source).ConfigureAwait(false);
-            Avalonia.Threading.Dispatcher.UIThread.Post(() => Suggestions = apps);
+            ui.Post(() => Suggestions = apps);
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or System.ComponentModel.Win32Exception)
         {
