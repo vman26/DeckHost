@@ -183,6 +183,8 @@ public abstract class SettingFieldViewModel(ActionSettingDefinition definition, 
 
     private bool _applies = true;
 
+    private event Action? AppliesChanged;
+
     /// <summary>Hidden because the place of the action already says it (when a step in a list runs).</summary>
     internal bool IsLeftOut
     {
@@ -200,15 +202,18 @@ public abstract class SettingFieldViewModel(ActionSettingDefinition definition, 
     {
         void Update()
         {
-            var visible = condition.IsMetBy(source.Value);
+            // A setting that depends on one that doesn't apply doesn't apply either.
+            var visible = source._applies && condition.IsMetBy(source.Value);
             if (visible != _applies)
             {
                 _applies = visible;
                 OnPropertyChanged(nameof(IsVisible));
+                AppliesChanged?.Invoke();
             }
         }
 
         source.ValueChanged += (_, _) => Update();
+        source.AppliesChanged += Update;
         Update();
     }
 

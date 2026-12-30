@@ -5507,6 +5507,10 @@ msgstr "Programma's en snelkoppelingen"
 msgid "Push {0} now."
 msgstr "Druk nu {0} in."
 
+#: built-in actions
+msgid "Put a key that fills itself in several places. Tap an app and the keys next to it become volume down, mute and up; hold it to hide the app."
+msgstr "Zet een toets die zichzelf vult op meerdere plekken. Tik op een app en de toetsen ernaast worden zachter, dempen en harder; houd ingedrukt om de app te verbergen."
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Put back how this control was when you selected it. Changes show on the device right away."
 msgstr "Zet terug hoe dit bedieningselement was toen je het selecteerde. Wijzigingen zie je meteen op het apparaat."
@@ -6559,8 +6563,8 @@ msgid "Shows a workflow variable's value; workflows set it with a Set variable n
 msgstr "Toont de waarde van een workflowvariabele; workflows zetten die met een knooppunt Variabele zetten."
 
 #: built-in actions
-msgid "Shows an app that has sound and changes its volume. A control fills itself with an open app, so put it on several keys: tap an app and the keys next to it become volume down, mute and up; tap it again to let go, hold it to hide the app. Or choose one app, the app in front or the app you picked last, and what a press does. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app."
-msgstr "Toont een app die geluid heeft en verandert het volume ervan. Een toets vult zichzelf met een open app, dus zet hem op meerdere toetsen: tik op een app en de toetsen ernaast worden zachter, dempen en harder; tik nog eens om hem los te laten, houd ingedrukt om de app te verbergen. Of kies één app, de app op de voorgrond of de app die je als laatste koos, en wat een druk doet. Op een draaiknop: draai voor het volume en druk om te dempen. Windows en Linux; macOS heeft geen volume per app."
+msgid "Shows an app that has sound and changes its volume: any open app, one app, the app in front or the app you picked last. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app."
+msgstr "Toont een app die geluid heeft en verandert het volume ervan: elke open app, één app, de app op de voorgrond of de app die je als laatste koos. Op een draaiknop: draai voor het volume en druk om te dempen. Windows en Linux; macOS heeft geen volume per app."
 
 #: built-in actions
 msgid "Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + above the device."

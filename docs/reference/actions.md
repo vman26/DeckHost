@@ -110,13 +110,13 @@ Goes on: keys, knobs. Not available as a Multi Action step.
 
 ### App Volume
 
-Shows an app that has sound and changes its volume. A control fills itself with an open app, so put it on several keys: tap an app and the keys next to it become volume down, mute and up; tap it again to let go, hold it to hide the app. Or choose one app, the app in front or the app you picked last, and what a press does. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app.
+Shows an app that has sound and changes its volume: any open app, one app, the app in front or the app you picked last. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app.
 
 Goes on: keys, knobs. Redraws every 1 s.
 
 | Setting | Kind | |
 |---|---|---|
-| Which app | choice | Options: Any app with sound (fills itself), One app, The app in front, The app you picked last. Default: One app. |
+| Which app | choice | Put a key that fills itself in several places. Tap an app and the keys next to it become volume down, mute and up; hold it to hide the app. Options: Any app with sound (fills itself), One app, The app in front, The app you picked last. Default: One app. |
 | App | app | Pick an app that is open, or type its name. |
 | Press | choice | Options: Mutes or unmutes, Turns it up, Turns it down, Sets a level, Shows volume keys next to it. Default: Mutes or unmutes. |
 | Step | number 1–25 % | How much one click of a knob, or one press that turns it up or down, changes. Default: 5. |

@@ -5507,6 +5507,10 @@ msgstr "Programme und Verknüpfungen"
 msgid "Push {0} now."
 msgstr "Drücke jetzt {0}."
 
+#: built-in actions
+msgid "Put a key that fills itself in several places. Tap an app and the keys next to it become volume down, mute and up; hold it to hide the app."
+msgstr "Lege eine Taste, die sich selbst füllt, an mehrere Stellen. Tippe auf eine App, und die Tasten daneben werden leiser, stumm und lauter; halte sie gedrückt, um die App auszublenden."
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Put back how this control was when you selected it. Changes show on the device right away."
 msgstr "Stellt wieder her, wie das Bedienelement bei der Auswahl war. Änderungen sind sofort auf dem Gerät zu sehen."
@@ -6559,8 +6563,8 @@ msgid "Shows a workflow variable's value; workflows set it with a Set variable n
 msgstr "Zeigt den Wert einer Workflow-Variable; Workflows setzen sie mit einem Knoten Variable setzen."
 
 #: built-in actions
-msgid "Shows an app that has sound and changes its volume. A control fills itself with an open app, so put it on several keys: tap an app and the keys next to it become volume down, mute and up; tap it again to let go, hold it to hide the app. Or choose one app, the app in front or the app you picked last, and what a press does. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app."
-msgstr "Zeigt eine App mit Ton und ändert ihre Lautstärke. Eine Taste füllt sich selbst mit einer offenen App, lege sie also auf mehrere Tasten: Tippe auf eine App, und die Tasten daneben werden leiser, stumm und lauter; tippe noch einmal, um sie loszulassen, halte sie gedrückt, um die App auszublenden. Oder wähle eine App, die App im Vordergrund oder die zuletzt gewählte App, und was ein Druck tut. Bei einem Drehregler: drehen für die Lautstärke, drücken zum Stummschalten. Windows und Linux; macOS hat keine Lautstärke pro App."
+msgid "Shows an app that has sound and changes its volume: any open app, one app, the app in front or the app you picked last. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app."
+msgstr "Zeigt eine App mit Ton und ändert ihre Lautstärke: jede offene App, eine App, die App im Vordergrund oder die zuletzt gewählte App. Bei einem Drehregler: drehen für die Lautstärke, drücken zum Stummschalten. Windows und Linux; macOS hat keine Lautstärke pro App."
 
 #: built-in actions
 msgid "Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + above the device."

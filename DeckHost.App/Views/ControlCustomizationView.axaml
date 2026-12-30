@@ -235,8 +235,6 @@
 						</StackPanel>
 						<Button Content="Open folder" Classes="accent" Command="{Binding OpenFolderCommand}" IsVisible="{Binding IsFolder}" HorizontalAlignment="Left"
 								ToolTip.Tip="Show the folder's keys here (and on the device); Back above the device returns" />
-						<Button Content="What keys with sound apps show…" Click="SoundApps_OnClick" IsVisible="{Binding IsSoundApp}" HorizontalAlignment="Left"
-								ToolTip.Tip="Settings, Sound apps: icon, name, bar and percentage, and the apps you hid" />
 						<TextBlock Classes="hint" IsVisible="{Binding WorksAlone}" Text="This action works alone: it can't share a control with other actions." />
 						<TextBlock Classes="hint" IsVisible="{Binding HasSettingsPage}"
 								   Text="This plugin has its own settings, shown below. They are saved straight to the plugin." />
@@ -337,6 +335,8 @@
 						</ItemsControl.ItemTemplate>
 					</ItemsControl>
 					<TextBlock Classes="hint" Text="{Binding ReleaseHint}" IsVisible="{Binding ShowsReleaseHint}" />
+					<Button Content="What keys with sound apps show…" Click="SoundApps_OnClick" IsVisible="{Binding IsSoundApp}" HorizontalAlignment="Left"
+							ToolTip.Tip="Settings, Sound apps: icon, name, bar and percentage, and the apps you hid" />
 					<Button Content="Open as workflow" Command="{Binding ConvertToWorkflowCommand}" IsVisible="{Binding CanConvertToWorkflow}" HorizontalAlignment="Left"
 							ToolTip.Tip="A workflow that does the same on a canvas, to add conditions (If), loops and variables" />
 				</StackPanel>

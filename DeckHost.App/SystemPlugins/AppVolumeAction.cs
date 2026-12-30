@@ -20,7 +20,7 @@ internal sealed partial class AppVolumeAction(SoundAppDeck deck, SoundAppOptions
     "App Volume",
     InputCapabilities.None,
     OutputCapabilities.Text,
-    "Shows an app that has sound and changes its volume. A control fills itself with an open app, so put it on several keys: tap an app and the keys next to it become volume down, mute and up; tap it again to let go, hold it to hide the app. Or choose one app, the app in front or the app you picked last, and what a press does. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app."), IDeckAction
+    "Shows an app that has sound and changes its volume: any open app, one app, the app in front or the app you picked last. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app."), IDeckAction
 {
     internal const string ActionId = "media.app-volume";
     internal const string TargetKey = "target";
@@ -47,9 +47,6 @@ internal sealed partial class AppVolumeAction(SoundAppDeck deck, SoundAppOptions
     /// <summary>Wider than this (times the height) is a touch zone, where a reading shows its label next to the icon.</summary>
     internal const double WideAspect = 1.3;
 
-    /// <summary>What a control that fills itself does is set for all of them (Settings, Sound apps).</summary>
-    private static readonly SettingCondition NotAnyApp = new(TargetKey, ChosenApp, FocusedApp, PickedApp);
-
     protected override IReadOnlyList<ActionSettingDefinition> OwnSettings { get; } =
     [
         new(TargetKey, "Which app", ActionSettingKind.Choice, ChosenApp, Options:
@@ -58,7 +55,8 @@ internal sealed partial class AppVolumeAction(SoundAppDeck deck, SoundAppOptions
             new(ChosenApp, "One app"),
             new(FocusedApp, "The app in front"),
             new(PickedApp, "The app you picked last"),
-        ]),
+        ],
+        Description: "Put a key that fills itself in several places. Tap an app and the keys next to it become volume down, mute and up; hold it to hide the app."),
         new(AppKey, "App", ActionSettingKind.AudioApp, Placeholder: "e.g. Spotify", Description: "Pick an app that is open, or type its name.")
         {
             ShowWhen = new(TargetKey, ChosenApp),
@@ -72,9 +70,10 @@ internal sealed partial class AppVolumeAction(SoundAppDeck deck, SoundAppOptions
             new(PressVolumeKeys, "Shows volume keys next to it"),
         ])
         {
-            ShowWhen = NotAnyApp,
+            // What a control that fills itself does is set for all of them (Settings, Sound apps), as is the step of its volume keys.
+            ShowWhen = new(TargetKey, ChosenApp, FocusedApp, PickedApp),
         },
-        new(StepKey, "Step", ActionSettingKind.Number, DefaultStep.ToString(CultureInfo.InvariantCulture), "How much one click of a knob, or one press that turns it up or down, changes.") { Range = new(1, 25) { Unit = "%" }, ShowWhen = NotAnyApp },
+        new(StepKey, "Step", ActionSettingKind.Number, DefaultStep.ToString(CultureInfo.InvariantCulture), "How much one click of a knob, or one press that turns it up or down, changes.") { Range = new(1, 25) { Unit = "%" }, ShowWhen = new(PressKey, PressMute, PressUp, PressDown, PressLevel) },
         new(LevelKey, "Level", ActionSettingKind.Number, DefaultLevel.ToString(CultureInfo.InvariantCulture)) { Range = new(0, 100) { Unit = "%" }, ShowWhen = new(PressKey, PressLevel) },
     ];
 

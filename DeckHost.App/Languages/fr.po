@@ -5507,6 +5507,10 @@ msgstr "Programmes et raccourcis"
 msgid "Push {0} now."
 msgstr "Appuyez maintenant sur {0}."
 
+#: built-in actions
+msgid "Put a key that fills itself in several places. Tap an app and the keys next to it become volume down, mute and up; hold it to hide the app."
+msgstr "Mettez une touche qui se remplit seule à plusieurs endroits. Touchez une app et les touches à côté deviennent moins fort, muet et plus fort ; maintenez-la pour masquer l'app."
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Put back how this control was when you selected it. Changes show on the device right away."
 msgstr "Remet la commande comme elle était quand vous l'avez sélectionnée. Les changements sont tout de suite visibles sur l'appareil."
@@ -6559,8 +6563,8 @@ msgid "Shows a workflow variable's value; workflows set it with a Set variable n
 msgstr "Affiche la valeur d'une variable de workflow ; les workflows la définissent avec un nœud Définir une variable."
 
 #: built-in actions
-msgid "Shows an app that has sound and changes its volume. A control fills itself with an open app, so put it on several keys: tap an app and the keys next to it become volume down, mute and up; tap it again to let go, hold it to hide the app. Or choose one app, the app in front or the app you picked last, and what a press does. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app."
-msgstr "Montre une app qui a du son et change son volume. Une touche se remplit seule avec une app ouverte, alors mettez-la sur plusieurs touches : touchez une app et les touches à côté deviennent moins fort, muet et plus fort ; touchez-la encore pour la lâcher, maintenez-la pour masquer l'app. Ou choisissez une app, l'app au premier plan ou la dernière app choisie, et ce que fait un appui. Sur un bouton rotatif, tournez pour le volume et appuyez pour couper le son. Windows et Linux ; macOS n'a pas de volume par app."
+msgid "Shows an app that has sound and changes its volume: any open app, one app, the app in front or the app you picked last. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app."
+msgstr "Montre une app qui a du son et change son volume : n'importe quelle app ouverte, une app, l'app au premier plan ou la dernière app choisie. Sur un bouton rotatif, tournez pour le volume et appuyez pour couper le son. Windows et Linux ; macOS n'a pas de volume par app."
 
 #: built-in actions
 msgid "Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + above the device."

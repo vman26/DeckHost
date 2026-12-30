@@ -5507,6 +5507,10 @@ msgstr ""
 msgid "Push {0} now."
 msgstr ""
 
+#: built-in actions
+msgid "Put a key that fills itself in several places. Tap an app and the keys next to it become volume down, mute and up; hold it to hide the app."
+msgstr ""
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Put back how this control was when you selected it. Changes show on the device right away."
 msgstr ""
@@ -6559,7 +6563,7 @@ msgid "Shows a workflow variable's value; workflows set it with a Set variable n
 msgstr ""
 
 #: built-in actions
-msgid "Shows an app that has sound and changes its volume. A control fills itself with an open app, so put it on several keys: tap an app and the keys next to it become volume down, mute and up; tap it again to let go, hold it to hide the app. Or choose one app, the app in front or the app you picked last, and what a press does. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app."
+msgid "Shows an app that has sound and changes its volume: any open app, one app, the app in front or the app you picked last. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app."
 msgstr ""
 
 #: built-in actions

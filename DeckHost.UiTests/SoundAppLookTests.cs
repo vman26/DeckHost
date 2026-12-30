@@ -171,4 +171,21 @@ public sealed class SoundAppLookTests
         // Assert
         Assert.That(editor.Main.SelectedProfile!.GetModel(key.Id)!.Action.EffectiveSettings.Get(AppVolumeAction.TargetKey), Is.EqualTo(AppVolumeAction.AnyApp));
     }
+
+    [TestCase(AppVolumeAction.AnyApp, AppVolumeAction.PressLevel, "")]
+    [TestCase(AppVolumeAction.ChosenApp, AppVolumeAction.PressVolumeKeys, "app press")]
+    [TestCase(AppVolumeAction.PickedApp, AppVolumeAction.PressLevel, "press step level")]
+    public void Fields_ForAnApp_OnlyShowsWhatSaysSomething(string target, string press, string expected)
+    {
+        // Arrange
+        var action = new AppVolumeAction(new SoundAppDeck(), DeckHost.App.Platform.SoundAppOptionsStore.Shared);
+        var settings = new ActionSettings(new Dictionary<string, string> { [AppVolumeAction.TargetKey] = target, [AppVolumeAction.PressKey] = press });
+
+        // Act
+        var editor = new SettingsEditorViewModel(action.Settings, settings);
+
+        // Assert
+        string[] own = [AppVolumeAction.AppKey, AppVolumeAction.PressKey, AppVolumeAction.StepKey, AppVolumeAction.LevelKey];
+        Assert.That(string.Join(' ', editor.Fields.Where(field => field.IsVisible && own.Contains(field.Definition.Key)).Select(static field => field.Definition.Key)), Is.EqualTo(expected));
+    }
 }
