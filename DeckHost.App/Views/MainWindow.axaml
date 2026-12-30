@@ -709,7 +709,7 @@
 
 					<GridSplitter Grid.Column="2" Grid.RowSpan="2" Background="{DynamicResource C.262B36}" ResizeDirection="Columns" ToolTip.Tip="Drag to make the panel wider or narrower" DragCompleted="PanelSplitter_OnDragCompleted" />
 
-					<Border Grid.Column="3" Background="{DynamicResource C.16181E}" Padding="14,12,14,8">
+					<Border x:Name="PanelHead" Grid.Column="3" Background="{DynamicResource C.16181E}" Padding="14,12,14,8">
 						<Border Classes="segments">
 							<UniformGrid x:Name="PanelTabs" Rows="1">
 								<RadioButton x:Name="SetupTab" Theme="{StaticResource SegmentTheme}" GroupName="Panel" Content="Setup" IsChecked="True" IsCheckedChanged="PanelTab_OnChanged" DragDrop.AllowDrop="True" ToolTip.Tip="What the selected control does and how it looks" />
@@ -1011,13 +1011,7 @@
 		</Grid>
 
 		<!-- The welcome guide (first start, More → Show tips): the window dims except what the step is about, which can be used, with a card next to it. -->
-		<Panel x:Name="GuideLayer" IsVisible="False" ZIndex="90">
-			<Path x:Name="GuideDim" Fill="{DynamicResource C.99000000}" />
-			<Path x:Name="GuideOutline" IsHitTestVisible="False" Stroke="{DynamicResource C.3B82F6}" StrokeThickness="2" />
-			<Canvas>
-				<ContentControl x:Name="GuideHost" />
-			</Canvas>
-		</Panel>
+		<local:GuideOverlay x:Name="GuideLayer" ZIndex="90" />
 
 		<!-- The first close to the tray: DeckHost says it keeps running, and the user can quit instead. -->
 		<Border x:Name="TrayNotice" IsVisible="False" ZIndex="100" Background="{DynamicResource C.99000000}">

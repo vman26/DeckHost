@@ -13,6 +13,14 @@
 			<Setter Property="FontSize" Value="13" />
 			<Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
 		</Style>
+		<Style Selector="TextBlock.way">
+			<Setter Property="Foreground" Value="{DynamicResource C.CBD5E1}" />
+			<Setter Property="TextWrapping" Value="Wrap" />
+		</Style>
+		<Style Selector="TextBlock.lead">
+			<Setter Property="Foreground" Value="{DynamicResource C.F8FAFC}" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+		</Style>
 		<Style Selector="TextBlock.dot">
 			<Setter Property="Foreground" Value="{DynamicResource C.64748B}" />
 		</Style>
@@ -22,7 +30,7 @@
 	</UserControl.Styles>
 
 	<!-- The welcome guide's card: the main window puts it next to what the step is about. -->
-	<Border Padding="20,16" CornerRadius="14" Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.3B82F6}" BorderThickness="1" BoxShadow="0 8 24 0 #90000000">
+	<Border Classes="guideCard">
 		<Grid RowDefinitions="Auto,*,Auto">
 			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
 				<StackPanel Spacing="2">
@@ -80,7 +88,25 @@
 					<Button Classes="link" IsVisible="{Binding IsStartStep}" Content="Import from the Stream Deck app instead…" Command="{Binding ImportCommand}"
 							ToolTip.Tip="Bring your .streamDeckProfile files along: the keys and dials land where they were, and DeckHost says which plugins they need." />
 
-					<!-- 4: preferences -->
+					<!-- 3: the actions -->
+					<Grid IsVisible="{Binding IsActionsStep}" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+						<TextBlock Classes="lead" Text="Click" />
+						<TextBlock Grid.Column="1" Classes="way" Text="puts it on the selected key, the one with the white line." />
+						<TextBlock Grid.Row="1" Classes="lead" Text="Drag" />
+						<TextBlock Grid.Row="1" Grid.Column="1" Classes="way" Text="puts it on any key or knob. Hold it over a key in use to choose: press, press twice or hold." />
+						<TextBlock Grid.Row="2" Classes="lead" Text="Search" />
+						<TextBlock Grid.Row="2" Grid.Column="1" Classes="way" Text="at the top finds any action by name. An empty key's Setup opens it too." />
+						<TextBlock Grid.Row="3" Classes="lead" Text="Plugins" />
+						<TextBlock Grid.Row="3" Grid.Column="1" Classes="way" Text="add more actions: the + next to Search actions." />
+					</Grid>
+
+					<!-- 5: Ask DeckHost -->
+					<StackPanel Spacing="8" IsVisible="{Binding IsAskStep}">
+						<TextBlock Classes="way" Text="It works with an AI plan you already have (ChatGPT, Claude and others), with an API key, or with a model on your own computer. Choose one on the right when you want it." />
+						<TextBlock Classes="hint" Text="DeckHost does everything without it too. Nothing goes to an AI until you connect one." />
+					</StackPanel>
+
+					<!-- 6: preferences -->
 					<StackPanel Spacing="8" IsVisible="{Binding IsPreferencesStep}">
 						<CheckBox Content="Start DeckHost when I sign in" IsChecked="{Binding StartAtLogin}" IsEnabled="{Binding CanStartAtLogin}"
 								  ToolTip.Tip="Your device works right after sign-in; DeckHost waits in the tray." />

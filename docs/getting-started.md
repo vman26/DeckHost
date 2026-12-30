@@ -25,8 +25,10 @@ The first start opens a short guide over the real window. It lights up what each
 
 1. **Your device**: found, or help when it isn't. DeckHost says why when it can (on Linux a missing device rule, with the commands to copy; elsewhere the Elgato or MiraBox app holding the device), and notices your device as soon as you plug it in. No device? Try DeckHost **on this screen**, **on your phone** or **with the simulator**.
 2. **Something useful on it**: click **Media**, **Streaming** or **Work** in the middle of the device, or look on the right first what is in them. Coming from the Stream Deck app? **Import from the Stream Deck app** shows your `.streamDeckProfile` on your device before it is added, and lists the plugins it needs that you don't have, with **Install**.
-3. **Change a key**: click one, and its Setup opens on the right.
-4. **The last few things**: start when you sign in, keep running in the tray, check for updates, offer to report crashes, and the look.
+3. **Actions**: everything a key or knob can do is under **Actions**, next to Setup. Click one to put it on the selected key, drag it onto any key or knob, or find it by name with the search at the top (**Ctrl+K**). The **+** gets more with plugins.
+4. **Change a key**: click one, and its Setup opens on the right. **Press twice** and **Hold** can each do something else, in one step or several.
+5. **Ask DeckHost**, if you want it: say what you want and an AI sets it up, with a plan you already have, an API key or a model on your own computer. Nothing goes to an AI until you connect one. See [Ask DeckHost](ask-deckhost.md).
+6. **The last few things**: start when you sign in, keep running in the tray, check for updates, offer to report crashes, and the look.
 
 **Esc** or **Skip the guide** ends it. **More → Show tips** brings it back.
 

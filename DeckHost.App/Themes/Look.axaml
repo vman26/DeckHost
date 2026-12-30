@@ -139,6 +139,15 @@
         <Setter Property="CornerRadius" Value="12" />
         <Setter Property="Padding" Value="14" />
     </Style>
+    <!-- The card of a guide, over the dimmed window. -->
+    <Style Selector="Border.guideCard">
+        <Setter Property="Background" Value="{DynamicResource C.16181E}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C.3B82F6}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="20,16" />
+        <Setter Property="BoxShadow" Value="0 8 24 0 #90000000" />
+    </Style>
     <!-- A card you can click: opens what it is about. -->
     <Style Selector="Button.card">
         <Setter Property="Background" Value="{DynamicResource C.0F172A}" />

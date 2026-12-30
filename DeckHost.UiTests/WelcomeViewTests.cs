@@ -29,7 +29,7 @@ public sealed class WelcomeViewTests
         return (editor, window);
     }
 
-    private static WelcomeViewModel? Guide(MainWindow window) => (window.FindControl<ContentControl>("GuideHost")!.Content as Control)?.DataContext as WelcomeViewModel;
+    private static WelcomeViewModel? Guide(MainWindow window) => (window.FindControl<GuideOverlay>("GuideLayer")!.Card)?.DataContext as WelcomeViewModel;
 
     private static bool IsShown(MainWindow window) => window.FindControl<Control>("GuideLayer")!.IsVisible;
 
@@ -51,7 +51,7 @@ public sealed class WelcomeViewTests
         await using var _ = editor;
 
         // Assert
-        Assert.That((Guide(window)!.Step, Guide(window)!.StepText), Is.EqualTo((GuideStep.Device, "1 of 4")));
+        Assert.That((Guide(window)!.Step, Guide(window)!.StepText), Is.EqualTo((GuideStep.Device, "1 of 6")));
         Assert.That(window.GetVisualDescendants().OfType<Button>().First(static button => button.Name == "NextButton").IsFocused, Is.True);
         window.Close();
     }
@@ -82,10 +82,56 @@ public sealed class WelcomeViewTests
     }
 
     [AvaloniaTest]
-    public async Task SelectControl_InTheThirdStep_ExplainsItsSetup()
+    public async Task Next_ToTheActionsStep_ShowsActionsReadyForAnEmptyKey()
+    {
+        // Arrange and act
+        var (editor, window) = await OpenGuideAsync(next: (int)GuideStep.Actions);
+        await using var _ = editor;
+
+        // Assert
+        Assert.That(window.FindControl<RadioButton>("ActionsTab")!.IsChecked, Is.True);
+        Assert.That(editor.Main.ActionGroups[0].IsExpanded, Is.True);
+        Assert.That(editor.Main.SelectedControl, Is.Not.Null);
+        Assert.That(IsReached(window, window.FindControl<Control>("ActionSearch")!), Is.True);
+        window.Close();
+    }
+
+    [AvaloniaTest]
+    public async Task Next_ToTheAskStep_OpensAskAndKeepsTheFocusOnNext()
+    {
+        // Arrange and act
+        var (editor, window) = await OpenGuideAsync(next: (int)GuideStep.Ask);
+        await using var _ = editor;
+
+        // Assert
+        Assert.That(window.FindControl<RadioButton>("AssistantButton")!.IsChecked, Is.True);
+        Assert.That(editor.Main.ActionGroups[0].IsExpanded, Is.False);
+        Assert.That(window.GetVisualDescendants().OfType<Button>().First(static button => button.Name == "NextButton").IsFocused, Is.True);
+        window.Close();
+    }
+
+    [AvaloniaTest]
+    public async Task OpenSearch_DuringTheGuide_IsOnTopAndBringsTheGuideBack()
     {
         // Arrange
-        var (editor, window) = await OpenGuideAsync(next: 2);
+        var (editor, window) = await OpenGuideAsync(next: (int)GuideStep.Actions);
+        await using var _ = editor;
+
+        // Act
+        window.OpenSearch();
+        var during = IsShown(window);
+        window.CloseSearch();
+
+        // Assert
+        Assert.That((during, IsShown(window)), Is.EqualTo((false, true)));
+        window.Close();
+    }
+
+    [AvaloniaTest]
+    public async Task SelectControl_InTheKeyStep_ExplainsItsSetup()
+    {
+        // Arrange
+        var (editor, window) = await OpenGuideAsync(next: (int)GuideStep.Key);
         await using var _ = editor;
         var before = Guide(window)!.Title;
 
@@ -103,7 +149,7 @@ public sealed class WelcomeViewTests
         // Arrange
         var (editor, window) = await OpenGuideAsync();
         await using var _ = editor;
-        var host = window.FindControl<Control>("GuideHost")!;
+        var host = window.FindControl<GuideOverlay>("GuideLayer")!.CardHost;
         var inside = new List<bool>();
 
         // Act

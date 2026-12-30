@@ -246,6 +246,10 @@ msgstr "Ein Stream-Deck-Symbolpaket (.streamDeckIconPack) oder ein ZIP oder Ordn
 msgid "A Switch node in that workflow has more than {0} cases."
 msgstr "Ein Schalter-Knoten in diesem Workflow hat mehr als {0} Fälle."
 
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "A When node can also start by itself: on a timer, when an app comes to the front, or when a value changes."
+msgstr "Ein Auslöser kann auch von selbst starten: nach einem Zeitplan, wenn eine App in den Vordergrund kommt oder wenn sich ein Wert ändert."
+
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "A When node starts a workflow; it can't go into a link."
 msgstr "Ein Auslöser-Knoten startet einen Workflow; er kann nicht in eine Verbindung."
@@ -368,6 +372,10 @@ msgstr "Ein Port ist eine Zahl von 1024 bis 65535."
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "A red layer that gets stronger as the CPU gets busier"
 msgstr "Eine rote Ebene, die mit der CPU-Auslastung stärker wird"
+
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "A run starts at a When node and follows the lines from left to right, one node after the other."
+msgstr "Ein Ablauf beginnt bei einem Auslöser und folgt den Linien von links nach rechts, ein Knoten nach dem anderen."
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "A run starts at a When node and follows the links from left to right. Drag from a dot on the right of a node onto another node to link them; a dot with several links runs them side by side."
@@ -561,6 +569,10 @@ msgstr "Füge das dort ein und speichere. Steht in der Datei schon mcpServers, e
 #: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 msgid "Add to the workflow"
 msgstr "Zum Workflow hinzufügen"
+
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "Add what it should do"
+msgstr "Hinzufügen, was er tun soll"
 
 #: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml.cs
@@ -887,6 +899,7 @@ msgstr "B"
 
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/WelcomeView.axaml
+#: DeckHost.App/Views/WorkflowGuideView.axaml
 #: built-in actions
 msgid "Back"
 msgstr "Zurück"
@@ -1347,6 +1360,10 @@ msgstr "Suche leeren"
 msgid "Clear {0}"
 msgstr "{0} leeren"
 
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "Click"
+msgstr "Klicken"
+
 #: DeckHost.App/Assistant/AiAppConnection.cs
 msgid "Click Advanced settings, then Install Extension…."
 msgstr "Klicke auf Advanced settings und dann auf Install Extension…."
@@ -1366,6 +1383,18 @@ msgstr "Klicke auf Aufnehmen und drücke die Kombination oder tippe sie ein: Ctr
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Click a key"
 msgstr "Klicke auf eine Taste"
+
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "Click a line and press Delete to take it off. Arrange tidies everything up."
+msgstr "Klicke auf eine Linie und drücke Entf, um sie zu entfernen. Anordnen räumt alles auf."
+
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "Click a node and its settings are here: which key starts it, how long it waits, what it checks. Each change is on your device right away."
+msgstr "Klicke auf einen Knoten, und hier stehen seine Einstellungen: was ihn startet, wie lange er wartet, was er prüft. Jede Änderung ist sofort auf deinem Gerät."
+
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "Click a node or an action to add it after the selected one, or drag it onto the canvas. Drop it on a line and it goes in between."
+msgstr "Klicke auf einen Knoten oder eine Aktion, um sie nach dem ausgewählten Knoten hinzuzufügen, oder ziehe sie auf die Fläche. Auf einer Linie abgelegt, kommt sie dazwischen."
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Click a node to set it up, click a link to select it; Delete removes, Ctrl+D duplicates, Ctrl+Z undoes. Changes reach the device right away."
@@ -2048,6 +2077,10 @@ msgstr "Gerätesimulator von DeckHost"
 msgid "DeckHost documentation"
 msgstr "Dokumentation von DeckHost"
 
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "DeckHost does everything without it too. Nothing goes to an AI until you connect one."
+msgstr "DeckHost kann alles auch ohne KI. Nichts geht an eine KI, bevor du eine verbindest."
+
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "DeckHost found a device that isn't in the list yet"
 msgstr "DeckHost hat ein Gerät gefunden, das noch nicht in der Liste ist"
@@ -2397,6 +2430,7 @@ msgstr "Dokumentation, ein Problem melden und das Protokoll"
 
 #: DeckHost.App/SystemPlugins/ToolActions.cs
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
 #: workflow nodes
 msgid "Done"
 msgstr "Fertig"
@@ -2492,6 +2526,10 @@ msgstr "Wird heruntergeladen…"
 msgid "Downloads and installs them one after the other. Plugins run with your user's rights, so only install ones you trust."
 msgstr "Lädt sie nacheinander herunter und installiert sie. Plugins laufen mit den Rechten deines Kontos, installiere also nur, wem du vertraust."
 
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "Drag"
+msgstr "Ziehen"
+
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Drag an action here"
 msgstr "Ziehe eine Aktion hierher"
@@ -2499,6 +2537,10 @@ msgstr "Ziehe eine Aktion hierher"
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Drag an action onto the device, or press one to put it on the selected control"
 msgstr "Ziehe eine Aktion auf das Gerät oder klicke auf eine, um sie auf das ausgewählte Bedienelement zu legen"
+
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "Drag from a dot on the right of a node onto another node. Two lines from one dot run side by side. An If has a dot for yes and one for no."
+msgstr "Ziehe von einem Punkt rechts an einem Knoten auf einen anderen Knoten. Zwei Linien von einem Punkt laufen nebeneinander. Ein Wenn hat einen Punkt für Ja und einen für Nein."
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Drag to change the order, or to another row"
@@ -2722,6 +2764,10 @@ msgstr "Alle Workflows (global), nur die Workflows dieses Profils oder nur der W
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
 msgid "Every {0}"
 msgstr "Alle {0}"
+
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Everything a key or knob can do is under Actions, next to Setup. Open a group and pick one:"
+msgstr "Alles, was eine Taste oder ein Regler kann, steht unter Aktionen, neben Einrichten. Öffne eine Gruppe und wähle eine Aktion:"
 
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Everything else is in Settings, and Show tips under More brings this guide back."
@@ -3209,6 +3255,10 @@ msgstr "Tastenkombination"
 msgid "Hotkeys aren't supported on this system."
 msgstr "Tastenkombinationen werden auf diesem System nicht unterstützt."
 
+#: DeckHost.App/Views/WorkflowEditorView.axaml
+msgid "How a workflow works, in five short cards"
+msgstr "Wie ein Workflow funktioniert, in fünf kurzen Karten"
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "How it looks"
 msgstr "Aussehen"
@@ -3660,6 +3710,10 @@ msgstr "Es geht aus, bevor es dimmen würde: Wähle eine kürzere Zeit, um es zu
 msgid "It was started in safe mode."
 msgstr "Es wurde im abgesicherten Modus gestartet."
 
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "It works with an AI plan you already have (ChatGPT, Claude and others), with an API key, or with a model on your own computer. Choose one on the right when you want it."
+msgstr "Es funktioniert mit einem KI-Abo, das du schon hast (ChatGPT, Claude und andere), mit einem API-Schlüssel oder mit einem Modell auf deinem eigenen Computer. Wähle rechts eins, wenn du es möchtest."
+
 #: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
 msgid "It works: the app has connected to DeckHost. Ask there from now on; your deck changes here."
 msgstr "Es funktioniert: Die App ist mit DeckHost verbunden. Frag ab jetzt dort; dein Deck ändert sich hier."
@@ -3963,6 +4017,10 @@ msgstr "Oberkanten ausrichten"
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Link"
 msgstr "Verbindung"
+
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "Link the nodes"
+msgstr "Die Knoten verbinden"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Link triggers, actions, waits, conditions and loops on a canvas"
@@ -4475,6 +4533,7 @@ msgid "New workflow…"
 msgstr "Neuer Workflow…"
 
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
 msgid "Next"
 msgstr "Weiter"
 
@@ -4939,6 +4998,10 @@ msgstr "Ein Schritt ist ein Druck auf eine Lautstärketaste: 2 % unter Windows u
 msgid "Online (Iconify)"
 msgstr "Online (Iconify)"
 
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "Only a few actions in a row? The list in Setup is easier: Press, Press twice and Hold can each have several steps. A workflow can also choose, repeat, and start by itself."
+msgstr "Nur ein paar Aktionen hintereinander? Die Liste in Einrichten ist einfacher: Drücken, Zweimal drücken und Halten können je mehrere Schritte haben. Ein Workflow kann auch entscheiden, wiederholen und von selbst starten."
+
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Only a node that isn't linked yet can be dropped onto a link."
 msgstr "Nur ein Knoten ohne Verbindungen kann auf eine Verbindung gelegt werden."
@@ -5094,6 +5157,10 @@ msgstr "Oder"
 #: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 msgid "Or drop it on the deck: on this control to replace what it does, on another one to put it there."
 msgstr "Oder zieh sie auf das Deck: auf dieses Bedienelement, um seine Funktion zu ersetzen, oder auf ein anderes, um sie dort abzulegen."
+
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Or just ask (optional)"
+msgstr "Oder einfach fragen (optional)"
 
 #: lists
 msgid "Other"
@@ -5406,6 +5473,7 @@ msgstr "Plugin-Einstellungen…"
 #: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml.cs
+#: DeckHost.App/Views/WelcomeView.axaml
 msgid "Plugins"
 msgstr "Plugins"
 
@@ -5581,6 +5649,10 @@ msgstr "Lege eine Taste, die sich selbst füllt, an mehrere Stellen. Tippe auf e
 #: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 msgid "Put actions on these controls first; then you can style them together here."
 msgstr "Lege zuerst Aktionen auf diese Elemente; dann kannst du sie hier zusammen gestalten."
+
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Put an action on a key"
+msgstr "Eine Aktion auf eine Taste legen"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Put back how this control was when you selected it. Changes show on the device right away."
@@ -6080,6 +6152,10 @@ msgstr "In DeckHost ausführen"
 msgid "Run log"
 msgstr "Ablaufprotokoll"
 
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "Run starts it as if you used the key, and its actions really happen. Each node lights up when it runs, and the run log at the bottom right says what happened."
+msgstr "Ausführen startet ihn, als hättest du die Taste benutzt, und seine Aktionen passieren wirklich. Jeder Knoten leuchtet auf, wenn er läuft, und das Ablaufprotokoll unten rechts sagt, was passiert ist."
+
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Run the next node, then hold again"
 msgstr "Den nächsten Knoten ausführen, dann wieder anhalten"
@@ -6284,6 +6360,10 @@ msgstr "{0} gespeichert. Sieh hinein, bevor du es teilst; dein Benutzerordner un
 msgid "Saved. Applied when the device connects."
 msgstr "Gespeichert. Gilt, sobald sich das Gerät verbindet."
 
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Say what you want in your own words, such as \"Put media controls on the empty keys\", and an AI sets it up while you watch."
+msgstr "Sag in deinen eigenen Worten, was du willst, zum Beispiel „Leg Mediensteuerung auf die leeren Tasten“, und eine KI richtet es ein, während du zusiehst."
+
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Say what you want to change, or ask about your deck. For example:"
 msgstr "Sag, was du ändern möchtest, oder frage etwas zu deinem Deck. Zum Beispiel:"
@@ -6323,6 +6403,10 @@ msgstr "Screenshot"
 #: built-in actions
 msgid "Screenshot (area)"
 msgstr "Screenshot (Bereich)"
+
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "Search"
+msgstr "Suchen"
 
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -6488,6 +6572,10 @@ msgstr "Serveradresse"
 msgid "Set"
 msgstr "Setzen"
 
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "Set a node up"
+msgstr "Einen Knoten einrichten"
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Set delay"
 msgstr "Pause einstellen"
@@ -6640,6 +6728,10 @@ msgstr "Das Deck in einem Browser anzeigen"
 msgid "Show the folder's keys here (and on the device); Back above the device returns"
 msgstr "Die Tasten des Ordners hier (und auf dem Gerät) zeigen; Zurück über dem Gerät führt zurück"
 
+#: DeckHost.App/Views/WorkflowEditorView.axaml
+msgid "Show the guide"
+msgstr "Einführung zeigen"
+
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Show the profile"
 msgstr "Profil zeigen"
@@ -6748,6 +6840,7 @@ msgid "Size (px)"
 msgstr "Größe (px)"
 
 #: DeckHost.App/Views/WelcomeView.axaml
+#: DeckHost.App/Views/WorkflowGuideView.axaml
 msgid "Skip the guide"
 msgstr "Einführung überspringen"
 
@@ -7792,6 +7885,10 @@ msgstr "Der Workflow startet so viele Sekunden nach dem letzten Start erneut, so
 msgid "The {0} selected controls don't fit around {1}, so they stay where they were."
 msgstr "Die {0} ausgewählten Elemente passen nicht um {1} und bleiben, wo sie waren."
 
+#: DeckHost.App/Views/WorkflowGuideView.axaml
+msgid "The ⋯ menu brings it back (Esc)"
+msgstr "Das Menü ⋯ holt sie zurück (Esc)"
+
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Their keys kept their title and image and are marked on the device. Install a plugin and its keys work again by themselves."
 msgstr "Ihre Tasten haben Titel und Bild behalten und sind auf dem Gerät markiert. Installiere ein Plugin, dann funktionieren seine Tasten von selbst wieder."
@@ -7943,6 +8040,10 @@ msgstr "Die Einstellungen dieses Geräts (was es bietet: Helligkeit, Lichter, Ru
 #: DeckHost.App/ViewModels/ProfileManagerViewModel.Page.cs
 msgid "This folder"
 msgstr "Dieser Ordner"
+
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "This is a workflow"
+msgstr "Das ist ein Workflow"
 
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "This is its Setup"
@@ -8113,6 +8214,7 @@ msgstr "Testen"
 msgid "Try again"
 msgstr "Noch einmal versuchen"
 
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Try it"
 msgstr "Ausprobieren"
@@ -8286,6 +8388,10 @@ msgstr "Rückgängig (Strg+Z)"
 #: DeckHost.App/ViewModels/UndoListViewModel.cs
 msgid "Undo back to…"
 msgstr "Rückgängig bis …"
+
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "Undo takes back any change. This guide is in the ⋯ menu at the top right."
+msgstr "Rückgängig nimmt jede Änderung zurück. Diese Einführung findest du im Menü ⋯ oben rechts."
 
 #. {0} = _undo[^1].Description
 #: DeckHost.App/ViewModels/MainViewModel.Undo.cs
@@ -8624,6 +8730,10 @@ msgstr "Vor dem nächsten Schritt warten"
 msgid "Wait between rounds"
 msgstr "Zwischen Runden warten"
 
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
+msgid "Wait pauses, If and Switch choose, Repeat does it again, and Set variable remembers something."
+msgstr "Warten macht eine Pause, Wenn und Schalter entscheiden, Wiederholen macht es noch einmal, und Variable setzen merkt sich etwas."
+
 #. {0} = WorkflowEngine.FormatDuration(Math.Clamp(settings.GetInt(WorkflowKeys.Milliseconds, 500), 0, WorkflowKeys.MaxWaitMs))
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
 msgid "Wait {0}"
@@ -8703,8 +8813,8 @@ msgid "What it does"
 msgstr "Funktion"
 
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
-msgid "What it does and how it looks: each change shows on the device right away. Double-click a key to try it, drag it to move it."
-msgstr "Was sie tut und wie sie aussieht: Jede Änderung ist sofort auf dem Gerät zu sehen. Doppelklicke eine Taste, um sie zu testen, ziehe sie, um sie zu verschieben."
+msgid "What it does and how it looks: each change shows on the device right away. Press twice and Hold can each do something else, in one step or several."
+msgstr "Was sie tut und wie sie aussieht: Jede Änderung ist sofort auf dem Gerät zu sehen. Zweimal drücken und Halten können je etwas anderes tun, in einem oder mehreren Schritten."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "What it does, its actions, its version and how it runs"
@@ -9131,6 +9241,10 @@ msgstr "ein geteilter Workflow"
 msgid "action default"
 msgstr "Standard der Aktion"
 
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "add more actions: the + next to Search actions."
+msgstr "bringen mehr Aktionen: das + neben der Suche."
+
 #: workflow nodes
 msgid "always, whichever profile is shown"
 msgstr "immer, egal welches Profil angezeigt wird"
@@ -9166,6 +9280,10 @@ msgstr "wie er ist"
 #: workflow nodes
 msgid "as many times as a variable says"
 msgstr "so oft, wie eine Variable sagt"
+
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "at the top finds any action by name. An empty key's Setup opens it too."
+msgstr "ganz oben findet jede Aktion nach Namen. Das Einrichten einer leeren Taste öffnet die Suche auch."
 
 #: DeckHost.App/ViewModels/PluginDocsViewModel.cs
 msgid "built into DeckHost"
@@ -9495,6 +9613,14 @@ msgstr "angeschlossen"
 #: lists
 msgid "press keys and move the mouse"
 msgstr "Tasten drücken und die Maus bewegen"
+
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "puts it on any key or knob. Hold it over a key in use to choose: press, press twice or hold."
+msgstr "legt sie auf jede Taste oder jeden Regler. Halte sie über eine belegte Taste, um zu wählen: drücken, zweimal drücken oder halten."
+
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "puts it on the selected key, the one with the white line."
+msgstr "legt sie auf die ausgewählte Taste, die mit der weißen Linie."
 
 #. {0} = T(after.Action.ActionName)
 #. {0} = name
@@ -10235,6 +10361,7 @@ msgstr[1] "{0} Knoten."
 #. {0} = (int)Step + 1
 #. {1} = StepCount
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
+#: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
 msgid "{0} of {1}"
 msgstr "{0} von {1}"
 

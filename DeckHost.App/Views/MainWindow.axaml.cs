@@ -59,7 +59,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         // Drawn over the header while they are open.
         WindowTitleBar.KeepClickable(SearchLayer);
         WindowTitleBar.KeepClickable(TrayNotice);
-        WindowTitleBar.KeepClickable(GuideHost);
+        WindowTitleBar.KeepClickable(GuideLayer.CardHost);
 
         PluginUpdatesBadge.DataContext = TryResolve<PluginUpdatesViewModel>();
         if (TryResolve<UpdateViewModel>() is { } updates)
@@ -168,6 +168,9 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
     }
 
+    /// <summary>Whether a part opens its guide the first time (set by <c>App</c>: tests open parts without one).</summary>
+    internal bool ShowsGuides { get; init; }
+
     /// <summary>The workflow editor as a page (one at a time: a second one replaces the first).</summary>
     private void OpenWorkflowEditor(WorkflowEditorViewModel editor)
     {
@@ -176,7 +179,13 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             _pages.Remove(open);
         }
 
-        OpenPage(editor.Title, new WorkflowEditorView { DataContext = editor });
+        var view = new WorkflowEditorView { DataContext = editor };
+        OpenPage(editor.Title, view);
+        if (ShowsGuides && !AppSettings.Load().WorkflowGuideShown)
+        {
+            AppSettings.Save(AppSettings.Load() with { WorkflowGuideShown = true });
+            view.ShowGuide();
+        }
     }
 
     private static void RememberOnlyCompatible(object? sender, bool value) =>

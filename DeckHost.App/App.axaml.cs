@@ -123,7 +123,7 @@ public partial class App : Application
             mainWindow = CreateMainWindow();
             MainWindow CreateMainWindow()
             {
-                var window = new MainWindow { DataContext = mainViewModel };
+                var window = new MainWindow { DataContext = mainViewModel, ShowsGuides = true };
                 window.RememberLayout(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DeckHost", "window.json"));
                 window.Closing += (_, e) =>
                 {

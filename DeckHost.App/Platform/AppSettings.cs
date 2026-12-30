@@ -36,6 +36,7 @@ namespace DeckHost.App.Platform;
 /// <param name="DimAfterMinutes">A device nobody used for this many minutes dims (0: never).</param>
 /// <param name="DimPercent">How bright a dimmed device stays, as a share of its own brightness.</param>
 /// <param name="LockBacklight">How bright the lock background is, as a share of the device's own brightness.</param>
+/// <param name="WorkflowGuideShown">The workflow editor's guide was shown (it opens by itself the first time only).</param>
 public sealed record AppSettingsData(
     bool StartMinimized = true,
     bool? CloseToTray = null,
@@ -65,7 +66,8 @@ public sealed record AppSettingsData(
     int DimPercent = DeckHost.Core.Models.IdleBehavior.DefaultDimPercent,
     int LockBacklight = 100,
     bool SystemTitleBar = false,
-    bool FollowInProfileList = true)
+    bool FollowInProfileList = true,
+    bool WorkflowGuideShown = false)
 {
     /// <summary>The lowest dimmed brightness offered: darker than this is what turning off is for.</summary>
     public const int MinimumBacklight = 5;

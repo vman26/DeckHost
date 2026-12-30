@@ -88,6 +88,8 @@ When the same input comes again before its run is done (for example it is still 
 
 ## The editor
 
+The first time you open it, five short cards show how it works on the real canvas. **⋯ → Show the guide** brings them back.
+
 - Click a node to set it up on the right; click a link to select it. **Delete** takes a node out of the flow (what led into it is linked to what it led to; when it continues on several branches DeckHost asks which one to keep, and **Shift+Delete** removes it and its links without linking anything), **Ctrl+D** duplicates, **Ctrl+Z / Ctrl+Y** undo and redo. Right-click a node for Duplicate, Take off its links and Remove, a link for Remove link, or the background for Fit, Arrange and Undo.
 - Drop a node onto a link, from the lists or by dragging one that isn't linked yet, and the link opens up and the node goes in between (one undo step). The node after it and everything that follows move to the right to make room, so nothing ends up on top of anything else. Stop and When nodes can't go into a link.
 - The actions on the left are grouped by plugin like in the main window; the search opens every group with a match.

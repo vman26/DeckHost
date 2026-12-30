@@ -127,11 +127,15 @@
 					<Border Width="1" Background="{DynamicResource C.334155}" Margin="4,2" />
 					<Button Content="⏵ Continue" Classes="accent" Command="{Binding ContinueCommand}" IsVisible="{Binding IsPaused}" ToolTip.Tip="Let the held run go on until the next breakpoint" />
 					<Button Content="⤵ Step" Command="{Binding StepCommand}" IsVisible="{Binding IsPaused}" ToolTip.Tip="Run the next node, then hold again" />
+					<StackPanel x:Name="RunButtons" Orientation="Horizontal" Spacing="6">
 					<Button Content="▶ Run" Classes="accent" Command="{Binding RunCommand}" ToolTip.Tip="Start the workflow as if the control was used: the selected When node, else the first" />
 					<Button Content="■ Stop" Command="{Binding StopCommand}" ToolTip.Tip="Stop every run of this workflow" />
+					</StackPanel>
 					<Button Content="⋯" ToolTip.Tip="More">
 						<Button.Flyout>
 							<MenuFlyout Placement="BottomEdgeAlignedRight">
+								<MenuItem Header="Show the guide" Click="ShowGuide_OnClick" ToolTip.Tip="How a workflow works, in five short cards" />
+								<Separator />
 								<MenuItem Header="Save as shared" Command="{Binding SaveAsSharedCommand}" IsVisible="{Binding CanSaveAsShared}" ToolTip.Tip="Keep this workflow (it needs a name) so other workflows can run it with a Call workflow node" />
 								<MenuItem Header="Export…" Click="Export_OnClick" ToolTip.Tip="Save this workflow as a file to share or keep" />
 								<MenuItem Header="Import…" Click="Import_OnClick" ToolTip.Tip="Replace this workflow with one from a file (Undo brings yours back)" />
@@ -146,7 +150,7 @@
 
 		<Grid Grid.Row="1" ColumnDefinitions="230,*,320">
 			<!-- Palette: node kinds and actions; click to add (after the selected node), or drag onto the canvas. -->
-			<Border BorderBrush="{DynamicResource C.1E293B}" BorderThickness="0,0,1,0" Background="{DynamicResource C.0F172A}">
+			<Border x:Name="Palette" BorderBrush="{DynamicResource C.1E293B}" BorderThickness="0,0,1,0" Background="{DynamicResource C.0F172A}">
 				<Grid RowDefinitions="Auto,Auto,Auto,*" Margin="10">
 					<TextBlock Classes="section" Text="Nodes" Margin="2,0,0,6" />
 					<ItemsControl Grid.Row="1" ItemsSource="{Binding NodePalette}">
@@ -212,7 +216,7 @@
 			<local:WorkflowCanvas Grid.Column="1" Name="Canvas" />
 
 			<!-- Inspector: the selected node (or link) and the run log. -->
-			<Border Grid.Column="2" BorderBrush="{DynamicResource C.1E293B}" BorderThickness="1,0,0,0" Background="{DynamicResource C.0F172A}">
+			<Border Grid.Column="2" x:Name="Inspector" BorderBrush="{DynamicResource C.1E293B}" BorderThickness="1,0,0,0" Background="{DynamicResource C.0F172A}">
 				<Grid RowDefinitions="*,Auto">
 					<ScrollViewer>
 						<StackPanel Spacing="12" Margin="12">
@@ -357,7 +361,7 @@
 					</ScrollViewer>
 
 					<!-- Every step of the latest runs (newest on top). -->
-					<Border Grid.Row="1" BorderBrush="{DynamicResource C.1E293B}" BorderThickness="0,1,0,0" Padding="12,8">
+					<Border Grid.Row="1" x:Name="RunLogArea" BorderBrush="{DynamicResource C.1E293B}" BorderThickness="0,1,0,0" Padding="12,8">
 						<StackPanel Spacing="6">
 							<Grid ColumnDefinitions="*,Auto">
 								<TextBlock Classes="section" Text="Run log" VerticalAlignment="Center" />
@@ -383,5 +387,7 @@
 		<Border Grid.Row="2" Padding="14,6" Background="{DynamicResource C.0F172A}" BorderBrush="{DynamicResource C.1E293B}" BorderThickness="0,1,0,0">
 			<TextBlock Name="StatusText" Text="{Binding Status}" Classes="hint" />
 		</Border>
+
+		<local:GuideOverlay x:Name="GuideLayer" Grid.RowSpan="3" Room="0" />
 	</Grid>
 </UserControl>

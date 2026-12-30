@@ -34,7 +34,7 @@ public partial class MainWindow
         view.Chosen += (_, result) => Choose(result);
         SearchHost.Child = view;
         SearchLayer.IsVisible = true;
-        HideWebPages(true);
+        UpdateGuide();
     }
 
     /// <summary>Closes the search without a choice.</summary>
@@ -58,7 +58,7 @@ public partial class MainWindow
     {
         SearchLayer.IsVisible = false;
         SearchHost.Child = null;
-        HideWebPages(HasWindow || GuideCoversPanel);
+        UpdateGuide();
     }
 
     /// <summary>A plugin's web page is a window of its own, which would be on top of the search.</summary>

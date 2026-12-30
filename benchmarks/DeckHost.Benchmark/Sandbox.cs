@@ -111,6 +111,7 @@ internal sealed class Sandbox : IDisposable
             ["AutoUpdatePlugins"] = false,
             ["DeviceSimulator"] = true,
             ["WelcomeShown"] = true,
+            ["WorkflowGuideShown"] = true,
             ["TrayNoticeShown"] = true,
             ["LastSeenVersion"] = "999.0.0", // newer than any build: What's new never opens
             ["StartMinimized"] = startInTray,

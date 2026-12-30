@@ -21,8 +21,14 @@ public enum GuideStep
     /// <summary>Something useful on it (Ready-made, or a Stream Deck profile).</summary>
     Start,
 
+    /// <summary>Where the actions are, and the ways to put one on the device.</summary>
+    Actions,
+
     /// <summary>Changing one key.</summary>
     Key,
+
+    /// <summary>Ask DeckHost, for who wants an AI to do it.</summary>
+    Ask,
 
     /// <summary>Starting with the computer, the tray, updates and the look.</summary>
     Preferences,
@@ -30,12 +36,12 @@ public enum GuideStep
 
 /// <summary>
 /// The welcome guide, shown on the first start (and from More → Show tips) as a card over the real window: the device,
-/// something useful on it, changing one key, and a few preferences. What it points at is the real thing, so what the user
+/// something useful on it, the actions, changing one key, Ask DeckHost, and a few preferences. What it points at is the real thing, so what the user
 /// does there stays. The main window lights up the part each step is about (<c>MainWindow.Guide.cs</c>).
 /// </summary>
 public sealed partial class WelcomeViewModel : ViewModelBase
 {
-    public const int StepCount = 4;
+    public const int StepCount = 6;
 
     /// <summary>The MiraBox plugin always lists its N4 Pro (so profiles can be made for it), even when none was ever plugged in.</summary>
     internal const string AlwaysListedDeviceId = "mirabox.n4pro";
@@ -104,7 +110,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         {
             if (SetProperty(ref _step, value))
             {
-                foreach (var name in new[] { nameof(IsDeviceStep), nameof(IsStartStep), nameof(IsKeyStep), nameof(IsPreferencesStep), nameof(CanGoBack), nameof(NextLabel), nameof(StepText), nameof(Title), nameof(Text) })
+                foreach (var name in new[] { nameof(IsDeviceStep), nameof(IsStartStep), nameof(IsActionsStep), nameof(IsKeyStep), nameof(IsAskStep), nameof(IsPreferencesStep), nameof(CanGoBack), nameof(NextLabel), nameof(StepText), nameof(Title), nameof(Text) })
                 {
                     OnPropertyChanged(name);
                 }
@@ -116,7 +122,11 @@ public sealed partial class WelcomeViewModel : ViewModelBase
 
     public bool IsStartStep => Step == GuideStep.Start;
 
+    public bool IsActionsStep => Step == GuideStep.Actions;
+
     public bool IsKeyStep => Step == GuideStep.Key;
+
+    public bool IsAskStep => Step == GuideStep.Ask;
 
     public bool IsPreferencesStep => Step == GuideStep.Preferences;
 
@@ -130,7 +140,9 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     {
         GuideStep.Device => T("Welcome to DeckHost"),
         GuideStep.Start => T("Start with something useful"),
+        GuideStep.Actions => T("Put an action on a key"),
         GuideStep.Key => HasSelectedControl ? T("This is its Setup") : T("Click a key"),
+        GuideStep.Ask => T("Or just ask (optional)"),
         _ => T("The last few things"),
     };
 
@@ -140,9 +152,11 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         GuideStep.Device => HasConnectedDevice ? T("Your device is ready. Everything you set up here works on it right away.")
             : T("Plug your device in and it shows up here. You can set everything up without it too."),
         GuideStep.Start => T("Click Media, Streaming or Work on the device, or look on the right what is in them. Not what you want? Undo, or pick another."),
+        GuideStep.Actions => T("Everything a key or knob can do is under Actions, next to Setup. Open a group and pick one:"),
         GuideStep.Key => HasSelectedControl
-            ? T("What it does and how it looks: each change shows on the device right away. Double-click a key to try it, drag it to move it.")
+            ? T("What it does and how it looks: each change shows on the device right away. Press twice and Hold can each do something else, in one step or several.")
             : T("Try it on the device here. Its settings then open on the right."),
+        GuideStep.Ask => T("Say what you want in your own words, such as \"Put media controls on the empty keys\", and an AI sets it up while you watch."),
         _ => T("Everything else is in Settings, and Show tips under More brings this guide back."),
     };
 
