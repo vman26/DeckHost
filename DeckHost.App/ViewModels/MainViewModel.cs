@@ -2220,6 +2220,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         ShareSoundAppLooks();
         _deviceHostService.SetProfiles(hostModels);
         WantBackgroundVariables(hostModels);
+        LayoutsChanged?.Invoke();
 
         if (SelectedProfile is not null)
         {

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace DeckHost.App.SystemPlugins;
 
 /// <summary>
-/// The plugins that ship with DeckHost. They can be disabled in the Plugin Manager (except the
+/// The plugins that ship with DeckHost. They can be disabled on the Plugins page (except the
 /// Built-ins, which the editor needs) but not uninstalled. Everything else, such as OBS, is an
 /// installable plugin package.
 /// </summary>

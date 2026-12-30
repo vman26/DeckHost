@@ -295,10 +295,6 @@ msgstr "Ein Gerät wird getrennt"
 msgid "A device is plugged in, but the device rule is missing: without it DeckHost can't open the device unless it runs as root."
 msgstr "Ein Gerät ist angeschlossen, aber die Geräteregel fehlt: Ohne sie kann DeckHost das Gerät nur als root öffnen."
 
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "A device plugin: connects hardware"
-msgstr "Ein Geräte-Plugin: verbindet Hardware"
-
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "A few preferences"
 msgstr "Ein paar Einstellungen"
@@ -344,8 +340,9 @@ msgid "A new version downloads in the background and installs when you close Dec
 msgstr "Eine neue Version wird im Hintergrund heruntergeladen und installiert, wenn du DeckHost schließt. Für Plugins gibt es eine eigene Einstellung auf der Seite Plugins."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
-msgid "A paid plugin: buy it on its page, then install the file you get with Install plugin…"
-msgstr "Ein kostenpflichtiges Plugin: Kaufe es auf seiner Seite und installiere die Datei dann mit Plugin installieren…"
+#: DeckHost.App/Views/StorePluginView.axaml
+msgid "A paid plugin: buy it on its page, then install the file you get with From a file"
+msgstr "Ein kostenpflichtiges Plugin: Kaufe es auf seiner Seite und installiere die Datei dann mit „Aus einer Datei“"
 
 #. {0} = errors[0]
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
@@ -458,20 +455,11 @@ msgstr "Aktion"
 msgid "Action plugin"
 msgstr "Aktions-Plugin"
 
-#: DeckHost.App/ViewModels/PluginViewModels.cs
-msgid "Action plugins: built in"
-msgstr "Aktions-Plugins: eingebaut"
-
-#: DeckHost.App/ViewModels/PluginViewModels.cs
-msgid "Action plugins: installed"
-msgstr "Aktions-Plugins: installiert"
-
 #. {0} = value.Name
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Action: {0}"
 msgstr "Aktion: {0}"
 
-#: DeckHost.App/ViewModels/PluginViewModels.cs
 #: DeckHost.App/ViewModels/SearchViewModel.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -705,10 +693,6 @@ msgstr "Alle Quellen"
 msgid "Alpha, beta and release-candidate (rc) builds: changes sooner, but these are test versions and can contain bugs."
 msgstr "Alpha-, Beta- und Release-Candidate-Versionen (rc): Änderungen früher, aber das sind Testversionen, die Fehler enthalten können."
 
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Also browse:"
-msgstr "Auch durchsuchen:"
-
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Always on"
 msgstr "Immer an"
@@ -721,10 +705,6 @@ msgstr "Immer diese App"
 msgid "An .exe, a shortcut (.lnk) or any file Windows can open."
 msgstr "Eine .exe, eine Verknüpfung (.lnk) oder jede Datei, die Windows öffnen kann."
 
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "An action plugin: adds actions"
-msgstr "Ein Aktions-Plugin: fügt Aktionen hinzu"
-
 #: workflow nodes
 msgid "An app comes to the front"
 msgstr "Eine App kommt in den Vordergrund"
@@ -732,11 +712,6 @@ msgstr "Eine App kommt in den Vordergrund"
 #: workflow nodes
 msgid "An expression"
 msgstr "Ein Ausdruck"
-
-#. {0} = updates[0].Name
-#: DeckHost.App/ViewModels/PluginUpdatesViewModel.cs
-msgid "An update for {0} is available."
-msgstr "Ein Update für {0} ist verfügbar."
 
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Animations on the device"
@@ -1048,6 +1023,11 @@ msgstr "Durchsuchen…"
 msgid "Build what the control does from linked nodes: what starts it (press, tap, double press, hold, turn), actions, waits, If (a variable, the app in front, the time), toggles, repeats and variables."
 msgstr "Baue aus verbundenen Knoten, was das Bedienelement tut: was es startet (Drücken, Tippen, doppeltes Drücken, Halten, Drehen), Aktionen, Wartezeiten, Wenn (eine Variable, die App im Vordergrund, die Uhrzeit), Umschalter, Wiederholungen und Variablen."
 
+#. {0} = SupportPlugins.Count
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Built in and device support ({0})"
+msgstr "Mitgeliefert und Geräteunterstützung ({0})"
+
 #: lists
 msgid "Built into DeckHost"
 msgstr "In DeckHost eingebaut"
@@ -1066,6 +1046,7 @@ msgid "Button boxes, foot pedals, jog wheels and other USB devices you teach Dec
 msgstr "Tastenboxen, Fußpedale, Jogwheels und andere USB-Geräte, die du DeckHost beibringst."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/StorePluginView.axaml
 msgid "Buy"
 msgstr "Kaufen"
 
@@ -1119,6 +1100,10 @@ msgstr "{0} wird aufgerufen"
 msgid "Calls are nested more than {0} deep."
 msgstr "Aufrufe sind mehr als {0} Ebenen tief verschachtelt."
 
+#: DeckHost.App/Views/PluginPageView.axaml
+msgid "Came from"
+msgstr "Herkunft"
+
 #. {0} = row.Name
 #. {1} = why
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.Shared.cs
@@ -1129,6 +1114,10 @@ msgstr "{0} lässt sich nicht löschen: {1}"
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
 msgid "Can't paste {0}: its plugin isn't loaded."
 msgstr "{0} lässt sich nicht einfügen: Das Plugin ist nicht geladen."
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Can't run"
+msgstr "Kann nicht laufen"
 
 #. {0} = existing.DisplayName
 #. {1} = sourceControl.DisplayName
@@ -1148,7 +1137,6 @@ msgstr "Tauschen geht nicht: {0} passt nicht dorthin, wo {1} war. Entferne es zu
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 #: DeckHost.App/Views/IconPickerWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml
-#: DeckHost.App/Views/PluginManagerView.axaml
 #: DeckHost.App/Views/StreamDeckImportPreviewView.axaml
 #: DeckHost.App/Views/UpdateView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -2113,14 +2101,6 @@ msgstr "DeckHost aktualisiert sich jetzt mit einem neuen Installationsprogramm. 
 msgid "DeckHost offers no models to simulate."
 msgstr "DeckHost bietet keine Modelle zum Simulieren an."
 
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "DeckHost plugins"
-msgstr "DeckHost-Plugins"
-
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "DeckHost plugins come from the sources below, one per line: a catalog URL, a local catalog file, or a local folder (for example your plugin projects). Folders are searched for packages (.zip, .dhplugin, .streamDeckPlugin) and built plugin folders (plugin.json next to the plugin's .dll). A catalog is a JSON object keyed by plugin id, or an array, with name, author, description, version, category, download_url, repository and icon. The official DeckHost catalog is always included; add your own here."
-msgstr "DeckHost-Plugins kommen aus den Quellen unten, eine pro Zeile: eine Katalog-URL, eine lokale Katalogdatei oder ein lokaler Ordner (zum Beispiel deine Plugin-Projekte). Ordner werden nach Paketen (.zip, .dhplugin, .streamDeckPlugin) und gebauten Plugin-Ordnern (plugin.json neben der .dll des Plugins) durchsucht. Ein Katalog ist ein JSON-Objekt mit der Plugin-ID als Schlüssel oder ein Array, mit name, author, description, version, category, download_url, repository und icon. Der offizielle DeckHost-Katalog ist immer dabei; füge hier eigene hinzu."
-
 #: DeckHost.App/Views/ProfilePanelView.axaml.cs
 msgid "DeckHost profile"
 msgstr "DeckHost-Profil"
@@ -2306,10 +2286,6 @@ msgstr "Gerätename enthält"
 msgid "Device plugin"
 msgstr "Geräte-Plugin"
 
-#: DeckHost.App/ViewModels/PluginViewModels.cs
-msgid "Device plugins"
-msgstr "Geräte-Plugins"
-
 #: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Device settings"
@@ -2322,7 +2298,6 @@ msgid "Device simulator"
 msgstr "Gerätesimulator"
 
 #: DeckHost.App/ViewModels/MainViewModel.cs
-#: DeckHost.App/ViewModels/PluginViewModels.cs
 #: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml.cs
@@ -2368,10 +2343,6 @@ msgstr "Gedimmte Helligkeit, in Prozent"
 msgid "Direction"
 msgstr "Richtung"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Disabled"
-msgstr "Deaktiviert"
-
 #. {0} = plugin.Name
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Disabled {0}. Controls using it keep their mapping but do nothing until you enable it again."
@@ -2385,6 +2356,14 @@ msgstr "Wird deaktiviert…"
 msgid "Disconnected"
 msgstr "Nicht verbunden"
 
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "Discover"
+msgstr "Entdecken"
+
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "Discover plugins"
+msgstr "Plugins entdecken"
+
 #. {0} = drive
 #: DeckHost.App/SystemPlugins/SystemActions.cs
 msgid "Disk {0}"
@@ -2392,6 +2371,7 @@ msgstr "Laufwerk {0}"
 
 #: DeckHost.App/Views/AutomationsView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/PluginStatusBar.axaml
 msgid "Dismiss"
 msgstr "Ausblenden"
 
@@ -2413,7 +2393,6 @@ msgstr "Tun"
 msgid "Do nothing"
 msgstr "Nichts tun"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
 #: DeckHost.App/Views/SupportView.axaml
 msgid "Documentation"
 msgstr "Dokumentation"
@@ -2454,10 +2433,6 @@ msgstr "Abwärts (Countdown)"
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
 msgid "Download"
 msgstr "Herunterladen"
-
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Download a plugin there, then install the file with Install plugin… at the top."
-msgstr "Lade dort ein Plugin herunter und installiere die Datei dann oben mit Plugin installieren…."
 
 #. {0} = (int)response.StatusCode
 #. {1} = response.ReasonPhrase
@@ -2684,10 +2659,6 @@ msgstr "Leer"
 #: built-in actions
 msgid "Empty: the next app that has no place yet. With an app it stays here, also while that app is closed."
 msgstr "Leer: die nächste App, die noch keinen Platz hat. Mit einer App bleibt sie hier, auch wenn sie geschlossen ist."
-
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Enabled"
-msgstr "Aktiviert"
 
 #. {0} = plugin.Name
 #: DeckHost.App/ViewModels/PluginViewModels.cs
@@ -2955,6 +2926,7 @@ msgstr "{0} umkehren"
 #: DeckHost.App/SystemPlugins/NavigationActions.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 #: DeckHost.App/ViewModels/ProfileTreeViewModel.cs
+#: DeckHost.App/Views/PluginPageView.axaml
 #: built-in actions
 msgid "Folder"
 msgstr "Ordner"
@@ -2962,10 +2934,6 @@ msgstr "Ordner"
 #: built-in actions
 msgid "Folder name"
 msgstr "Ordnername"
-
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Folders"
-msgstr "Ordner"
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "Follows a variable"
@@ -3050,6 +3018,14 @@ msgstr "Von"
 msgid "From DeckHost or from the Stream Deck app"
 msgstr "Aus DeckHost oder aus der Stream-Deck-App"
 
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "From GitHub"
+msgstr "Von GitHub"
+
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "From a file"
+msgstr "Aus einer Datei"
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "From your icon packs or Iconify's free icon sets. It takes the place of the action's own icon on its tile; single-color icons are drawn in white."
 msgstr "Aus deinen Symbolpaketen oder den freien Symbolsets von Iconify. Es ersetzt auf der Kachel das Symbol der Aktion; einfarbige Symbole werden weiß gezeichnet."
@@ -3120,7 +3096,7 @@ msgstr "Das GitHub-Limit für Update-Prüfungen aus diesem Netzwerk ist erreicht
 msgid "Give the workflow a name first: Call nodes list shared workflows by name."
 msgstr "Gib dem Workflow zuerst einen Namen: Aufruf-Knoten zeigen geteilte Workflows nach Namen."
 
-#: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/PluginPageView.axaml
 msgid "Go back to the version installed before the last update (this one is kept in turn)"
 msgstr "Zurück zur Version vor dem letzten Update (diese bleibt ihrerseits erhalten)"
 
@@ -3255,6 +3231,7 @@ msgstr "So funktioniert DeckHost"
 msgid "How it looks"
 msgstr "Aussehen"
 
+#: DeckHost.App/Views/PluginPageView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "How it runs"
 msgstr "Wie er läuft"
@@ -3282,6 +3259,10 @@ msgstr "Symbol"
 #: DeckHost.App/Views/IconPickerWindow.axaml.cs
 msgid "Icon packs"
 msgstr "Symbolpakete"
+
+#: DeckHost.App/Views/PluginPageView.axaml
+msgid "Id"
+msgstr "ID"
 
 #: devices
 msgid "Idle / start-up screen"
@@ -3457,6 +3438,7 @@ msgstr "In DeckHost startet und zeichnet {0} etwas schneller, aber wenn es abst�
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/PluginManagerView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/StorePluginView.axaml
 msgid "Install"
 msgstr "Installieren"
 
@@ -3474,8 +3456,12 @@ msgid "Install PipeWire (wpctl), PulseAudio (pactl) or ALSA utilities (amixer) t
 msgstr "Installiere PipeWire (wpctl), PulseAudio (pactl) oder ALSA utilities (amixer), um stummzuschalten."
 
 #: DeckHost.App/Views/PluginManagerView.axaml.cs
-msgid "Install a DeckHost plugin package"
-msgstr "DeckHost-Plugin-Paket installieren"
+msgid "Install a plugin from a file"
+msgstr "Ein Plugin aus einer Datei installieren"
+
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "Install a plugin you downloaded: .streamDeckPlugin, .dhplugin or .zip. Plugins run with your user's rights, so only install what you trust."
+msgstr "Installiert ein heruntergeladenes Plugin: .streamDeckPlugin, .dhplugin oder .zip. Plugins laufen mit deinen Benutzerrechten, installiere also nur, was du für vertrauenswürdig hältst."
 
 #: DeckHost.App/Views/IconPickerWindow.axaml.cs
 msgid "Install an icon pack"
@@ -3484,14 +3470,6 @@ msgstr "Symbolpaket installieren"
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
 msgid "Install and restart"
 msgstr "Installieren und neu starten"
-
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Install from GitHub"
-msgstr "Von GitHub installieren"
-
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Install from GitHub: https://github.com/owner/plugin"
-msgstr "Von GitHub installieren: https://github.com/owner/plugin"
 
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 msgid "Install from a file…"
@@ -3526,10 +3504,7 @@ msgid "Install plugin updates automatically"
 msgstr "Plugin-Updates automatisch installieren"
 
 #: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Install plugin…"
-msgstr "Plugin installieren…"
-
-#: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/PluginPageView.axaml
 msgid "Install the newer version from the store (this one is kept, so you can go back)"
 msgstr "Die neuere Version aus dem Store installieren (diese bleibt erhalten, damit du zurück kannst)"
 
@@ -3555,10 +3530,16 @@ msgstr "{0} auf {1} installieren? Lass das Gerät angeschlossen und DeckHost off
 msgid "Install, update, turn off or remove plugins, and the store"
 msgstr "Plugins installieren, aktualisieren, ausschalten oder entfernen, und der Store"
 
+#: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 #: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/StorePluginView.axaml
 #: lists
 msgid "Installed"
 msgstr "Installiert"
+
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "Installed or not"
+msgstr "Installiert oder nicht"
 
 #: DeckHost.App/Views/IconPickerWindow.axaml
 msgid "Installed packs"
@@ -3647,6 +3628,10 @@ msgstr "Es darf {0} und {1}."
 #: DeckHost.Core/Plugins/PluginDiagnostics.cs
 msgid "It can {0}."
 msgstr "Es darf {0}."
+
+#: DeckHost.App/Views/PluginPageView.axaml
+msgid "It crashed several times in a row, so DeckHost stopped restarting it. Its log may say why."
+msgstr "Es ist mehrmals hintereinander abgestürzt, deshalb startet DeckHost es nicht mehr neu. Sein Protokoll verrät vielleicht, warum."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "It crashed several times in a row, so DeckHost stopped restarting it: try again"
@@ -3743,7 +3728,12 @@ msgstr "Behalten"
 msgid "Keep ignoring"
 msgstr "Weiter ignorieren"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/PluginPageView.axaml
+#: DeckHost.App/Views/StorePluginView.axaml
+msgid "Keep it"
+msgstr "Behalten"
+
+#: DeckHost.App/Views/PluginPageView.axaml
 msgid "Keep its own process"
 msgstr "Eigenen Prozess behalten"
 
@@ -3809,6 +3799,10 @@ msgstr "Tasten im Raster, Drehregler in einer Reihe darunter; jedes behält sein
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Keys per row for Arrange"
 msgstr "Tasten pro Reihe beim Anordnen"
+
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "Kind of plugin"
+msgstr "Art des Plugins"
 
 #: DeckHost.App/ViewModels/ControlItemViewModel.cs
 #: devices
@@ -3915,10 +3909,6 @@ msgstr "Linker Touchpunkt"
 #: devices
 msgid "Left wheel"
 msgstr "Linkes Rad"
-
-#: DeckHost.App/ViewModels/PluginStoreViewModel.cs
-msgid "Less ▴"
-msgstr "Weniger ▴"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Let go of a picked app after this many seconds"
@@ -4045,10 +4035,6 @@ msgstr "Sperren wird auf diesem System nicht unterstützt."
 #: built-in actions
 msgid "Locks the computer (Win+L on Windows)."
 msgstr "Sperrt den Computer (Win+L unter Windows)."
-
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Log files"
-msgstr "Protokolldateien"
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Logs folder"
@@ -4231,6 +4217,7 @@ msgstr "Modell"
 #: DeckHost.App/SystemPlugins/SoundAppAction.cs
 #: DeckHost.App/Views/AutomationsView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/PluginManagerView.axaml
 msgid "More"
 msgstr "Mehr"
 
@@ -4238,9 +4225,9 @@ msgstr "Mehr"
 msgid "More actions are in Plugins → Store; help is under More, at the bottom left."
 msgstr "Weitere Aktionen findest du unter Plugins → Store; Hilfe steht unten links unter Mehr."
 
-#: DeckHost.App/ViewModels/PluginStoreViewModel.cs
-msgid "More ▾"
-msgstr "Mehr ▾"
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "More places to get plugins"
+msgstr "Weitere Quellen für Plugins"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
@@ -4419,6 +4406,10 @@ msgstr "Braucht ein Bedienelement mit eigener Anzeige."
 #: DeckHost.App/ViewModels/ActionItemViewModel.cs
 msgid "Needs a control with a display."
 msgstr "Braucht ein Bedienelement mit Anzeige."
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Needs a look"
+msgstr "Bitte ansehen"
 
 #. {0} = PluginName(action)
 #: DeckHost.App/ViewModels/UnavailableActionViewModel.cs
@@ -4610,8 +4601,8 @@ msgid "No license file in the pack."
 msgstr "Keine Lizenzdatei im Paket."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
-msgid "No plugins installed yet."
-msgstr "Noch keine Plugins installiert."
+msgid "No plugins of your own yet"
+msgstr "Noch keine eigenen Plugins"
 
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "No profile"
@@ -4675,6 +4666,11 @@ msgstr "Knoten"
 msgid "None"
 msgstr "Keine"
 
+#. {0} = SearchText.Trim()
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "None of your plugins match “{0}”."
+msgstr "Keines deiner Plugins passt zu „{0}“."
+
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "None set yet. A Set variable node (or the fields below) creates one."
 msgstr "Noch keine. Ein Knoten Variable setzen (oder die Felder unten) legt eine an."
@@ -4726,6 +4722,11 @@ msgstr "Nicht verbunden. Die Einstellungen sind gespeichert und gelten, sobald d
 msgid "Not everything was updated. {0}"
 msgstr "Nicht alles wurde aktualisiert. {0}"
 
+#. {0} = PluginPlatforms.DisplayName(PluginPlatforms.Current)
+#: DeckHost.App/ViewModels/PluginStoreViewModel.cs
+msgid "Not for {0}"
+msgstr "Nicht für {0}"
+
 #. {0} = Plugin.Name ?? Plugin.Id
 #. {1} = InstallTheFile
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
@@ -4757,6 +4758,10 @@ msgstr "Nicht gesetzt"
 #: DeckHost.Core/Workflows/WorkflowExpression.cs
 msgid "Not true or false."
 msgstr "Weder wahr noch falsch."
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Not used yet"
+msgstr "Noch nicht verwendet"
 
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
 msgid "Nothing changed while turning. Try again, or the knob may send key presses (add it as two keys)."
@@ -4806,6 +4811,7 @@ msgstr "OBS Studio ist nicht installiert, daher fehlen seine Tasten (du findest 
 msgid "Ocean"
 msgstr "Ozean"
 
+#: DeckHost.App/Views/PluginPageView.axaml
 #: devices
 msgid "Off"
 msgstr "Aus"
@@ -4813,6 +4819,10 @@ msgstr "Aus"
 #: DeckHost.App/ViewModels/LocalApiSettingsViewModel.cs
 msgid "Off. Connecting an AI app below turns it on; for a script or a webhook, turn it on yourself."
 msgstr "Aus. Wenn du unten eine KI-App verbindest, geht es an; für ein Skript oder einen Webhook schaltest du es selbst ein."
+
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "Off: its keys keep their place but do nothing"
+msgstr "Aus: Seine Tasten behalten ihren Platz, tun aber nichts"
 
 #: DeckHost.App/Views/AutomationsView.axaml
 msgid "Off: nothing starts it"
@@ -4824,6 +4834,8 @@ msgid "Often used"
 msgstr "Oft verwendet"
 
 #: DeckHost.App/Views/AutomationsView.axaml
+#: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/PluginPageView.axaml
 #: devices
 msgid "On"
 msgstr "An"
@@ -4889,6 +4901,10 @@ msgstr "Ein Zyklus dauert"
 msgid "One per line, or several separated by ';;'. Kept like a password."
 msgstr "Einer pro Zeile oder mehrere mit ';;' getrennt. Wird wie ein Passwort aufbewahrt."
 
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "One per line: a catalog URL, a local catalog file, or a local folder (for example your plugin projects). Folders are searched for packages (.zip, .dhplugin, .streamDeckPlugin) and built plugin folders (plugin.json next to the plugin's .dll). A catalog is a JSON object keyed by plugin id, or an array, with name, author, description, version, category, download_url, repository and icon. The official DeckHost catalog is always included."
+msgstr "Eine pro Zeile: eine Katalog-URL, eine lokale Katalogdatei oder ein lokaler Ordner (zum Beispiel deine Plugin-Projekte). Ordner werden nach Paketen (.zip, .dhplugin, .streamDeckPlugin) und gebauten Plugin-Ordnern (plugin.json neben der .dll des Plugins) durchsucht. Ein Katalog ist ein JSON-Objekt mit der Plugin-ID als Schlüssel oder ein Array, mit name, author, description, version, category, download_url, repository und icon. Der offizielle DeckHost-Katalog ist immer dabei."
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "One platform. Unlimited control."
@@ -4939,6 +4955,7 @@ msgstr "Deckkraft"
 
 #: DeckHost.App/SystemPlugins/SystemActions.cs
 #: DeckHost.App/Views/AutomationsView.axaml
+#: DeckHost.App/Views/PluginManagerView.axaml
 #: DeckHost.App/Views/SupportView.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Open"
@@ -4993,10 +5010,6 @@ msgstr "Öffne die Datei und füge das ein. Steht dort schon mcpServers, ergänz
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Open the documentation"
 msgstr "Dokumentation öffnen"
-
-#: DeckHost.App/ViewModels/PluginStoreViewModel.cs
-msgid "Open this tab to load the catalogs."
-msgstr "Öffne diesen Tab, um die Kataloge zu laden."
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Open workflow"
@@ -5070,6 +5083,10 @@ msgstr "Andere"
 msgid "Other keys and workflows can then read the count, and set it."
 msgstr "Andere Tasten und Workflows können den Zählerstand dann lesen und setzen."
 
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "Other stores"
+msgstr "Andere Stores"
+
 #: built-in actions
 msgid "Output device (Linux, optional)"
 msgstr "Ausgabegerät (Linux, optional)"
@@ -5131,7 +5148,7 @@ msgstr "PUT"
 msgid "Package not found: {0}"
 msgstr "Paket nicht gefunden: {0}"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/StorePluginView.axaml
 #: built-in actions
 msgid "Page"
 msgstr "Seite"
@@ -5316,10 +5333,6 @@ msgstr "Schließe das Gerät direkt an. Schließe zuerst die Elgato-Stream-Deck-
 msgid "Plug the device in to read it"
 msgstr "Schließe das Gerät an, um es auszulesen"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Plugin Manager"
-msgstr "Plugin-Verwaltung"
-
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Plugin documentation"
 msgstr "Plugin-Dokumentation"
@@ -5349,15 +5362,15 @@ msgstr "Plugin-Einstellungen von {0}"
 msgid "Plugin settings…"
 msgstr "Plugin-Einstellungen…"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Plugin updates"
-msgstr "Plugin-Updates"
-
 #: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml.cs
 msgid "Plugins"
 msgstr "Plugins"
+
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "Plugins add actions for other apps: OBS, Discord, Spotify, lights and hundreds more, also the ones made for the Stream Deck."
+msgstr "Plugins fügen Aktionen für andere Apps hinzu: OBS, Discord, Spotify, Lampen und Hunderte mehr, auch die für das Stream Deck gemachten."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Plugins folder"
@@ -5599,7 +5612,7 @@ msgstr "Radialer Verlauf"
 msgid "Rainbow"
 msgstr "Regenbogen"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/PluginPageView.axaml
 msgid "Recommended: a plugin that crashes or hangs then can't take DeckHost and your devices with it, and DeckHost restarts it."
 msgstr "Empfohlen: Ein Plugin, das abstürzt oder hängt, reißt DeckHost und deine Geräte dann nicht mit, und DeckHost startet es neu."
 
@@ -5654,8 +5667,8 @@ msgid "Released"
 msgstr "Losgelassen"
 
 #: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Reload the catalogs"
-msgstr "Kataloge neu laden"
+msgid "Reload the store"
+msgstr "Store neu laden"
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Remind me next time DeckHost starts"
@@ -5698,10 +5711,6 @@ msgstr "Von der Taste entfernen"
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Remove it and take off its links"
 msgstr "Entfernen und Verbindungen lösen"
-
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Remove it from DeckHost (asks first)"
-msgstr "Aus DeckHost entfernen (fragt vorher)"
 
 #: DeckHost.App/Views/WorkflowCanvas.cs
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -5870,6 +5879,10 @@ msgstr "Erforderlich"
 msgid "Reset the look"
 msgstr "Aussehen zurücksetzen"
 
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "Restart"
+msgstr "Neu starten"
+
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Restart normally"
 msgstr "Normal neu starten"
@@ -5879,7 +5892,7 @@ msgid "Restart now"
 msgstr "Jetzt neu starten"
 
 #: DeckHost.App/Views/MainWindow.axaml
-#: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/PluginPageView.axaml
 msgid "Restart plugin"
 msgstr "Plugin neu starten"
 
@@ -5966,7 +5979,7 @@ msgstr "Führe ./install.sh aus dem Download einmal aus: Es fügt die Regel hinz
 msgid "Run Command"
 msgstr "Befehl ausführen"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/PluginPageView.axaml
 msgid "Run in its own process"
 msgstr "In einem eigenen Prozess ausführen"
 
@@ -5974,7 +5987,7 @@ msgstr "In einem eigenen Prozess ausführen"
 msgid "Run in parallel: every press starts its own run (each wait shows)"
 msgstr "Nebeneinander ausführen: Jeder Druck startet einen eigenen Durchlauf (jede Wartezeit wird gezeigt)"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/PluginPageView.axaml
 msgid "Run it inside DeckHost"
 msgstr "In DeckHost ausführen"
 
@@ -6231,13 +6244,17 @@ msgstr "Screenshot (Bereich)"
 msgid "Search actions"
 msgstr "Aktionen suchen"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Search by name, author or description"
-msgstr "Nach Name, Autor oder Beschreibung suchen"
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Search all plugins"
+msgstr "Alle Plugins durchsuchen"
 
 #: DeckHost.App/Views/IconPickerWindow.axaml
 msgid "Search icons (play, microphone, spotify, ...)"
 msgstr "Symbole suchen (play, microphone, spotify, ...)"
+
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "Search in Discover"
+msgstr "In „Entdecken“ suchen"
 
 #: DeckHost.App/ViewModels/SearchViewModel.cs
 #: DeckHost.App/Views/MainWindow.axaml
@@ -6256,6 +6273,10 @@ msgstr "Den Elgato Marketplace im Browser durchsuchen"
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Search the actions, or say what you want (Ctrl+K)"
 msgstr "Die Aktionen durchsuchen oder sagen, was du willst (Strg+K)"
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Search your plugins"
+msgstr "Deine Plugins durchsuchen"
 
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
@@ -6526,10 +6547,6 @@ msgstr "Das Deck in einem Browser anzeigen"
 msgid "Show the folder's keys here (and on the device); Back above the device returns"
 msgstr "Die Tasten des Ordners hier (und auf dem Gerät) zeigen; Zurück über dem Gerät führt zurück"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Show the plugin's README"
-msgstr "README des Plugins anzeigen"
-
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Show the profile"
 msgstr "Profil zeigen"
@@ -6685,10 +6702,6 @@ msgstr "Tondatei"
 #: DeckHost.App/ViewModels/PluginDocsViewModel.cs
 msgid "Source code"
 msgstr "Quellcode"
-
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Sources"
-msgstr "Quellen"
 
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Sparkle"
@@ -6846,6 +6859,10 @@ msgstr "Stoppen nach"
 msgid "Stopped"
 msgstr "Gestoppt"
 
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Stopped after a crash"
+msgstr "Nach einem Absturz gestoppt"
+
 #. {0} = timeout.TotalSeconds
 #: DeckHost.App/SystemPlugins/ToolActions.cs
 msgid "Stopped after {0:0} s."
@@ -6890,10 +6907,6 @@ msgstr "Stoppt ihn"
 msgid "Stopwatch"
 msgstr "Stoppuhr"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Store"
-msgstr "Store"
-
 #: workflow nodes
 msgid "Store as"
 msgstr "Speichern als"
@@ -6907,10 +6920,6 @@ msgstr "Speichert einen Wert, den Wenn-Knoten (und die Aktion Variable anzeigen)
 msgid "Stream Deck plugin"
 msgstr "Stream-Deck-Plugin"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Stream Deck plugins (Elgato, OpenAction)"
-msgstr "Stream-Deck-Plugins (Elgato, OpenAction)"
-
 #: DeckHost.Core/Plugins/PluginCatalog.cs
 msgid "Stream Deck plugins aren't supported in this build."
 msgstr "Stream-Deck-Plugins werden in dieser Version nicht unterstützt."
@@ -6918,6 +6927,10 @@ msgstr "Stream-Deck-Plugins werden in dieser Version nicht unterstützt."
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Stream Deck plugins come from the OpenAction catalog and a community archive of the Elgato store (Elgato has no public store API). They run as separate programs with your user's rights, so only install what you trust. Node.js plugins need Node.js 20 or newer."
 msgstr "Stream-Deck-Plugins kommen aus dem OpenAction-Katalog und einem Community-Archiv des Elgato-Stores (Elgato hat keine öffentliche Store-API). Sie laufen als eigene Programme mit den Rechten deines Kontos, installiere also nur, wem du vertraust. Node.js-Plugins brauchen Node.js 20 oder neuer."
+
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "Stream Deck plugins folder"
+msgstr "Ordner der Stream-Deck-Plugins"
 
 #: DeckHost.App/Views/WelcomeView.axaml.cs
 msgid "Stream Deck profiles"
@@ -7058,7 +7071,6 @@ msgstr "Zu {0} gewechselt, weil {1} aktiv ist."
 msgid "Switches the device to another profile. On a knob each input can do something else: for example pressed a specific profile, turned left the previous one, turned right the next."
 msgstr "Schaltet das Gerät auf ein anderes Profil. Auf einem Drehregler kann jede Eingabe etwas anderes tun: zum Beispiel Drücken ein bestimmtes Profil, nach links drehen das vorige, nach rechts das nächste."
 
-#: DeckHost.App/Views/PluginManagerView.axaml
 #: lists
 msgid "System"
 msgstr "System"
@@ -7070,10 +7082,6 @@ msgstr "Systemsteuerung"
 #: built-in actions
 msgid "System Info"
 msgstr "Systeminfo"
-
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "System plugins ship with DeckHost and can be switched off. Installed plugins can also be removed."
-msgstr "System-Plugins gehören zu DeckHost und lassen sich ausschalten. Installierte Plugins kannst du auch entfernen."
 
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 msgid "Systems not listed"
@@ -7716,18 +7724,18 @@ msgstr "Es gibt kein Profil zum Exportieren."
 msgid "There is no profile to put it in."
 msgstr "Es gibt kein Profil dafür."
 
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "These come with DeckHost: its own actions, and what connects your devices. You can turn off what you don't need."
+msgstr "Diese gehören zu DeckHost: seine eigenen Aktionen und was deine Geräte verbindet. Was du nicht brauchst, kannst du ausschalten."
+
 #. {0} = newer
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "These profiles were saved by a newer DeckHost (format {0}). Anything this version doesn't know is dropped when it saves; the original is kept in the backups folder."
 msgstr "Diese Profile wurden von einem neueren DeckHost gespeichert (Format {0}). Was diese Version nicht kennt, geht beim Speichern verloren; das Original bleibt im Ordner backups."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
-msgid "They add what keys, knobs and touch zones can do."
-msgstr "Sie erweitern, was Tasten, Drehregler und Touch-Zonen können."
-
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "They connect hardware and the Web Deck: what DeckHost can talk to."
-msgstr "Sie verbinden Hardware und das Web Deck: alles, womit DeckHost sprechen kann."
+msgid "They open in your browser. Download a plugin there, then install it with From a file at the top."
+msgstr "Sie öffnen sich in deinem Browser. Lade dort ein Plugin herunter und installiere es oben mit „Aus einer Datei“."
 
 #: DeckHost.App/Views/DeviceManagerView.axaml
 msgid "They stay out of the list. A removed device that is plugged in again shows up under Found. DeckHost lets go of removed Stream Decks and USB devices, so another app (Elgato's Stream Deck app, Bitfocus Companion) can use them while DeckHost runs."
@@ -7969,8 +7977,13 @@ msgid "Turn it on"
 msgstr "Einschalten"
 
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
+#: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Turn off"
 msgstr "Ausschalten"
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Turn on"
+msgstr "Einschalten"
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
 msgid "Turn or press"
@@ -8000,6 +8013,10 @@ msgstr "Drehen ändert die Systemlautstärke, drücken schaltet stumm. Zeigt die
 #: workflow nodes
 msgid "Turned left"
 msgstr "Nach links gedreht"
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Turned off"
+msgstr "Ausgeschaltet"
 
 #: built-in actions
 #: workflow nodes
@@ -8109,11 +8126,14 @@ msgstr "Rückgängig: {0} (Strg+Z)"
 msgid "Undone"
 msgstr "Rückgängig gemacht"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/PluginPageView.axaml
+#: DeckHost.App/Views/StorePluginView.axaml
 msgid "Uninstall"
 msgstr "Deinstallieren"
 
 #. {0} = Name
+#. {0} = Plugin.Name
+#: DeckHost.App/ViewModels/PluginPageViewModel.cs
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 msgid "Uninstall {0}? Controls that use it keep their mapping, but do nothing until you install it again."
 msgstr "{0} deinstallieren? Bedienelemente, die es nutzen, behalten ihre Zuweisung, tun aber nichts, bis du es wieder installierst."
@@ -8133,6 +8153,12 @@ msgstr "{0} wird deinstalliert…"
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 msgid "Uninstalling…"
 msgstr "Wird deinstalliert…"
+
+#: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/PluginPageView.axaml
+#: DeckHost.App/Views/StorePluginView.axaml
+msgid "Uninstall…"
+msgstr "Deinstallieren…"
 
 #: DeckHost.Core/StreamDeck/OpenActionDevicePlugin.cs
 msgid "Unknown action."
@@ -8178,6 +8204,7 @@ msgid "Up to three things on one key: one for a press, one for a double press an
 msgstr "Bis zu drei Dinge auf einer Taste: eins für Drücken, eins für doppeltes Drücken und eins für Halten."
 
 #: DeckHost.App/Views/MainWindow.axaml.cs
+#: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Update"
 msgstr "Aktualisieren"
 
@@ -8194,6 +8221,11 @@ msgstr "Auf DeckHost {0} aktualisieren…"
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Update to v{0}"
 msgstr "Auf v{0} aktualisieren"
+
+#. {0} = update.ToVersion
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Update to {0} ready"
+msgstr "Update auf {0} bereit"
 
 #. {0} = Available.Count
 #: DeckHost.App/ViewModels/PluginUpdatesViewModel.cs
@@ -8216,11 +8248,6 @@ msgstr "{0} auf {1} aktualisiert."
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Updates"
 msgstr "Updates"
-
-#. {0} = updates.Count
-#: DeckHost.App/ViewModels/PluginUpdatesViewModel.cs
-msgid "Updates for {0} plugins are available."
-msgstr "Updates für {0} Plugins sind verfügbar."
 
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Updates: Settings… → Firmware."
@@ -8257,10 +8284,6 @@ msgstr "Zum Beenden nimm Beenden im Menü des Infobereichs. Ist das aus, beendet
 msgid "Use HTTPS (encrypted)"
 msgstr "HTTPS verwenden (verschlüsselt)"
 
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Use Install plugin… to add a plugin package (.zip). Plugins run with your user's rights, so only install packages you trust."
-msgstr "Mit Plugin installieren… fügst du ein Plugin-Paket (.zip) hinzu. Plugins laufen mit den Rechten deines Kontos, installiere also nur Pakete, denen du vertraust."
-
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "Use a look of its own"
 msgstr "Eigenes Aussehen verwenden"
@@ -8290,6 +8313,13 @@ msgstr "Gilt für jedes Profil ohne eigenen Hintergrund. Einen eigenen bekommt e
 #: built-in actions
 msgid "Used with 'Free disk space'."
 msgstr "Gehört zu „Freier Speicherplatz“."
+
+#. {0} = uses.Value
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Used {0} time"
+msgid_plural "Used {0} times"
+msgstr[0] "{0}-mal verwendet"
+msgstr[1] "{0}-mal verwendet"
 
 #. {0} = item.InputsLabel
 #. {1} = item.OutputsLabel
@@ -8504,6 +8534,10 @@ msgstr "Was ein Handy zum Verbinden eingibt (Striche und Groß- oder Kleinschrei
 msgid "What it does"
 msgstr "Funktion"
 
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "What it does, its actions, its version and how it runs"
+msgstr "Was es tut, seine Aktionen, seine Version und wie es läuft"
+
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "What it sends"
 msgstr "Was es sendet"
@@ -8536,10 +8570,6 @@ msgstr "Was das Gerät zeigt, wenn DeckHost nicht läuft. Wähle Schwarz oder ei
 #: DeckHost.App/Views/MainWindow.Search.cs
 msgid "What the keys of apps with sound show and do"
 msgstr "Was die Tasten von Apps mit Ton zeigen und tun"
-
-#: DeckHost.App/Views/PluginManagerView.axaml
-msgid "What the plugin does, its actions, links and README"
-msgstr "Was das Plugin tut, seine Aktionen, Links und README"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "What the screen next to the knob shows, and what a tap does"
@@ -8687,6 +8717,11 @@ msgstr "Wenn {0} gedrückt wird"
 #: workflow nodes
 msgid "Where DeckHost can see the app in front (Windows, macOS, Linux on X11)."
 msgstr "Wo DeckHost die App im Vordergrund sehen kann (Windows, macOS, Linux mit X11)."
+
+#: DeckHost.App/Views/PluginManagerView.axaml
+#: DeckHost.App/Views/StorePluginView.axaml
+msgid "Where it comes from"
+msgstr "Woher es kommt"
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "Where this color starts along the gradient (%)"
@@ -8840,6 +8875,10 @@ msgstr "Deine Geräte: was sie sind und können, ihre Firmware und ihre Einstell
 #: DeckHost.App/Views/MainWindow.Search.cs
 msgid "Your keys in a small window on top of other windows"
 msgstr "Deine Tasten in einem kleinen Fenster über anderen Fenstern"
+
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "Your own sources"
+msgstr "Deine eigenen Quellen"
 
 #: DeckHost.App/ViewModels/PluginUpdatesViewModel.cs
 msgid "Your plugins are up to date."
@@ -9069,9 +9108,13 @@ msgstr "https://example.com/deckhost-catalog.json oder E:\\Projects\\MyPlugins"
 msgid "https://example.com/hook"
 msgstr "https://example.com/hook"
 
+#: DeckHost.App/Views/PluginManagerView.axaml
+msgid "https://github.com/owner/plugin"
+msgstr "https://github.com/owner/plugin"
+
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
-msgid "install it with Plugins → Install plugin…"
-msgstr "installiere sie dann mit Plugins → Plugin installieren…"
+msgid "install it with Plugins → From a file"
+msgstr "installiere es mit Plugins → Aus einer Datei"
 
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "instant"
@@ -9991,6 +10034,21 @@ msgstr "{0} wurde {1} Mal hintereinander beendet, deshalb startet DeckHost es ni
 #: DeckHost.Core/Plugins/Isolation/PluginProcessHost.cs
 msgid "{0} stopped {1} times, so DeckHost stopped restarting it. Use Restart plugin to try again; the log has the details."
 msgstr "{0} wurde {1} Mal beendet, deshalb startet DeckHost es nicht mehr neu. Versuche es mit „Plugin neu starten“ noch einmal; die Details stehen im Protokoll."
+
+#. {0} = Available.Count
+#: DeckHost.App/ViewModels/PluginUpdatesViewModel.cs
+msgid "{0} update"
+msgid_plural "{0} updates"
+msgstr[0] "{0} Update"
+msgstr[1] "{0} Updates"
+
+#. {0} = Available.Count
+#. {1} = Names
+#: DeckHost.App/ViewModels/PluginUpdatesViewModel.cs
+msgid "{0} update is ready: {1}"
+msgid_plural "{0} updates are ready: {1}"
+msgstr[0] "{0} Update ist bereit: {1}"
+msgstr[1] "{0} Updates sind bereit: {1}"
 
 #. {0} = Path.GetFileName(path)
 #: DeckHost.Core/Profiles/ProfileBundle.cs

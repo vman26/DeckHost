@@ -2520,6 +2520,8 @@ product and are kept as it grows.
 - **Key status:** a key says what its plugin is doing: loading dots until it is set up, blue dots for a
   waiting press, its last picture (dimmed) after a restart, and a red mark with **Restart plugin** once a
   crashing plugin stays stopped. Stream Deck plugins are told when the computer wakes (`systemDidWakeUp`).
+- **Plugins page:** cards that say how each plugin is doing (used, update ready, stopped), a page per plugin,
+  and Discover with the same search.
 - **Plugin documentation pages:** each plugin's actions, links and README, from the Plugins page
   and right-click menus.
 - **Plugin updates:** checked against the store; update one, all, or automatically; **roll back** to

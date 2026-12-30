@@ -188,4 +188,19 @@ public sealed class AutomationsTests
         // Assert
         Assert.That(text, Is.EqualTo(start + at.LocalDateTime.ToString(daysAgo > 1 ? "d" : "t", CultureInfo.CurrentCulture)));
     }
+
+    [AvaloniaTest]
+    public async Task LayoutsChanged_AKeyIsEdited_TellsTheOpenPage()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        var told = 0;
+        editor.Main.LayoutsChanged += () => told++;
+
+        // Act
+        Put(editor, FirstKey, Named(WorkflowName));
+
+        // Assert
+        Assert.That(told, Is.GreaterThan(0));
+    }
 }

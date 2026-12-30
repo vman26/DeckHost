@@ -48,6 +48,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Bubble);
         SearchKeys.Text = OperatingSystem.IsMacOS() ? "⌘K" : "Ctrl K";
 
+        PluginUpdatesBadge.DataContext = TryResolve<PluginUpdatesViewModel>();
         if (TryResolve<UpdateViewModel>() is { } updates)
         {
             UpdateBanner.DataContext = updates;
@@ -204,7 +205,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     private void ShowTopPage()
     {
         AutomationsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is AutomationsView));
-        PluginsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is PluginManagerView));
+        PluginsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is PluginManagerView or PluginPageView));
         SettingsNav.Classes.Set("current", _pages.Any(static entry => entry.Page is AppSettingsView));
 
         // The workspace is hidden under a page: a plugin's settings page is a native web view,
@@ -1573,12 +1574,12 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
     }
 
-    /// <summary>The documentation page of a plugin (right-click on a control, an action or a plugin in the list).</summary>
+    /// <summary>The page of a plugin with its documentation (right-click on a control, an action or a plugin in the list).</summary>
     public void OpenPluginDocs(string pluginId)
     {
-        if (TryResolve<PluginDocsService>()?.Create(pluginId) is { } docs)
+        if (TryResolve<PluginManagerViewModel>()?.CreatePage(pluginId) is { } page)
         {
-            OpenPage(docs.Name, new PluginDocsView { DataContext = docs });
+            OpenPage(page.Plugin.Name, new PluginPageView { DataContext = page });
         }
     }
 

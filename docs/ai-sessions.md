@@ -2,7 +2,7 @@
 
 See on your deck what your AI coding agents are doing, and answer what they ask for.
 
-Install **AI Sessions** from the store, or its package with **Install plugin…** ([Plugins and the store](plugins.md)).
+Install **AI Sessions** from the store, or its package with **From a file** ([Plugins and the store](plugins.md)).
 
 ![AI Sessions keys: a Codex session that needs you, a finished Claude Code session, and Allow and Deny showing the command](images/ai-sessions.png)
 

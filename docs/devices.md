@@ -87,7 +87,7 @@ How it works:
 
 ## Devices you no longer use
 
-**Settings → All devices** (also **Devices** under the device button at the top left, and **N devices…** on the Plugins page) lists every device DeckHost knows, plugged in or not: what each one is and can do, the plugin that connects it, its firmware, and **Settings…** for its own page. It's also where you take one out of the list.
+**Settings → All devices** (also **Devices** under the device button at the top left, and **N devices…** under **Built in and device support** on the Plugins page) lists every device DeckHost knows, plugged in or not: what each one is and can do, the plugin that connects it, its firmware, and **Settings…** for its own page. It's also where you take one out of the list.
 
 - **Your devices** are the ones behind the device button at the top left. **Remove** takes one out, whether or not it is plugged in, after you confirm. Its profiles are kept, so adding it again brings them back. DeckHost always keeps one device in the list.
 - **Removed** devices stay out of the list. DeckHost lets go of a removed Stream Deck or USB device (from the device creator), so another app such as Elgato's Stream Deck app or Bitfocus Companion can use it while DeckHost keeps running; **Add back** takes it again. MiraBox devices are still held by MiraBox's SDK while DeckHost runs. A removed device that is plugged in again after you unplugged it shows up under **Found**, with **Add** and **Keep ignoring**. **Add back** is there for the others.

@@ -23,7 +23,7 @@ namespace DeckHost.App.Platform;
 /// <param name="InstallUpdatesAutomatically">Download a new DeckHost in the background and install it when DeckHost closes.</param>
 /// <param name="OnlyCompatibleActions">The action list shows only the actions made for the selected control.</param>
 /// <param name="DeviceSimulator">Developer option: let device simulator windows connect (More → Device simulator).</param>
-/// <param name="CollapsedPluginSections">The sections of the Plugins page the user folded up (<c>PluginManagerViewModel</c> section ids).</param>
+/// <param name="CollapsedPluginSections">The sections of the Plugins page the user opened (<c>open:…</c>; the ids without it are from versions whose sections were open at first).</param>
 /// <param name="DesktopDeckOnTop">The desktop deck window stays on top of other windows.</param>
 /// <param name="DesktopDeckDevice">The device the desktop deck shows (null: the Web Deck).</param>
 /// <param name="TrayNoticeShown">The user was told once that closing the window keeps DeckHost running in the tray.</param>

@@ -209,7 +209,7 @@ DeckHost --check-plugin artifacts/plugins/you.plugin.example.zip
 
 checks `plugin.json`, the files it names, the version and permissions, then loads the plugin in a
 scratch folder (nothing is installed) and lists its actions. It exits with 1 on errors, so put it
-in your plugin's CI. To try it for real: **Plugins → Install plugin…** and pick the zip; the Plugins
+in your plugin's CI. To try it for real: **Plugins → From a file** and pick the zip; the Plugins
 page shows warnings and lets you go **Back** to the previous version after an update.
 
 To publish: release the zip (a GitHub release of your repository is best) and add it to the

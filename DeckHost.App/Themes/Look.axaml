@@ -124,6 +124,49 @@
         <Setter Property="CornerRadius" Value="12" />
         <Setter Property="Padding" Value="14" />
     </Style>
+    <!-- A card you can click: opens what it is about. -->
+    <Style Selector="Button.card">
+        <Setter Property="Background" Value="{DynamicResource C.0F172A}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C.1E293B}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="14" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.card:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource C.1E222B}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C.262B36}" />
+    </Style>
+    <Style Selector="Border.picture">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="{DynamicResource C.1E293B}" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.picture.big">
+        <Setter Property="Width" Value="56" />
+        <Setter Property="Height" Value="56" />
+        <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <!-- Something to know: green, yellow, red or grey. -->
+    <Style Selector="Border.badge">
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Asks before something that can't be undone. -->
+    <Style Selector="Border.question">
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="{DynamicResource C.2A1215}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C.7F1D1D}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
     <!-- Looks like a field, opens the search. -->
     <Style Selector="Button.searchBox">
         <Setter Property="Background" Value="{DynamicResource TextControlBackground}" />

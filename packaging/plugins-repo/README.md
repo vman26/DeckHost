@@ -101,7 +101,7 @@ Paid plugins are welcome. Leave out `download_url` and `sha256` and add where to
 ```
 
 DeckHost shows a **Buy** button that opens the page; buyers install the file they get with
-**Install plugin…**. Payment, licensing and delivery are up to you.
+**From a file**. Payment, licensing and delivery are up to you.
 
 ## Rules
 

@@ -521,7 +521,6 @@ public partial class App : Application
         services.AddSingleton(provider => new Core.Api.ApiIcons(provider.GetRequiredService<IconLibrary>(), provider.GetRequiredService<IconifyClient>()));
         services.AddSingleton(provider => new AssistantViewModel(provider.GetRequiredService<IDeviceHostService>(), provider.GetRequiredService<MainViewModel>(), provider.GetRequiredService<Platform.LocalApiService>(), provider.GetRequiredService<Core.Api.ApiIcons>()));
         services.AddSingleton(provider => new Core.Firmware.FirmwareService(provider.GetRequiredService<Core.Devices.LiveDevicePlugins>(), provider.GetRequiredService<IDeviceHostService>()));
-        services.AddSingleton(provider => new PluginDocsService(provider.GetRequiredService<PluginCatalog>()));
         services.AddSingleton(provider => new DeviceSettingsService(provider.GetRequiredService<Core.Devices.LiveDevicePlugins>(), () => provider.GetRequiredService<MainViewModel>(), provider.GetRequiredService<Core.Firmware.FirmwareService>()));
         services.AddSingleton(provider =>
         {
@@ -542,7 +541,8 @@ public partial class App : Application
             provider.GetRequiredService<PluginCatalog>(),
             provider.GetRequiredService<IDeviceHostService>(),
             provider.GetRequiredService<DeviceSettingsService>(),
-            provider.GetRequiredService<PluginUpdatesViewModel>()));
+            provider.GetRequiredService<PluginUpdatesViewModel>(),
+            provider.GetRequiredService<MainViewModel>()));
         services.AddTransient(provider => new ProfileManagerViewModel(provider.GetRequiredService<MainViewModel>(), provider.GetService<VariableStore>()));
 
         // Updates: GitHub releases of DeckHost.

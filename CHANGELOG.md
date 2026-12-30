@@ -25,6 +25,9 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   Enter puts an action on the key. When nothing fits, the same words go to the plugin store or to Ask DeckHost. An empty key also shows the actions most people use.
 - **Automations** in the list on the left shows every workflow of every device: what it does, what starts it and when it last ran. A switch turns one off
   without losing it, a click opens it, and **+ New** makes one. The values (variables) they use are on the same page.
+- **The Plugins page is easier to read**: your plugins are cards with a switch and one line that says how each is doing: how often you use it, that an update is ready,
+  or that it stopped. **Open** (or a click on the card) shows everything about one plugin on a page of its own: its actions, README, version and how it runs.
+  **Discover** finds new plugins with the same search box, and the list on the left says when there are updates.
 - **One Settings page** for everything: a page for each device with its brightness, lights and firmware, and DeckHost's own sections. **Search settings** finds
   the page by any word on it. Device settings apply by themselves; there is no Save button any more.
 - The bar for **swiping** says what a swipe does. **Try** in Setup runs a control right away.

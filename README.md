@@ -167,7 +167,7 @@ The usual flow (git-flow):
 
 ## Plugins
 
-DeckHost ships with three **system plugins**. You can switch them off in the Plugin Manager, but you can't uninstall them:
+DeckHost ships with three **system plugins**. You can switch them off on the Plugins page, but you can't uninstall them:
 
 | Plugin | Actions |
 |---|---|
@@ -267,17 +267,17 @@ Text, image and text style set on a knob are used there too. Actions that show a
 
 ### Plugin store and Stream Deck plugins
 
-**Plugins** (or **Plugins…** next to the action search) → **Store** shows one list, which you can filter by source, category, status and search text:
+**Plugins → Discover** shows one list, which you can search and filter by category, system, source and status:
 
-- **DeckHost**: the [DeckHost plugin catalog](https://github.com/vman26/deckhost-plugins) (one file per plugin, added by pull request; see [the catalog guide](docs/maintainers/plugin-store.md)), plus the sources under **Store → Sources**, one per line. A source is a catalog URL, a local catalog file, or a local folder such as `E:\Projects\DeckHost\plugins`. Folders are searched for packages (`.zip`, `.dhplugin`, `.streamDeckPlugin`) and built plugin folders (a `plugin.json` next to its assembly, e.g. a project's `bin` output), so plugins you are developing show up without packaging them. A catalog is a JSON object keyed by plugin id (or an array) with `name`, `author`, `description`, `version`, `category`, `download_url`, `repository` and `icon`. Entries can also carry `sha256` (a download that doesn't match is refused), `permissions` (shown in the store), and for paid plugins `purchase_url` and `price` (the store shows **Buy**). The list is saved in `%AppData%/DeckHost/store.json`.
+- **DeckHost**: the [DeckHost plugin catalog](https://github.com/vman26/deckhost-plugins) (one file per plugin, added by pull request; see [the catalog guide](docs/maintainers/plugin-store.md)), plus the sources under **Discover → More places to get plugins → Your own sources**, one per line. A source is a catalog URL, a local catalog file, or a local folder such as `E:\Projects\DeckHost\plugins`. Folders are searched for packages (`.zip`, `.dhplugin`, `.streamDeckPlugin`) and built plugin folders (a `plugin.json` next to its assembly, e.g. a project's `bin` output), so plugins you are developing show up without packaging them. A catalog is a JSON object keyed by plugin id (or an array) with `name`, `author`, `description`, `version`, `category`, `download_url`, `repository` and `icon`. Entries can also carry `sha256` (a download that doesn't match is refused), `permissions` (shown in the store), and for paid plugins `purchase_url` and `price` (the store shows **Buy**). The list is saved in `%AppData%/DeckHost/store.json`.
 - **OpenAction**: the open-source Stream Deck plugin catalog (`openactionapi.github.io/plugins`). Packages come from the plugin's download link or its latest GitHub release.
 - **Elgato (community archive)**: an archive of Elgato Marketplace plugins (`plugins.amankhanna.me`). Elgato has no public store API.
 
 The catalogs have no categories, so DeckHost derives one from each plugin's name and description (a category from the catalog or the plugin's manifest wins). **Page** opens the plugin's page: the repository for OpenAction plugins, the Elgato Marketplace for Elgato plugins. Stream Deck plugins from both sources install into the same Stream Deck folder, since they are the same kind of plugin.
 
-Each plugin shows its icon (OpenAction's icons, the archive's copies of the Elgato icons, a catalog's `icon`, or an installed plugin's own icon). **More ▾** expands a plugin in the list and shows its README from its GitHub repository, rendered with its images, badges, tables and links (links open in your browser). Plugins without a GitHub repository show their description, and **Page** still opens the plugin's page. Icons and README images are cached in `%LocalAppData%/DeckHost/cache/store`.
+Each plugin shows its icon (OpenAction's icons, the archive's copies of the Elgato icons, a catalog's `icon`, or an installed plugin's own icon). A click on a plugin opens its page with its README from its GitHub repository, rendered with its images, badges, tables and links (links open in your browser). Plugins without a GitHub repository show their description, and **Page** still opens the plugin's page. Icons and README images are cached in `%LocalAppData%/DeckHost/cache/store`.
 
-Installing, uninstalling and enabling run in the background; the Plugin Manager shows each step (downloading with a percentage, unpacking, starting, stopping, removing files). The Installed tab shows where each plugin came from.
+Installing, uninstalling and enabling run in the background; the Plugins page shows each step (downloading with a percentage, unpacking, starting, stopping, removing files). A plugin's own page says where it came from.
 
 Stream Deck plugins run through DeckHost's Stream Deck compatibility layer:
 
@@ -292,7 +292,7 @@ Limits:
 - Node.js plugins need Node.js 20 or newer.
 - Settings are kept per device, profile and control.
 
-You can also install a `.streamDeckPlugin` file with **Install plugin…**.
+You can also install a `.streamDeckPlugin` file with **From a file**.
 
 ### Device settings
 
@@ -325,7 +325,7 @@ Only one DeckHost runs at a time: starting it again shows the running one. (Two 
 | Profiles | `%AppData%/DeckHost/profiles.json` |
 | Icon packs and downloaded icons | `%AppData%/DeckHost/icons/<pack id>` (Stream Deck icon pack layout) |
 
-The Plugin Manager shows these paths and has **Plugins folder** and **Logs folder** buttons.
+**⋯** on the Plugins page opens the plugin and log folders.
 
 ### Backgrounds, live preview and test mode
 
@@ -335,7 +335,7 @@ The Plugin Manager shows these paths and has **Plugins folder** and **Logs folde
 
 ### Installable plugins
 
-Other plugins are installed from a package with **Plugins → Install plugin…**. A package is a `.zip` with a `plugin.json` and the plugin's assemblies:
+Other plugins are installed from a package with **Plugins → From a file**. A package is a `.zip` with a `plugin.json` and the plugin's assemblies:
 
 ```json
 {
@@ -350,7 +350,7 @@ Other plugins are installed from a package with **Plugins → Install plugin…*
 }
 ```
 
-`icon` is optional: an image in the package (PNG, JPG or SVG) that the Plugin Manager and the store show.
+`icon` is optional: an image in the package (PNG, JPG or SVG) that the Plugins page shows.
 
 The assembly must contain a public `IApplicationPlugin` with a parameterless constructor whose `Id` matches the manifest. It must not ship its own copy of `DeckHost.Contracts`. Installed plugins live in `%AppData%/DeckHost/plugins/functional/<id>`. Plugins run with your user's rights, so only install packages you trust.
 
@@ -358,7 +358,7 @@ The assembly must contain a public `IApplicationPlugin` with a parameterless con
 
 ### Firmware
 
-The Plugin Manager shows each device's serial number and firmware version. The StreamDock SDK can read the firmware version but has no function to update it, so firmware updates still go through MiraBox's own Stream Dock software.
+**Settings → All devices** shows each device's serial number and firmware version. The StreamDock SDK can read the firmware version but has no function to update it, so firmware updates still go through MiraBox's own Stream Dock software.
 
 ## StreamDock SDK patch
 

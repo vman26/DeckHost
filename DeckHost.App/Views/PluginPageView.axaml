@@ -1,0 +1,155 @@
+<UserControl
+		xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DeckHost.App.ViewModels"
+		xmlns:loc="using:DeckHost.App.Localization"
+		xmlns:views="using:DeckHost.App.Views"
+		x:Class="DeckHost.App.Views.PluginPageView"
+		x:DataType="vm:PluginPageViewModel">
+
+	<ScrollViewer HorizontalScrollBarVisibility="Disabled">
+		<StackPanel Margin="24,18" Spacing="16" MaxWidth="980" HorizontalAlignment="Stretch">
+			<views:PluginStatusBar DataContext="{Binding Manager}" />
+
+			<!-- Who and what, and its switch. -->
+			<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" DataContext="{Binding Plugin}" x:DataType="vm:PluginEntryViewModel">
+				<Border Classes="picture big">
+					<Panel>
+						<TextBlock Text="{Binding Initials}" IsVisible="{Binding !HasIcon}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource C.CBD5E1}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+						<Viewbox Width="30" Height="30" IsVisible="{Binding Icon.HasGeometry, FallbackValue=False}">
+							<Canvas Width="24" Height="24"><Path Data="{Binding Icon.Geometry}" Fill="{Binding Icon.Brush}" /></Canvas>
+						</Viewbox>
+						<Image Source="{Binding Icon.Image}" IsVisible="{Binding Icon.HasImage, FallbackValue=False}" Stretch="Uniform" />
+					</Panel>
+				</Border>
+				<StackPanel Grid.Column="1" Spacing="4">
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<TextBlock Classes="pageHeading" Text="{Binding Name}" />
+						<TextBlock Text="{Binding Version}" Foreground="{DynamicResource C.64748B}" VerticalAlignment="Center" />
+					</StackPanel>
+					<TextBlock Classes="hint" Text="{Binding Details}" />
+					<TextBlock Text="{Binding Description}" IsVisible="{Binding HasDescription}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
+				</StackPanel>
+				<StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Top">
+					<ToggleSwitch IsChecked="{Binding IsEnabled}" IsVisible="{Binding CanToggle}" IsEnabled="{Binding IsIdle}" OnContent="On" OffContent="Off" HorizontalAlignment="Right" />
+					<TextBlock Classes="hint" Text="{Binding LockedReason}" IsVisible="{Binding IsLocked}" HorizontalAlignment="Right" />
+				</StackPanel>
+			</Grid>
+
+			<!-- What needs doing. -->
+			<Border Classes="card" DataContext="{Binding Plugin}" x:DataType="vm:PluginEntryViewModel" IsVisible="{Binding NeedsAttention}">
+				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+					<StackPanel Spacing="4" VerticalAlignment="Center">
+						<TextBlock Text="{Binding CardStatus}" FontWeight="SemiBold" Foreground="{DynamicResource C.FBBF24}" />
+						<TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding HasError}" />
+						<TextBlock Classes="hint" IsVisible="{Binding HasStopped}" Text="It crashed several times in a row, so DeckHost stopped restarting it. Its log may say why." />
+						<TextBlock FontSize="13" Text="{Binding WarningsText}" IsVisible="{Binding HasWarnings}" Foreground="{DynamicResource C.FCD34D}" TextWrapping="Wrap" />
+					</StackPanel>
+					<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+						<Button Content="Restart plugin" Classes="accent" IsVisible="{Binding HasStopped}" IsEnabled="{Binding IsIdle}" Command="{Binding RestartStoppedCommand}" />
+						<Button Content="{Binding UpdateLabel}" Classes="accent" IsVisible="{Binding HasUpdate}" IsEnabled="{Binding IsIdle}" Command="{Binding InstallUpdateCommand}"
+								ToolTip.Tip="Install the newer version from the store (this one is kept, so you can go back)" />
+					</StackPanel>
+				</Grid>
+			</Border>
+
+			<!-- Its links, and what is done rarely; removing it is last. -->
+			<WrapPanel ItemSpacing="8" LineSpacing="8">
+				<ItemsControl ItemsSource="{Binding Docs.Links}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<WrapPanel ItemSpacing="8" LineSpacing="8" />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+					<ItemsControl.ItemTemplate>
+						<DataTemplate x:DataType="vm:PluginDocsLink">
+							<Button Content="{Binding Label}" ToolTip.Tip="{Binding Url}"
+									Command="{Binding $parent[UserControl].((vm:PluginPageViewModel)DataContext).Docs.OpenLinkCommand}"
+									CommandParameter="{Binding Url}" />
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+				<Button Content="{Binding Plugin.RollBackLabel}" IsVisible="{Binding Plugin.CanRollBack}" IsEnabled="{Binding Plugin.IsIdle}" Command="{Binding Plugin.RollBackCommand}"
+						ToolTip.Tip="Go back to the version installed before the last update (this one is kept in turn)" />
+				<Button Content="Uninstall…" IsVisible="{Binding Plugin.CanUninstall}" IsEnabled="{Binding Plugin.IsIdle}" Command="{Binding AskUninstallCommand}" />
+			</WrapPanel>
+			<Border Classes="question" IsVisible="{Binding ConfirmingUninstall}">
+				<StackPanel Spacing="8">
+					<TextBlock Text="{Binding UninstallQuestion}" TextWrapping="Wrap" Foreground="{DynamicResource C.FECACA}" />
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Button Content="Uninstall" Command="{Binding ConfirmUninstallCommand}" />
+						<Button Content="Keep it" Classes="accent" Command="{Binding CancelUninstallCommand}" />
+					</StackPanel>
+				</StackPanel>
+			</Border>
+
+			<!-- Its actions -->
+			<StackPanel Spacing="8" IsVisible="{Binding Docs.HasActions, FallbackValue=False}">
+				<TextBlock Classes="section" Text="{Binding Docs.ActionsTitle}" />
+				<ItemsControl ItemsSource="{Binding Docs.Actions}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<views:CardGrid MinCardWidth="340" Spacing="8" />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+					<ItemsControl.ItemTemplate>
+						<DataTemplate x:DataType="vm:PluginDocsAction">
+							<Border Classes="card" Padding="12,10">
+								<Grid ColumnDefinitions="24,*" ColumnSpacing="12">
+									<Panel Width="24" Height="24" VerticalAlignment="Top">
+										<Viewbox IsVisible="{Binding Icon.HasGeometry}">
+											<Canvas Width="24" Height="24"><Path Data="{Binding Icon.Geometry}" Fill="{Binding Icon.Brush}" /></Canvas>
+										</Viewbox>
+										<Image Source="{Binding Icon.Image}" IsVisible="{Binding Icon.HasImage}" Stretch="Uniform" />
+									</Panel>
+									<StackPanel Grid.Column="1" Spacing="2">
+										<TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource C.F1F5F9}" TextWrapping="Wrap" />
+										<TextBlock FontSize="13" Text="{Binding Description}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
+										<TextBlock Text="{Binding Works}" FontSize="12" Foreground="{DynamicResource C.64748B}" TextWrapping="Wrap" />
+									</StackPanel>
+								</Grid>
+							</Border>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+			</StackPanel>
+
+			<!-- How it runs and where it came from. -->
+			<Border Classes="card" DataContext="{Binding Plugin}" x:DataType="vm:PluginEntryViewModel">
+				<StackPanel Spacing="8">
+					<TextBlock Classes="section" Text="How it runs" />
+					<TextBlock FontSize="13" Text="{Binding PermissionsText}" IsVisible="{Binding HasPermissionsText}" Foreground="{DynamicResource C.FDE68A}" TextWrapping="Wrap" />
+					<CheckBox Content="Run in its own process" IsVisible="{Binding CanChooseProcess}" IsChecked="{Binding RunsInOwnProcess}" IsEnabled="{Binding IsIdle}"
+							  ToolTip.Tip="Recommended: a plugin that crashes or hangs then can't take DeckHost and your devices with it, and DeckHost restarts it." />
+					<Border Classes="question" IsVisible="{Binding ConfirmingInProcess}">
+						<StackPanel Spacing="8">
+							<TextBlock Text="{Binding InProcessWarning}" TextWrapping="Wrap" Foreground="{DynamicResource C.FECACA}" />
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<Button Content="Run it inside DeckHost" Command="{Binding ConfirmInProcessCommand}" />
+								<Button Content="Keep its own process" Classes="accent" Command="{Binding CancelInProcessCommand}" />
+							</StackPanel>
+						</StackPanel>
+					</Border>
+					<TextBlock Classes="hint" Text="{Binding ProcessStatus}" IsVisible="{Binding HasProcessStatus}" />
+					<Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="4">
+						<TextBlock Classes="hint" Text="Came from" />
+						<TextBlock Grid.Column="1" FontSize="13" Text="{Binding Origin, Converter={x:Static loc:TranslateConverter.Instance}}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
+						<TextBlock Grid.Row="1" Classes="hint" Text="Id" />
+						<SelectableTextBlock Grid.Row="1" Grid.Column="1" FontSize="13" Text="{Binding Id}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
+						<TextBlock Grid.Row="2" Classes="hint" Text="Folder" IsVisible="{Binding HasInstallDirectory}" />
+						<SelectableTextBlock Grid.Row="2" Grid.Column="1" FontSize="13" Text="{Binding InstallDirectory}" IsVisible="{Binding HasInstallDirectory}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
+					</Grid>
+				</StackPanel>
+			</Border>
+
+			<!-- Its README -->
+			<TextBlock Classes="hint" Text="{Binding Docs.ReadmeStatus}" IsVisible="{Binding Docs.HasReadmeStatus, FallbackValue=False}" />
+			<Border Classes="card" IsVisible="{Binding Docs.HasReadme, FallbackValue=False}">
+				<views:MarkdownView Markdown="{Binding Docs.ReadmeMarkdown}"
+									ImageBase="{Binding Docs.ReadmeImageBase}"
+									LinkBase="{Binding Docs.ReadmeLinkBase}"
+									ImageLoader="{Binding Docs.ImageLoader}" />
+			</Border>
+		</StackPanel>
+	</ScrollViewer>
+</UserControl>

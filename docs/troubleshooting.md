@@ -43,10 +43,10 @@ installed before stays as it is.
 
 The protection is added by the Marketplace, so the same plugin from somewhere else often works:
 
-1. Look for the plugin in DeckHost's **Store** tab.
+1. Look for the plugin in **Plugins → Discover**.
 2. Else look for the author's own download, on their website or GitHub (the plugin's Marketplace
    page names the author). For a GitHub repository, use **Install from GitHub** in the store; install
-   any other file with **Install plugin…**.
+   any other file with **From a file**.
 3. If there is none, ask the author for a version without Elgato's protection.
 
 ## The Discord plugin keeps asking for access

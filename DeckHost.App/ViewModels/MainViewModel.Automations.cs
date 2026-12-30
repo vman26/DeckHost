@@ -34,6 +34,14 @@ public sealed partial class MainViewModel
            select new PlacedWorkflow(layout, device, control, binding),
     ];
 
+    /// <summary>Per plugin id, how many controls (of every device, page and folder) use one of its actions.</summary>
+    internal IReadOnlyDictionary<string, int> PluginUses() =>
+        EveryLayout
+            .SelectMany(static layout => layout.ToModel().Bindings)
+            .SelectMany(static binding => binding.StepActions.Append(binding.Action).Select(static action => action.PluginId).Distinct(StringComparer.OrdinalIgnoreCase))
+            .GroupBy(static id => id, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(static uses => uses.Key, static uses => uses.Count(), StringComparer.OrdinalIgnoreCase);
+
     /// <summary>An action a workflow uses, when its plugin is there.</summary>
     internal ActionItemViewModel? FindAction(ActionReference? action) =>
         action is not null && _actionsByKey.TryGetValue(EditorActionIds.Key(action.PluginId, action.ActionId), out var item) ? item : null;

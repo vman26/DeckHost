@@ -15,7 +15,7 @@ All of them ship as bundled plugin packages (see below).
 !!! note "Device plugins are packages, like action plugins"
     A device plugin is a plugin package whose `plugin.json` says `"kind": "device"`: its assembly has
     a public `IDevicePlugin` (a parameterless constructor, or one whose parameters are all optional)
-    with the same `Id` as the manifest. Install it from the Plugin Manager like any other package.
+    with the same `Id` as the manifest. Install it from the Plugins page like any other package.
     It runs **inside DeckHost** (devices need the live output and input callbacks; running them in their
     own process is not supported yet), takes SkiaSharp from the host as well as `DeckHost.Contracts`,
     and may be disabled and re-enabled without a restart: DeckHost blanks and unlists its devices,

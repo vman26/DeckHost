@@ -357,6 +357,8 @@
 									<Grid ColumnDefinitions="18,*,Auto" ColumnSpacing="10">
 										<Viewbox Width="18" Height="18"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M10 3a2 2 0 0 1 4 0v2h4v4h2a2 2 0 0 1 0 4h-2v6h-5v-2a2 2 0 0 0-4 0v2H4v-6h2a2 2 0 0 0 0-4H4V5h6Z" /></Canvas></Viewbox>
 										<TextBlock Grid.Column="1" Text="Plugins" VerticalAlignment="Center" />
+										<TextBlock x:Name="PluginUpdatesBadge" Grid.Column="2" x:DataType="vm:PluginUpdatesViewModel" Text="{Binding Badge}" IsVisible="{Binding HasUpdates, FallbackValue=False}"
+												   FontSize="12" Foreground="{DynamicResource C.FBBF24}" VerticalAlignment="Center" />
 									</Grid>
 								</Button>
 							<Button x:Name="SettingsNav" Classes="nav" Click="OpenAppSettings_OnClick">
