@@ -84,7 +84,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     /// <summary>Raised after a change, so the app can update its tray and close behavior.</summary>
     public static event Action<AppSettingsData>? Changed;
 
-    /// <summary>Saves settings changed elsewhere (the welcome tour) and tells the app, as a change here would.</summary>
+    /// <summary>Saves settings changed elsewhere (the welcome guide) and tells the app, as a change here would.</summary>
     internal static void SaveAndAnnounce(AppSettingsData settings)
     {
         AppSettings.Save(settings);

@@ -255,8 +255,8 @@ msgid "A When node starts a workflow; nothing can lead into it."
 msgstr "Un nœud Quand démarre un workflow ; rien ne peut y mener."
 
 #: DeckHost.App/Views/WelcomeView.axaml
-msgid "A button box, foot pedal, jog wheel or game controller can become a deck too: press each key and turn each knob once so DeckHost learns them, place them as they sit, and save."
-msgstr "Un boîtier de boutons, une pédale, une molette jog ou une manette peut aussi devenir un deck : appuyez une fois sur chaque touche et tournez chaque molette pour que DeckHost les apprenne, placez-les comme sur l'appareil et enregistrez."
+msgid "A button box, foot pedal, jog wheel or game controller can become a deck too: press each key and turn each knob once so DeckHost learns them."
+msgstr "Un boîtier à boutons, une pédale, une molette ou une manette peut aussi devenir un deck : appuyez une fois sur chaque touche et tournez chaque bouton pour que DeckHost les apprenne."
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
 msgid "A color of my own"
@@ -301,10 +301,6 @@ msgstr "Un appareil se déconnecte"
 #: DeckHost.App/Platform/DeviceSetupHelp.cs
 msgid "A device is plugged in, but the device rule is missing: without it DeckHost can't open the device unless it runs as root."
 msgstr "Un appareil est branché, mais la règle d'appareil manque : sans elle, DeckHost ne peut ouvrir l'appareil qu'en tant que root."
-
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "A few preferences"
-msgstr "Quelques préférences"
 
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
 #: DeckHost.App/ViewModels/MainViewModel.Selection.cs
@@ -487,7 +483,6 @@ msgstr "Ajouter"
 #: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml.cs
-#: DeckHost.App/Views/WelcomeView.axaml
 msgid "Add a USB device"
 msgstr "Ajouter un appareil USB"
 
@@ -725,10 +720,6 @@ msgstr "Animations sur l'appareil"
 #: DeckHost.App/Platform/AiApps.cs
 msgid "Another AI app"
 msgstr "Une autre application d'IA"
-
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "Another USB device?"
-msgstr "Un autre appareil USB ?"
 
 #: DeckHost.Core/Firmware/FirmwareService.cs
 msgid "Another firmware update is running; wait for it to finish."
@@ -1020,8 +1011,8 @@ msgid "Brightness, lights, idle screen and firmware of this device"
 msgstr "Luminosité, lumières, écran de veille et firmware de cet appareil"
 
 #: DeckHost.App/Views/WelcomeView.axaml
-msgid "Bring your .streamDeckProfile files along: the keys and dials land where they were. Install your Stream Deck plugins from Plugins → Discover."
-msgstr "Apportez vos fichiers .streamDeckProfile : les touches et molettes retrouvent leur place. Installez vos plugins Stream Deck depuis Plugins → Découvrir."
+msgid "Bring your .streamDeckProfile files along: the keys and dials land where they were, and DeckHost says which plugins they need."
+msgstr "Apportez vos fichiers .streamDeckProfile : les touches et les boutons retrouvent leur place, et DeckHost indique les plugins nécessaires."
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
@@ -1310,10 +1301,6 @@ msgstr "Choisir une icône"
 msgid "Choose something else"
 msgstr "Choisir autre chose"
 
-#: DeckHost.App/ViewModels/WelcomeViewModel.cs
-msgid "Choose the Web Deck in the device picker at the top, open Device settings and turn on sharing with phones. Its QR code opens the deck on your phone."
-msgstr "Choisissez le Web Deck dans le sélecteur d'appareil en haut, ouvrez les Réglages de l'appareil et activez le partage avec les téléphones. Son code QR ouvre le deck sur votre téléphone."
-
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Choose what it does"
 msgstr "Choisir ce qu'elle fait"
@@ -1368,13 +1355,17 @@ msgstr "Cliquez sur Advanced settings, puis sur Install Extension…."
 msgid "Click Install, and confirm. DeckHost made this extension on your computer, so Claude may say that it isn't verified."
 msgstr "Cliquez sur Install et confirmez. DeckHost a créé cette extension sur votre ordinateur ; Claude peut donc dire qu'elle n'est pas vérifiée."
 
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Click Media, Streaming or Work on the device, or look on the right what is in them. Not what you want? Undo, or pick another."
+msgstr "Cliquez sur Multimédia, Streaming ou Travail sur l'appareil, ou regardez à droite ce qu'ils contiennent. Pas ce que vous voulez ? Annulez, ou choisissez-en un autre."
+
 #: built-in actions
 msgid "Click Record and press the combination, or type it: Ctrl, Alt, Shift, Win plus one key (A-Z, 0-9, F1-F24, Enter, Tab, Esc, Space, arrows, Home, End, PageUp, PageDown, Delete, PrintScreen, Plus, Minus, Comma, Period, Semicolon, Slash, Backquote, Quote, Backslash, LeftBracket, RightBracket, media keys)."
 msgstr "Cliquez sur Enregistrer la combinaison et appuyez dessus, ou tapez-la : Ctrl, Alt, Shift, Win plus une touche (A-Z, 0-9, F1-F24, Enter, Tab, Esc, Space, flèches, Home, End, PageUp, PageDown, Delete, PrintScreen, Plus, Minus, Comma, Period, Semicolon, Slash, Backquote, Quote, Backslash, LeftBracket, RightBracket, touches multimédias)."
 
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "Click a control to set it up on the right. Double-click it to try it. Ctrl+Z undoes."
-msgstr "Cliquez sur une commande pour la régler à droite. Double-cliquez pour l'essayer. Ctrl+Z annule."
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Click a key"
+msgstr "Cliquez sur une touche"
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Click a node to set it up, click a link to select it; Delete removes, Ctrl+D duplicates, Ctrl+Z undoes. Changes reach the device right away."
@@ -1405,7 +1396,6 @@ msgid "Close tab"
 msgstr "Fermer l'onglet"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
-#: DeckHost.App/Views/WelcomeView.axaml
 msgid "Closing the window keeps DeckHost running in the tray"
 msgstr "Fermer la fenêtre laisse DeckHost tourner dans la zone de notification"
 
@@ -1468,10 +1458,6 @@ msgstr "Colonnes"
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Combine them as you like. Without its icon, a key shows the app's name. A profile can have a look of its own (Profiles)."
 msgstr "Combinez-les comme vous voulez. Sans icône, une touche affiche le nom de l'app. Un profil peut avoir sa propre apparence (Profils)."
-
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "Coming from the Stream Deck app?"
-msgstr "Vous venez de l'application Stream Deck ?"
 
 #: lists
 msgid "Communication"
@@ -1552,7 +1538,6 @@ msgid "Continues at Yes or No."
 msgstr "Continue à Oui ou Non."
 
 #: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
-#: DeckHost.App/Views/WelcomeView.axaml
 msgid "Controls that already have an action keep it."
 msgstr "Les commandes qui ont déjà une action la gardent."
 
@@ -1809,11 +1794,6 @@ msgid "Couldn't download {0}: {1}"
 msgstr "Impossible de télécharger {0} : {1}"
 
 #. {0} = ex.Message
-#: DeckHost.App/ViewModels/WelcomeViewModel.cs
-msgid "Couldn't import it: {0}"
-msgstr "Importation impossible : {0}"
-
-#. {0} = ex.Message
 #: DeckHost.App/ViewModels/IconPickerViewModel.cs
 msgid "Couldn't keep the icon: {0}"
 msgstr "Impossible de conserver l'icône : {0}"
@@ -2068,10 +2048,6 @@ msgstr "Simulateur d'appareil DeckHost"
 msgid "DeckHost documentation"
 msgstr "Documentation de DeckHost"
 
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "DeckHost drives your control surfaces: the MiraBox N4 Pro, Elgato Stream Decks, a Web Deck on your phone or tablet, and other USB button boxes, pedals and jog wheels you teach it. Each key, knob and touch zone runs what you put on it."
-msgstr "DeckHost pilote vos surfaces de contrôle : le MiraBox N4 Pro, les Stream Decks d'Elgato, un Web Deck sur votre téléphone ou tablette, et d'autres boîtiers, pédales et molettes USB que vous lui apprenez. Chaque touche, molette et zone tactile fait ce que vous y placez."
-
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "DeckHost found a device that isn't in the list yet"
 msgstr "DeckHost a trouvé un appareil qui n'est pas encore dans la liste"
@@ -2136,10 +2112,6 @@ msgstr "DeckHost ne propose aucun modèle à simuler."
 #: DeckHost.App/Views/ProfilePanelView.axaml.cs
 msgid "DeckHost profile"
 msgstr "Profil DeckHost"
-
-#: DeckHost.App/Views/WelcomeView.axaml.cs
-msgid "DeckHost profiles"
-msgstr "Profils DeckHost"
 
 #. {0} = NewCrashes[0].When
 #: DeckHost.App/ViewModels/SupportViewModel.cs
@@ -2424,7 +2396,7 @@ msgid "Documentation, reporting a problem and the log"
 msgstr "Documentation, signaler un problème et le journal"
 
 #: DeckHost.App/SystemPlugins/ToolActions.cs
-#: DeckHost.App/ViewModels/CoachMarksViewModel.cs
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
 #: workflow nodes
 msgid "Done"
 msgstr "Terminé"
@@ -2432,17 +2404,6 @@ msgstr "Terminé"
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Done turning"
 msgstr "Rotation terminée"
-
-#. {0} = filled
-#: DeckHost.App/ViewModels/WelcomeViewModel.cs
-msgid "Done: {0} controls now have an action. Change any of them later."
-msgstr "Terminé : {0} commandes ont maintenant une action. Vous pouvez les modifier plus tard."
-
-#. {0} = filled
-#. {1} = target.Name
-#: DeckHost.App/ViewModels/WelcomeViewModel.cs
-msgid "Done: {0} controls of your {1} now have an action. Change any of them later."
-msgstr "Terminé : {0} commandes de votre {1} ont maintenant une action. Vous pouvez les modifier plus tard."
 
 #: workflow nodes
 msgid "Double pressed"
@@ -2530,14 +2491,6 @@ msgstr "Téléchargement…"
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Downloads and installs them one after the other. Plugins run with your user's rights, so only install ones you trust."
 msgstr "Les télécharge et les installe l'un après l'autre. Les plugins tournent avec les droits de votre compte, n'installez donc que ceux auxquels vous faites confiance."
-
-#: DeckHost.App/ViewModels/CoachMarksViewModel.cs
-msgid "Drag an action from here…"
-msgstr "Glissez une action d'ici…"
-
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "Drag an action from the list on the right onto a key, knob or touch zone; drag it off to remove it."
-msgstr "Glissez une action de la liste de droite sur une touche, une molette ou une zone tactile ; sortez-la pour la retirer."
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Drag an action here"
@@ -2692,10 +2645,6 @@ msgstr "Activation…"
 msgid "Encrypts the page and the deck with a certificate DeckHost makes for this computer (it isn't signed by anyone, so a phone asks you to trust it once). Browsers only offer to install the deck as an app over HTTPS (or on this computer)."
 msgstr "Chiffre la page et le deck avec un certificat que DeckHost crée pour cet ordinateur (il n'est signé par personne, un téléphone vous demande donc une fois de lui faire confiance). Les navigateurs ne proposent d'installer le deck comme application qu'en HTTPS (ou sur cet ordinateur)."
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "End the tips (Esc)"
-msgstr "Terminer les conseils (Échap)"
-
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 msgid "Ended by a Stop node."
 msgstr "Terminé par un nœud Stop."
@@ -2752,14 +2701,6 @@ msgstr "Toutes les"
 msgid "Every control already had an action."
 msgstr "Toutes les commandes avaient déjà une action."
 
-#: DeckHost.App/ViewModels/WelcomeViewModel.cs
-msgid "Every control already has an action, so nothing changed."
-msgstr "Toutes les commandes ont déjà une action, rien n'a donc changé."
-
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "Every control already has an action: nothing would change."
-msgstr "Toutes les commandes ont déjà une action : rien ne changerait."
-
 #. {0} = layout.PageTitle
 #: DeckHost.App/ViewModels/MainViewModel.Automations.cs
 msgid "Every key of {0} is in use. Add a page first, or clear a key."
@@ -2781,6 +2722,10 @@ msgstr "Tous les workflows (global), seulement ceux de ce profil, ou seulement c
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
 msgid "Every {0}"
 msgstr "Toutes les {0}"
+
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Everything else is in Settings, and Show tips under More brings this guide back."
+msgstr "Tout le reste est dans les Réglages, et Afficher les conseils sous Plus ramène ce guide."
 
 #: DeckHost.App/ViewModels/VariablesViewModel.cs
 msgid "Everywhere"
@@ -2866,10 +2811,6 @@ msgstr "Remplir la commande (rogner les bords)"
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Fill the empty controls of a page in one go"
 msgstr "Remplir d'un coup les commandes libres d'une page"
-
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "Fill the empty keys of this profile with everyday actions, or start empty and drag actions from the list on the right yourself."
-msgstr "Remplissez les touches vides de ce profil avec des actions courantes, ou partez de zéro et glissez vous-même des actions de la liste de droite."
 
 #: DeckHost.App/Views/IconPickerWindow.axaml
 msgid "Fills the key, like an image file"
@@ -3268,10 +3209,6 @@ msgstr "Raccourci clavier"
 msgid "Hotkeys aren't supported on this system."
 msgstr "Les raccourcis clavier ne sont pas pris en charge sur ce système."
 
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "How DeckHost works"
-msgstr "Comment fonctionne DeckHost"
-
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "How it looks"
 msgstr "Apparence"
@@ -3390,14 +3327,6 @@ msgstr "Fichier image"
 msgid "Import"
 msgstr "Importer"
 
-#: DeckHost.App/Views/WelcomeView.axaml.cs
-msgid "Import a Stream Deck profile"
-msgstr "Importer un profil Stream Deck"
-
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "Import a Stream Deck profile…"
-msgstr "Importer un profil Stream Deck…"
-
 #: DeckHost.App/Views/MainWindow.Panels.cs
 #: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/ProfileManagerView.axaml.cs
@@ -3407,6 +3336,10 @@ msgstr "Importer un profil"
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Import a profile…"
 msgstr "Importer un profil…"
+
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "Import from the Stream Deck app instead…"
+msgstr "Importer plutôt depuis l'app Stream Deck…"
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml.cs
 msgid "Import workflow"
@@ -3795,6 +3728,10 @@ msgstr "Laisser allumé"
 msgid "Keep running in the tray"
 msgstr "Continuer dans la zone de notification"
 
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "Keep running in the tray when I close the window"
+msgstr "Continuer dans la zone de notification quand je ferme la fenêtre"
+
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Keep the actions open next to Setup"
 msgstr "Garder les actions ouvertes à côté de Régler"
@@ -4103,10 +4040,6 @@ msgstr "Appui long"
 msgid "Look"
 msgstr "Apparence"
 
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "Look again"
-msgstr "Vérifier à nouveau"
-
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/MainWindow.Search.cs
 msgid "Look and language"
@@ -4276,10 +4209,6 @@ msgstr "Modèle"
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "More"
 msgstr "Plus"
-
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "More actions are in Plugins → Discover; help is under More, at the bottom left."
-msgstr "D'autres actions se trouvent dans Plugins → Découvrir ; l'aide est sous Plus, en bas à gauche."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "More places to get plugins"
@@ -4545,7 +4474,6 @@ msgstr "Nouveau workflow {0}"
 msgid "New workflow…"
 msgstr "Nouveau workflow…"
 
-#: DeckHost.App/ViewModels/CoachMarksViewModel.cs
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Next"
 msgstr "Suivant"
@@ -4641,17 +4569,9 @@ msgstr "Aucun détail"
 msgid "No device at hand? You can still try DeckHost:"
 msgstr "Pas d'appareil sous la main ? Vous pouvez quand même essayer DeckHost :"
 
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "No device connected yet"
-msgstr "Aucun appareil connecté pour l'instant"
-
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "No device selected"
 msgstr "Aucun appareil sélectionné"
-
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "No devices found yet."
-msgstr "Aucun appareil trouvé pour l'instant."
 
 #: DeckHost.App/ViewModels/ActionItemViewModel.cs
 msgid "No display needed"
@@ -4949,6 +4869,10 @@ msgstr "Sur l'appareil"
 msgid "On error"
 msgstr "En cas d'erreur"
 
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "On my phone"
+msgstr "Sur mon téléphone"
+
 #: DeckHost.App/Views/IconPickerWindow.axaml
 msgid "On the action's tile, with its caption; single-color icons are drawn in white"
 msgstr "Sur la tuile de l'action, avec sa légende ; les icônes d'une seule couleur sont dessinées en blanc"
@@ -4956,6 +4880,10 @@ msgstr "Sur la tuile de l'action, avec sa légende ; les icônes d'une seule co
 #: DeckHost.App/Views/AutomationsView.axaml
 msgid "On the selected key when it is empty, else on the first empty key of the page that is shown. Anything can start it: the key, a hotkey, a webhook, a timer, an app."
 msgstr "Sur la touche choisie si elle est vide, sinon sur la première touche vide de la page affichée. Tout peut le démarrer : la touche, un raccourci, un webhook, un minuteur, une application."
+
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "On this screen"
+msgstr "Sur cet écran"
 
 #: DeckHost.App/Views/DesktopDeckWindow.cs
 msgid "On top"
@@ -4991,7 +4919,6 @@ msgid "One per line: a catalog URL, a local catalog file, or a local folder (for
 msgstr "Une par ligne : une URL de catalogue, un fichier de catalogue local ou un dossier local (par exemple vos projets de plugins). DeckHost cherche dans les dossiers les paquets (.zip, .dhplugin, .streamDeckPlugin) et les dossiers de plugins compilés (plugin.json à côté du .dll du plugin). Un catalogue est un objet JSON indexé par identifiant de plugin, ou un tableau, avec name, author, description, version, category, download_url, repository et icon. Le catalogue officiel de DeckHost est toujours inclus."
 
 #: DeckHost.App/Views/AppSettingsView.axaml
-#: DeckHost.App/Views/WelcomeView.axaml
 msgid "One platform. Unlimited control."
 msgstr "One platform. Unlimited control."
 
@@ -5051,13 +4978,13 @@ msgstr "Ouvrir"
 msgid "Open DeckHost"
 msgstr "Ouvrir DeckHost"
 
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Open Settings, choose the Web Deck and turn on sharing with phones. Its QR code opens the deck on your phone."
+msgstr "Ouvrez les Réglages, choisissez le Web Deck et activez le partage avec les téléphones. Son code QR ouvre le deck sur votre téléphone."
+
 #: built-in actions
 msgid "Open Website or File"
 msgstr "Ouvrir un site ou un fichier"
-
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "Open a deck on this screen"
-msgstr "Ouvrir un deck sur cet écran"
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Open a window that acts like any device DeckHost supports, without the hardware"
@@ -5443,6 +5370,10 @@ msgstr "Branchez l'appareil directement. Fermez d'abord l'application Elgato Str
 msgid "Plug the device in to read it"
 msgstr "Branchez l'appareil pour le lire"
 
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Plug your device in and it shows up here. You can set everything up without it too."
+msgstr "Branchez votre appareil et il apparaît ici. Vous pouvez aussi tout configurer sans lui."
+
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Plugin documentation"
 msgstr "Documentation du plugin"
@@ -5621,17 +5552,9 @@ msgstr "Profils"
 msgid "Profiles (DeckHost, Stream Deck)"
 msgstr "Profils (DeckHost, Stream Deck)"
 
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "Profiles switch the whole device, pages flip with a swipe, folders open a set of keys."
-msgstr "Les profils changent tout l'appareil, les pages défilent d'un balayage, les dossiers ouvrent un groupe de touches."
-
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Profiles were updated to this version's format. The old file is in the backups folder."
 msgstr "Les profils sont passés au format de cette version. L'ancien fichier est dans le dossier backups."
-
-#: DeckHost.App/ViewModels/CoachMarksViewModel.cs
-msgid "Profiles, pages and devices live here."
-msgstr "Les profils, pages et appareils se trouvent ici."
 
 #: DeckHost.App/ViewModels/SearchViewModel.cs
 msgid "Profiles, pages and folders"
@@ -5689,15 +5612,6 @@ msgstr "Mettre dans ce dossier"
 #: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
 msgid "Put these on a new page"
 msgstr "Mettre sur une nouvelle page"
-
-#: DeckHost.App/ViewModels/WelcomeViewModel.cs
-msgid "Put these on my device"
-msgstr "Les mettre sur mon appareil"
-
-#. {0} = device.Name
-#: DeckHost.App/ViewModels/WelcomeViewModel.cs
-msgid "Put these on my {0}"
-msgstr "Les mettre sur mon {0}"
 
 #: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
 msgid "Put these on this page"
@@ -6590,10 +6504,6 @@ msgstr "Définissez la variable pour essayer le workflow avec ; une valeur vide
 msgid "Set to"
 msgstr "Mettre à"
 
-#: DeckHost.App/Views/MainWindow.Search.cs
-msgid "Set up a device with a starter layout"
-msgstr "Configurer un appareil avec une disposition de départ"
-
 #: DeckHost.App/Views/AiAppSetupView.axaml
 msgid "Set up again"
 msgstr "Configurer à nouveau"
@@ -6738,10 +6648,6 @@ msgstr "Afficher le profil"
 msgid "Show the steps in the documentation"
 msgstr "Voir les étapes dans la documentation"
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Show the tips over this window again: where the actions are, where they go, and where profiles and devices are picked"
-msgstr "Revoir les conseils sur cette fenêtre : où sont les actions, où elles vont, et où choisir profils et appareils"
-
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
 #: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 msgid "Show the whole picture"
@@ -6755,6 +6661,10 @@ msgstr "L'afficher sur {0}"
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Show tips"
 msgstr "Afficher les conseils"
+
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "Show tips, under More, brings it back (Esc)"
+msgstr "Afficher les conseils, sous Plus, le ramène (Échap)"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Show where I am in the profile list"
@@ -6837,13 +6747,9 @@ msgstr "Taille"
 msgid "Size (px)"
 msgstr "Taille (px)"
 
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Skip"
-msgstr "Passer"
-
 #: DeckHost.App/Views/WelcomeView.axaml
-msgid "Skip the tour"
-msgstr "Passer la visite"
+msgid "Skip the guide"
+msgstr "Passer le guide"
 
 #: DeckHost.App/Views/UpdateView.axaml
 msgid "Skip this version"
@@ -6944,16 +6850,8 @@ msgid "Start the workflow as if the control was used: the selected When node, el
 msgstr "Démarrer le workflow comme si on utilisait la commande : le nœud Quand sélectionné, sinon le premier"
 
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
-msgid "Start using DeckHost"
-msgstr "Commencer avec DeckHost"
-
-#: DeckHost.App/Views/WelcomeView.axaml
 msgid "Start with something useful"
 msgstr "Commencer avec quelque chose d'utile"
-
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "Starter layout"
-msgstr "Disposition de départ"
 
 #. {0} = manifest.Name
 #. {0} = slot.Manifest!.Name
@@ -7001,12 +6899,6 @@ msgstr "Étape"
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Step {0}"
 msgstr "Étape {0}"
-
-#. {0} = Step + 1
-#. {1} = StepCount
-#: DeckHost.App/ViewModels/WelcomeViewModel.cs
-msgid "Step {0} of {1}"
-msgstr "Étape {0} sur {1}"
 
 #: DeckHost.App/Views/LightStyleEditor.axaml
 msgid "Steps (played in order, then from the start)"
@@ -7117,10 +7009,6 @@ msgstr "Les plugins Stream Deck viennent du catalogue OpenAction et d'une archiv
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Stream Deck plugins folder"
 msgstr "Dossier des plugins Stream Deck"
-
-#: DeckHost.App/Views/WelcomeView.axaml.cs
-msgid "Stream Deck profiles"
-msgstr "Profils Stream Deck"
 
 #: DeckHost.App/ViewModels/MainViewModel.cs
 #: DeckHost.App/ViewModels/StarterLayouts.cs
@@ -7313,6 +7201,10 @@ msgstr "Touché"
 #: workflow nodes
 msgid "Tapped (not held; waits for a double press if there is one)"
 msgstr "Touché (sans maintenir ; attend un double appui s'il y en a un)"
+
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "Teach DeckHost another USB device…"
+msgstr "Apprendre un autre appareil USB à DeckHost…"
 
 #: DeckHost.App/Views/ControlLooksView.axaml
 #: built-in actions
@@ -7611,6 +7503,10 @@ msgstr "Le premier appui exécute un groupe d'étapes, le suivant l'autre : acti
 msgid "The gradient's last color follows the variable."
 msgstr "La dernière couleur du dégradé suit la variable."
 
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "The guide of the first start: your device, something useful on it, changing a key and a few preferences"
+msgstr "Le guide du premier démarrage : votre appareil, quelque chose d'utile dessus, modifier une touche et quelques préférences"
+
 #: DeckHost.App/Platform/UpdateInstaller.cs
 msgid "The installation was cancelled."
 msgstr "L'installation a été annulée."
@@ -7639,6 +7535,10 @@ msgstr "Les touches et les lumières s'éteignent tant que le PC est verrouillé
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "The knob"
 msgstr "La molette"
+
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "The last few things"
+msgstr "Pour finir"
 
 #: workflow nodes
 msgid "The last part of its address: letters, digits, - and _. Turn on DeckHost settings → Local API and AI, where you also find the address and its key."
@@ -8044,6 +7944,10 @@ msgstr "Les réglages de cet appareil (ce qu'il propose : luminosité, lumière
 msgid "This folder"
 msgstr "Ce dossier"
 
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "This is its Setup"
+msgstr "Voici sa configuration"
+
 #: DeckHost.Core/Plugins/PluginCatalog.cs
 msgid "This isn't a DeckHost plugin (no plugin.json) or a Stream Deck plugin (no .sdPlugin folder with a manifest.json)."
 msgstr "Ce n'est ni un plugin DeckHost (pas de plugin.json) ni un plugin Stream Deck (pas de dossier .sdPlugin avec un manifest.json)."
@@ -8213,13 +8117,13 @@ msgstr "Réessayer"
 msgid "Try it"
 msgstr "L'essayer"
 
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Try it on the device here. Its settings then open on the right."
+msgstr "Essayez ici sur l'appareil. Ses réglages s'ouvrent alors à droite."
+
 #: DeckHost.App/Views/SettingsBrowserHost.cs
 msgid "Try the built-in browser again"
 msgstr "Réessayer le navigateur intégré"
-
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "Try the simulator"
-msgstr "Essayer le simulateur"
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
 msgid "Turn"
@@ -8575,10 +8479,6 @@ msgstr "Utiliser comme icône"
 msgid "Use as picture"
 msgstr "Utiliser comme image"
 
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "Use my phone"
-msgstr "Utiliser mon téléphone"
-
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Use the system's title bar"
 msgstr "Utiliser la barre de titre du système"
@@ -8774,18 +8674,13 @@ msgstr "Nom du webhook"
 msgid "Website"
 msgstr "Site web"
 
-#: DeckHost.App/Views/MainWindow.axaml.cs
-msgid "Welcome"
-msgstr "Bienvenue"
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Welcome guide"
+msgstr "Guide de bienvenue"
 
-#: DeckHost.App/Views/WelcomeView.axaml
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Welcome to DeckHost"
 msgstr "Bienvenue dans DeckHost"
-
-#: DeckHost.App/Views/MainWindow.Search.cs
-#: DeckHost.App/Views/MainWindow.axaml
-msgid "Welcome tour"
-msgstr "Visite de bienvenue"
 
 #: DeckHost.App/Views/SupportView.axaml
 msgid "What DeckHost has seen of each device since it started. Press a key and refresh: if the inputs don't go up, the device isn't reaching DeckHost (another program has it, a missing Linux rule, the cable)."
@@ -8806,6 +8701,10 @@ msgstr "Ce qui va sur l'appareil"
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "What it does"
 msgstr "Fonction"
+
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "What it does and how it looks: each change shows on the device right away. Double-click a key to try it, drag it to move it."
+msgstr "Ce qu'elle fait et son aspect : chaque changement apparaît aussitôt sur l'appareil. Double-cliquez sur une touche pour l'essayer, faites-la glisser pour la déplacer."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "What it does, its actions, its version and how it runs"
@@ -8855,10 +8754,6 @@ msgstr "Ce que montre l'écran près de la molette et ce que fait un toucher"
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "What the selected control does and how it looks"
 msgstr "Ce que fait la commande sélectionnée et son apparence"
-
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "What the starter puts on the device"
-msgstr "Ce que la disposition de départ met sur l'appareil"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "What turning and pressing the knob does"
@@ -9046,6 +8941,10 @@ msgstr "Windows se réserve claviers et souris, DeckHost ne peut donc pas lire c
 msgid "With an API key of an AI service, or a model on your own computer. Which one should answer?"
 msgstr "Avec une clé API d'un service d'IA, ou un modèle sur votre ordinateur. Lequel doit répondre ?"
 
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "With the simulator"
+msgstr "Avec le simulateur"
+
 #. {0} = target.Called
 #: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 msgid "With {0}"
@@ -9120,10 +9019,6 @@ msgstr "Vous modifiez un workflow partagé : chaque changement est conservé et
 msgid "You can import a profile of DeckHost (.deckhostprofile) or of the Stream Deck app (.streamDeckProfile). It becomes a new profile, so nothing you have now changes."
 msgstr "Vous pouvez importer un profil de DeckHost (.deckhostprofile) ou de l'application Stream Deck (.streamDeckProfile). Il devient un nouveau profil : rien ne change dans les vôtres."
 
-#: DeckHost.App/Views/WelcomeView.axaml
-msgid "You can set everything up without a device; it shows up as soon as you plug it in."
-msgstr "Vous pouvez tout préparer sans appareil ; il apparaît dès que vous le branchez."
-
 #. {0} = CurrentVersion
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
 msgid "You have DeckHost {0}."
@@ -9143,6 +9038,10 @@ msgid "Your USB devices"
 msgstr "Vos appareils USB"
 
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Your device is ready. Everything you set up here works on it right away."
+msgstr "Votre appareil est prêt. Tout ce que vous configurez ici y fonctionne aussitôt."
+
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Your device keeps working without the window; the menu bar icon brings it back or quits DeckHost."
 msgstr "Votre appareil continue de fonctionner sans la fenêtre ; l'icône de la barre des menus la ramène ou quitte DeckHost."
 
@@ -9158,8 +9057,11 @@ msgstr "Votre appareil continue de fonctionner sans la fenêtre ; l'icône de l
 msgid "Your device works right after sign-in; DeckHost waits in the tray."
 msgstr "Votre appareil fonctionne dès l'ouverture de session ; DeckHost attend dans la zone de notification."
 
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Your device, something useful on it and a few tips"
+msgstr "Votre appareil, quelque chose d'utile dessus et quelques astuces"
+
 #: DeckHost.App/Views/DeviceManagerView.axaml
-#: DeckHost.App/Views/WelcomeView.axaml
 msgid "Your devices"
 msgstr "Vos appareils"
 
@@ -10330,9 +10232,9 @@ msgid_plural "{0} nodes."
 msgstr[0] "{0} nœud."
 msgstr[1] "{0} nœuds."
 
-#. {0} = _index + 1
-#. {1} = Marks.Count
-#: DeckHost.App/ViewModels/CoachMarksViewModel.cs
+#. {0} = (int)Step + 1
+#. {1} = StepCount
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
@@ -10572,10 +10474,6 @@ msgstr "· par {0}"
 #: DeckHost.App/ViewModels/UnavailableActionViewModel.cs
 msgid "“{0}” needs the {1} plugin"
 msgstr "« {0} » nécessite le plugin {1}"
-
-#: DeckHost.App/ViewModels/CoachMarksViewModel.cs
-msgid "…onto a key, knob or touch zone. Click a control to set it up on the right."
-msgstr "…sur une touche, une molette ou une zone tactile. Cliquez sur une commande pour la régler à droite."
 
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "↔ Center"

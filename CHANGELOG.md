@@ -31,8 +31,10 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   **Discover** finds new plugins with the same search box, and the list on the left says when there are updates.
 - **One Settings page** for everything: a page for each device with its brightness, lights and firmware, and DeckHost's own sections. **Search settings** finds
   the page by any word on it. Device settings apply by themselves; there is no Save button any more.
-- **Ready-made** setups are on top of the actions, not only in the welcome tour: pick Media, Streaming or Work, see what goes on your device, and put it on the empty keys
+- **Ready-made** setups are on top of the actions, not only in the welcome guide: pick Media, Streaming or Work, see what goes on your device, and put it on the empty keys
   of the page in one go. Keys that have an action keep it, and a full page gets a new page. **Undo** takes it off again.
+- **A new welcome guide** on the first start: four short cards over the real window instead of a page of their own. Each lights up what it is about,
+  you use the real thing, and what you do there stays. **More → Show tips** brings it back; the separate tips that followed the tour are part of it now.
 - The bar for **swiping** says what a swipe does. **Try** in Setup runs a control right away.
 - Click a **profile** in the list and its name, background, apps, copying and exporting are in Setup. **+** adds a profile or imports one.
 - Click a **page or folder** and its name and background are in Setup too. Each can now have a background, and a look for its sound app keys, of its own.

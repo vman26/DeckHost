@@ -93,7 +93,7 @@ internal sealed class Sandbox : IDisposable
     }
 
     /// <summary>
-    /// Settings for a measurement: the simulator on; update checks, plugin updates and the welcome tour
+    /// Settings for a measurement: the simulator on; update checks, plugin updates and the welcome guide
     /// off (they would measure the network and the tour); <paramref name="startInTray"/> for the tray run.
     /// </summary>
     public void WriteSettings(bool startInTray)
@@ -111,7 +111,6 @@ internal sealed class Sandbox : IDisposable
             ["AutoUpdatePlugins"] = false,
             ["DeviceSimulator"] = true,
             ["WelcomeShown"] = true,
-            ["CoachMarksShown"] = true,
             ["TrayNoticeShown"] = true,
             ["LastSeenVersion"] = "999.0.0", // newer than any build: What's new never opens
             ["StartMinimized"] = startInTray,

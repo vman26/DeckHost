@@ -2496,10 +2496,10 @@ product and are kept as it grows.
 - **Undo and redo** with merged quick edits; **drag a control onto another** to move, swap or copy.
 - **Several controls at once:** select with Ctrl+click, Shift+click, a rectangle or Ctrl+A; move, copy, paste, delete
   and style them together, each as one undo step.
-- **Welcome tour** and a **debug panel**. The tour follows devices live, explains a missing Linux
+- **Welcome guide** (cards over the real window, `MainWindow.Guide.cs`) and a **debug panel**. The guide follows devices live, explains a missing Linux
   device rule or an app holding the device (`Platform/DeviceSetupHelp`), offers the desktop deck, the
   phone and the simulator without a device, and has three starter layouts with a preview
-  (`StarterLayouts`), which are also on top of the action list as **Ready-made** (`ReadyMadeViewModel`). Tips over the window after it (`CoachMarksViewModel`), a hint on an empty
+  (`StarterLayouts`), which are also on top of the action list as **Ready-made** (`ReadyMadeViewModel`). A hint with the same three on an empty
   layout, a one-time tray question on the first close (`TrayCloseNotice`), **What's new** after an
   update (`WhatsNewViewModel`, the embedded changelog) and the plugins a Stream Deck import needs
   (`MissingPluginsViewModel`).

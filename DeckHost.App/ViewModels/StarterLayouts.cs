@@ -54,7 +54,7 @@ public sealed record StarterPlacement(PhysicalControl Control, StarterAction Act
 /// <summary>One action of a starter's preview: where it goes and how the action list shows it.</summary>
 public sealed record StarterPreviewItem(string ControlId, string ControlName, string ActionName, ListIcon? Icon = null);
 
-/// <summary>The starter layouts: in the welcome tour, and in the action list as Ready-made (<see cref="ReadyMadeViewModel"/>).</summary>
+/// <summary>The starter layouts: in the welcome guide, and in the action list as Ready-made (<see cref="ReadyMadeViewModel"/>).</summary>
 public static class StarterLayouts
 {
     private const string Media = "deckhost.plugin.media";

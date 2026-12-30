@@ -12,9 +12,26 @@ using DeckHost.Core.Interfaces;
 
 namespace DeckHost.App.ViewModels;
 
+/// <summary>What the welcome guide is at.</summary>
+public enum GuideStep
+{
+    /// <summary>The device: found, or help when it isn't.</summary>
+    Device,
+
+    /// <summary>Something useful on it (Ready-made, or a Stream Deck profile).</summary>
+    Start,
+
+    /// <summary>Changing one key.</summary>
+    Key,
+
+    /// <summary>Starting with the computer, the tray, updates and the look.</summary>
+    Preferences,
+}
+
 /// <summary>
-/// The welcome tour, shown on the first start (and from the menu): the devices DeckHost found and
-/// how to connect one, a starter layout, the main preferences, and how the editor works.
+/// The welcome guide, shown on the first start (and from More → Show tips) as a card over the real window: the device,
+/// something useful on it, changing one key, and a few preferences. What it points at is the real thing, so what the user
+/// does there stays. The main window lights up the part each step is about (<c>MainWindow.Guide.cs</c>).
 /// </summary>
 public sealed partial class WelcomeViewModel : ViewModelBase
 {
@@ -33,19 +50,16 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     private readonly UpdateViewModel? _updates;
     private readonly DeviceSettingsService? _deviceSettings;
     private readonly HashSet<string> _connectedHardware = new(StringComparer.OrdinalIgnoreCase);
-    private int _step;
-    private bool _starterApplied;
+    private GuideStep _step;
     private bool _watching;
     private bool _firstRefresh = true;
-    private string _starterStatus = string.Empty;
     private string _foundMessage = string.Empty;
     private string _noDeviceStatus = string.Empty;
-    private string _importStatus = string.Empty;
+    private string _preferencesStatus = string.Empty;
     private string _commandsStatus = string.Empty;
     private bool _startAtLogin;
     private bool _offerCrashReports;
     private bool _keepRunningInTray;
-    private StarterLayout _selectedStarter = StarterLayouts.MediaStarter;
     private DeviceSetupAdvice _advice;
 
     public WelcomeViewModel(MainViewModel? main = null, IDeviceHostService? host = null, UpdateViewModel? updates = null, DeviceSettingsService? deviceSettings = null)
@@ -62,7 +76,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         RefreshDevices();
     }
 
-    /// <summary>Raised when the tour is finished or skipped (the page closes).</summary>
+    /// <summary>Raised when the guide is finished or skipped.</summary>
     public event EventHandler? Finished;
 
     /// <summary>Raised for Add a USB device: the main window opens the device creator.</summary>
@@ -74,17 +88,23 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     /// <summary>Raised for Try the simulator (after it was allowed in the settings): the main window starts a simulator window.</summary>
     public event EventHandler? SimulatorRequested;
 
+    /// <summary>Raised for Import from the Stream Deck app: the main window asks for the file and shows what is in it.</summary>
+    public event EventHandler? ImportRequested;
+
+    [RelayCommand]
+    private void Import() => ImportRequested?.Invoke(this, EventArgs.Empty);
+
     [RelayCommand]
     private void AddUsbDevice() => DeviceCreatorRequested?.Invoke(this, EventArgs.Empty);
 
-    public int Step
+    public GuideStep Step
     {
         get => _step;
         private set
         {
-            if (SetProperty(ref _step, Math.Clamp(value, 0, StepCount - 1)))
+            if (SetProperty(ref _step, value))
             {
-                foreach (var name in new[] { nameof(IsDevicesStep), nameof(IsStartStep), nameof(IsPreferencesStep), nameof(IsTipsStep), nameof(CanGoBack), nameof(NextLabel), nameof(StepText) })
+                foreach (var name in new[] { nameof(IsDeviceStep), nameof(IsStartStep), nameof(IsKeyStep), nameof(IsPreferencesStep), nameof(CanGoBack), nameof(NextLabel), nameof(StepText), nameof(Title), nameof(Text) })
                 {
                     OnPropertyChanged(name);
                 }
@@ -92,19 +112,50 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         }
     }
 
-    public bool IsDevicesStep => Step == 0;
+    public bool IsDeviceStep => Step == GuideStep.Device;
 
-    public bool IsStartStep => Step == 1;
+    public bool IsStartStep => Step == GuideStep.Start;
 
-    public bool IsPreferencesStep => Step == 2;
+    public bool IsKeyStep => Step == GuideStep.Key;
 
-    public bool IsTipsStep => Step == 3;
+    public bool IsPreferencesStep => Step == GuideStep.Preferences;
 
-    public bool CanGoBack => Step > 0;
+    public bool CanGoBack => Step > GuideStep.Device;
 
-    public string NextLabel => Step == StepCount - 1 ? T("Start using DeckHost") : T("Next");
+    public string NextLabel => IsPreferencesStep ? T("Done") : T("Next");
 
-    public string StepText => T($"Step {Step + 1} of {StepCount}");
+    public string StepText => T($"{(int)Step + 1} of {StepCount}");
+
+    public string Title => Step switch
+    {
+        GuideStep.Device => T("Welcome to DeckHost"),
+        GuideStep.Start => T("Start with something useful"),
+        GuideStep.Key => HasSelectedControl ? T("This is its Setup") : T("Click a key"),
+        _ => T("The last few things"),
+    };
+
+    /// <summary>What to do in this step, in a line or two.</summary>
+    public string Text => Step switch
+    {
+        GuideStep.Device => HasConnectedDevice ? T("Your device is ready. Everything you set up here works on it right away.")
+            : T("Plug your device in and it shows up here. You can set everything up without it too."),
+        GuideStep.Start => T("Click Media, Streaming or Work on the device, or look on the right what is in them. Not what you want? Undo, or pick another."),
+        GuideStep.Key => HasSelectedControl
+            ? T("What it does and how it looks: each change shows on the device right away. Double-click a key to try it, drag it to move it.")
+            : T("Try it on the device here. Its settings then open on the right."),
+        _ => T("Everything else is in Settings, and Show tips under More brings this guide back."),
+    };
+
+    private bool HasSelectedControl => _main?.HasEditor == true;
+
+    private void OnMainChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.HasEditor) && IsKeyStep)
+        {
+            OnPropertyChanged(nameof(Title));
+            OnPropertyChanged(nameof(Text));
+        }
+    }
 
     // ---------------------------------------------------------------- devices
 
@@ -116,7 +167,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
 
     public bool ShowNoDeviceHelp => !HasConnectedDevice;
 
-    /// <summary>"Found your …" once a device was plugged in while the tour is open.</summary>
+    /// <summary>"Found your …" once a device was plugged in while the guide is open.</summary>
     public string FoundMessage
     {
         get => _foundMessage;
@@ -148,8 +199,16 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     public string CommandsStatus
     {
         get => _commandsStatus;
-        private set => SetProperty(ref _commandsStatus, value);
+        private set
+        {
+            if (SetProperty(ref _commandsStatus, value))
+            {
+                OnPropertyChanged(nameof(HasCommandsStatus));
+            }
+        }
     }
+
+    public bool HasCommandsStatus => CommandsStatus.Length > 0;
 
     /// <summary>What happened after a no-device button (Use my phone, Try the simulator).</summary>
     public string NoDeviceStatus
@@ -173,29 +232,45 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     [RelayCommand]
     private void OpenHelpDocs() => OpenUrl(SupportViewModel.DocumentationUrl + (_advice.DocsPath ?? string.Empty));
 
-    /// <summary>Starts following the host's device list (while the tour is shown).</summary>
+    /// <summary>Starts following the device list and what is selected (while the guide is shown).</summary>
     public void StartWatching()
     {
-        if (_watching || _host is null)
+        if (_watching)
         {
             return;
         }
 
         _watching = true;
-        _host.DevicesChanged += OnDevicesChanged;
-        RefreshDevices();
+        if (_main is not null)
+        {
+            _main.PropertyChanged += OnMainChanged;
+        }
+
+        if (_host is not null)
+        {
+            _host.DevicesChanged += OnDevicesChanged;
+            RefreshDevices();
+        }
     }
 
-    /// <summary>Stops following the device list (the tour closed or another page covers it).</summary>
+    /// <summary>Stops following them (the guide ended).</summary>
     public void StopWatching()
     {
-        if (!_watching || _host is null)
+        if (!_watching)
         {
             return;
         }
 
         _watching = false;
-        _host.DevicesChanged -= OnDevicesChanged;
+        if (_main is not null)
+        {
+            _main.PropertyChanged -= OnMainChanged;
+        }
+
+        if (_host is not null)
+        {
+            _host.DevicesChanged -= OnDevicesChanged;
+        }
     }
 
     // Raised on a host thread.
@@ -223,7 +298,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasDevices));
         OnPropertyChanged(nameof(HasConnectedDevice));
         OnPropertyChanged(nameof(ShowNoDeviceHelp));
-        RefreshStarter();
+        OnPropertyChanged(nameof(Text));
         if (ShowNoDeviceHelp)
         {
             _ = RefreshAdviceAsync();
@@ -256,7 +331,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         deviceId.StartsWith("web.", StringComparison.OrdinalIgnoreCase) || deviceId.StartsWith("simulator.", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// The devices the tour lists (pure): all but the always-listed N4 Pro while it isn't plugged in
+    /// The devices the guide lists (pure): all but the always-listed N4 Pro while it isn't plugged in
     /// and nothing was ever set up for it (no one has one, as far as DeckHost knows).
     /// </summary>
     internal static IReadOnlyList<DeviceDefinition> VisibleDevices(IEnumerable<DeviceDefinition> devices, Func<string, bool> hasBindings) =>
@@ -269,7 +344,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         devices.FirstOrDefault(device => device.IsConnected && !IsVirtual(device.Id) && !connectedBefore.Contains(device.Id));
 
     /// <summary>
-    /// The device the starter layout fills (pure): the edited one when it is plugged-in hardware, else
+    /// The device the guide fills (pure): the edited one when it is plugged-in hardware, else
     /// the first plugged-in hardware device; null when there is none (the edited device stays).
     /// </summary>
     internal static DeviceDefinition? PickStarterTarget(IEnumerable<DeviceDefinition> devices, string? editedDeviceId)
@@ -287,7 +362,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     {
         if (_deviceSettings?.SettingsPlugin(WebDeckId) is not { } plugin)
         {
-            NoDeviceStatus = T("Choose the Web Deck in the device picker at the top, open Device settings and turn on sharing with phones. Its QR code opens the deck on your phone.");
+            NoDeviceStatus = T("Open Settings, choose the Web Deck and turn on sharing with phones. Its QR code opens the deck on your phone.");
             return;
         }
 
@@ -334,158 +409,25 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         NoDeviceStatus = T("A simulator window opens: pick a model there, and it shows up here as a device. (DeckHost settings → Developer turns it off.)");
     }
 
-    // ---------------------------------------------------------------- start
-
-    /// <summary>The starter layouts to choose from.</summary>
-    public IReadOnlyList<StarterLayout> Starters { get; } = StarterLayouts.All;
-
-    public StarterLayout SelectedStarter
-    {
-        get => _selectedStarter;
-        set
-        {
-            if (value is not null && SetProperty(ref _selectedStarter, value))
-            {
-                RefreshStarter();
-            }
-        }
-    }
-
-    public string StarterDescription => SelectedStarter.Description;
-
-    /// <summary>What the chosen starter puts where, on the device it fills.</summary>
-    public IReadOnlyList<StarterPreviewItem> StarterPreview { get; private set; } = [];
-
-    public bool HasStarterPreview => StarterPreview.Count > 0;
-
-    public bool StarterFillsNothing => _main is not null && StarterPreview.Count == 0;
-
-    /// <summary>Why some of the starter's actions are missing (OBS isn't installed), or empty.</summary>
-    public string StarterNote => SelectedStarter.RequiredPluginId is { } plugin && _main?.HasActionsOf(plugin) == false ? SelectedStarter.MissingNote ?? string.Empty : string.Empty;
-
-    public bool HasStarterNote => StarterNote.Length > 0;
-
-    /// <summary>The device the starter layout fills: plugged-in hardware first.</summary>
-    public DeviceDefinition? StarterTarget => PickStarterTarget(_host?.Devices ?? [], _main?.SelectedDevice?.Id) ?? _main?.SelectedDevice;
-
-    public string ApplyStarterLabel => StarterTarget is { } device ? T($"Put these on my {device.Name}") : T("Put these on my device");
-
-    public bool CanApplyStarter => _main is not null && !_starterApplied;
-
-    public string StarterStatus
-    {
-        get => _starterStatus;
-        private set => SetProperty(ref _starterStatus, value);
-    }
-
-    private void RefreshStarter()
-    {
-        StarterPreview = _main?.PreviewStarterLayout(SelectedStarter, StarterTarget) ?? [];
-        foreach (var name in new[] { nameof(StarterDescription), nameof(StarterPreview), nameof(HasStarterPreview), nameof(StarterFillsNothing), nameof(StarterNote), nameof(HasStarterNote), nameof(StarterTarget), nameof(ApplyStarterLabel) })
-        {
-            OnPropertyChanged(name);
-        }
-    }
-
-    /// <summary>Puts the chosen starter's actions on the empty controls of the device it fills.</summary>
-    [RelayCommand]
-    private void ApplyStarter()
-    {
-        if (_main is null || _starterApplied)
-        {
-            return;
-        }
-
-        var target = StarterTarget;
-        var filled = _main.ApplyStarterLayout(SelectedStarter, target);
-        _starterApplied = true;
-        StarterStatus = filled == 0
-            ? T("Every control already has an action, so nothing changed.")
-            : target is null ? T($"Done: {filled} controls now have an action. Change any of them later.")
-            : T($"Done: {filled} controls of your {target.Name} now have an action. Change any of them later.");
-        OnPropertyChanged(nameof(CanApplyStarter));
-        RefreshStarter();
-    }
-
-    public bool CanImport => _main is not null;
-
-    public string ImportStatus
-    {
-        get => _importStatus;
-        private set => SetProperty(ref _importStatus, value);
-    }
-
-    private StreamDeckImportPreviewViewModel? _importPreview;
-
-    /// <summary>The Stream Deck profile waiting for Import or Cancel.</summary>
-    public StreamDeckImportPreviewViewModel? ImportPreview
-    {
-        get => _importPreview;
-        private set
-        {
-            if (SetProperty(ref _importPreview, value))
-            {
-                OnPropertyChanged(nameof(HasImportPreview));
-            }
-        }
-    }
-
-    public bool HasImportPreview => ImportPreview is not null;
-
-    /// <summary>Takes the profile the view's file picker chose, for the device the starter would fill: a Stream Deck one is shown first.</summary>
-    public void ImportProfile(string path)
-    {
-        if (_main is null)
-        {
-            return;
-        }
-
-        try
-        {
-            _main.SwitchToDeviceForStarter(StarterTarget);
-            if (path.EndsWith(Profiles.StreamDeckProfileImporter.Extension, StringComparison.OrdinalIgnoreCase))
-            {
-                var preview = _main.PreviewStreamDeckProfile(path);
-                preview.ImportRequested += (_, _) =>
-                {
-                    ImportPreview = null;
-                    ImportNow(path);
-                };
-                preview.CancelRequested += (_, _) => ImportPreview = null;
-                ImportStatus = string.Empty;
-                ImportPreview = preview;
-                return;
-            }
-        }
-        catch (Exception ex) when (IsImportProblem(ex))
-        {
-            ImportPreview = null;
-            ImportStatus = $"Couldn't import it: {ex.Message}";
-            return;
-        }
-
-        ImportNow(path);
-    }
-
-    private static bool IsImportProblem(Exception ex) =>
-        ex is Core.Profiles.ProfileBundleException or System.IO.IOException or System.IO.InvalidDataException or System.Text.Json.JsonException or UnauthorizedAccessException;
-
-    private void ImportNow(string path)
-    {
-        try
-        {
-            _main!.SwitchToDeviceForStarter(StarterTarget);
-            ImportStatus = _main.ImportProfile(path);
-        }
-        catch (Exception ex) when (IsImportProblem(ex))
-        {
-            ImportStatus = T($"Couldn't import it: {ex.Message}");
-        }
-
-        RefreshStarter();
-    }
+    /// <summary>The device the guide goes on with: plugged-in hardware first.</summary>
+    private DeviceDefinition? Target => PickStarterTarget(_host?.Devices ?? [], _main?.SelectedDevice?.Id);
 
     // ---------------------------------------------------------------- preferences
+
+    /// <summary>What went wrong with one of these settings, or empty.</summary>
+    public string PreferencesStatus
+    {
+        get => _preferencesStatus;
+        private set
+        {
+            if (SetProperty(ref _preferencesStatus, value))
+            {
+                OnPropertyChanged(nameof(HasPreferencesStatus));
+            }
+        }
+    }
+
+    public bool HasPreferencesStatus => PreferencesStatus.Length > 0;
 
     public bool CanStartAtLogin => AppSettings.CanStartAtLogin;
 
@@ -505,7 +447,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or System.IO.IOException)
             {
-                StarterStatus = T($"Could not change the start-up entry: {ex.Message}");
+                PreferencesStatus = T($"Could not change the start-up entry: {ex.Message}");
             }
         }
     }
@@ -527,7 +469,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.IO.IOException)
             {
-                StarterStatus = T($"Could not save the setting: {ex.Message}");
+                PreferencesStatus = T($"Could not save the setting: {ex.Message}");
             }
         }
     }
@@ -591,8 +533,6 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         }
     }
 
-    // ---------------------------------------------------------------- tips
-
     [RelayCommand]
     private void OpenDocumentation() => OpenUrl(SupportViewModel.DocumentationUrl);
 
@@ -613,22 +553,29 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     [RelayCommand]
     private void Next()
     {
-        if (Step == StepCount - 1)
+        if (IsPreferencesStep)
         {
             Finish();
             return;
         }
 
-        if (Step == 0)
+        if (IsDeviceStep)
         {
             RefreshDevices();
+            _main?.SwitchToDeviceForStarter(Target);
         }
 
         Step++;
     }
 
     [RelayCommand]
-    private void Back() => Step--;
+    private void Back()
+    {
+        if (CanGoBack)
+        {
+            Step--;
+        }
+    }
 
     [RelayCommand]
     private void Finish()
@@ -638,11 +585,11 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         Finished?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Whether the tour should open by itself (the first start).</summary>
+    /// <summary>Whether the guide should open by itself (the first start).</summary>
     public static bool ShouldShow() => !AppSettings.Load().WelcomeShown;
 }
 
-/// <summary>A device on the welcome page.</summary>
+/// <summary>A device in the welcome guide.</summary>
 public sealed record WelcomeDevice(string Id, string Name, bool IsConnected, bool IsVirtual)
 {
     public string State => IsVirtual ? (IsConnected ? T("on") : Id.StartsWith("web.", StringComparison.OrdinalIgnoreCase) ? T("off: turn it on in Device settings") : T("off")) : IsConnected ? T("connected") : T("not connected");

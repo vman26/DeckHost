@@ -59,7 +59,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         // Drawn over the header while they are open.
         WindowTitleBar.KeepClickable(SearchLayer);
         WindowTitleBar.KeepClickable(TrayNotice);
-        WindowTitleBar.KeepClickable(CoachCard);
+        WindowTitleBar.KeepClickable(GuideHost);
 
         PluginUpdatesBadge.DataContext = TryResolve<PluginUpdatesViewModel>();
         if (TryResolve<UpdateViewModel>() is { } updates)
@@ -101,7 +101,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         SizeChanged += (_, _) =>
         {
             ArrangePanels();
-            PlaceCoachMark();
+            PlaceGuide();
         };
     }
 
@@ -303,7 +303,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
 
         ShowTopWindow();
-        UpdateCoachLayer();
+        UpdateGuide();
     }
 
     private IInputElement? _focusBeforeWindow;
@@ -316,7 +316,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         {
             WindowContent.Content = null;
             WindowLayer.IsVisible = false;
-            HideWebPages(IsSearching);
+            HideWebPages(IsSearching || GuideCoversPanel);
             if (wasOpen)
             {
                 _focusBeforeWindow?.Focus();
@@ -435,7 +435,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
-        // Esc answers the tray notice with its default (keep running) and ends the tips.
+        // Esc answers the tray notice with its default (keep running) and ends the guide.
         if (e.Key == Key.Escape && !e.Handled && TrayNotice.IsVisible)
         {
             e.Handled = true;
@@ -443,10 +443,10 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             return;
         }
 
-        if (e.Key == Key.Escape && !e.Handled && _coachMarks is not null && CoachLayer.IsVisible)
+        if (e.Key == Key.Escape && !e.Handled && GuideLayer.IsVisible)
         {
             e.Handled = true;
-            _coachMarks.Skip();
+            _guide?.FinishCommand.Execute(null);
             return;
         }
 
@@ -656,8 +656,6 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             DataContext = new SupportViewModel(TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>(), TryResolve<DeckHost.Core.Plugins.PluginCatalog>()),
         });
 
-    private void OpenWelcome_OnClick(object? sender, RoutedEventArgs e) => OpenWelcome();
-
     private void OpenDeviceCreator_OnClick(object? sender, RoutedEventArgs e) => OpenDeviceCreator();
 
     /// <summary>Starts a device simulator window (this program with --simulator, its own process).</summary>
@@ -693,21 +691,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
     }
 
-    /// <summary>The welcome tour (by itself on the first start).</summary>
-    public void OpenWelcome() =>
-        OpenSingle(T("Welcome"), () =>
-        {
-            var welcome = new WelcomeViewModel(DataContext as MainViewModel, TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>(), TryResolve<UpdateViewModel>(), TryResolve<DeviceSettingsService>());
-
-            // On top of the tour: closing it returns to the tour.
-            welcome.DeviceCreatorRequested += (_, _) => OpenDeviceCreator();
-            welcome.Finished += (_, _) => StartCoachMarks();
-            welcome.DesktopDeckRequested += (_, _) => OpenDesktopDeck_OnClick(null, new RoutedEventArgs());
-            welcome.SimulatorRequested += (_, _) => OpenSimulator_OnClick(null, new RoutedEventArgs());
-            return new WelcomeView { DataContext = welcome };
-        });
-
-    /// <summary>On start: a crash since last time opens Help and support; the first start opens the welcome tour.</summary>
+    /// <summary>On start: a crash since last time opens Help and support; the first start opens the welcome guide.</summary>
     public void ShowStartPages()
     {
         if (Platform.SafeMode.IsOn || SupportViewModel.HasUnseenCrashes())
@@ -724,116 +708,6 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
             WhatsNewViewModel.MarkSeen();
             OpenSingle(T("What's new"), () => new WhatsNewView { DataContext = new WhatsNewViewModel() });
         }
-    }
-
-    // ---------------------------------------------------------------- tips (coach marks)
-
-    private CoachMarksViewModel? _coachMarks;
-
-    /// <summary>The tips over the window after the welcome tour, unless they were shown before.</summary>
-    public void StartCoachMarks()
-    {
-        if (!AppSettings.Load().CoachMarksShown)
-        {
-            ShowCoachMarks();
-        }
-    }
-
-    /// <summary>The tips over the window, from the first one (More → Show tips).</summary>
-    public void ShowCoachMarks()
-    {
-        if (_coachMarks is not null)
-        {
-            return;
-        }
-
-        // One of the tips points at the actions.
-        ShowActionsForTips();
-        var marks = new CoachMarksViewModel();
-        marks.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(CoachMarksViewModel.Index))
-            {
-                PlaceCoachMark();
-            }
-        };
-        marks.Finished += (_, _) =>
-        {
-            _coachMarks = null;
-            CoachLayer.IsVisible = false;
-            CoachCard.DataContext = null;
-            try
-            {
-                AppSettings.Save(AppSettings.Load() with { CoachMarksShown = true });
-            }
-            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
-            {
-            }
-        };
-        _coachMarks = marks;
-        CoachCard.DataContext = marks;
-
-        // After the page that started them (the welcome tour) has closed and the workspace is laid out.
-        Avalonia.Threading.Dispatcher.UIThread.Post(UpdateCoachLayer, Avalonia.Threading.DispatcherPriority.Background);
-    }
-
-    private void ShowCoachMarks_OnClick(object? sender, RoutedEventArgs e)
-    {
-        MenuButton.Flyout?.Hide();
-        GoHome();
-        ShowCoachMarks();
-    }
-
-    private void ShowActionsForTips()
-    {
-        if (!IsSideBySide)
-        {
-            ActionsTab.IsChecked = true;
-        }
-    }
-
-    /// <summary>The tips point at the workspace, so they wait while a page covers it.</summary>
-    private void UpdateCoachLayer()
-    {
-        CoachLayer.IsVisible = _coachMarks is not null && _pages.Count == 0;
-        if (CoachLayer.IsVisible)
-        {
-            Avalonia.Threading.Dispatcher.UIThread.Post(PlaceCoachMark, Avalonia.Threading.DispatcherPriority.Background);
-        }
-    }
-
-    /// <summary>The highlight around the current tip's part of the window, and its card next to it.</summary>
-    private void PlaceCoachMark()
-    {
-        if (_coachMarks is not { } marks || !CoachLayer.IsVisible)
-        {
-            return;
-        }
-
-        Control target = marks.Current.Target switch
-        {
-            CoachMarkTarget.Actions => ActionsArea,
-            CoachMarkTarget.Device => DeviceArea,
-            _ => PickersArea,
-        };
-        if (target.TranslatePoint(default, CoachLayer) is not { } origin)
-        {
-            return;
-        }
-
-        const double Gap = 12;
-        const double Inflate = 4;
-        var area = CoachLayer.Bounds.Size;
-        var rect = new Avalonia.Rect(origin, target.Bounds.Size).Inflate(Inflate).Intersect(new Avalonia.Rect(area));
-        Canvas.SetLeft(CoachHighlight, rect.X);
-        Canvas.SetTop(CoachHighlight, rect.Y);
-        CoachHighlight.Width = rect.Width;
-        CoachHighlight.Height = rect.Height;
-
-        CoachCard.Measure(Size.Infinity);
-        var place = CoachMarksViewModel.PlaceCard(rect, CoachCard.DesiredSize, area, Gap);
-        Canvas.SetLeft(CoachCard, place.X);
-        Canvas.SetTop(CoachCard, place.Y);
     }
 
     // ---------------------------------------------------------------- the first close to the tray

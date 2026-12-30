@@ -2651,7 +2651,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         ApplyBinding(SelectedControl.Id, existing.Model with { Appearance = appearance });
     }
 
-    /// <summary>The actions the welcome tour's media starter puts on empty keys, in reading order.</summary>
+    /// <summary>The actions the welcome guide's media starter puts on empty keys, in reading order.</summary>
     internal static readonly string[] StarterKeyActions = [.. StarterLayouts.MediaStarter.Keys.Select(static action => action.ActionKey)];
 
     /// <summary>

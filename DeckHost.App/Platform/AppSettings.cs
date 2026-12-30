@@ -18,7 +18,7 @@ namespace DeckHost.App.Platform;
 /// <param name="ShowDebugPanel">Show the debug panel next to the editor (control capabilities, runtime connection and log).</param>
 /// <param name="CrashesSeenUntil">Crash reports up to this time were shown to the user (newer ones are offered on start).</param>
 /// <param name="OfferCrashReports">After a crash, offer to report it on the next start (nothing is ever sent without asking).</param>
-/// <param name="WelcomeShown">The welcome tour was shown (it opens by itself on the first start only).</param>
+/// <param name="WelcomeShown">The welcome guide was shown (it opens by itself on the first start only).</param>
 /// <param name="AutoUpdatePlugins">Install plugin updates from the store catalogs by themselves.</param>
 /// <param name="InstallUpdatesAutomatically">Download a new DeckHost in the background and install it when DeckHost closes.</param>
 /// <param name="OnlyCompatibleActions">The action list shows only the actions made for the selected control.</param>
@@ -27,7 +27,6 @@ namespace DeckHost.App.Platform;
 /// <param name="DesktopDeckOnTop">The desktop deck window stays on top of other windows.</param>
 /// <param name="DesktopDeckDevice">The device the desktop deck shows (null: the Web Deck).</param>
 /// <param name="TrayNoticeShown">The user was told once that closing the window keeps DeckHost running in the tray.</param>
-/// <param name="CoachMarksShown">The tips over the main window (action list, device, pickers) were shown after the welcome tour.</param>
 /// <param name="FollowInProfileList">The profile list opens the levels above the page or folder on the canvas, and closes them again.</param>
 /// <param name="HoverOpenSeconds">How long a dragged control rests on a page in the list, New page, a Folder key or Back before it opens (<c>HoverToOpen</c>; 0.5–10 s).</param>
 /// <param name="LastSeenVersion">The DeckHost version (without build metadata) last started: a newer one opens What's new once (null: none yet, a fresh install).</param>
@@ -57,7 +56,6 @@ public sealed record AppSettingsData(
     bool DesktopDeckOnTop = true,
     string? DesktopDeckDevice = null,
     bool TrayNoticeShown = false,
-    bool CoachMarksShown = false,
     string? LastSeenVersion = null,
     double HoverOpenSeconds = 3,
     string WhenLocked = LockedDeckModes.Off,

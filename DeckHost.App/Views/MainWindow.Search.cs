@@ -58,7 +58,7 @@ public partial class MainWindow
     {
         SearchLayer.IsVisible = false;
         SearchHost.Child = null;
-        HideWebPages(HasWindow);
+        HideWebPages(HasWindow || GuideCoversPanel);
     }
 
     /// <summary>A plugin's web page is a window of its own, which would be on top of the search.</summary>
@@ -177,7 +177,7 @@ public partial class MainWindow
             new(T("Desktop deck"), T("Your keys in a small window on top of other windows"), Icons.Apps, () => Click(OpenDesktopDeck_OnClick)),
             new(T("Help and about"), T("Version, data folder and logs"), HelpIcon, () => OpenAppSettings(SettingsPage.Help)),
             new(T("Help and support"), T("Documentation, reporting a problem and the log"), HelpIcon, OpenSupport),
-            new(T("Welcome tour"), T("Set up a device with a starter layout"), HelpIcon, OpenWelcome),
+            new(T("Welcome guide"), T("Your device, something useful on it and a few tips"), HelpIcon, OpenWelcome),
         ];
         return pages;
     }

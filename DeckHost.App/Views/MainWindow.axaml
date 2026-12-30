@@ -369,8 +369,7 @@
 											<Button Classes="nav" Content="Desktop deck" Click="OpenDesktopDeck_OnClick" ToolTip.Tip="A deck in a small window on your desktop, on top of other windows: click its keys like a Stream Deck" />
 											<Button Classes="nav" Content="Device simulator" Click="OpenSimulator_OnClick" IsVisible="{Binding ShowDeviceSimulator}" ToolTip.Tip="Open a window that acts like any device DeckHost supports, without the hardware" />
 											<Button Classes="nav" Content="Help and support" Click="OpenSupport_OnClick" />
-											<Button Classes="nav" Content="Welcome tour" Click="OpenWelcome_OnClick" />
-											<Button Classes="nav" Content="Show tips" Click="ShowCoachMarks_OnClick" ToolTip.Tip="Show the tips over this window again: where the actions are, where they go, and where profiles and devices are picked" />
+											<Button Classes="nav" Content="Show tips" Click="ShowTips_OnClick" ToolTip.Tip="The guide of the first start: your device, something useful on it, changing a key and a few preferences" />
 											<Separator />
 											<CheckBox Margin="10,2" Content="Switch profiles with the active app" IsChecked="{Binding AutoSwitchEnabled}" IsEnabled="{Binding AutoSwitchSupported}" />
 										</StackPanel>
@@ -1011,21 +1010,14 @@
 			</Grid>
 		</Grid>
 
-		<!-- Tips over the window after the welcome tour (More → Show tips): a highlight around the part they explain and a card. -->
-		<Canvas x:Name="CoachLayer" IsVisible="False" ZIndex="90">
-			<Border x:Name="CoachHighlight" IsHitTestVisible="False" CornerRadius="12" BorderBrush="{DynamicResource C.3B82F6}" BorderThickness="2" />
-			<Border x:Name="CoachCard" Width="300" Padding="14,12" CornerRadius="12" Background="{DynamicResource C.1E293B}" BorderBrush="{DynamicResource C.3B82F6}" BorderThickness="1"
-					BoxShadow="0 6 18 0 #80000000" x:DataType="vm:CoachMarksViewModel">
-				<StackPanel Spacing="10">
-					<TextBlock Text="{Binding StepText}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" />
-					<TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" Foreground="{DynamicResource C.F8FAFC}" />
-					<StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
-						<Button Content="Skip" Command="{Binding SkipCommand}" ToolTip.Tip="End the tips (Esc)" />
-						<Button Content="{Binding NextLabel}" Classes="accent" Command="{Binding NextCommand}" />
-					</StackPanel>
-				</StackPanel>
-			</Border>
-		</Canvas>
+		<!-- The welcome guide (first start, More → Show tips): the window dims except what the step is about, which can be used, with a card next to it. -->
+		<Panel x:Name="GuideLayer" IsVisible="False" ZIndex="90">
+			<Path x:Name="GuideDim" Fill="{DynamicResource C.99000000}" />
+			<Path x:Name="GuideOutline" IsHitTestVisible="False" Stroke="{DynamicResource C.3B82F6}" StrokeThickness="2" />
+			<Canvas>
+				<ContentControl x:Name="GuideHost" />
+			</Canvas>
+		</Panel>
 
 		<!-- The first close to the tray: DeckHost says it keeps running, and the user can quit instead. -->
 		<Border x:Name="TrayNotice" IsVisible="False" ZIndex="100" Background="{DynamicResource C.99000000}">

@@ -270,7 +270,7 @@ public partial class App : Application
                 desktop.MainWindow = mainWindow;
             }
 
-            // After a crash: Help and support; on the very first start: the welcome tour.
+            // After a crash: Help and support; on the very first start: the welcome guide.
             var startPagesShown = false;
             mainWindow.Opened += (_, _) =>
             {

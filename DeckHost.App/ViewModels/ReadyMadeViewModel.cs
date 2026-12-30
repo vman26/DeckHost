@@ -6,7 +6,7 @@ namespace DeckHost.App.ViewModels;
 
 /// <summary>
 /// The Ready-made group on top of the action list: the starter layouts (<see cref="StarterLayouts"/>), each with
-/// what it puts on the shown page, so they are there after the welcome tour too. One is open at a time.
+/// what it puts on the shown page, so they are there after the welcome guide too. One is open at a time.
 /// </summary>
 public sealed class ReadyMadeViewModel : ViewModelBase
 {
