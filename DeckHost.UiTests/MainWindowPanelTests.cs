@@ -129,7 +129,7 @@ public sealed class MainWindowPanelTests
     }
 
     [AvaloniaTest]
-    public async Task ChooseWhatItDoes_EmptyControl_ShowsTheActions()
+    public async Task ChooseWhatItDoes_EmptyControl_OpensTheSearch()
     {
         // Arrange
         await using var editor = await TestEditor.OpenAsync();
@@ -140,7 +140,7 @@ public sealed class MainWindowPanelTests
         Click(window, Setup(window).FindControl<Button>("ChooseActionButton")!);
 
         // Assert
-        Assert.That(window.FindControl<Control>("ActionsArea")!.IsVisible, Is.True);
+        Assert.That(window.IsSearching, Is.True);
         window.Close();
     }
 

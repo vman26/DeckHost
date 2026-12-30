@@ -31,6 +31,9 @@ public partial class ControlCustomizationViewModel
     /// <summary>An action that can't be combined with others (Folder, Back, Sound App).</summary>
     public bool WorksAlone => HasAction && !IsList && !IsWorkflow;
 
+    /// <summary>A workflow, or an action that works alone.</summary>
+    public bool IsNoList => HasAction && !IsList;
+
     /// <summary>All steps, row after row.</summary>
     public ObservableCollection<MultiActionStepEditorViewModel> Steps { get; } = [];
 

@@ -182,14 +182,24 @@
 		<Grid RowDefinitions="Auto,*">
 			<!-- Header: the logo, an available update, new devices and the tools. -->
 			<Border Padding="16,8" Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.262B36}" BorderThickness="0,0,0,1">
-				<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+				<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
 					<StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
 						<Image Source="/Assets/deckhost-64.png" Width="24" Height="24" VerticalAlignment="Center" />
 						<TextBlock Text="DeckHost" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" VerticalAlignment="Center" />
 					</StackPanel>
 
+					<!-- The search over the window. -->
+					<Button Grid.Column="1" x:Name="SearchButton" Classes="searchBox" Click="Search_OnClick" MaxWidth="460" HorizontalAlignment="Stretch"
+							AutomationProperties.Name="Search or ask for anything" ToolTip.Tip="Find an action, a page or a setting, or ask DeckHost">
+						<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+							<Viewbox Width="16" Height="16"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M10 3a7 7 0 1 0 4.2 12.6L19.6 21L21 19.6L15.6 14.2A7 7 0 0 0 10 3Z M10 5a5 5 0 1 1 0 10a5 5 0 0 1 0-10Z" /></Canvas></Viewbox>
+							<TextBlock Grid.Column="1" Text="Search or ask for anything" Foreground="{DynamicResource C.94A3B8}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+							<TextBlock Grid.Column="2" x:Name="SearchKeys" FontSize="12" Foreground="{DynamicResource C.94A3B8}" VerticalAlignment="Center" />
+						</Grid>
+					</Button>
+
 					<!-- An available update (DataContext: the update service, set in code). -->
-					<Border Grid.Column="1"
+					<Border Grid.Column="2"
 							x:Name="UpdateBanner"
 							HorizontalAlignment="Right"
 							VerticalAlignment="Center"
@@ -219,7 +229,7 @@
 						</Grid>
 					</Border>
 
-					<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+					<StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
 						<Button Classes="accent" IsVisible="{Binding HasDiscoveredDevices}" Content="{Binding DiscoveredDevicesText}" Click="OpenDevices_OnClick" Margin="0,0,8,0" ToolTip.Tip="DeckHost found a device that isn't in the list yet" />
 						<ToggleButton x:Name="SideBySideButton" Classes="tool" IsCheckedChanged="SideBySide_OnChanged" ToolTip.Tip="Keep the actions open next to Setup">
 							<Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M3 4h18v16H3Z M5 6v12h6V6Z M13 6v12h6V6Z" /></Canvas></Viewbox>
@@ -953,6 +963,11 @@
 					</StackPanel>
 				</StackPanel>
 			</Border>
+		</Border>
+
+		<!-- The search (Ctrl+K): the window dims, a click beside it closes it. -->
+		<Border x:Name="SearchLayer" IsVisible="False" ZIndex="80" Background="{DynamicResource C.99000000}" PointerPressed="SearchLayer_OnPointerPressed">
+			<Decorator x:Name="SearchHost" MaxWidth="640" Margin="24,64,24,24" VerticalAlignment="Top" />
 		</Border>
 
 		<!-- The drag ghost: what is being dragged (the action's icon and name) follows the pointer. -->

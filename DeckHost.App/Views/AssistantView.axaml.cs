@@ -47,6 +47,19 @@ public partial class AssistantView : UserControl
     /// <summary>Puts the cursor in the question box.</summary>
     public void FocusQuestion() => Dispatcher.UIThread.Post(() => QuestionBox.Focus());
 
+    /// <summary>Asks <paramref name="question"/>, or keeps it in the box until there is a service to ask.</summary>
+    public void Ask(string question)
+    {
+        if (DataContext is AssistantViewModel { IsWorking: false } assistant)
+        {
+            assistant.Question = question;
+            if (assistant.AskCommand.CanExecute(null))
+            {
+                assistant.AskCommand.Execute(null);
+            }
+        }
+    }
+
     private void OnEntriesChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems?[0] is AssistantAskedEntry or AssistantQuestionEntry)

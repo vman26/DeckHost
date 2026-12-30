@@ -2464,6 +2464,9 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     // ---------------------------------------------------------------- editor helpers
 
+    /// <summary>Every action that can be picked from the list, whatever its search and filter.</summary>
+    internal IEnumerable<ActionItemViewModel> ListedActions => _actionsByKey.Values.Where(static action => action.ShowInPalette);
+
     private void RefreshActionGroups()
     {
         // Actions that don't fit the selected control are dimmed. The filter hides them, and

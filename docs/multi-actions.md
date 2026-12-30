@@ -12,7 +12,7 @@ For conditions, loops and branches, use a [workflow](workflows.md).
 
 ## Adding an action
 
-- **Add a step** or **Add an action** in a row opens the list of actions; the one you click goes in that row.
+- **Add a step** or **Add an action** in a row opens the search; the action you choose goes in that row. **Show all actions** there has the whole list.
 - Or drag an action from **Actions** and **hold it over the key** for 3 seconds. Setup then shows the places it can go: **Press** (replaces what a press does), **Then** (runs after it), **Press twice** and **Hold**. Drop it on one. Dropping it on the key itself replaces everything the key did, and a message offers **Undo**.
 
 ## Steps

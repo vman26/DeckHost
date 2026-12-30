@@ -155,7 +155,7 @@
 			</Grid>
 		</Border>
 
-		<TabControl Grid.Row="1" Margin="12,8,12,0" SelectionChanged="Tabs_OnSelectionChanged">
+		<TabControl x:Name="Tabs" Grid.Row="1" Margin="12,8,12,0" SelectionChanged="Tabs_OnSelectionChanged">
 			<TabItem Header="Installed">
 		<ScrollViewer HorizontalScrollBarVisibility="Disabled">
 			<StackPanel Margin="20" Spacing="12">

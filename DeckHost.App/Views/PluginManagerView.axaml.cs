@@ -20,6 +20,16 @@ public partial class PluginManagerView : UserControl
         base.OnDetachedFromVisualTree(e);
     }
 
+    /// <summary>Opens the store and searches it.</summary>
+    public void ShowStore(string words)
+    {
+        Tabs.SelectedIndex = 1;
+        if (DataContext is PluginManagerViewModel vm)
+        {
+            vm.Store.SearchText = words;
+        }
+    }
+
     private async void Tabs_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         // The catalogs are only fetched once the Store tab is opened.

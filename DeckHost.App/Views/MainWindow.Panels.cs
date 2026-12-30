@@ -69,7 +69,7 @@ public partial class MainWindow
         ShowSetup();
     }
 
-    private void OnPickRequested(object? sender, EventArgs e) => ShowActions();
+    private void OnPickRequested(object? sender, EventArgs e) => OpenSearch();
 
     private void PanelTab_OnChanged(object? sender, RoutedEventArgs e)
     {

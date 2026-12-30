@@ -21,6 +21,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - **What a key does is one list**: **Press**, **Press twice** and **Hold**, each with one action or several steps, on every key and knob. Steps can wait, and **Take turns** makes
   each press run the other of two sets. This takes the place of the separate Multi Action, Multi Action Switch and Key Logic actions; the keys you have with them keep working and open in the same list.
 - Drag an action and **hold it over a key that is in use**: Setup shows where it can go (Press, Then, Press twice, Hold), and you drop it on one.
+- **Search for anything** with **Ctrl+K** (⌘K on macOS) or the box at the top: actions for the key you selected, your profiles, pages and folders, and DeckHost's own pages.
+  Enter puts an action on the key. When nothing fits, the same words go to the plugin store or to Ask DeckHost. An empty key also shows the actions most people use.
 - The bar for **swiping** says what a swipe does. **Try** in Setup runs a control right away.
 - Click a **profile** in the list and its name, background, apps, copying and exporting are in Setup. **+** adds a profile or imports one.
 - Pages can have a **name**.

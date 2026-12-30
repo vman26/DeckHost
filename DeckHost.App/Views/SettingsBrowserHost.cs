@@ -28,6 +28,22 @@ public sealed class SettingsBrowserHost : ContentControl
         set => SetValue(SourceProperty, value);
     }
 
+    /// <summary>Something of the window is shown over the page: a web view would be on top of it, so it hides.</summary>
+    public bool IsCovered
+    {
+        get => _covered;
+        set
+        {
+            _covered = value;
+            if (_browser is { } browser)
+            {
+                browser.IsVisible = !value;
+            }
+        }
+    }
+
+    private bool _covered;
+
     /// <summary>The control currently shown, null when there is no page or the fallback message is shown (tests).</summary>
     internal NativeWebView? Browser => _browser;
 
@@ -176,7 +192,7 @@ public sealed class SettingsBrowserHost : ContentControl
 
     private NativeWebView CreateBrowser()
     {
-        var browser = new NativeWebView();
+        var browser = new NativeWebView { IsVisible = !_covered };
         _browserStarted = false;
         browser.EnvironmentRequested += (_, e) =>
         {

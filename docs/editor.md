@@ -10,7 +10,8 @@ Your device is in the middle of the window. On the left are the device, its prof
 
 ## Putting actions on controls
 
-- **Click a control, then an action** under **Actions** (**Choose what it does** on an empty control takes you there). It goes on the control, and Setup shows its settings.
+- **Click a control, then Choose what it does**, or press **Ctrl+K** (⌘K on macOS), and type what you want: "mute", "open website". **Enter** puts the first action on the control, and Setup shows its settings. An empty control also has buttons for the actions most people use on one like it.
+- **Click a control, then an action** under **Actions**, the whole list by plugin.
 - **Drag** an action from **Actions** onto a control. A control that already has one gets the new action, and a message offers **Undo**; a workflow gets it added. The actions stay open, so you can drag the next one.
 - **Hold the action over a control that has one** for 3 seconds (a border fills around it) and Setup shows where it can go: **Press**, **Then**, **Press twice** or **Hold**. Drop it on one of them. See [Several actions on one control](multi-actions.md).
 - **Side by side** (the button at the top right) keeps the actions open next to Setup, on a window that is wide enough. DeckHost remembers it, and the window's size and place, for the next time.
@@ -20,6 +21,10 @@ Your device is in the middle of the window. On the left are the device, its prof
 - **Cut, copy and paste** a control with Ctrl+X, Ctrl+C and Ctrl+V (⌘ on macOS) or by right-clicking it; paste on any control, on another page or in a folder. A cut control stays where it is, faded, until you paste it (Esc cancels the cut), and one undo takes back the whole move. A copy keeps all its settings; a copied Folder key gets a copy of its folder, a cut one takes its folder along. **Delete** (or right-click → Delete) removes a control's action.
 - **Drag a control off the device** to remove its action.
 - **Double-click** a control to try it. The real action runs.
+
+### Search for anything
+
+**Ctrl+K**, or the box at the top of the window, searches more than actions: your profiles, pages and folders, and DeckHost's own pages such as Settings and Plugins. The arrow keys choose, **Enter** opens and **Esc** closes. When nothing fits, the same words go to the plugin store or to [Ask DeckHost](ask-deckhost.md).
 
 ### Several controls at once
 

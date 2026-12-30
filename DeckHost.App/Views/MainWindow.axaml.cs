@@ -46,6 +46,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         _hoverTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
         _hoverTimer.Tick += (_, _) => TickHover();
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Bubble);
+        SearchKeys.Text = OperatingSystem.IsMacOS() ? "⌘K" : "Ctrl K";
 
         if (TryResolve<UpdateViewModel>() is { } updates)
         {
@@ -249,6 +250,27 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
 
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
+        // Ctrl+K searches from everywhere, also from a page or a text box.
+        if (e.Key == Key.K && !e.Handled && e.KeyModifiers == (OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control))
+        {
+            e.Handled = true;
+            if (IsSearching)
+            {
+                CloseSearch();
+            }
+            else
+            {
+                OpenSearch();
+            }
+
+            return;
+        }
+
+        if (IsSearching)
+        {
+            return;
+        }
+
         // Esc answers the tray notice with its default (keep running) and ends the tips.
         if (e.Key == Key.Escape && !e.Handled && TrayNotice.IsVisible)
         {
@@ -910,7 +932,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
     }
 
     /// <summary>Puts an action from the list on the selected control and shows its settings.</summary>
-    private void PutOnSelected(ActionItemViewModel action)
+    internal void PutOnSelected(ActionItemViewModel action)
     {
         if (DataContext is MainViewModel { SelectedControl: { } selected } vm)
         {

@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:vm="using:DeckHost.App.ViewModels"
+			 xmlns:views="using:DeckHost.App.Views"
+			 x:Class="DeckHost.App.Views.SearchView"
+			 x:DataType="vm:SearchViewModel">
+	<UserControl.Styles>
+		<Style Selector="Button.result">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="CornerRadius" Value="10" />
+			<Setter Property="Padding" Value="10,8" />
+			<Setter Property="HorizontalAlignment" Value="Stretch" />
+			<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+			<!-- The box keeps the focus: the arrow keys go through the results. -->
+			<Setter Property="Focusable" Value="False" />
+		</Style>
+		<Style Selector="Button.result.current /template/ ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource C.172554}" />
+		</Style>
+	</UserControl.Styles>
+	<!-- The search over the window (Ctrl+K). -->
+	<Border Background="{DynamicResource C.16181E}" BorderBrush="{DynamicResource C.334155}" BorderThickness="1" CornerRadius="14" BoxShadow="0 12 40 0 #70000000" ClipToBounds="True">
+		<Grid RowDefinitions="Auto,*">
+			<Border BorderBrush="{DynamicResource C.262B36}" BorderThickness="0,0,0,1" Padding="14,10">
+				<TextBox x:Name="SearchBox" Text="{Binding Text, Mode=TwoWay}" PlaceholderText="{Binding Prompt}" FontSize="17"
+						 AutomationProperties.Name="{Binding Prompt}" />
+			</Border>
+			<ScrollViewer Grid.Row="1" MaxHeight="480" HorizontalScrollBarVisibility="Disabled">
+				<ItemsControl x:Name="ResultList" ItemsSource="{Binding Results}" Margin="8">
+					<ItemsControl.ItemTemplate>
+						<DataTemplate x:DataType="vm:SearchResultViewModel">
+							<StackPanel>
+								<TextBlock Classes="hint" Text="{Binding Header}" IsVisible="{Binding HasHeader}" Margin="10,8,10,4" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+								<Button Classes="result" Classes.current="{Binding IsCurrent}" Click="Result_OnClick" AutomationProperties.Name="{Binding Title}">
+									<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+										<views:ActionIconView DataContext="{Binding Icon}" VerticalAlignment="Center" />
+										<StackPanel Grid.Column="1" VerticalAlignment="Center">
+											<TextBlock Text="{Binding Title}" Foreground="{DynamicResource C.F8FAFC}" TextTrimming="CharacterEllipsis" />
+											<TextBlock Classes="hint" Text="{Binding Details}" IsVisible="{Binding HasDetails}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+										</StackPanel>
+										<TextBlock Grid.Column="2" Classes="hint" Text="Enter" IsVisible="{Binding IsCurrent}" VerticalAlignment="Center" />
+									</Grid>
+								</Button>
+							</StackPanel>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+			</ScrollViewer>
+		</Grid>
+	</Border>
+</UserControl>

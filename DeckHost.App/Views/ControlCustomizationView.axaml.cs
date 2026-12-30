@@ -56,7 +56,15 @@ public partial class ControlCustomizationView : UserControl
         TabChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private void ChooseAction_OnClick(object? sender, RoutedEventArgs e) => (TopLevel.GetTopLevel(this) as MainWindow)?.ShowActions();
+    private void ChooseAction_OnClick(object? sender, RoutedEventArgs e) => (TopLevel.GetTopLevel(this) as MainWindow)?.OpenSearch();
+
+    private void Suggestion_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: ActionItemViewModel action })
+        {
+            (TopLevel.GetTopLevel(this) as MainWindow)?.PutOnSelected(action);
+        }
+    }
 
     private void Wider_OnClick(object? sender, RoutedEventArgs e) => (TopLevel.GetTopLevel(this) as MainWindow)?.ToggleWidePanel();
 

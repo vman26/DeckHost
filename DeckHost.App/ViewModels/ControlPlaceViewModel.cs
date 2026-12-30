@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CommunityToolkit.Mvvm.Input;
 using DeckHost.Contracts.Enums;
 
@@ -122,6 +123,13 @@ public sealed partial class ControlPlaceViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanTry));
         OnPropertyChanged(nameof(KnobText));
     }
+
+    /// <summary>For a control without an action: the ones most people put on one like it.</summary>
+    public IReadOnlyList<ActionItemViewModel> Suggestions => _suggestions ??= SearchViewModel.Suggest(_main.ListedActions, Item.Control);
+
+    private IReadOnlyList<ActionItemViewModel>? _suggestions;
+
+    public bool HasSuggestions => Suggestions.Count > 0;
 
     private bool KnobHasAction => _linked?.HasAssignment == true;
 

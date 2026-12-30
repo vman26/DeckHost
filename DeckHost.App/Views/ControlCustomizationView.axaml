@@ -185,7 +185,25 @@
 					<Border Classes="card" IsVisible="{Binding Place.AsksForAction, FallbackValue=True}">
 						<StackPanel Spacing="10">
 							<TextBlock Text="It doesn't do anything yet." Foreground="{DynamicResource C.E2E8F0}" TextWrapping="Wrap" />
-							<Button Name="ChooseActionButton" Classes="accent" Content="Choose what it does" Click="ChooseAction_OnClick" ToolTip.Tip="Shows the actions: press one to put it here, or drag it onto the device" />
+							<Button Name="ChooseActionButton" Classes="accent" Content="Choose what it does" Click="ChooseAction_OnClick" ToolTip.Tip="Search the actions, or say what you want (Ctrl+K)" />
+							<TextBlock Classes="label" Text="Often used" IsVisible="{Binding Place.HasSuggestions, FallbackValue=False}" Margin="0,6,0,0" />
+							<ItemsControl Name="SuggestionList" ItemsSource="{Binding Place.Suggestions}" Margin="-3,0">
+								<ItemsControl.ItemsPanel>
+									<ItemsPanelTemplate>
+										<UniformGrid Columns="2" />
+									</ItemsPanelTemplate>
+								</ItemsControl.ItemsPanel>
+								<ItemsControl.ItemTemplate>
+									<DataTemplate x:DataType="vm:ActionItemViewModel">
+										<Button Click="Suggestion_OnClick" Margin="3" Padding="8,7" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" ToolTip.Tip="{Binding Description}" AutomationProperties.Name="{Binding Name}">
+											<Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+												<local:ActionIconView DataContext="{Binding Icon}" />
+												<TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Center" />
+											</Grid>
+										</Button>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
 						</StackPanel>
 					</Border>
 					<!-- A swipe is never empty: without an action it turns the page. -->
@@ -198,8 +216,8 @@
 					</Border>
 				</Panel>
 				<!-- An action that works alone (a folder), or a workflow. -->
-				<Border Classes="card" IsVisible="{Binding !IsList}">
-					<StackPanel Spacing="12" IsVisible="{Binding HasAction}">
+				<Border Classes="card" IsVisible="{Binding IsNoList}">
+					<StackPanel Spacing="12">
 						<StackPanel Spacing="2">
 							<TextBlock Text="{Binding ActionPluginName}" Classes="section" />
 							<TextBlock Text="{Binding ActionDescription}" Classes="hint" IsVisible="{Binding HasActionDescription}" />

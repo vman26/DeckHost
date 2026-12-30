@@ -1,0 +1,156 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
+using DeckHost.App.ViewModels;
+using DeckHost.Contracts;
+
+namespace DeckHost.App.Views;
+
+/// <summary>The search over the window (Ctrl+K, the box in the header, "Choose what it does").</summary>
+public partial class MainWindow
+{
+    private const string PlugIcon = "M9 3h2v4h4V3h2v4h2v5a5 5 0 0 1-5 5v4h-4v-4a5 5 0 0 1-5-5V7h4Z";
+    private const string SettingsIcon = "M4 6h10v2H4Z M18 6h2v2h-2Z M14 4h2v6h-2Z M4 16h2v2H4Z M10 16h10v2H10Z M6 14h2v6H6Z";
+    private const string HelpIcon = "M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20Z M11 16h2v2h-2Z M8 9a4 4 0 1 1 5 3.9V14h-2v-3h1a2 2 0 1 0-2-2Z";
+
+    private IInputElement? _focusBeforeSearch;
+
+    public bool IsSearching => SearchLayer.IsVisible;
+
+    /// <summary>Opens the search: for the selected control, or for the row that asks for an action.</summary>
+    public void OpenSearch()
+    {
+        if (DataContext is not MainViewModel main || IsSearching)
+        {
+            return;
+        }
+
+        _focusBeforeSearch = FocusManager?.GetFocusedElement();
+        var view = new SearchView { DataContext = new SearchViewModel(main, SearchPages()) };
+        view.Cancelled += (_, _) => CloseSearch();
+        view.Chosen += (_, result) => Choose(result);
+        SearchHost.Child = view;
+        SearchLayer.IsVisible = true;
+        HideWebPages(true);
+    }
+
+    /// <summary>Closes the search without a choice.</summary>
+    public void CloseSearch()
+    {
+        if (!IsSearching)
+        {
+            return;
+        }
+
+        HideSearch();
+        if (!ActionsArea.IsVisible)
+        {
+            (DataContext as MainViewModel)?.StopPicking();
+        }
+
+        _focusBeforeSearch?.Focus();
+    }
+
+    private void HideSearch()
+    {
+        SearchLayer.IsVisible = false;
+        SearchHost.Child = null;
+        HideWebPages(false);
+    }
+
+    /// <summary>A plugin's web page is a window of its own, which would be on top of the search.</summary>
+    private void HideWebPages(bool hidden)
+    {
+        foreach (var page in this.GetVisualDescendants().OfType<SettingsBrowserHost>())
+        {
+            page.IsCovered = hidden;
+        }
+    }
+
+    private void Search_OnClick(object? sender, RoutedEventArgs e) => OpenSearch();
+
+    private void SearchLayer_OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.Source == SearchLayer)
+        {
+            e.Handled = true;
+            CloseSearch();
+        }
+    }
+
+    private void Choose(SearchResultViewModel result)
+    {
+        if (DataContext is not MainViewModel main)
+        {
+            return;
+        }
+
+        var words = (SearchHost.Child?.DataContext as SearchViewModel)?.Text.Trim() ?? string.Empty;
+        HideSearch();
+        switch (result.Kind)
+        {
+            case SearchResultKind.Action when result.Target is ActionItemViewModel action:
+                GoHome();
+                PutOnSelected(action);
+                break;
+            case SearchResultKind.FindAction:
+                GoHome();
+                main.SearchText = result.Title;
+                ShowActions();
+                break;
+            case SearchResultKind.Layout when result.Target is ProfileItemViewModel layout:
+                GoHome();
+                main.SelectedProfile = layout;
+                break;
+            case SearchResultKind.Page when result.Target is SearchPage page:
+                page.Open();
+                break;
+            case SearchResultKind.Ask:
+                AssistantButton.IsChecked = true;
+                (AssistantArea.Child as AssistantView)?.Ask(words);
+                break;
+            case SearchResultKind.Store:
+                main.StopPicking();
+                OpenStore(words);
+                break;
+            case SearchResultKind.AllActions:
+                GoHome();
+                main.SearchText = string.Empty;
+                ShowActions();
+                break;
+        }
+    }
+
+    /// <summary>The plugin store with these words in its search.</summary>
+    private void OpenStore(string words)
+    {
+        OpenPluginManager_OnClick(this, new RoutedEventArgs());
+        if (_pages.LastOrDefault().Page is PluginManagerView view)
+        {
+            view.ShowStore(words);
+        }
+    }
+
+    private List<SearchPage> SearchPages()
+    {
+        void Click(Action<object?, RoutedEventArgs> open) => open(this, new RoutedEventArgs());
+        List<SearchPage> pages =
+        [
+            new(T("DeckHost settings"), T("Language, theme, start-up, updates, locking the PC, sleep, sound apps, local API and AI"), SettingsIcon, OpenAppSettings),
+            new(T("Plugins"), T("Install, update, turn off or remove plugins, and the store"), PlugIcon, () => Click(OpenPluginManager_OnClick)),
+            new(T("Variables"), T("Values that keys, workflows and plugins share"), Icons.Variable, () => Click(OpenVariables_OnClick)),
+            new(T("Device settings"), T("Brightness, knob lights, idle screen and firmware"), SettingsIcon, () => Click(OpenDeviceSettings_OnClick)),
+            new(T("Devices"), T("Add, remove and look up your devices"), Icons.Apps, () => Click(OpenDevices_OnClick)),
+            new(T("Add a USB device"), T("Make a button box, pedal or jog wheel into a deck"), Icons.Apps, OpenDeviceCreator),
+            new(T("Default background and backups"), T("The background of profiles without one, and restoring a backup"), Icons.Stack, OpenDefaultBackground),
+            new(T("Import a profile"), T("From DeckHost or from the Stream Deck app"), Icons.OpenLink, () => Click(ImportProfile_OnClick)),
+            new(T("Desktop deck"), T("Your keys in a small window on top of other windows"), Icons.Apps, () => Click(OpenDesktopDeck_OnClick)),
+            new(T("Help and support"), T("Documentation, reporting a problem and the log"), HelpIcon, OpenSupport),
+            new(T("Welcome tour"), T("Set up a device with a starter layout"), HelpIcon, OpenWelcome),
+        ];
+        return pages;
+    }
+}

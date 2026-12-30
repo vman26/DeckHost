@@ -468,6 +468,7 @@ msgid "Action: {0}"
 msgstr "Actie: {0}"
 
 #: DeckHost.App/ViewModels/PluginViewModels.cs
+#: DeckHost.App/ViewModels/SearchViewModel.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Actions"
@@ -483,6 +484,7 @@ msgstr "Actieve app:"
 msgid "Add"
 msgstr "Toevoegen"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml.cs
 #: DeckHost.App/Views/WelcomeView.axaml
@@ -568,6 +570,10 @@ msgstr "Zet dit erin en sla op. Staat er al mcpServers in het bestand, voeg daar
 #: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 msgid "Add to the workflow"
 msgstr "Aan de workflow toevoegen"
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Add, remove and look up your devices"
+msgstr "Je apparaten toevoegen, verwijderen en bekijken"
 
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.Cases.cs
 msgid "Added a case"
@@ -814,6 +820,11 @@ msgstr "Vraag het DeckHost"
 msgid "Ask DeckHost: say what you want on your deck"
 msgstr "Vraag het DeckHost: zeg wat je op je deck wilt"
 
+#. {0} = words
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "Ask DeckHost: “{0}”"
+msgstr "Vraag DeckHost: “{0}”"
+
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Ask or tell DeckHost something"
 msgstr "Vraag of vertel DeckHost iets"
@@ -993,6 +1004,10 @@ msgstr "Ademend"
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Brightness"
 msgstr "Helderheid"
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Brightness, knob lights, idle screen and firmware"
+msgstr "Helderheid, knoplampjes, rustscherm en firmware"
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Brightness, lights, idle screen and firmware of this device"
@@ -2111,6 +2126,7 @@ msgstr "DeckHost weigerde."
 msgid "DeckHost sees this window as “{0}”. Pick it in DeckHost's device list."
 msgstr "DeckHost ziet dit venster als “{0}”. Kies het in de apparaatlijst van DeckHost."
 
+#: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml.cs
 msgid "DeckHost settings"
 msgstr "DeckHost-instellingen"
@@ -2186,6 +2202,7 @@ msgstr "Standaard ({0})"
 msgid "Default background"
 msgstr "Standaardachtergrond"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml.cs
 msgid "Default background and backups"
@@ -2239,6 +2256,7 @@ msgid "Deletes the keys and connections from this computer"
 msgstr "Verwijdert de sleutels en verbindingen van deze computer"
 
 #: DeckHost.App/App.axaml.cs
+#: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Desktop deck"
 msgstr "Bureaubladdeck"
@@ -2272,6 +2290,7 @@ msgstr "Apparaatplug-in"
 msgid "Device plugins"
 msgstr "Apparaatplug-ins"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Device settings"
 msgstr "Apparaatinstellingen"
@@ -2285,6 +2304,7 @@ msgstr "Apparaatsimulator"
 #: DeckHost.App/ViewModels/MainViewModel.cs
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 #: DeckHost.App/Views/DeviceManagerView.axaml
+#: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml.cs
 #: DeckHost.App/Views/PluginManagerView.axaml.cs
@@ -2373,6 +2393,10 @@ msgstr "Niets doen"
 #: DeckHost.App/Views/SupportView.axaml
 msgid "Documentation"
 msgstr "Documentatie"
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Documentation, reporting a problem and the log"
+msgstr "Documentatie, een probleem melden en het logboek"
 
 #: DeckHost.App/SystemPlugins/ToolActions.cs
 #: DeckHost.App/ViewModels/CoachMarksViewModel.cs
@@ -2665,6 +2689,10 @@ msgstr "Beëindigd door een Stop-knooppunt."
 msgid "Ends the run, also its branches that are still waiting."
 msgstr "Beëindigt de uitvoering, ook de takken die nog wachten."
 
+#: DeckHost.App/Views/SearchView.axaml
+msgid "Enter"
+msgstr "Enter"
+
 #: DeckHost.App/Platform/Hotkey.cs
 msgid "Enter a key, for example Ctrl+Shift+M."
 msgstr "Voer een toets in, bijvoorbeeld Ctrl+Shift+M."
@@ -2825,9 +2853,18 @@ msgstr "Vult de toets, zoals een afbeeldingsbestand"
 msgid "Find"
 msgstr "Zoeken"
 
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Find an action, a page or a setting, or ask DeckHost"
+msgstr "Zoek een actie, pagina of instelling, of vraag het DeckHost"
+
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Find models"
 msgstr "Modellen zoeken"
+
+#. {0} = words
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "Find “{0}” in the plugin store"
+msgstr "Zoek “{0}” in de plug-instore"
 
 #. {0} = run.NodesEntered
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
@@ -2978,6 +3015,10 @@ msgstr "Vrij {0}"
 msgid "From"
 msgstr "Van"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "From DeckHost or from the Stream Deck app"
+msgstr "Uit DeckHost of uit de Stream Deck-app"
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "From your icon packs or Iconify's free icon sets. It takes the place of the action's own icon on its tile; single-color icons are drawn in white."
 msgstr "Uit je pictogrampakketten of de gratis pictogramsets van Iconify. Het komt op de tegel in de plaats van het pictogram van de actie; eenkleurige pictogrammen worden wit getekend."
@@ -3113,6 +3154,7 @@ msgstr "Hulp"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/AppSettingsView.axaml.cs
+#: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml.cs
 msgid "Help and support"
@@ -3291,6 +3333,7 @@ msgid "Import a Stream Deck profile…"
 msgstr "Een Stream Deck-profiel importeren…"
 
 #: DeckHost.App/Views/MainWindow.Panels.cs
+#: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/ProfileManagerView.axaml.cs
 msgid "Import a profile"
 msgstr "Een profiel importeren"
@@ -3467,6 +3510,10 @@ msgstr "Installeer xdotool (X11) of wtype (Wayland) om tekst te typen."
 #: DeckHost.App/ViewModels/FirmwareViewModel.cs
 msgid "Install {0} on {1}? Keep it plugged in and DeckHost open until it's done; the device won't respond meanwhile."
 msgstr "{0} op {1} installeren? Laat het apparaat aangesloten en DeckHost open tot het klaar is; intussen reageert het apparaat niet."
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Install, update, turn off or remove plugins, and the store"
+msgstr "Plug-ins installeren, bijwerken, uitzetten of verwijderen, en de store"
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 #: lists
@@ -3749,6 +3796,10 @@ msgstr "Leds volgen de helderheid van de toetsen"
 msgid "Language"
 msgstr "Taal"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Language, theme, start-up, updates, locking the PC, sleep, sound apps, local API and AI"
+msgstr "Taal, thema, opstarten, updates, pc vergrendelen, slaapstand, geluidsapps, lokale API en AI"
+
 #. {0} = last.ToLocalTime()
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
 msgid "Last checked {0:g}."
@@ -3843,6 +3894,10 @@ msgstr "Loslaten na"
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Let other apps on this computer control DeckHost"
 msgstr "Andere apps op deze computer DeckHost laten bedienen"
+
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "Let the assistant set it up"
+msgstr "Laat de assistent het instellen"
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Let the held run go on until the next breakpoint"
@@ -4050,6 +4105,10 @@ msgstr "Gemaakt voor {0}, dus het draait hier.{1}"
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.Shared.cs
 msgid "Made the shared workflow {0} and set this node to call it. Choose Open workflow to build it."
 msgstr "De gedeelde workflow {0} is gemaakt en dit knooppunt roept hem aan. Kies Workflow openen om hem te bouwen."
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Make a button box, pedal or jog wheel into a deck"
+msgstr "Maak van een buttonbox, pedaal of jogwiel een deck"
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Make a button box, pedal, jog wheel or other USB device into a deck"
@@ -4692,6 +4751,11 @@ msgstr "Uit"
 msgid "Off. Connecting an AI app below turns it on; for a script or a webhook, turn it on yourself."
 msgstr "Uit. Als je hieronder een AI-app koppelt, gaat het aan; voor een script of webhook zet je het zelf aan."
 
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Often used"
+msgstr "Vaak gebruikt"
+
 #: devices
 msgid "On"
 msgstr "Aan"
@@ -4912,6 +4976,10 @@ msgstr "Optionele naam van een variabele"
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Optional; replaces the action's own label. Press Enter for a new line."
 msgstr "Optioneel; vervangt het label van de actie. Druk op Enter voor een nieuwe regel."
+
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "Or"
+msgstr "Of"
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Or drop it on the deck: on this control to replace what it does, on another one to put it there."
@@ -5208,6 +5276,7 @@ msgstr "Plug-in-instellingen…"
 msgid "Plugin updates"
 msgstr "Plug-in-updates"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml.cs
 msgid "Plugins"
@@ -5216,6 +5285,10 @@ msgstr "Plug-ins"
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Plugins folder"
 msgstr "Plug-inmap"
+
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "Plugins that add more actions"
+msgstr "Plug-ins die meer acties toevoegen"
 
 #: DeckHost.App/Views/ColorPickerPanel.axaml.cs
 msgid "Point at a color anywhere on the screen, then click (or press Space). Esc cancels."
@@ -5356,6 +5429,10 @@ msgstr "Profielen zijn bijgewerkt naar de indeling van deze versie. Het oude bes
 msgid "Profiles, pages and devices live here."
 msgstr "Hier vind je profielen, pagina's en apparaten."
 
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "Profiles, pages and folders"
+msgstr "Profielen, pagina's en mappen"
+
 #: built-in actions
 msgid "Program"
 msgstr "Programma"
@@ -5381,6 +5458,17 @@ msgstr "De workflow terugzetten zoals hij was toen je de editor opende"
 #: DeckHost.App/Views/SupportView.axaml
 msgid "Put my profiles in the bundle"
 msgstr "Mijn profielen in het pakket opnemen"
+
+#. {0} = control.DisplayName
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "Put on {0}"
+msgstr "Op {0} zetten"
+
+#. {0} = control.DisplayName
+#. {1} = now.DisplayName
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "Put on {0}, in place of {1}"
+msgstr "Op {0} zetten, in plaats van {1}"
 
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Put these on my device"
@@ -6071,10 +6159,19 @@ msgstr "Zoeken op naam, maker of beschrijving"
 msgid "Search icons (play, microphone, spotify, ...)"
 msgstr "Pictogrammen zoeken (play, microphone, spotify, ...)"
 
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Search or ask for anything"
+msgstr "Zoek of vraag iets"
+
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Search the Elgato Marketplace in the browser"
 msgstr "De Elgato Marketplace in de browser doorzoeken"
+
+#: DeckHost.App/Views/ControlCustomizationView.axaml
+msgid "Search the actions, or say what you want (Ctrl+K)"
+msgstr "Doorzoek de acties, of zeg wat je wilt (Ctrl+K)"
 
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
@@ -6209,6 +6306,10 @@ msgstr "Zet de variabele om de workflow ermee te proberen; een lege waarde wist 
 msgid "Set to"
 msgstr "Zetten op"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Set up a device with a starter layout"
+msgstr "Een apparaat instellen met een startindeling"
+
 #: DeckHost.App/Views/AiAppSetupView.axaml
 msgid "Set up again"
 msgstr "Opnieuw instellen"
@@ -6275,6 +6376,10 @@ msgstr "Een vergrendelachtergrond tonen"
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Show again"
 msgstr "Weer tonen"
+
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "Show all actions"
+msgstr "Alle acties tonen"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Show all installed fonts"
@@ -6361,10 +6466,6 @@ msgstr "Toont de waarde van een workflowvariabele; workflows zetten die met een 
 #: built-in actions
 msgid "Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + above the device."
 msgstr "Toont een andere pagina van dit profiel: de volgende, de vorige of een bepaalde. Op een draaiknop blader je door te draaien. Voeg pagina's toe met + boven het apparaat."
-
-#: DeckHost.App/Views/ControlCustomizationView.axaml
-msgid "Shows the actions: press one to put it here, or drag it onto the device"
-msgstr "Toont de acties: klik op een actie om hem hier te zetten, of sleep hem naar het apparaat"
 
 #. {0} = Title
 #: DeckHost.App/ViewModels/KeyRowViewModel.cs
@@ -7058,6 +7159,10 @@ msgstr "De achtergrond bedekt alle toetsen zolang de pc vergrendeld is. De toets
 msgid "The background of profiles without one of their own, and the backups of all profiles"
 msgstr "De achtergrond van profielen zonder eigen achtergrond, en de back-ups van alle profielen"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "The background of profiles without one, and restoring a backup"
+msgstr "De achtergrond van profielen zonder eigen achtergrond, en een back-up terugzetten"
+
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "The backup is empty."
 msgstr "De back-up is leeg."
@@ -7418,6 +7523,10 @@ msgstr "Het volume kan niet worden gewijzigd."
 #: DeckHost.App/Platform/WebViewSupport.cs
 msgid "The web view stopped working ({0})."
 msgstr "De webweergave werkt niet meer ({0})."
+
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "The whole list, by plugin: click one or drag it onto a key"
+msgstr "De hele lijst, per plug-in: klik er een aan of sleep hem op een toets"
 
 #: workflow nodes
 msgid "The workflow starts again this many seconds after it last started, while its profile is shown on the device."
@@ -8054,12 +8163,17 @@ msgstr "Waarde"
 msgid "Values that actions, workflows and backgrounds can read: DeckHost's own (CPU, memory, the app in front) and the ones you make. A variable's type comes from its value."
 msgstr "Waarden die acties, workflows en achtergronden kunnen lezen: die van DeckHost zelf (CPU, geheugen, de app op de voorgrond) en die jij maakt. Het type van een variabele volgt uit de waarde."
 
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Values that keys, workflows and plugins share"
+msgstr "Waarden die toetsen, workflows en plug-ins delen"
+
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 #: built-in actions
 #: workflow nodes
 msgid "Variable"
 msgstr "Variabele"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MainWindow.axaml.cs
 #: DeckHost.App/Views/VariablesView.axaml
@@ -8229,6 +8343,7 @@ msgstr "Welkom"
 msgid "Welcome to DeckHost"
 msgstr "Welkom bij DeckHost"
 
+#: DeckHost.App/Views/MainWindow.Search.cs
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Welcome tour"
 msgstr "Welkomstrondleiding"
@@ -8256,6 +8371,11 @@ msgstr "Wat het verstuurt"
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "What it shows"
 msgstr "Wat het toont"
+
+#. {0} = control.DisplayName
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "What should {0} do?"
+msgstr "Wat moet {0} doen?"
 
 #: DeckHost.App/Views/DeviceSettingsView.axaml
 msgid "What the LEDs show while idle, in every profile. A knob can have a light of its own under How it looks. Changes show right away."
@@ -8554,6 +8674,10 @@ msgstr "Jouw apparaten"
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Your devices: what they are and can do, their firmware and their settings"
 msgstr "Jouw apparaten: wat ze zijn en kunnen, hun firmware en hun instellingen"
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Your keys in a small window on top of other windows"
+msgstr "Je toetsen in een klein venster boven andere vensters"
 
 #: DeckHost.App/ViewModels/PluginUpdatesViewModel.cs
 msgid "Your plugins are up to date."
