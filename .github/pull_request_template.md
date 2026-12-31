@@ -8,7 +8,7 @@
 
 ## Checklist
 
-- [ ] `dotnet test DeckHost.Tests` passes
+- [ ] `dotnet test DeckHost.Tests` and `dotnet test DeckHost.UiTests` pass
 - [ ] Docs updated where behavior changed (`docs/`, `README.md`, `CLAUDE.md`)
 - [ ] A line in `CHANGELOG.md` under Unreleased, if users notice the change
 - [ ] If the plugin API (`DeckHost.Contracts`) changed: `ContractsApi.txt` updated (`UPDATE_API_BASELINE=1`)

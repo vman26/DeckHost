@@ -23,7 +23,7 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>Copyright (c) 2026 Marco Veltman. MIT License.</string>
+    <string>Copyright (c) 2026 Marco Veltman and DeckHost contributors. GPL-3.0-or-later.</string>
     <key>NSAppleEventsUsageDescription</key>
     <string>DeckHost sends keys and text to other apps through System Events when you press a Hotkey, Type Text or Lock action.</string>
 </dict>

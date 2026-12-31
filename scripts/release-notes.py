@@ -177,7 +177,7 @@ def compose(text, tag, pull_requests="", files=(), unsigned=(), virustotal=()):
         parts.append(notes)
     parts.append(
         "### Checking the files\n\n"
-        "- Checksums: `sha256sum -c SHA256SUMS.txt --ignore-missing` (Windows: `Get-FileHash <file>`)\n"
+        "- Checksums: `sha256sum -c SHA256SUMS.txt --ignore-missing` (macOS: `shasum -a 256 -c SHA256SUMS.txt --ignore-missing`, Windows: `Get-FileHash <file>`)\n"
         f"- Build provenance: `gh attestation verify <file> --repo {os.environ.get('GITHUB_REPOSITORY', 'vman26/DeckHost')}` "
         "(built by this repository's release workflow from the tagged commit, and unchanged since)\n"
         + virustotal_lines(virustotal)

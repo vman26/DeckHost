@@ -177,6 +177,22 @@ With **Phones and tablets on this network** chosen, **Show a QR code for phones*
 
 Linux only lets programs open USB devices they're allowed to. `install.sh` installs a udev rule (`70-deckhost-mirabox.rules`) for the N4 Pro and Elgato devices; unplug the device and plug it in again afterwards. Without it, DeckHost lists the device as not connected.
 
+### Linux: uninstalling
+
+`./install.sh --uninstall` removes the app, its launcher and its menu entry. Your profiles and settings stay in `~/.config/DeckHost`. If **Start DeckHost when I sign in** was on, delete its entry too:
+
+```bash
+rm -f ~/.config/autostart/deckhost.desktop
+```
+
+The device rule stays as well, because it is system-wide. To remove it:
+
+```bash
+sudo rm /etc/udev/rules.d/70-deckhost-mirabox.rules
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
+
 ### Linux: AppImage
 
 The `.AppImage` is the same DeckHost in one file: `chmod +x DeckHost-*.AppImage`, then run it. It needs FUSE 2 (`libfuse2`; on a system without it, run it as `APPIMAGE_EXTRACT_AND_RUN=1 ./DeckHost-*.AppImage`). It can't install the device rule itself, which needs root, so take the rule out of the file once:

@@ -114,8 +114,8 @@ match, delete it and download it again from the [releases page](https://github.c
 **2. Restore it and let DeckHost run.** Restore the files from the antivirus program's quarantine,
 then add these folders as exceptions:
 
-- the install folder: `%LocalAppData%\DeckHost` (the installer), the folder you picked for the `.msi`,
-  or wherever you unpacked the zip
+- the install folder: `%LocalAppData%\DeckHost`, DeckHost's folder in `Program Files` when the `.msi`
+  installed it for everyone, the folder you gave on the command line, or wherever you unpacked the zip
 - `%AppData%\DeckHost`: your profiles, settings and installed plugins (Stream Deck plugins bring
   programs of their own)
 

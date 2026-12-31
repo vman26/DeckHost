@@ -10,6 +10,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
 ### Added
 
 - **A new main window.** Your deck is in the middle and grows with the window. On the right is one panel: **Setup** for the key you
@@ -129,6 +131,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   back a moment later. Keys could stay blank or show an old picture.
 - An Elgato Stream Deck or USB device that briefly lost its connection works again by itself instead of only after plugging it in again.
 - Undo after removing a Folder key brings its folder back with everything in it; before, the key came back without its folder.
+- Linux: `install.sh` no longer says that giflib is missing for device support. DeckHost doesn't need it.
 
 ## [0.1.1] - 2026-12-29
 
@@ -443,7 +446,8 @@ The first public pre-release.
 - Updates from GitHub releases, verified against their checksums.
 - Windows, Linux and macOS (Apple silicon) packages.
 
-[Unreleased]: https://github.com/vman26/DeckHost/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/vman26/DeckHost/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/vman26/DeckHost/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/vman26/DeckHost/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/vman26/DeckHost/compare/v0.1.0-rc.1...v0.1.0
 [0.1.0-rc.1]: https://github.com/vman26/DeckHost/releases/tag/v0.1.0-rc.1
