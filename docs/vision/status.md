@@ -83,7 +83,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 | 7.1.11.6 Touch coordinates, multi-touch | ⬜ | Taps on zones and swipes only |
 | 7.1.11.7 Hardware modes and modules | 🟡 | `DevicesChanged` with new controls; no modes described |
 | 7.1.11.8 Nested controls, vendor extensions | ⬜ | |
-| 7.1.11.9 Serialized descriptor | 🟡 | Generic HID devices are described in JSON (`HidDeviceDescription`); `DeviceDefinition` itself has no file form |
+| 7.1.11.9 Serialized descriptor | 🟡 | Generic HID devices are described in JSON (`HidDeviceDescription`) and shared that way (`SharedDevice`); `DeviceDefinition` itself has no file form |
 | 7.3 N4 Pro, Elgato family, generic HID, virtual | ✅ | Also the other StreamDock models (N4, 293, 293s, M18, XL, M3, N3, N1, K1 Pro, Mini) from the SDK, the Neo's info screen and touch points, Mini Discord edition and Modules 6/15/32; none of these checked on hardware yet (device report form, tested-hardware table). Stream Deck Studio recognized only; + XL, Network Dock not yet |
 | 7.4 Device-independent profiles | 🟡 | Conventional control ids and `LayoutMapper`; no logical-control layer |
 

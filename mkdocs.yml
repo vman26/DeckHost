@@ -86,3 +86,4 @@ nav:
           - "0012 Device plugin packages": maintainers/adr/0012-device-plugin-packages.md
           - "0013 Local API and MCP": maintainers/adr/0013-local-api.md
           - "0014 The assistant": maintainers/adr/0014-assistant.md
+          - "0015 Shared USB devices": maintainers/adr/0015-shared-usb-devices.md

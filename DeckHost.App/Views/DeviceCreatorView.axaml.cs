@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using System;
 using DeckHost.App.ViewModels;
+using DeckHost.Device.Hid;
 
 namespace DeckHost.App.Views;
 
@@ -32,6 +33,14 @@ public partial class DeviceCreatorView : UserControl, IWidePage
         // Another page on top, or closed: stop reading the device.
         (DataContext as DeviceCreatorViewModel)?.Dispose();
         base.OnDetachedFromVisualTree(e);
+    }
+
+    private void Share_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: HidDeviceDescription device } && DataContext is DeviceCreatorViewModel creator)
+        {
+            Pages.Open(this, T("Share a USB device"), new ShareDeviceView { DataContext = creator.CreateShare(device) });
+        }
     }
 
     private void Control_OnPointerPressed(object? sender, PointerPressedEventArgs e)

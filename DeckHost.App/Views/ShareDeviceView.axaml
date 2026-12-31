@@ -1,0 +1,77 @@
+<UserControl
+		xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DeckHost.App.ViewModels"
+		xmlns:sharing="using:DeckHost.App.Sharing"
+		x:Class="DeckHost.App.Views.ShareDeviceView"
+		x:DataType="vm:ShareDeviceViewModel">
+
+	<Grid RowDefinitions="*,Auto" Margin="20,8,20,20" RowSpacing="12">
+		<ScrollViewer HorizontalScrollBarVisibility="Disabled">
+			<StackPanel Spacing="14" Margin="0,0,12,0">
+				<TextBlock Classes="hint" Text="After a maintainer looked at it, DeckHost recognizes this device for everyone who plugs one in." />
+
+				<Border Classes="card" IsVisible="{Binding HasListed}" BorderBrush="{DynamicResource C.1D4ED8}">
+					<StackPanel Spacing="8">
+						<TextBlock Classes="section" Text="Is it one of these?" />
+						<TextBlock Classes="hint" Text="They are in the list with the same USB ids. Pick yours to improve it, or fill in the maker and model below when it is another device." />
+						<ItemsControl Name="ListedList" ItemsSource="{Binding Listed}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="sharing:SharedDevice">
+									<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,2">
+										<TextBlock Text="{Binding FullName}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource C.E2E8F0}" />
+										<Button Grid.Column="1" Content="It is this one" Command="{Binding $parent[UserControl].((vm:ShareDeviceViewModel)DataContext).IsThisCommand}" CommandParameter="{Binding}" />
+									</Grid>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+					</StackPanel>
+				</Border>
+
+				<Border Classes="card">
+					<StackPanel Spacing="8">
+						<TextBlock Classes="label" Text="Maker" />
+						<TextBox Name="MakerBox" Text="{Binding Maker, Mode=TwoWay}" MaxLength="{Binding MakerLength}" AutomationProperties.Name="Maker" PlaceholderText="The brand on the device" />
+						<TextBlock Classes="label" Text="Model" />
+						<TextBox Name="ModelBox" Text="{Binding Model, Mode=TwoWay}" MaxLength="{Binding ModelLength}" AutomationProperties.Name="Model" PlaceholderText="The name or number on the device or its box" />
+						<TextBlock Classes="hint" Text="{Binding ListedNote}" IsVisible="{Binding HasListedNote}" Foreground="{DynamicResource C.93C5FD}" />
+						<TextBlock Classes="label" Text="Good to know (optional)" />
+						<TextBox Text="{Binding Notes, Mode=TwoWay}" MaxLength="{Binding NotesLength}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" AutomationProperties.Name="Good to know" PlaceholderText="A mode it has to be in, or another brand that sells it" />
+						<TextBlock Classes="label" Text="Taught by (optional)" />
+						<TextBox Text="{Binding Author, Mode=TwoWay}" MaxLength="{Binding AuthorLength}" AutomationProperties.Name="Taught by" PlaceholderText="A name everyone may see" />
+					</StackPanel>
+				</Border>
+
+				<Border Classes="card">
+					<StackPanel Spacing="8">
+						<TextBlock Classes="section" Text="What goes along" />
+						<TextBlock Classes="hint">
+							<Run Text="USB ids:" />
+							<Run Text="{Binding UsbIds, Mode=OneWay}" />
+						</TextBlock>
+						<TextBlock Classes="hint" Text="Your own name for the device and what you put on its keys stay here." />
+						<ItemsControl Name="ControlList" ItemsSource="{Binding Controls}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="vm:ShareControl">
+									<TextBlock TextWrapping="Wrap" Foreground="{DynamicResource C.E2E8F0}" Margin="0,2">
+										<Run Text="{Binding Name, Mode=OneWay}" />
+										<Run Text="{Binding Where, Mode=OneWay}" Foreground="{DynamicResource C.94A3B8}" />
+									</TextBlock>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+					</StackPanel>
+				</Border>
+			</StackPanel>
+		</ScrollViewer>
+
+		<StackPanel Grid.Row="1" Spacing="8">
+			<TextBlock Classes="hint" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" Foreground="{DynamicResource C.FDE68A}" />
+			<TextBlock Classes="hint" Text="{Binding Result}" IsVisible="{Binding HasResult}" Foreground="{DynamicResource C.93C5FD}" />
+			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+				<Button Name="ShareButton" Classes="accent" Content="Share on GitHub…" IsEnabled="{Binding CanShare}" Click="Share_OnClick" />
+				<TextBlock Grid.Column="1" Classes="hint" VerticalAlignment="Center" Text="Opens a form in your browser. Nothing is public until you submit it there, with a free GitHub account." />
+			</Grid>
+		</StackPanel>
+	</Grid>
+</UserControl>

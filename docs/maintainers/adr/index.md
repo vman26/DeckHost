@@ -18,5 +18,6 @@ Architecture decision records: why DeckHost is built the way it is. Each one say
 | [0012](0012-device-plugin-packages.md) | Device plugins are plugin packages | Accepted |
 | [0013](0013-local-api.md) | A local API, off by default, with AI control as its client | Accepted |
 | [0014](0014-assistant.md) | The assistant in the window is a client of the local API | Accepted |
+| [0015](0015-shared-usb-devices.md) | Shared USB devices are one reviewed list, not plugins | Accepted |
 
 Format: *Context* (what forced a choice), *Decision*, *Consequences* (good and bad). Keep them short.

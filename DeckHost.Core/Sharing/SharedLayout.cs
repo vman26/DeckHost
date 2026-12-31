@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DeckHost.Contracts.Models;
@@ -81,14 +80,5 @@ public sealed partial record SharedLayout
     private static partial System.Text.RegularExpressions.Regex IconPath();
 
     /// <summary>The layout as one line of text, small enough for a form on a web page.</summary>
-    public string ToCode()
-    {
-        using var packed = new MemoryStream();
-        using (var zlib = new ZLibStream(packed, CompressionLevel.SmallestSize, leaveOpen: true))
-        {
-            JsonSerializer.Serialize(zlib, this, Json);
-        }
-
-        return CodePrefix + System.Buffers.Text.Base64Url.EncodeToString(packed.ToArray());
-    }
+    public string ToCode() => SharedCode.Pack(CodePrefix, this, Json);
 }

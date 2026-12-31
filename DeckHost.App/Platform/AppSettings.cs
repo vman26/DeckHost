@@ -83,6 +83,12 @@ public sealed record AppSettingsData(
 
     /// <summary>The language DeckHost is shown in: a code (<c>de</c>), or <c>system</c> (used from the next start).</summary>
     public string Language { get; init; } = Localization.Languages.System;
+
+    /// <summary>Look new USB devices up in the list of devices other people taught DeckHost.</summary>
+    public bool RecognizeSharedDevices { get; init; } = true;
+
+    /// <summary>The shared devices the user said no to, by their id.</summary>
+    public string[]? RefusedSharedDevices { get; init; }
 }
 
 /// <summary>DeckHost's look: dark (as designed), light, or the system's choice.</summary>

@@ -29,6 +29,8 @@ public sealed class DeviceCreatorTests : IDisposable
     {
         public Action<byte[]>? Report { get; private set; }
 
+        public event EventHandler? Changed { add { } remove { } }
+
         public IReadOnlyList<HidDeviceInfo> List() => [new("/dev/hidraw0", 0x16C0, 0x05DF, "Button Box", "Example", 0xFF00, 1, 4)];
 
         public IDisposable Listen(string path, Action<byte[]> report, Action<string> failed)

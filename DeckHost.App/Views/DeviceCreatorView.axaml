@@ -3,6 +3,7 @@
 		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 		xmlns:vm="using:DeckHost.App.ViewModels"
 		xmlns:hid="using:DeckHost.Device.Hid"
+		xmlns:sharing="using:DeckHost.App.Sharing"
 		x:Class="DeckHost.App.Views.DeviceCreatorView"
 		x:DataType="vm:DeviceCreatorViewModel">
 
@@ -35,10 +36,11 @@
 						<ItemsControl ItemsSource="{Binding SavedDevices}">
 							<ItemsControl.ItemTemplate>
 								<DataTemplate x:DataType="hid:HidDeviceDescription">
-									<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="0,2">
+									<Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6" Margin="0,2">
 										<TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="{DynamicResource C.CBD5E1}" TextTrimming="CharacterEllipsis" />
 										<Button Grid.Column="1" Content="Edit" Command="{Binding $parent[UserControl].((vm:DeviceCreatorViewModel)DataContext).EditCommand}" CommandParameter="{Binding}" />
-										<Button Grid.Column="2" Content="Remove" Command="{Binding $parent[UserControl].((vm:DeviceCreatorViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
+										<Button Grid.Column="2" Content="Share…" Click="Share_OnClick" ToolTip.Tip="DeckHost then recognizes this device for everyone who has one" />
+										<Button Grid.Column="3" Content="Remove" Command="{Binding $parent[UserControl].((vm:DeviceCreatorViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
 									</Grid>
 								</DataTemplate>
 							</ItemsControl.ItemTemplate>
@@ -66,6 +68,23 @@
 						</ListBox>
 						<TextBlock Text="Name" Foreground="{DynamicResource C.CBD5E1}" />
 						<TextBox Text="{Binding Name}" />
+					</StackPanel>
+				</Border>
+
+				<Border Classes="card" IsVisible="{Binding HasSharedMatches}" BorderBrush="{DynamicResource C.1D4ED8}">
+					<StackPanel Spacing="8">
+						<TextBlock Classes="title" Text="DeckHost knows this device" />
+						<TextBlock Classes="hint" Text="{Binding SharedMatchesHint}" />
+						<ItemsControl Name="SharedMatchList" ItemsSource="{Binding SharedMatches}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="sharing:SharedDevice">
+									<Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,2">
+										<TextBlock Text="{Binding FullName}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource C.E2E8F0}" />
+										<Button Grid.Column="1" Content="Take over" Command="{Binding $parent[UserControl].((vm:DeviceCreatorViewModel)DataContext).TakeOverCommand}" CommandParameter="{Binding}" ToolTip.Tip="Puts its keys and knobs on the canvas; nothing is saved yet" />
+									</Grid>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
 					</StackPanel>
 				</Border>
 

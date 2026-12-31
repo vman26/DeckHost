@@ -27,6 +27,14 @@ public partial class DeviceManagerView : UserControl
         }
     }
 
+    private void CheckRecognized_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is MainWindow main && sender is Control { DataContext: RecognizedDeviceViewModel recognized })
+        {
+            main.OpenDeviceCreator(recognized.Device);
+        }
+    }
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);

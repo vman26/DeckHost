@@ -20,7 +20,18 @@ public sealed record HidDeviceDescription(string Id, string Name, int VendorId, 
     /// <summary>The top-level usage within <see cref="UsagePage"/>; null for any.</summary>
     public int? Usage { get; init; }
 
+    /// <summary>The brand on the device, when it is known (a shared device has it).</summary>
+    public string? Maker { get; init; }
+
+    /// <summary>The maker's name for the device; <see cref="Name"/> is the user's.</summary>
+    public string? Model { get; init; }
+
+    /// <summary>What the device calls itself over USB: tells devices with the same USB ids apart.</summary>
+    public string? UsbName { get; init; }
+
     public const int CurrentFormat = 1;
+
+    private const int LongestId = 80;
 
     public int Format { get; init; } = CurrentFormat;
 
@@ -61,8 +72,12 @@ public sealed record HidDeviceDescription(string Id, string Name, int VendorId, 
             id = id.Replace("--", "-", StringComparison.Ordinal);
         }
 
-        return id.Length == 0 ? "device" : id[..Math.Min(id.Length, 40)];
+        return id.Length == 0 ? "device" : id[..Math.Min(id.Length, LongestId)].TrimEnd('-');
     }
+
+    /// <summary>Whether it describes this interface: the same USB ids, and the same usage when it names one.</summary>
+    public bool IsFor(int vendorId, int productId, int? usagePage, int? usage) =>
+        vendorId == VendorId && productId == ProductId && (UsagePage is null || (UsagePage == usagePage && (Usage is null || Usage == usage)));
 
     /// <summary>The controls as DeckHost lays them out (no displays: generic devices only send input).</summary>
     public IReadOnlyList<PhysicalControl> PhysicalControls() =>

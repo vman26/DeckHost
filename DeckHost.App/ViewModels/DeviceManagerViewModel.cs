@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
+using DeckHost.App.Sharing;
 using DeckHost.Core.Devices;
 using DeckHost.Core.Interfaces;
 
@@ -18,11 +19,14 @@ public sealed partial class DeviceManagerViewModel : ViewModelBase, IDisposable
 {
     private readonly IDeviceHostService _host;
     private readonly DeviceSettingsService? _deviceSettings;
+    private readonly SharedDeviceFinder? _shared;
     private bool _autoAdd;
 
     /// <param name="deviceSettings">Opens a device's settings and reads its firmware; null in tests (no Settings… buttons).</param>
-    public DeviceManagerViewModel(IDeviceHostService host, DeviceSettingsService? deviceSettings = null)
+    /// <param name="shared">Recognizes USB devices other people taught DeckHost; null in tests and safe mode.</param>
+    public DeviceManagerViewModel(IDeviceHostService host, DeviceSettingsService? deviceSettings = null, SharedDeviceFinder? shared = null)
     {
+        _shared = shared;
         _host = host;
         _deviceSettings = deviceSettings;
         _autoAdd = host.AutoAddDevices;
@@ -42,6 +46,10 @@ public sealed partial class DeviceManagerViewModel : ViewModelBase, IDisposable
             _listening = true;
             _host.RosterChanged += OnRosterChanged;
             _host.DevicesChanged += OnDevicesChanged;
+            if (_shared is not null)
+            {
+                _shared.Changed += OnRosterChanged;
+            }
         }
 
         Refresh();
@@ -73,9 +81,48 @@ public sealed partial class DeviceManagerViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>USB devices that are plugged in and that somebody else taught DeckHost.</summary>
+    public IReadOnlyList<RecognizedDeviceViewModel> Recognized
+    {
+        get;
+        private set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(HasRecognized));
+            }
+        }
+    } = [];
+
+    public bool HasRecognized => Recognized.Count > 0;
+
+    public bool CanRecognize => _shared is not null;
+
+    /// <summary>Look new USB devices up in the shared list.</summary>
+    public bool Recognizes
+    {
+        get => _shared?.IsOn == true;
+        set
+        {
+            if (_shared is not null && value != _shared.IsOn)
+            {
+                _shared.IsOn = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    internal void Refuse(RecognizedDeviceViewModel row) => _ = _shared?.RefuseAsync(row.Device);
+
     /// <summary>Reads the list from the host again.</summary>
     public void Refresh()
     {
+        var recognized = _shared?.Found ?? [];
+        if (!Recognized.Select(static row => row.Device).SequenceEqual(recognized))
+        {
+            Recognized = [.. recognized.Select(device => new RecognizedDeviceViewModel(device, this))];
+        }
+
         var entries = _host.DeviceRoster();
         var listedCount = entries.Count(static entry => entry.Listing == DeviceListing.Listed);
         _cards = _host.Devices.ToDictionary(static device => device.Id, CreateCard, StringComparer.OrdinalIgnoreCase);
@@ -139,7 +186,27 @@ public sealed partial class DeviceManagerViewModel : ViewModelBase, IDisposable
         _listening = false;
         _host.RosterChanged -= OnRosterChanged;
         _host.DevicesChanged -= OnDevicesChanged;
+        if (_shared is not null)
+        {
+            _shared.Changed -= OnRosterChanged;
+        }
     }
+}
+
+/// <summary>A plugged-in USB device that somebody else taught DeckHost, on the Devices page.</summary>
+public sealed partial class RecognizedDeviceViewModel(RecognizedDevice device, DeviceManagerViewModel owner) : ViewModelBase
+{
+    public RecognizedDevice Device { get; } = device;
+
+    /// <summary>Its real name, or what it calls itself when it can be one of several.</summary>
+    public string Name => Device.Matches.Count == 1 ? Device.Matches[0].FullName : Device.Hardware.Name;
+
+    public string Detail => Device.Matches.Count > 1 ? T($"It is one of these: {string.Join(", ", Device.Matches.Select(static match => match.FullName))}.")
+        : Device.Matches[0].Author is { Length: > 0 } author ? T($"Taught by {author}. It becomes a deck after a short check.")
+        : T("Somebody taught DeckHost this device. It becomes a deck after a short check.");
+
+    [RelayCommand]
+    private void Refuse() => owner.Refuse(this);
 }
 
 /// <summary>One device on the Devices page.</summary>

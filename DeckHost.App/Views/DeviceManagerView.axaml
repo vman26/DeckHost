@@ -20,7 +20,31 @@
 				<TextBlock Classes="hint" Margin="0" Text="The devices in the list at the top left, plugged in or not, with what they can do, their firmware and their settings. Remove one you no longer use; its profiles are kept for when you add it again." />
 				<ToggleSwitch IsChecked="{Binding AutoAdd}" OnContent="Add new devices by themselves when they are plugged in" OffContent="Add new devices by themselves when they are plugged in" Margin="0,6,0,0" />
 				<TextBlock Classes="hint" Text="When this is off, a new device waits under Found until you add it." />
+				<StackPanel Spacing="4" IsVisible="{Binding CanRecognize}">
+					<ToggleSwitch Name="RecognizeSwitch" IsChecked="{Binding Recognizes}" OnContent="Recognize USB devices that other people taught DeckHost" OffContent="Recognize USB devices that other people taught DeckHost" Margin="0,6,0,0" />
+					<TextBlock Classes="hint" Text="DeckHost downloads the list and looks your device up on this computer. What you have plugged in isn't sent." />
+				</StackPanel>
 			</StackPanel>
+
+			<Border Classes="card" IsVisible="{Binding HasRecognized}" BorderBrush="{DynamicResource C.1D4ED8}">
+				<StackPanel Spacing="8">
+					<TextBlock Classes="section" Text="Recognized" />
+					<ItemsControl Name="RecognizedList" ItemsSource="{Binding Recognized}">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate x:DataType="vm:RecognizedDeviceViewModel">
+								<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,4">
+									<StackPanel VerticalAlignment="Center">
+										<TextBlock Text="{Binding Name}" Foreground="{DynamicResource C.E2E8F0}" />
+										<TextBlock Classes="hint" Margin="0" Text="{Binding Detail}" />
+									</StackPanel>
+									<Button Grid.Column="1" Content="Check and add…" Classes="accent" Click="CheckRecognized_OnClick" />
+									<Button Grid.Column="2" Content="Don't use it" Command="{Binding RefuseCommand}" ToolTip.Tip="DeckHost doesn't offer it again. You can still add it with Add a USB device." />
+								</Grid>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+				</StackPanel>
+			</Border>
 
 			<Border Classes="card" IsVisible="{Binding HasDiscovered}" BorderBrush="{DynamicResource C.1D4ED8}">
 				<StackPanel Spacing="8">

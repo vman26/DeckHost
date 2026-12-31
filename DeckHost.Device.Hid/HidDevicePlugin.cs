@@ -446,7 +446,7 @@ public sealed class HidDevicePlugin : IDevicePlugin, IDeviceOutput, IDeviceFirmw
                 session.Stream is not null || (_released.Contains(session.DeviceId) && _present.Contains(session.DeviceId)),
                 $"USB {session.Description.VendorId:X4}:{session.Description.ProductId:X4}")
             {
-                Identity = new DeviceIdentity(Model: session.Description.Name, Connection: $"USB {session.Description.VendorId:X4}:{session.Description.ProductId:X4}"),
+                Identity = new DeviceIdentity(Manufacturer: session.Description.Maker, Model: session.Description.Model ?? session.Description.Name, Connection: $"USB {session.Description.VendorId:X4}:{session.Description.ProductId:X4}"),
                 Capabilities = DeviceCapabilities.Firmware,
                 Limits = new DeviceLimits { Notes = ["Input only: described in the device creator, no screens or lights."] },
             })];
