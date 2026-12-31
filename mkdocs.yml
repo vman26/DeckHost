@@ -48,9 +48,18 @@ nav:
       - Ask DeckHost: ask-deckhost.md
       - Plugins and the store: plugins.md
       - AI sessions: ai-sessions.md
+  - Make a plugin:
+      - Start here: maintainers/make-a-plugin.md
+      - Make an action plugin: maintainers/plugins.md
+      - Make a device plugin: maintainers/device-plugins.md
+      - Release your plugin: maintainers/release-a-plugin.md
+      - Look it up:
+          - plugin.json: maintainers/plugin-json.md
+          - Action plugins in detail: maintainers/plugin-details.md
+          - Device plugins in detail: maintainers/device-plugin-details.md
+          - Plugin API: reference/api.md
   - Reference:
       - Built-in actions: reference/actions.md
-      - Plugin API: reference/api.md
       - Local API and AI control: api.md
   - Updates: updates.md
   - Performance: performance.md
@@ -64,8 +73,6 @@ nav:
       - "Devices: research and plan": vision/devices-research.md
   - For maintainers:
       - Releasing and signing: maintainers/releasing.md
-      - Writing plugins: maintainers/plugins.md
-      - Device plugins: maintainers/device-plugins.md
       - The plugin catalog: maintainers/plugin-store.md
       - Launch checklist: maintainers/going-public.md
       - Asking Claude to fix issues: maintainers/claude.md

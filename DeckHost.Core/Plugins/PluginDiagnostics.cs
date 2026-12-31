@@ -1,4 +1,6 @@
 using System.Text.Json;
+using DeckHost.Contracts.Interfaces;
+using DeckHost.Contracts.Models;
 using DeckHost.Core.StreamDeck;
 using DeckHost.Core.Updates;
 
@@ -170,6 +172,38 @@ public static class PluginDiagnostics
             problems.Add(new(false, "No author: the Plugins page and the store show who made a plugin."));
         }
 
+        return problems;
+    }
+
+    /// <summary>
+    /// Checks what a loaded device plugin says about its devices: that it lists its models
+    /// (<see cref="IDeviceModelCatalog"/>, without which the device simulator can't show them) and that
+    /// each descriptor adds up. Nothing is started.
+    /// </summary>
+    /// <param name="models">The models it lists, else the devices it reports now.</param>
+    public static IReadOnlyList<PluginProblem> CheckDevicePlugin(IDevicePlugin plugin, out IReadOnlyList<DeviceDefinition> models)
+    {
+        var problems = new List<PluginProblem>();
+        try
+        {
+            if (plugin is IDeviceModelCatalog catalog)
+            {
+                models = catalog.DescribeModels();
+            }
+            else
+            {
+                problems.Add(new(false, $"The plugin doesn't implement {nameof(IDeviceModelCatalog)}, so the device simulator can't show its devices."));
+                models = [.. plugin.Devices];
+            }
+        }
+        catch (Exception ex)
+        {
+            models = [];
+            problems.Add(new(true, $"The plugin can't describe its devices: {ex.Message}"));
+            return problems;
+        }
+
+        problems.AddRange(models.SelectMany(static model => model.FindDescriptorProblems().Select(problem => new PluginProblem(false, $"{model.Name}: {problem}"))));
         return problems;
     }
 

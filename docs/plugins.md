@@ -16,7 +16,7 @@ A plugin's page shows the systems it's made for: green when it runs on yours, re
 
 Some plugins are **paid**: **Buy** opens the author's page; install the file you get with **From a file**. **More places to get plugins → Your own sources** adds catalogs of your own (a web address, a catalog file or a folder of packages).
 
-Writing a plugin? See [Writing a plugin](maintainers/plugins.md) and the [plugin catalog](maintainers/plugin-store.md).
+Want to make one yourself? [Make a plugin](maintainers/make-a-plugin.md) takes you through it step by step.
 
 ## Stream Deck, OpenAction and MiraBox plugins
 

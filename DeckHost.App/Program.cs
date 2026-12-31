@@ -231,6 +231,28 @@ sealed class Program
                 return 1;
             }
 
+            if (catalog.EnabledDevicePlugins.FirstOrDefault() is { } device)
+            {
+                var deviceProblems = Core.Plugins.PluginDiagnostics.CheckDevicePlugin(device, out var models);
+                foreach (var problem in deviceProblems)
+                {
+                    Console.WriteLine(problem);
+                }
+
+                if (deviceProblems.Any(static problem => problem.IsError))
+                {
+                    return 1;
+                }
+
+                Console.WriteLine($"ok: {entry.Name} {entry.Version} loads as a device plugin with {models.Count} device(s). {Core.Plugins.PluginPermissions.Describe(entry.Permissions)}");
+                foreach (var model in models)
+                {
+                    Console.WriteLine($"  {model.Id}: {model.Name}, {model.Controls.Count} control(s)");
+                }
+
+                return 0;
+            }
+
             Console.WriteLine($"ok: {entry.Name} {entry.Version} loads with {entry.ActionCount} action(s). {Core.Plugins.PluginPermissions.Describe(entry.Permissions)}");
             foreach (var action in catalog.EnabledApplicationPlugins.SelectMany(static plugin => plugin.Actions))
             {
