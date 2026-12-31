@@ -17,4 +17,4 @@ DeckHost drives your control surfaces from one app: the MiraBox / StreamDock **N
 [Get started](getting-started.md){ .md-button .md-button--primary } [Devices](devices.md){ .md-button }
 
 !!! note "Free and open source"
-    DeckHost is free software ([GPL-3.0](https://github.com/vman26/DeckHost/blob/main/LICENSE)); its source is on [GitHub](https://github.com/vman26/DeckHost). It's built by one developer with a lot of help from an AI coding assistant, reviewed and tested by that developer: [how DeckHost is made](https://github.com/vman26/DeckHost#how-deckhost-is-made). If it saves you time, you can [buy its developer a coffee](https://buymeacoffee.com/Vman26).
+    DeckHost is free software ([GPL-3.0](https://github.com/vman26/DeckHost/blob/main/LICENSE)); its source is on [GitHub](https://github.com/vman26/DeckHost). It's a spare-time project, written by an AI coding assistant and tested by one person on one deck: [good to know before you install](https://github.com/vman26/DeckHost#good-to-know-before-you-install). If it saves you time, you can [buy its developer a coffee](https://buymeacoffee.com/Vman26).
