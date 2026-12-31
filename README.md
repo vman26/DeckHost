@@ -203,6 +203,7 @@ Media keys, hotkeys, typing and locking use Windows `SendInput`, the tools liste
 
 - **Export…** writes the profile with its pages, folders and images to a `.deckhostprofile` file; **+ → Import a profile…** adds one as a new profile (it never replaces one you have).
 - **Import a profile…** also takes an Elgato **`.streamDeckProfile`**. Keys and dials keep their place (as far as the device has room), their title and image; pages and folders come along. Elgato's own actions become DeckHost's (hotkey, website, open, text, multimedia, pages, folders, Multi Action, Multi Action Switch), with their settings such as key combinations and Multi Action waits. Plugins' keys keep their settings too, also when you install the plugin later (sign in to its account again: that isn't in the file). Anything DeckHost doesn't have keeps its look. A preview shows every page and what isn't ready before anything is added.
+- **Import a profile…** takes the profiles of the **StreamDock app** (MiraBox, Ajazz) too: it lists the ones on this computer, or choose a **`.streamDockProfile`**. The same preview comes first.
 - **Backups:** all profiles are backed up once a day (14 days kept) in `backups/` next to `profiles.json`; **Back up now** and **Restore** are under **Settings → Backups**.
 
 **Several actions on one key.** What it does in Setup is one list:

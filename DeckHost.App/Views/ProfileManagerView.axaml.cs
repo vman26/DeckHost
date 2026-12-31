@@ -25,7 +25,14 @@ public partial class ProfileManagerView : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        (DataContext as ProfileManagerViewModel)?.RefreshBackups();
+        if (DataContext is ProfileManagerViewModel profiles)
+        {
+            profiles.RefreshBackups();
+            if (profiles.IsImportSection)
+            {
+                profiles.FindStreamDockProfiles();
+            }
+        }
     }
 
     private async void ImportProfile_OnClick(object? sender, RoutedEventArgs e)
@@ -36,7 +43,7 @@ public partial class ProfileManagerView : UserControl
         }
     }
 
-    /// <summary>Asks for a profile of DeckHost or of the Stream Deck app; null when cancelled.</summary>
+    /// <summary>Asks for a profile of DeckHost, the Stream Deck app or the StreamDock app; null when cancelled.</summary>
     internal static async Task<string?> PickProfileAsync(Visual from)
     {
         var files = await TopLevel.GetTopLevel(from)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -45,7 +52,7 @@ public partial class ProfileManagerView : UserControl
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType(T("Profiles (DeckHost, Stream Deck)")) { Patterns = ["*.deckhostprofile", "*.streamDeckProfile"] },
+                new FilePickerFileType(T("Profiles (DeckHost, Stream Deck, StreamDock)")) { Patterns = ["*.deckhostprofile", "*.streamDeckProfile", "*.streamDockProfile"] },
             ],
         });
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
