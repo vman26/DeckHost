@@ -3844,6 +3844,10 @@ msgstr "Toetsen"
 msgid "Keys and knobs are numbered by where they sit (left to right, top to bottom). Drag to snap to the others (hold Alt to place freely); Ctrl or Shift and a click selects several, and so does Shift and a drag over the empty canvas; then line them up or spread them. Right-click for more. The device only sends input: it has no screens or lights DeckHost could use."
 msgstr "Toetsen en draaiknoppen zijn genummerd naar hun plek (van links naar rechts, van boven naar onder). Bij slepen klikken ze vast aan de andere (houd Alt ingedrukt om vrij te plaatsen); Ctrl of Shift met een klik selecteert er meer, net als Shift en slepen over het lege vlak; daarna kun je ze uitlijnen of verdelen. Rechtsklik voor meer. Het apparaat stuurt alleen invoer: het heeft geen schermen of lampjes die DeckHost kan gebruiken."
 
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "Keys and knobs you set up"
+msgstr "Toetsen en draaiknoppen die je hebt ingesteld"
+
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Keys in a grid, knobs in a row below; each keeps its number"
 msgstr "Toetsen in een raster, draaiknoppen in een rij eronder; elk houdt zijn nummer"
@@ -10393,12 +10397,12 @@ msgstr[1] "{0} knooppunten."
 msgid "{0} of {1}"
 msgstr "{0} van {1}"
 
-#. {0} = Numbered(placed.Control.DisplayName)
+#. {0} = Numbered(control.DisplayName)
 #. {0} = item.DisplayName
 #. {1} = page
 #. {1} = place
-#: DeckHost.App/ViewModels/AutomationsViewModel.cs
 #: DeckHost.App/ViewModels/ControlPlaceViewModel.cs
+#: DeckHost.App/ViewModels/MainViewModel.FindKeys.cs
 msgid "{0} on {1}"
 msgstr "{0} op {1}"
 

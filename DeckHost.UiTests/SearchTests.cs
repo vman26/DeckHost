@@ -6,6 +6,9 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DeckHost.App.ViewModels;
 using DeckHost.App.Views;
+using DeckHost.Contracts.Enums;
+using DeckHost.Contracts.Models;
+using DeckHost.Core.Workflows;
 
 namespace DeckHost.UiTests;
 
@@ -132,6 +135,158 @@ public sealed class SearchTests
         Assert.That(search.Current, Is.SameAs(search.Results.Last()));
     }
 
+    // ---------------------------------------------------------------- controls in use
+
+    private const string SecondKey = "key.1";
+    private const string Folder = "builtin.folder";
+    private const string OwnText = "Go live";
+    private const string WebRequest = "system.http";
+    private const string Address = "https://example.com/hook";
+    private const string Secret = "hunter2";
+
+    private static void Put(TestEditor editor, string control, string actionId, string? text = null, params (string Key, string Value)[] settings)
+    {
+        var action = editor.Main.ListedActions.First(action => action.Id == actionId);
+        var values = settings.Aggregate(action.DefaultSettings, static (all, setting) => all.With(setting.Key, setting.Value));
+        editor.Main.ApplyBinding(control, new ControlBinding(control, ProfileActionKind.Single, action.ToActionReference(values), new ControlAppearance { Text = text }, []));
+    }
+
+    private static List<SearchResultViewModel> KeysOf(SearchViewModel search) => [.. search.Results.Where(static result => result.Kind == SearchResultKind.Key)];
+
+    private static void PickDevice(TestEditor editor, string id) => editor.Main.PickedDevice = editor.Main.DeviceChoices.First(choice => choice.Id == id);
+
+    [AvaloniaTest]
+    [TestCase("go live")]
+    [TestCase("microphone")]
+    [TestCase("live chat")]
+    public async Task Results_WordsOfAKeyOnAnotherPage_FindItAndSayWhereItIs(string words)
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        var first = editor.Main.SelectedProfile!;
+        editor.Main.AddPage();
+        editor.Main.RenameLayout(editor.Main.SelectedProfile!, PageName, isPage: true);
+        Put(editor, SecondKey, Mute, OwnText);
+        editor.Main.SelectedProfile = first;
+
+        // Act
+        var found = KeysOf(Search(editor, words));
+
+        // Assert
+        Assert.That(found.Select(static key => key.Title), Is.EqualTo(new[] { OwnText }));
+        Assert.That(found[0].Details, Does.Contain("Key 2").And.Contain(PageName).And.Contain("Microphone Mute"));
+    }
+
+    [AvaloniaTest]
+    public async Task Results_OnlyTheNameOfAPage_FindNoKeysOnIt()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        editor.Main.RenameLayout(editor.Main.SelectedProfile!, PageName, isPage: false);
+        Put(editor, Key, Mute);
+
+        // Act
+        var search = Search(editor, PageName);
+
+        // Assert
+        Assert.That(KeysOf(search), Is.Empty);
+        Assert.That(search.Results.Where(static result => result.Kind == SearchResultKind.Layout).Select(static result => result.Title), Is.EqualTo(new[] { PageName }));
+    }
+
+    [AvaloniaTest]
+    public async Task Results_AnAddressInAKeysSettings_FindTheKeyAndShowTheAddress()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, Key, WebRequest, OwnText, ("url", Address), ("headers", Secret));
+
+        // Act
+        var found = KeysOf(Search(editor, "example"));
+
+        // Assert
+        Assert.That(found.Single().Details, Does.EndWith(Address));
+    }
+
+    [AvaloniaTest]
+    public async Task Results_ASecretInAKeysSettings_FindNothing()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, Key, WebRequest, OwnText, ("url", Address), ("headers", Secret));
+
+        // Act
+        var found = KeysOf(Search(editor, Secret));
+
+        // Assert
+        Assert.That(found, Is.Empty);
+    }
+
+    [AvaloniaTest]
+    public async Task Results_AKeyWhoseActionIsAStep_FindTheKey()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Select(editor, Key);
+        Put(editor, Key, Mute);
+        editor.Main.Editor!.RowOf(KeyRow.Hold).AddCommand.Execute(null);
+        editor.Main.PlaceAction(editor.Main.SelectedControl!.Control, editor.Main.ListedActions.First(static action => action.Id == Lock).Action);
+        editor.Main.StopPicking();
+
+        // Act
+        var found = KeysOf(Search(editor, "lock"));
+
+        // Assert
+        Assert.That(found.Select(static key => ((PlacedKey)key.Target!).Control.Id), Is.EqualTo(new[] { Key }));
+    }
+
+    [AvaloniaTest]
+    public async Task Results_AKeyWhosePluginIsGone_FindTheKeyByItsAction()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        var gone = new ActionReference("gone.plugin", "Gone Plugin", "gone.scene", "Switch scene", InputCapabilities.Press, OutputCapabilities.None);
+        editor.Main.SelectedProfile!.AddUnresolvedBinding(new ControlBinding(Key, ProfileActionKind.Single, gone, new ControlAppearance(), []));
+
+        // Act
+        var found = KeysOf(Search(editor, "scene"));
+
+        // Assert
+        Assert.That(found.Select(static key => key.Title), Is.EqualTo(new[] { "Switch scene" }));
+    }
+
+    [TestCase("mute me", SearchResultKind.Key)]
+    [TestCase("mute", SearchResultKind.Action)]
+    [AvaloniaTest]
+    public async Task Current_OnAnEmptyKey_IsTheKeyOnlyWhenItsNameFitsBetterThanAnyAction(string words, SearchResultKind expected)
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Put(editor, SecondKey, Mute, "Mute me");
+        Select(editor, Key);
+
+        // Act
+        var search = Search(editor, words);
+
+        // Assert
+        Assert.That(search.Current!.Kind, Is.EqualTo(expected));
+    }
+
+    [AvaloniaTest]
+    public async Task Results_WhileAddingToARow_HaveNoKeys()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        Select(editor, Key);
+        Put(editor, Key, Mute);
+        editor.Main.Editor!.RowOf(KeyRow.Hold).AddCommand.Execute(null);
+
+        // Act
+        var found = KeysOf(Search(editor, "mute"));
+
+        // Assert
+        Assert.That(found, Is.Empty);
+    }
+
     // ---------------------------------------------------------------- in the window
 
     private static MainWindow Show(TestEditor editor)
@@ -166,6 +321,33 @@ public sealed class SearchTests
 
         // Assert
         Assert.That(editor.Main.SelectedProfile!.GetModel(Key)?.Action.ActionId, Is.EqualTo(Next));
+        Assert.That((window.IsSearching, window.FindControl<RadioButton>("SetupTab")!.IsChecked), Is.EqualTo((false, true)));
+        window.Close();
+    }
+
+    [AvaloniaTest]
+    public async Task CtrlK_AKeyInAFolderOfAnotherDevice_GoesThereAndShowsItsSetup()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        PickDevice(editor, TestEditor.OtherDevice);
+        Select(editor, Key);
+        editor.Main.PlaceAction(editor.Main.SelectedControl!.Control, editor.Main.ListedActions.First(static action => action.Id == Folder).Action);
+        var folder = editor.Main.AllLayouts.Single(static layout => layout.IsFolder);
+        editor.Main.SelectedProfile = folder;
+        Put(editor, SecondKey, Mute, OwnText);
+        PickDevice(editor, TestEditor.EditedDevice);
+        editor.Main.SelectedControl = null;
+        var window = Show(editor);
+
+        // Act
+        Press(window, PhysicalKey.K, Command);
+        window.KeyTextInput(OwnText);
+        Dispatcher.UIThread.RunJobs();
+        Press(window, PhysicalKey.Enter);
+
+        // Assert
+        Assert.That((editor.Main.SelectedDevice!.Id, editor.Main.SelectedProfile!.Id, editor.Main.SelectedControl?.Id), Is.EqualTo((TestEditor.OtherDevice, folder.Id, SecondKey)));
         Assert.That((window.IsSearching, window.FindControl<RadioButton>("SetupTab")!.IsChecked), Is.EqualTo((false, true)));
         window.Close();
     }

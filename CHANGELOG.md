@@ -10,6 +10,15 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
+### Added
+
+- **Find a key you set up**: the search (**Ctrl+K**, ⌘K on macOS) now also looks through the keys and knobs of every profile, page and folder, on all your devices.
+  Type a key's text, its action, or what is in its settings, such as a program, a website or a hotkey. **Enter** goes to the key and opens its Setup.
+
+### Fixed
+
+- The search finds your profiles by name, not only their other pages and folders.
+
 ## [0.2.0] - 2026-12-31
 
 ### Added

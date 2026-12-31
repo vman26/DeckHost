@@ -107,7 +107,12 @@ public partial class MainWindow
                 break;
             case SearchResultKind.Layout when result.Target is ProfileItemViewModel layout:
                 GoHome();
-                main.SelectedProfile = layout;
+                main.ShowLayout(layout);
+                break;
+            case SearchResultKind.Key when result.Target is PlacedKey key:
+                GoHome();
+                main.ShowPlace(key.Layout, key.Control);
+                ShowSetup();
                 break;
             case SearchResultKind.Page when result.Target is SearchPage page:
                 page.Open();
