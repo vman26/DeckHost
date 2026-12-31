@@ -107,7 +107,12 @@ public partial class MainWindow
                 break;
             case SearchResultKind.Layout when result.Target is ProfileItemViewModel layout:
                 GoHome();
-                main.SelectedProfile = layout;
+                main.ShowLayout(layout);
+                break;
+            case SearchResultKind.Key when result.Target is PlacedKey key:
+                GoHome();
+                main.ShowPlace(key.Layout, key.Control);
+                ShowSetup();
                 break;
             case SearchResultKind.Page when result.Target is SearchPage page:
                 page.Open();
@@ -174,7 +179,7 @@ public partial class MainWindow
             new(T("Backups"), T("Back up all profiles now, or restore a backup of an earlier day"), Icons.Stack, () => OpenAppSettings(SettingsPage.Backups)),
             new(T("Ready-made keys"), T("Fill a page in one go: media, streaming, work, or for one app such as Discord or Photoshop"), Icons.Stack, OpenReadyMade),
             new(T("Shared layouts"), T("Pages and profiles that other people made"), Icons.Stack, OpenSharedLayouts),
-            new(T("Import a profile"), T("From DeckHost or from the Stream Deck app"), Icons.OpenLink, () => Click(ImportProfile_OnClick)),
+            new(T("Import a profile"), T("From DeckHost, the Stream Deck app or the StreamDock app"), Icons.OpenLink, () => Click(ImportProfile_OnClick)),
             new(T("Desktop deck"), T("Your keys in a small window on top of other windows"), Icons.Apps, () => Click(OpenDesktopDeck_OnClick)),
             new(T("Help and about"), T("Version, data folder and logs"), HelpIcon, () => OpenAppSettings(SettingsPage.Help)),
             new(T("Help and support"), T("Documentation, reporting a problem and the log"), HelpIcon, OpenSupport),

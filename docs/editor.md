@@ -33,6 +33,8 @@ Automations, Plugins and Settings open next to the list on the left; click a pro
 
 **Ctrl+K**, or the box at the top of the window, searches more than actions: your profiles, pages and folders, and DeckHost's own pages such as Settings and Plugins. The arrow keys choose, **Enter** opens and **Esc** closes. When nothing fits, the same words go to the plugin store or to [Ask DeckHost](ask-deckhost.md).
 
+It also finds the **keys and knobs you set up**, on every profile, page and folder of all your devices: by their own text, by what they do ("mute"), or by what is in their settings, such as a program, a website or a hotkey. Add the name of a profile or page to narrow it down ("mute streaming"). **Enter** goes to the key, on its own page, and opens its Setup. Passwords and other hidden settings are never searched.
+
 ### Several controls at once
 
 Select more than one control to move, copy, remove or style them together:

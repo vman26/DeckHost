@@ -26,6 +26,7 @@ public sealed class StreamDeckManifest
         Url = Get(json, "URL");
         PropertyInspectorPath = Get(json, "PropertyInspectorPath");
         DeviceNamespace = Get(json, "DeviceNamespace");
+        NodeMajor = Find(json, "Nodejs") is JsonObject nodejs ? MajorOf(Find(nodejs, "Version")) : null;
         CodePath = SelectCodePath(json, out var unsupported);
         UnsupportedReason = unsupported;
         Platforms = Plugins.PluginPlatforms.From(Find(json, "OS"));
@@ -85,6 +86,9 @@ public sealed class StreamDeckManifest
 
     /// <summary>Path (relative to <see cref="Directory"/>) of the plugin program for this OS, or null.</summary>
     public string? CodePath { get; }
+
+    /// <summary>The Node.js version it asks for (<c>Nodejs</c> → <c>Version</c>, such as "20"); null when it names none.</summary>
+    public int? NodeMajor { get; }
 
     /// <summary>The plugin is a web page (run in a hidden browser) rather than a program.</summary>
     public bool IsHtml => CodePath is { } path &&
@@ -200,6 +204,10 @@ public sealed class StreamDeckManifest
         json.FirstOrDefault(pair => string.Equals(pair.Key, name, StringComparison.OrdinalIgnoreCase)).Value;
 
     private static string? Get(JsonObject json, string name) => Find(json, name) is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+    /// <summary>The first number of a version ("24", "20.5.1", or the number 20).</summary>
+    private static int? MajorOf(JsonNode? version) =>
+        version is JsonValue value && int.TryParse(value.ToString().Split('.')[0], System.Globalization.CultureInfo.InvariantCulture, out var major) ? major : null;
 
     private static bool? GetBool(JsonObject json, string name) => Find(json, name) is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : null;
 

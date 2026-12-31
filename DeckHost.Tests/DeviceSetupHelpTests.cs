@@ -108,6 +108,7 @@ public sealed class DeviceSetupHelpTests
     [TestCase("StreamDeck")]
     [TestCase("StreamDock")]
     [TestCase("MiraBox")]
+    [TestCase("Stream Dock AJAZZ")]
     public void HoldingApps_VendorProcess_IsFound(string processName)
     {
         // Act
@@ -130,6 +131,8 @@ public sealed class DeviceSetupHelpTests
     [TestCase("5548\n", true)]
     [TestCase("0FD9", true)]
     [TestCase("6603", true)]
+    [TestCase("0300", true)]
+    [TestCase("1500", true)]
     [TestCase("046d", false)]
     [TestCase(null, false)]
     public void IsSupportedVendor_UsbVendorId_MatchesTheRule(string? vendorId, bool supported)

@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using DeckHost.App.Platform;
+using DeckHost.App.Profiles;
 using DeckHost.App.ViewModels;
 
 namespace DeckHost.App.Views;
@@ -293,9 +294,20 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Asks for a profile file. A Stream Deck profile opens a page that shows it first; one of DeckHost is there at once.</summary>
+    /// <summary>
+    /// Asks for a profile file. A Stream Deck or StreamDock profile opens a page that shows it first; one of DeckHost is there
+    /// at once. With the StreamDock app on this computer the page comes first: it lists that app's profiles.
+    /// </summary>
     private async void ImportProfile_OnClick(object? sender, RoutedEventArgs e)
     {
+        if (StreamDockProfile.FindInstalled(StreamDockProfile.Folders).Count > 0 && TryResolve<ProfileManagerViewModel>() is { } page)
+        {
+            page.Section = ProfileManagerViewModel.ManagerSection.Import;
+            GoHome();
+            OpenPage(T("Import a profile"), new ProfileManagerView { DataContext = page });
+            return;
+        }
+
         if (await ProfileManagerView.PickProfileAsync(this) is { } path && TryResolve<ProfileManagerViewModel>() is { } profiles)
         {
             ShowImport(profiles, path);

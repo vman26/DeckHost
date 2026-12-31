@@ -452,6 +452,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
             if (SetProperty(ref _importPreview, value))
             {
                 OnPropertyChanged(nameof(HasImportPreview));
+                OnPropertyChanged(nameof(ShowStreamDockProfiles));
             }
         }
     }
@@ -465,11 +466,33 @@ public partial class ProfileManagerViewModel : ViewModelBase
         private set => SetProperty(ref field, value);
     }
 
-    /// <summary>Imports a DeckHost profile file; a Stream Deck one is shown first (<see cref="ImportPreview"/>).</summary>
+    /// <summary>Where the StreamDock app's own profiles are looked for (tests use a folder of their own).</summary>
+    internal IReadOnlyList<string> StreamDockFolders { get; set; } = DeckHost.App.Profiles.StreamDockProfile.Folders;
+
+    /// <summary>The profiles of the StreamDock app on this computer, to import without exporting them first.</summary>
+    public IReadOnlyList<StreamDockProfileItem> StreamDockProfiles
+    {
+        get;
+        private set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(ShowStreamDockProfiles));
+            }
+        }
+    } = [];
+
+    public bool ShowStreamDockProfiles => StreamDockProfiles.Count > 0 && !HasImportPreview;
+
+    /// <summary>Looks again for the StreamDock app's profiles.</summary>
+    public void FindStreamDockProfiles() =>
+        StreamDockProfiles = [.. DeckHost.App.Profiles.StreamDockProfile.FindInstalled(StreamDockFolders).Select(profile => new StreamDockProfileItem(profile, () => Import(profile.Folder)))];
+
+    /// <summary>Imports a DeckHost profile file; one of the Stream Deck or StreamDock app is shown first (<see cref="ImportPreview"/>).</summary>
     public void Import(string path)
     {
         HasImported = false;
-        if (!path.EndsWith(DeckHost.App.Profiles.StreamDeckProfileImporter.Extension, StringComparison.OrdinalIgnoreCase))
+        if (!DeckHost.App.Profiles.StreamDeckProfileImporter.CanRead(path))
         {
             ImportNow(path);
             return;

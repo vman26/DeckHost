@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Avalonia.Platform;
+using DeckHost.Contracts.Models;
 using DeckHost.App.SystemPlugins;
 using DeckHost.Core.Icons;
 using DeckHost.Core.Localization;
@@ -180,7 +181,7 @@ public static class AppStarterLayouts
             : keys;
         return new StarterAction(SystemPluginSet.SystemControlsPluginId + ":system.hotkey", label, new Dictionary<string, string>(StringComparer.Ordinal) { ["keys"] = here })
         {
-            Text = label,
+            Appearance = new ControlAppearance(label),
             Icon = icon,
         };
     }

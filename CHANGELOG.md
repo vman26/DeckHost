@@ -12,11 +12,26 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Added
 
+- **Plugins that need Node.js just run.** Many Stream Deck and StreamDock plugins are written for Node.js, which you had to install yourself. DeckHost now uses yours when it is version 20 or newer, and
+  otherwise downloads it from nodejs.org the first time a plugin needs it. Only DeckHost uses that copy, and it stays up to date by itself. The plugin's keys show dots until it is ready, and its page on the Plugins page shows how far the download is.
+  A plugin that keeps stopping because it was made for an older version, such as Node.js 20, offers to try just that one.
+- **Ajazz decks work without a plugin** (preview): the AKP153, AKP05 and AKP03, and the same decks from Soomfon, Mars Gaming, VSDinside, Redragon and other brands. Keys, small displays, touch strip,
+  knobs, knob lights and brightness are written from the published protocol and not tried on a real deck yet, so please [report](https://github.com/vman26/DeckHost/issues/new?template=device-report.yml) how yours does.
+  If you use an OpenAction plugin for the deck, turn it off first. On Linux, install the device rule again. See [Devices](https://vman26.github.io/DeckHost/devices/#ajazz-and-rebranded-decks-preview).
+- **Import your layouts from the StreamDock app** (MiraBox, Ajazz): **+ → Import a profile…** lists the profiles the app has on this computer, or takes a `.streamDockProfile` file. You see every page on your device first, with what needs a look, and nothing changes until you import it.
+- **Find a key you set up**: the search (**Ctrl+K**, ⌘K on macOS) now also looks through the keys and knobs of every profile, page and folder, on all your devices.
+  Type a key's text, its action, or what is in its settings, such as a program, a website or a hotkey. **Enter** goes to the key and opens its Setup.
+- **The welcome guide puts your own programs on your keys**: its second step shows the programs you use most on this computer, with the first ones ticked. One click gives each a key with its name and icon that starts it,
+  and **Undo** takes them off again. **More → Show tips** opens the guide again if you have seen it.
 - **Ready-made layouts for your apps**: Discord, Microsoft Teams, Zoom, Photoshop, Premiere Pro, DaVinci Resolve, PowerPoint, Visual Studio Code and web browsers are now
   under **Ready-made**, next to Media, Streaming and Work. Put one on the page you are on, or make a new profile that opens when the app is in front.
 - **Share your own page or profile**: right-click it in the list on the left and choose **Share…**. DeckHost first shows what goes along, and leaves out passwords, texts to type,
   pictures and files of your computer. It is looked at on GitHub, and then everyone can find it.
 - **Ready-made → More, made by other people** has the layouts that people shared. Before you add one, you see the plugins it uses and everything its keys start, open or send.
+
+### Fixed
+
+- The search finds your profiles by name, not only their other pages and folders.
 
 ## [0.2.0] - 2026-12-31
 

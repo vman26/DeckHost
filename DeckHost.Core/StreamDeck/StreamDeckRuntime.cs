@@ -33,6 +33,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     private readonly ConcurrentDictionary<string, Connection> _inspectors = new(StringComparer.Ordinal);
     private readonly Lock _settingsLock = new();
     private readonly JsonObject _instanceSettings;
+    private readonly JsonObject _exactNodes;
     private readonly string _logDirectory;
     private readonly KeyPictureCache _pictures;
     private readonly ConcurrentDictionary<string, byte[]?> _svgCache = new(StringComparer.OrdinalIgnoreCase);
@@ -44,6 +45,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         _log = log;
         Directory.CreateDirectory(Path.Combine(dataDirectory, "settings"));
         _instanceSettings = ReadJson(InstanceSettingsPath) as JsonObject ?? [];
+        _exactNodes = ReadJson(ExactNodesPath) as JsonObject ?? [];
         _pictures = new KeyPictureCache(Path.Combine(dataDirectory, "pictures"));
         _ = Task.Run(() => _pictures.Prune(DateTime.UtcNow));
         _server = new StreamDeckServer(HandleWebSocketAsync, HandleGet);
@@ -94,6 +96,64 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     /// <summary>Devices reported to plugins in the -info argument and deviceDidConnect.</summary>
     public Func<IReadOnlyCollection<DeviceDefinition>> DevicesProvider { get; set; } = static () => [];
 
+    /// <summary>
+    /// The Node.js that JavaScript plugins run on, downloaded when there is none; set by the app. Without
+    /// it, the "node" on the PATH is used.
+    /// </summary>
+    public NodeRuntime? Node { get; set; }
+
+    /// <summary>The plugin waits for Node.js, which is being downloaded (<see cref="StatusOf"/> says how far it is).</summary>
+    public bool IsGettingNode(string pluginUuid) => _plugins.TryGetValue(pluginUuid, out var running) && running.GettingNode;
+
+    /// <summary>The plugin isn't running because Node.js couldn't be set up; <see cref="ProblemOf"/> says why.</summary>
+    public bool LacksNode(string pluginUuid) => _plugins.TryGetValue(pluginUuid, out var running) && running is { LacksNode: true, Problem: not null };
+
+    /// <summary>
+    /// The older Node.js a plugin was made for, when it kept stopping on a newer one: it may need just that
+    /// version (parts compiled for it). Null when that can't be why. <see cref="UseOfferedNode"/> tries it.
+    /// </summary>
+    public int? OfferedNodeOf(string pluginUuid) =>
+        Node is not null && _plugins.TryGetValue(pluginUuid, out var running)
+        && running is { Problem: not null, LacksNode: false, NodeMajor: { } used } && used > MadeForNode(running.Manifest)
+            ? MadeForNode(running.Manifest)
+            : null;
+
+    /// <summary>
+    /// Runs a plugin on the version of <see cref="OfferedNodeOf"/> from now on (also after a restart of
+    /// DeckHost), downloading it first when needed. False when nothing is offered.
+    /// </summary>
+    public bool UseOfferedNode(string pluginUuid)
+    {
+        if (OfferedNodeOf(pluginUuid) is not { } major)
+        {
+            return false;
+        }
+
+        lock (_settingsLock)
+        {
+            _exactNodes[pluginUuid] = major;
+            WriteJson(ExactNodesPath, _exactNodes);
+        }
+
+        return RestartStopped(pluginUuid);
+    }
+
+    /// <summary>The Node.js in the manifest; a plugin that names none is from before that could be chosen.</summary>
+    private static int MadeForNode(StreamDeckManifest manifest) => manifest.NodeMajor ?? NodeRuntime.MinimumMajor;
+
+    private NodeWish NodeWishOf(StreamDeckManifest manifest)
+    {
+        lock (_settingsLock)
+        {
+            // Only while the plugin still asks for that version: an update may have moved to a newer one.
+            return _exactNodes[manifest.Uuid] is JsonValue value && value.TryGetValue<int>(out var major) && major == MadeForNode(manifest)
+                ? new NodeWish(major, Exact: true)
+                : new NodeWish(manifest.NodeMajor);
+        }
+    }
+
+    private string ExactNodesPath => Path.Combine(_dataDirectory, "settings", "node-versions.json");
+
     public int Port => _server.Port;
 
     private string InstanceSettingsPath => Path.Combine(_dataDirectory, "settings", "instances.json");
@@ -123,7 +183,21 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         var programPath = Path.GetFullPath(Path.Combine(manifest.Directory, manifest.CodePath!));
         var extension = Path.GetExtension(programPath).ToLowerInvariant();
         var isNode = extension is ".js" or ".mjs" or ".cjs";
-        var startInfo = new ProcessStartInfo(isNode ? "node" : programPath)
+        var program = isNode ? "node" : programPath;
+        if (isNode && Node is { } node)
+        {
+            var wish = NodeWishOf(manifest);
+            if (node.Find(wish) is not { } found)
+            {
+                GetNode(running, node, wish);
+                return;
+            }
+
+            program = found.Path;
+            running.NodeMajor = found.Version.Major;
+        }
+
+        var startInfo = new ProcessStartInfo(program)
         {
             WorkingDirectory = manifest.Directory,
             UseShellExecute = false,
@@ -178,9 +252,77 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         running.Stopping = false;
         running.StartedAt = Environment.TickCount64;
         running.Problem = null;
+        running.LacksNode = false;
         running.Status = T($"Runs in its own process (pid {process.Id})") + (running.Restarts > 0 ? T($", restarted {running.Restarts}×") : string.Empty);
-        _log("Info", $"Started Stream Deck plugin {manifest.Name} ({(isNode ? "Node.js" : Path.GetFileName(programPath))}).");
+        _log("Info", $"Started Stream Deck plugin {manifest.Name} ({(isNode ? $"Node.js, {program}" : Path.GetFileName(programPath))}).");
     }
+
+    /// <summary>
+    /// Downloads Node.js in the background and then starts the plugin. Its keys show as loading until
+    /// then; when it fails they show as stopped, and <see cref="RestartStopped"/> tries again.
+    /// </summary>
+    private void GetNode(RunningPlugin running, NodeRuntime node, NodeWish wish)
+    {
+        if (running.GettingNode)
+        {
+            return;
+        }
+
+        if (running.GotNode)
+        {
+            // Downloaded for this plugin a moment ago and gone already: don't keep downloading it.
+            throw new InvalidOperationException(T("The Node.js that DeckHost downloaded is gone; maybe an antivirus program removed it."));
+        }
+
+        var uuid = running.Manifest.Uuid;
+        running.GettingNode = true;
+        running.Problem = null;
+        running.Status = T("Downloading Node.js, which this plugin runs on…");
+        _log("Info", $"Stream Deck plugin {running.Manifest.Name} needs Node.js; downloading it.");
+        _ = Task.Run(async () =>
+        {
+            string? problem = null;
+            try
+            {
+                var shown = 0;
+                await node.DownloadAsync(wish, percent =>
+                {
+                    // Every status is a refresh of the Plugins page: not for every percent.
+                    if (percent >= shown + NodeProgressStep)
+                    {
+                        shown = percent;
+                        running.Status = T($"Downloading Node.js, which this plugin runs on ({percent} %)…");
+                        StatusChanged?.Invoke(uuid);
+                    }
+                }).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                // Whatever it is: nobody waits for this task, and the plugin must not stay "downloading".
+                problem = ex.Message;
+            }
+
+            // What waited for the plugin may be long out of date: the keys that are shown now appear when it registers.
+            running.Pending.Clear();
+            running.Reappear = true;
+            running.GotNode = problem is null;
+            running.LacksNode = problem is not null;
+            running.Problem = problem;
+            running.GettingNode = false;
+            if (problem is null)
+            {
+                Restart(running);
+                return;
+            }
+
+            running.Status = "Stopped";
+            _log("Error", $"Stream Deck plugin {running.Manifest.Name} can't start: {problem}");
+            RedrawVisible(running);
+            StatusChanged?.Invoke(uuid);
+        });
+    }
+
+    private const int NodeProgressStep = 10;
 
     /// <summary>
     /// A plugin's process ended. Unless DeckHost stopped it, it's started again after a moment: the
@@ -274,6 +416,14 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         }
 
         running.Problem = null;
+        running.LacksNode = false;
+        running.GotNode = false;
+        if (!running.Registered)
+        {
+            // It never got as far as reading its arguments: both ways are open again.
+            running.TriedPositional = false;
+        }
+
         running.Restarts = 0;
         running.Reappear = true;
         foreach (var instance in VisibleOf(running))
@@ -1980,6 +2130,18 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         public string? Status { get; set; }
 
         public string? Problem { get; set; }
+
+        /// <summary>The major version of the Node.js it last ran on; null for a plugin that doesn't run on it.</summary>
+        public int? NodeMajor { get; set; }
+
+        /// <summary>Node.js is being downloaded for it (<see cref="GetNode"/>).</summary>
+        public bool GettingNode { get; set; }
+
+        /// <summary>Node.js was downloaded for it since the user last (re)started it.</summary>
+        public bool GotNode { get; set; }
+
+        /// <summary>The <see cref="Problem"/> is that Node.js couldn't be downloaded.</summary>
+        public bool LacksNode { get; set; }
 
         /// <summary>When the plugin last sent a message (<see cref="Environment.TickCount64"/>).</summary>
         public long LastMessageAt;

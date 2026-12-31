@@ -226,8 +226,8 @@ msgid "A .wav or .mp3 file"
 msgstr "Un fichier .wav ou .mp3"
 
 #: DeckHost.App/Views/MainWindow.axaml
-msgid "A DeckHost profile, or one from the Stream Deck app"
-msgstr "Un profil DeckHost ou un profil de l'application Stream Deck"
+msgid "A DeckHost profile, or one from the Stream Deck or StreamDock app"
+msgstr "Un profil DeckHost ou un profil de l'application Stream Deck ou StreamDock"
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "A GitHub repository whose releases have a plugin file (.streamDeckPlugin, .dhplugin or .zip): its newest release is installed"
@@ -704,6 +704,14 @@ msgstr "Après {0}"
 msgid "After {0} minutes"
 msgstr "Après {0} minutes"
 
+#: DeckHost.Device.Ajazz/plugin.json
+msgid "Ajazz AKP153, AKP05 and AKP03 decks over USB, also as sold by Soomfon, Mars Gaming, VSDinside and others."
+msgstr "Decks Ajazz AKP153, AKP05 et AKP03 en USB, y compris ceux vendus par Soomfon, Mars Gaming, VSDinside et d'autres."
+
+#: DeckHost.Device.Ajazz/plugin.json
+msgid "Ajazz and rebranded decks"
+msgstr "Decks Ajazz et mêmes decks d'autres marques"
+
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Alert"
 msgstr "Alerte"
@@ -1090,8 +1098,8 @@ msgid "Brightness, lights, idle screen and firmware of this device"
 msgstr "Luminosité, lumières, écran de veille et firmware de cet appareil"
 
 #: DeckHost.App/Views/WelcomeView.axaml
-msgid "Bring your .streamDeckProfile files along: the keys and dials land where they were, and DeckHost says which plugins they need."
-msgstr "Apportez vos fichiers .streamDeckProfile : les touches et les boutons retrouvent leur place, et DeckHost indique les plugins nécessaires."
+msgid "Bring your .streamDeckProfile or .streamDockProfile files along: the keys and dials land where they were, and DeckHost says which plugins they need."
+msgstr "Apportez vos fichiers .streamDeckProfile ou .streamDockProfile : les touches et les boutons retrouvent leur place, et DeckHost indique les plugins nécessaires."
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
@@ -2187,6 +2195,10 @@ msgstr "DeckHost s'est fermé de façon inattendue lors des derniers démarrages
 msgid "DeckHost couldn't start your browser. The page's address is copied, so you can paste it there: {0}"
 msgstr "DeckHost n’a pas pu démarrer votre navigateur. L’adresse de la page est copiée, vous pouvez l’y coller : {0}"
 
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "DeckHost couldn't tell which programs you use on this computer. Launch App, under Actions, starts any program you choose."
+msgstr "DeckHost n'a pas pu voir quels programmes vous utilisez sur cet ordinateur. Lancer une application, sous Actions, démarre le programme de votre choix."
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/LayoutBackgroundEditor.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
@@ -2622,6 +2634,15 @@ msgstr "Téléchargement de DeckHost {0} : 0 %"
 msgid "Downloading DeckHost {0}: {1} %"
 msgstr "Téléchargement de DeckHost {0} : {1} %"
 
+#. {0} = percent
+#: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
+msgid "Downloading Node.js, which this plugin runs on ({0} %)…"
+msgstr "Téléchargement de Node.js, dont ce plugin a besoin ({0} %)…"
+
+#: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
+msgid "Downloading Node.js, which this plugin runs on…"
+msgstr "Téléchargement de Node.js, dont ce plugin a besoin…"
+
 #. {0} = fraction
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
@@ -2749,6 +2770,10 @@ msgstr "Un effet par molette"
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Each press runs all steps in order"
 msgstr "Chaque appui exécute toutes les étapes dans l'ordre"
+
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Each program you tick gets a key that starts it. These are the ones you use most."
+msgstr "Chaque programme coché reçoit une touche qui le démarre. Voici ceux que vous utilisez le plus."
 
 #: workflow nodes
 msgid "Each time"
@@ -3228,8 +3253,8 @@ msgid "From DeckHost"
 msgstr "De DeckHost"
 
 #: DeckHost.App/Views/MainWindow.Search.cs
-msgid "From DeckHost or from the Stream Deck app"
-msgstr "Depuis DeckHost ou l'application Stream Deck"
+msgid "From DeckHost, the Stream Deck app or the StreamDock app"
+msgstr "Depuis DeckHost, l'application Stream Deck ou l'application StreamDock"
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "From GitHub"
@@ -3238,6 +3263,10 @@ msgstr "Depuis GitHub"
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "From a file"
 msgstr "Depuis un fichier"
+
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "From the StreamDock app on this computer"
+msgstr "De l'application StreamDock sur cet ordinateur"
 
 #: DeckHost.App/ViewModels/AppStarterLayouts.cs
 msgid "From this slide"
@@ -3271,6 +3300,10 @@ msgstr "Plus de plugins"
 #: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
 msgid "Get {0}"
 msgstr "Obtenir {0}"
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Getting Node.js…"
+msgstr "Récupération de Node.js…"
 
 #: DeckHost.App/Views/SupportView.axaml
 msgid "Getting started, devices, profiles, pages and folders, workflows, plugins and troubleshooting."
@@ -3581,8 +3614,8 @@ msgid "Import a profile…"
 msgstr "Importer un profil…"
 
 #: DeckHost.App/Views/WelcomeView.axaml
-msgid "Import from the Stream Deck app instead…"
-msgstr "Importer plutôt depuis l'app Stream Deck…"
+msgid "Import from the Stream Deck or StreamDock app instead…"
+msgstr "Importer plutôt depuis l'app Stream Deck ou StreamDock…"
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml.cs
 msgid "Import workflow"
@@ -3868,7 +3901,7 @@ msgstr "Il peut {0}."
 msgid "It comes turned off. Turn it on under Automations when you want it."
 msgstr "Il arrive désactivé. Activez-le sous Automatisations si vous le voulez."
 
-#: DeckHost.App/Views/PluginPageView.axaml
+#: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "It crashed several times in a row, so DeckHost stopped restarting it. Its log may say why."
 msgstr "Il a planté plusieurs fois de suite, DeckHost a donc cessé de le redémarrer. Son journal dit peut-être pourquoi."
 
@@ -3913,9 +3946,19 @@ msgstr "Il ne tourne pas."
 msgid "It loses access at once. Remove it?"
 msgstr "L'application perd l'accès immédiatement. La retirer ?"
 
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "It runs on Node.js, which DeckHost couldn't download."
+msgstr "Il a besoin de Node.js, que DeckHost n'a pas pu télécharger."
+
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 msgid "It turns off before it would dim: choose a shorter time to dim it first."
 msgstr "Il s'éteint avant de s'assombrir : choisissez un délai plus court pour l'assombrir d'abord."
+
+#. {0} = major
+#. {1} = major
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "It was made for Node.js {0} but ran on a newer one, which may be why it stops. DeckHost can run it on Node.js {1}, and downloads that if you don't have it. An old version may no longer get security fixes."
+msgstr "Il a été conçu pour Node.js {0} mais tournait sur une version plus récente, ce qui explique peut-être ses arrêts. DeckHost peut l'exécuter avec Node.js {1}, et télécharge cette version si vous ne l'avez pas. Une ancienne version ne reçoit peut-être plus de correctifs de sécurité."
 
 #: DeckHost.App/Platform/StartupGuard.cs
 msgid "It was started in safe mode."
@@ -4047,6 +4090,10 @@ msgstr "Touches"
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Keys and knobs are numbered by where they sit (left to right, top to bottom). Drag to snap to the others (hold Alt to place freely); Ctrl or Shift and a click selects several, and so does Shift and a drag over the empty canvas; then line them up or spread them. Right-click for more. The device only sends input: it has no screens or lights DeckHost could use."
 msgstr "Les touches et molettes sont numérotées selon leur place (de gauche à droite, de haut en bas). En glissant, elles s'alignent sur les autres (Alt pour placer librement) ; Ctrl ou Maj et un clic en sélectionnent plusieurs, tout comme Maj et un glisser sur la zone vide ; vous pouvez ensuite les aligner ou les répartir. Clic droit pour plus. L'appareil n'envoie que des entrées : il n'a ni écran ni lumière que DeckHost puisse utiliser."
+
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "Keys and knobs you set up"
+msgstr "Touches et molettes que vous avez configurées"
 
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Keys in a grid, knobs in a row below; each keeps its number"
@@ -4350,6 +4397,10 @@ msgstr "Recherche de DeckHost…"
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 msgid "Looking for the newest release on GitHub…"
 msgstr "Recherche de la version la plus récente sur GitHub…"
+
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "Looking for the programs you use…"
+msgstr "Recherche des programmes que vous utilisez…"
 
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
 msgid "Looking for them in the plugin store…"
@@ -5043,6 +5094,10 @@ msgstr "Pas encore de workflows. Créez-en un avec Nouveau, ou choisissez une to
 #: DeckHost.App/ViewModels/SharedLayoutsViewModel.cs
 msgid "Nobody has shared a layout yet. Share one of yours: right-click a page or profile in the list on the left, then Share."
 msgstr "Personne n'a encore partagé de disposition. Partagez une des vôtres : clic droit sur une page ou un profil dans la liste à gauche, puis Partager."
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Node.js is missing"
+msgstr "Node.js est manquant"
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Nodes"
@@ -5975,6 +6030,7 @@ msgid "Prev Profile"
 msgstr "Profil précédent"
 
 #: DeckHost.App/Views/LightStyleEditor.axaml
+#: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Preview"
 msgstr "Aperçu"
 
@@ -6025,8 +6081,8 @@ msgid "Profiles"
 msgstr "Profils"
 
 #: DeckHost.App/Views/ProfileManagerView.axaml.cs
-msgid "Profiles (DeckHost, Stream Deck)"
-msgstr "Profils (DeckHost, Stream Deck)"
+msgid "Profiles (DeckHost, Stream Deck, StreamDock)"
+msgstr "Profils (DeckHost, Stream Deck, StreamDock)"
 
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Profiles were updated to this version's format. The old file is in the backups folder."
@@ -6039,6 +6095,10 @@ msgstr "Profils, pages et dossiers"
 #: built-in actions
 msgid "Program"
 msgstr "Programme"
+
+#: DeckHost.App/ViewModels/MainViewModel.Programs.cs
+msgid "Programs"
+msgstr "Programmes"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml.cs
 #: DeckHost.App/Views/WorkflowEditorView.axaml.cs
@@ -6101,6 +6161,10 @@ msgstr "Mettre sur cette page"
 msgid "Put what was sent in"
 msgstr "Mettre ce qui a été envoyé dans"
 
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Put your programs on it"
+msgstr "Mettez-y vos programmes"
+
 #. {0} = editor.DisplayName
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Put {0} back as it was."
@@ -6115,6 +6179,20 @@ msgstr "{0} actions courantes placées sur les commandes vides. Glissez-en d'aut
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Put {0} into a link"
 msgstr "{0} : placé dans un lien"
+
+#. {0} = _programsPlan.Count
+#: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
+msgid "Put {0} program on a new page"
+msgid_plural "Put {0} programs on a new page"
+msgstr[0] "Mettre {0} programme sur une nouvelle page"
+msgstr[1] "Mettre {0} programmes sur une nouvelle page"
+
+#. {0} = _programsPlan.Count
+#: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
+msgid "Put {0} program on your keys"
+msgid_plural "Put {0} programs on your keys"
+msgstr[0] "Mettre {0} programme sur vos touches"
+msgstr[1] "Mettre {0} programmes sur vos touches"
 
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Puts back what was there before this answer"
@@ -7612,8 +7690,8 @@ msgid "Stream Deck plugins aren't supported in this build."
 msgstr "Les plugins Stream Deck ne sont pas pris en charge dans cette version."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Stream Deck plugins come from the OpenAction catalog and a community archive of the Elgato store (Elgato has no public store API). They run as separate programs with your user's rights, so only install what you trust. Node.js plugins need Node.js 20 or newer."
-msgstr "Les plugins Stream Deck viennent du catalogue OpenAction et d'une archive communautaire du store d'Elgato (Elgato n'a pas d'API publique). Ils tournent comme des programmes à part avec les droits de votre compte, n'installez donc que ce à quoi vous faites confiance. Les plugins Node.js nécessitent Node.js 20 ou plus récent."
+msgid "Stream Deck plugins come from the OpenAction catalog and a community archive of the Elgato store (Elgato has no public store API). They run as separate programs with your user's rights, so only install what you trust. DeckHost downloads Node.js from nodejs.org when a plugin runs on it and you don't have version 20 or newer."
+msgstr "Les plugins Stream Deck viennent du catalogue OpenAction et d'une archive communautaire du store d'Elgato (Elgato n'a pas d'API publique). Ils tournent comme des programmes à part avec les droits de votre compte, n'installez donc que ce à quoi vous faites confiance. DeckHost télécharge Node.js depuis nodejs.org quand un plugin en a besoin et que vous n'avez pas la version 20 ou plus récente."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Stream Deck plugins folder"
@@ -7937,6 +8015,10 @@ msgstr "L'AppImage ne peut pas l'installer elle-même : exécutez ces commandes
 #: DeckHost.App/Platform/WebViewSupport.cs
 msgid "The Microsoft Edge WebView2 runtime isn't installed (or can't be found)."
 msgstr "Le runtime Microsoft Edge WebView2 n'est pas installé (ou est introuvable)."
+
+#: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
+msgid "The Node.js that DeckHost downloaded is gone; maybe an antivirus program removed it."
+msgstr "Le Node.js téléchargé par DeckHost a disparu ; un antivirus l'a peut-être supprimé."
 
 #: DeckHost.Core/StreamDeck/OpenActionDevicePlugin.cs
 msgid "The OpenAction plugin reports the device is gone, or the plugin stopped."
@@ -8504,6 +8586,10 @@ msgstr "Il n'y a pas de profil où le mettre."
 msgid "There is nothing to share: put something on a key first."
 msgstr "Il n'y a rien à partager : mettez d'abord quelque chose sur une touche."
 
+#: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
+msgid "There isn't room for all of them: the first ones get a key."
+msgstr "Il n'y a pas de place pour tous : les premiers reçoivent une touche."
+
 #. {0} = NameOf(clips)
 #. {1} = target.DisplayName
 #: DeckHost.App/ViewModels/MainViewModel.Selection.cs
@@ -8522,6 +8608,10 @@ msgstr "Ces profils ont été enregistrés par un DeckHost plus récent (format 
 #: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 msgid "These two can't be combined on one control. Hold Ctrl to keep it on its own key too."
 msgstr "Ces deux-là ne peuvent pas se combiner sur une commande. Maintenez Ctrl pour la garder aussi sur sa touche."
+
+#: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
+msgid "They are on your keys. Press one to start it."
+msgstr "Ils sont sur vos touches. Appuyez sur l'une d'elles pour démarrer le programme."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "They open in your browser. Download a plugin there, then install it with From a file at the top."
@@ -8648,6 +8738,22 @@ msgstr "Ce plugin est une page web (un plugin HTML) ; pour l'instant, DeckHost 
 #: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
 msgid "This plugin needs Node.js 20 or newer on the PATH (nodejs.org)."
 msgstr "Ce plugin nécessite Node.js 20 ou plus récent dans le PATH (nodejs.org)."
+
+#. {0} = reason
+#. {1} = major
+#: DeckHost.Core/StreamDeck/NodeRuntime.cs
+msgid "This plugin runs on Node.js, and DeckHost couldn't download it ({0}). Check your internet connection and restart the plugin, or install Node.js {1} yourself from nodejs.org."
+msgstr "Ce plugin a besoin de Node.js, et DeckHost n'a pas pu le télécharger ({0}). Vérifiez votre connexion internet et redémarrez le plugin, ou installez vous-même Node.js {1} depuis nodejs.org."
+
+#. {0} = major
+#: DeckHost.Core/StreamDeck/NodeRuntime.cs
+msgid "This plugin runs on Node.js, and nodejs.org has no download for this computer. Install Node.js {0} yourself."
+msgstr "Ce plugin a besoin de Node.js, et nodejs.org n'a pas de téléchargement pour cet ordinateur. Installez vous-même Node.js {0}."
+
+#. {0} = major
+#: DeckHost.Core/StreamDeck/NodeRuntime.cs
+msgid "This plugin runs on Node.js, but the one DeckHost downloaded doesn't run on this computer. Install Node.js {0} yourself from nodejs.org."
+msgstr "Ce plugin a besoin de Node.js, mais la version téléchargée par DeckHost ne fonctionne pas sur cet ordinateur. Installez vous-même Node.js {0} depuis nodejs.org."
 
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "This profile"
@@ -8807,6 +8913,11 @@ msgstr "Essayez ici sur l'appareil. Ses réglages s'ouvrent alors à droite."
 #: DeckHost.App/Views/SettingsBrowserHost.cs
 msgid "Try the built-in browser again"
 msgstr "Réessayer le navigateur intégré"
+
+#. {0} = major
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "Try with Node.js {0}"
+msgstr "Essayer avec Node.js {0}"
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
 msgid "Turn"
@@ -9741,8 +9852,8 @@ msgid "You can also install them later: their keys are marked on the device unti
 msgstr "Vous pouvez aussi les installer plus tard : d'ici là, leurs touches sont marquées sur l'appareil."
 
 #: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "You can import a profile of DeckHost (.deckhostprofile) or of the Stream Deck app (.streamDeckProfile). It becomes a new profile, so nothing you have now changes."
-msgstr "Vous pouvez importer un profil de DeckHost (.deckhostprofile) ou de l'application Stream Deck (.streamDeckProfile). Il devient un nouveau profil : rien ne change dans les vôtres."
+msgid "You can import a profile of DeckHost (.deckhostprofile), the Stream Deck app (.streamDeckProfile) or the StreamDock app of MiraBox and Ajazz (.streamDockProfile). It becomes a new profile, so nothing you have now changes."
+msgstr "Vous pouvez importer un profil de DeckHost (.deckhostprofile), de l'application Stream Deck (.streamDeckProfile) ou de l'application StreamDock de MiraBox et Ajazz (.streamDockProfile). Il devient un nouveau profil : rien ne change dans les vôtres."
 
 #. {0} = CurrentVersion
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
@@ -9754,6 +9865,10 @@ msgstr "Vous avez DeckHost {0}."
 msgid "You have {0}."
 msgstr "Vous avez {0}."
 
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "You see each one on your device before anything is added. The StreamDock app keeps its own."
+msgstr "Vous voyez chaque profil sur votre appareil avant tout ajout. L'application StreamDock garde les siens."
+
 #: DeckHost.App/Views/AiAppSetupView.axaml
 msgid "Your AI app"
 msgstr "Votre application d'IA"
@@ -9761,6 +9876,10 @@ msgstr "Votre application d'IA"
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Your USB devices"
 msgstr "Vos appareils USB"
+
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "Your computer already keeps track of this. DeckHost only looks at it now, and it stays here."
+msgstr "Votre ordinateur garde déjà ces informations. DeckHost les regarde seulement maintenant, et elles restent ici."
 
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Your device is ready. Everything you set up here works on it right away."
@@ -9805,6 +9924,10 @@ msgstr "Vos propres sources"
 #: DeckHost.App/ViewModels/PluginUpdatesViewModel.cs
 msgid "Your plugins are up to date."
 msgstr "Vos plugins sont à jour."
+
+#: DeckHost.App/ViewModels/MainViewModel.Programs.cs
+msgid "Your programs are on the empty keys"
+msgstr "Vos programmes sont sur les touches vides"
 
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Your question"
@@ -10336,6 +10459,10 @@ msgstr "texte ou nombre"
 #: workflow nodes
 msgid "text or number (add: 1)"
 msgstr "texte ou nombre (ajouter : 1)"
+
+#: DeckHost.App/Platform/DeviceSetupHelp.cs
+msgid "the Ajazz Stream Dock app"
+msgstr "l'application Stream Dock d'Ajazz"
 
 #: DeckHost.App/Platform/DeviceSetupHelp.cs
 msgid "the Elgato Stream Deck app"
@@ -11011,6 +11138,11 @@ msgstr "{0} peut seulement appeler des webhooks. Changez cela dans Réglages de 
 msgid "{0} min"
 msgstr "{0} min"
 
+#. {0} = Plugin.Name
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "{0} needs Node.js"
+msgstr "{0} a besoin de Node.js"
+
 #. {0} = _discoveredDevices
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "{0} new device"
@@ -11032,6 +11164,12 @@ msgid_plural "{0} nodes."
 msgstr[0] "{0} nœud."
 msgstr[1] "{0} nœuds."
 
+#. {0} = plugin.Name
+#. {1} = plugin.Entry.OfferedNode
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "{0} now runs on Node.js {1}. If it has to be downloaded first, that takes a moment."
+msgstr "{0} utilise maintenant Node.js {1}. S'il faut d'abord le télécharger, cela prend un moment."
+
 #. {0} = (int)Step + 1
 #. {1} = StepCount
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
@@ -11039,12 +11177,12 @@ msgstr[1] "{0} nœuds."
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
-#. {0} = Numbered(placed.Control.DisplayName)
+#. {0} = Numbered(control.DisplayName)
 #. {0} = item.DisplayName
 #. {1} = page
 #. {1} = place
-#: DeckHost.App/ViewModels/AutomationsViewModel.cs
 #: DeckHost.App/ViewModels/ControlPlaceViewModel.cs
+#: DeckHost.App/ViewModels/MainViewModel.FindKeys.cs
 msgid "{0} on {1}"
 msgstr "{0} sur {1}"
 
@@ -11057,6 +11195,13 @@ msgstr "{0} s'ouvre avec une question déjà remplie. Envoyez-la et posez désor
 #: DeckHost.App/Assistant/AiAppConnection.cs
 msgid "{0} opens. Add DeckHost there once:"
 msgstr "{0} s'ouvre. Ajoutez-y DeckHost une fois :"
+
+#. {0} = profile.Pages
+#: DeckHost.App/ViewModels/StreamDockProfileItem.cs
+msgid "{0} page"
+msgid_plural "{0} pages"
+msgstr[0] "{0} page"
+msgstr[1] "{0} pages"
 
 #. {0} = _all.Count
 #. {1} = deckHostCount

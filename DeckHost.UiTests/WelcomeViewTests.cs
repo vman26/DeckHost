@@ -5,6 +5,7 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using DeckHost.App.Platform;
 using DeckHost.App.ViewModels;
 using DeckHost.App.Views;
 
@@ -13,10 +14,11 @@ namespace DeckHost.UiTests;
 /// <summary>The welcome guide over the real window: what each step lights up, what still works, and how it ends.</summary>
 public sealed class WelcomeViewTests
 {
-    private static async Task<(TestEditor Editor, MainWindow Window)> OpenGuideAsync(int next = 0)
+    private static async Task<(TestEditor Editor, MainWindow Window)> OpenGuideAsync(int next = 0, params string[] programs)
     {
         var editor = await TestEditor.OpenAsync();
         var window = new MainWindow { DataContext = editor.Main, Width = 1300, Height = 850 };
+        window.FindPrograms = () => [.. programs.Select(static name => new UsedProgram(name, "/programs/" + name))];
         window.Show();
         window.OpenWelcome();
         Dispatcher.UIThread.RunJobs();
@@ -51,7 +53,7 @@ public sealed class WelcomeViewTests
         await using var _ = editor;
 
         // Assert
-        Assert.That((Guide(window)!.Step, Guide(window)!.StepText), Is.EqualTo((GuideStep.Device, "1 of 6")));
+        Assert.That((Guide(window)!.Step, Guide(window)!.StepText), Is.EqualTo((GuideStep.Device, "1 of 7")));
         Assert.That(window.GetVisualDescendants().OfType<Button>().First(static button => button.Name == "NextButton").IsFocused, Is.True);
         window.Close();
     }
@@ -68,11 +70,111 @@ public sealed class WelcomeViewTests
         window.Close();
     }
 
+    private static async Task<(TestEditor Editor, MainWindow Window, WelcomeViewModel Guide)> OpenProgramsStepAsync(params string[] programs)
+    {
+        var (editor, window) = await OpenGuideAsync(next: (int)GuideStep.Programs, programs);
+        editor.Main.ProgramIconsFolder = Path.Combine(editor.Root, "icons");
+        var guide = Guide(window)!;
+        await guide.LookingForPrograms!;
+        Dispatcher.UIThread.RunJobs();
+        return (editor, window, guide);
+    }
+
+    private static string? ProgramOn(MainViewModel main, string controlId) => main.SelectedProfile!.GetModel(controlId)?.Action.EffectiveSettings.GetValueOrDefault("path");
+
     [AvaloniaTest]
-    public async Task Next_ToTheSecondStep_ShowsReadyMadeOpenAndUsable()
+    public async Task ProgramsStep_MoreProgramsThanKeys_TicksTheMostUsedOnesThatFit()
     {
         // Arrange and act
-        var (editor, window) = await OpenGuideAsync(next: 1);
+        var (editor, window, guide) = await OpenProgramsStepAsync("browser", "editor", "music");
+        await using var _ = editor;
+
+        // Assert
+        Assert.That(guide.Programs.Where(static program => program.IsTicked).Select(static program => program.Name), Is.EqualTo(new[] { "browser", "editor" }));
+        Assert.That(guide.PutProgramsLabel, Is.EqualTo("Put 2 programs on your keys"));
+        window.Close();
+    }
+
+    [AvaloniaTest]
+    public async Task PutPrograms_EmptyKeys_GetAKeyEachWithItsName()
+    {
+        // Arrange
+        var (editor, window, guide) = await OpenProgramsStepAsync("browser", "editor");
+        await using var _ = editor;
+
+        // Act
+        guide.PutProgramsCommand.Execute(null);
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That((ProgramOn(editor.Main, "key.0"), ProgramOn(editor.Main, "key.1")), Is.EqualTo(("/programs/browser", "/programs/editor")));
+            Assert.That(editor.Main.SelectedProfile!.GetModel("key.0")!.Appearance.Text, Is.EqualTo("browser"));
+            Assert.That(editor.Main.HasUndoOffer, Is.True);
+            Assert.That(guide.CanPutPrograms, Is.False);
+            Assert.That(guide.ProgramsStatus, Is.Not.Empty);
+        }
+
+        window.Close();
+    }
+
+    [AvaloniaTest]
+    public async Task Undo_AfterPutPrograms_TakesThemOffAndOffersThemAgain()
+    {
+        // Arrange
+        var (editor, window, guide) = await OpenProgramsStepAsync("browser", "editor");
+        await using var _ = editor;
+        guide.PutProgramsCommand.Execute(null);
+
+        // Act
+        editor.Main.Undo();
+
+        // Assert
+        Assert.That((ProgramOn(editor.Main, "key.0"), ProgramOn(editor.Main, "key.1"), guide.CanPutPrograms), Is.EqualTo(((string?)null, (string?)null, true)));
+        window.Close();
+    }
+
+    [AvaloniaTest]
+    public async Task PutPrograms_FullPage_PutsTheRestOnANewPage()
+    {
+        // Arrange
+        var (editor, window, guide) = await OpenProgramsStepAsync("browser", "editor", "music");
+        await using var _ = editor;
+        guide.PutProgramsCommand.Execute(null);
+
+        // Act
+        guide.Programs[2].IsTicked = true;
+        var label = guide.PutProgramsLabel;
+        guide.PutProgramsCommand.Execute(null);
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(label, Is.EqualTo("Put 1 program on a new page"));
+            Assert.That(editor.Main.SelectedProfile!.PageTitle, Is.EqualTo("Programs"));
+            Assert.That((ProgramOn(editor.Main, "key.0"), ProgramOn(editor.Main, "key.1")), Is.EqualTo(("/programs/music", (string?)null)));
+        }
+
+        window.Close();
+    }
+
+    [AvaloniaTest]
+    public async Task ProgramsStep_NothingFound_SaysSo()
+    {
+        // Arrange and act
+        var (editor, window, guide) = await OpenProgramsStepAsync();
+        await using var _ = editor;
+
+        // Assert
+        Assert.That((guide.FoundNoPrograms, guide.CanPutPrograms), Is.EqualTo((true, false)));
+        window.Close();
+    }
+
+    [AvaloniaTest]
+    public async Task Next_ToTheStartStep_ShowsReadyMadeOpenAndUsable()
+    {
+        // Arrange and act
+        var (editor, window) = await OpenGuideAsync(next: (int)GuideStep.Start);
         await using var _ = editor;
 
         // Assert
@@ -172,7 +274,7 @@ public sealed class WelcomeViewTests
     public async Task OpenPage_DuringTheGuide_ComesFirstAndBringsTheGuideBack()
     {
         // Arrange
-        var (editor, window) = await OpenGuideAsync(next: 1);
+        var (editor, window) = await OpenGuideAsync(next: (int)GuideStep.Start);
         await using var _ = editor;
 
         // Act
@@ -191,7 +293,7 @@ public sealed class WelcomeViewTests
     public async Task Escape_DuringTheGuide_EndsItAndFoldsReadyMade()
     {
         // Arrange
-        var (editor, window) = await OpenGuideAsync(next: 1);
+        var (editor, window) = await OpenGuideAsync(next: (int)GuideStep.Start);
         await using var _ = editor;
 
         // Act

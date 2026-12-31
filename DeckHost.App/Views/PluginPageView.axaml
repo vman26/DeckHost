@@ -42,7 +42,11 @@
 					<StackPanel Spacing="4" VerticalAlignment="Center">
 						<TextBlock Text="{Binding CardStatus}" FontWeight="SemiBold" Foreground="{DynamicResource C.FBBF24}" />
 						<TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding HasError}" />
-						<TextBlock Classes="hint" IsVisible="{Binding HasStopped}" Text="It crashed several times in a row, so DeckHost stopped restarting it. Its log may say why." />
+						<TextBlock Classes="hint" IsVisible="{Binding HasStopped}" Text="{Binding StoppedText}" />
+						<StackPanel Spacing="8" Margin="0,6,0,0" IsVisible="{Binding OffersNode}">
+							<TextBlock FontSize="13" Text="{Binding OfferedNodeText}" TextWrapping="Wrap" />
+							<Button Content="{Binding OfferedNodeLabel}" IsEnabled="{Binding IsIdle}" Command="{Binding UseOfferedNodeCommand}" />
+						</StackPanel>
 						<TextBlock FontSize="13" Text="{Binding WarningsText}" IsVisible="{Binding HasWarnings}" Foreground="{DynamicResource C.FCD34D}" TextWrapping="Wrap" />
 					</StackPanel>
 					<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">

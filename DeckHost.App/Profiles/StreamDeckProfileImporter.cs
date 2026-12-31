@@ -2,6 +2,7 @@ using DeckHost.App.SystemPlugins;
 using DeckHost.App.ViewModels;
 using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Models;
+using DeckHost.Core.Workflows;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -78,7 +79,8 @@ public sealed record MissingPlugin(string Id, string? Name, IReadOnlyList<string
 /// actions become DeckHost's (hotkey, website, open, text, media, pages, folders, Multi Action,
 /// Multi Action Switch) with their settings; plugins' actions stay those actions and keep their
 /// settings, also for a plugin installed later; anything else keeps its title and image so the
-/// layout still looks the same.
+/// layout still looks the same. Profiles of the StreamDock app (MiraBox, Ajazz) are read too:
+/// <see cref="StreamDockProfile"/> has what they do differently.
 /// </summary>
 public static class StreamDeckProfileImporter
 {
@@ -88,6 +90,10 @@ public static class StreamDeckProfileImporter
     private const string Media = SystemPluginSet.MediaPluginId;
     private const string System = SystemPluginSet.SystemControlsPluginId;
 
+    /// <summary>Whether <see cref="Import"/> reads it: a file of the Stream Deck or StreamDock app, or a profile's folder of the StreamDock app.</summary>
+    public static bool CanRead(string path) =>
+        path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase) || path.EndsWith(StreamDockProfile.Extension, StringComparison.OrdinalIgnoreCase) || Directory.Exists(path);
+
     /// <param name="controls">The device's controls (keys in reading order, then the rest).</param>
     /// <param name="actions">Every loaded action, to find DeckHost's and installed Stream Deck plugins' actions.</param>
     /// <param name="assetDirectory">Where the keys' images are unpacked (a folder per import).</param>
@@ -95,7 +101,8 @@ public static class StreamDeckProfileImporter
     {
         try
         {
-            using var zip = ZipFile.OpenRead(path);
+            using var file = Directory.Exists(path) ? StreamDockProfile.Pack(path) : File.OpenRead(path);
+            using var zip = new ZipArchive(file, ZipArchiveMode.Read);
             return new Reader(zip, deviceId, controls, actions, assetDirectory).Read(Path.GetFileNameWithoutExtension(path));
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or UnauthorizedAccessException or InvalidOperationException)
@@ -111,7 +118,7 @@ public static class StreamDeckProfileImporter
     /// The plugins behind <paramref name="actions"/> that aren't installed, most used first. A plugin is the one the profile
     /// names, else the action's UUID without its last part. It counts as installed when an installed id is that plugin
     /// or a prefix of the action's UUID (<c>com.elgato.discord</c> for <c>com.elgato.discord.voice.mute</c>). The Stream
-    /// Deck app's own actions (<c>com.elgato.streamdeck.*</c>) are left out.
+    /// Deck and StreamDock apps' own actions (<c>com.elgato.streamdeck.*</c>) are left out.
     /// </summary>
     public static IReadOnlyList<MissingPlugin> FindMissingPlugins(IEnumerable<StreamDeckActionUse> actions, IEnumerable<string> installedPluginIds)
     {
@@ -121,7 +128,7 @@ public static class StreamDeckProfileImporter
         var order = new List<string>();
         foreach (var action in actions)
         {
-            if (PluginIdOf(action) is not { } id || IsStreamDeckApp(action.ActionUuid) || IsStreamDeckApp(id + ".") ||
+            if (PluginIdOf(action) is not { } id || IsAppAction(action.ActionUuid) || IsAppAction(id + ".") ||
                 installed.Contains(id) || installed.Any(installedId => action.ActionUuid.StartsWith(installedId + ".", StringComparison.OrdinalIgnoreCase)))
             {
                 continue;
@@ -149,7 +156,8 @@ public static class StreamDeckProfileImporter
             .OrderByDescending(static plugin => plugin.ActionUuids.Count)];
     }
 
-    private static bool IsStreamDeckApp(string uuid) => uuid.StartsWith(StreamDeckAppPrefix, StringComparison.OrdinalIgnoreCase);
+    /// <summary>An action that is part of the app that made the profile.</summary>
+    private static bool IsAppAction(string uuid) => uuid.StartsWith(StreamDeckAppPrefix, StringComparison.OrdinalIgnoreCase) || StreamDockProfile.IsAppAction(uuid);
 
     private static string? PluginIdOf(StreamDeckActionUse action)
     {
@@ -162,6 +170,28 @@ public static class StreamDeckProfileImporter
         return dot > 0 ? action.ActionUuid[..dot] : null;
     }
 
+    /// <summary>"column,row" of a key, counted from 0.</summary>
+    internal static (int Column, int Row)? ParsePlace(string place)
+    {
+        var parts = place.Split(',');
+        return parts.Length == 2 &&
+               int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var column) &&
+               int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var row)
+            ? (column, row)
+            : null;
+    }
+
+    /// <summary>What a Text action types.</summary>
+    internal static string? TypedText(JsonObject? settings)
+    {
+        var text = Text(settings, "pastedText") ?? Text(settings, "text");
+        var pressesEnter = settings?["isSendingEnter"] is JsonValue value && value.TryGetValue<bool>(out var on) && on;
+        return pressesEnter ? text + "\n" : text;
+    }
+
+    private static string? Text(JsonObject? json, string key) =>
+        json?[key] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
     private sealed class Reader(ZipArchive zip, string deviceId, IReadOnlyList<PhysicalControl> controls, IReadOnlyCollection<ActionItemViewModel> actions, string assetDirectory)
     {
         private readonly string _stamp = Guid.NewGuid().ToString("N")[..8];
@@ -173,8 +203,14 @@ public static class StreamDeckProfileImporter
         private readonly List<StreamDeckPluginSettings> _pluginSettings = [];
         private readonly List<string> _notes = [];
         private string _assets = assetDirectory;
+        private readonly HashSet<string> _opening = new(StringComparer.OrdinalIgnoreCase);
         private int _imported;
         private int _notPlaced;
+
+        /// <summary>The model a profile of the StreamDock app was made on; null for one of the Stream Deck app.</summary>
+        private string? _streamDock;
+
+        private string _profileFolder = string.Empty;
 
         private List<PhysicalControl> Keys => [.. controls.Where(static control => control.Type == ControlType.Key)];
 
@@ -186,12 +222,14 @@ public static class StreamDeckProfileImporter
             var top = zip.Entries
                 .Where(static entry => entry.Name.Equals("manifest.json", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(static entry => entry.FullName.Count(static c => c == '/'))
-                .FirstOrDefault() ?? throw new InvalidDataException("It isn't a Stream Deck profile (no manifest.json).");
+                .FirstOrDefault() ?? throw new InvalidDataException("It isn't a Stream Deck or StreamDock profile (no manifest.json).");
             var manifest = ReadJson(top) ?? throw new InvalidDataException("Its manifest is empty.");
-            var folder = Directory(top.FullName);
+            var folder = FolderOf(top.FullName);
+            _profileFolder = folder;
             var name = Text(manifest, "Name") is { Length: > 0 } title ? title : fallbackName;
             var rootId = $"profile.import.{_stamp}";
             _assets = Path.Combine(assetDirectory, rootId);
+            _streamDock = StreamDockProfile.Wrote(manifest) ? Text(manifest, "DeviceUUID") ?? string.Empty : null;
 
             if (manifest["Pages"] is JsonObject pages && pages["Pages"] is JsonArray pageIds && pageIds.Count > 0)
             {
@@ -200,6 +238,12 @@ public static class StreamDeckProfileImporter
                 foreach (var pageId in pageIds.Select(static id => id?.GetValue<string>()).OfType<string>())
                 {
                     var pageManifest = FindLayout(folder, pageId);
+                    if (pageManifest is null && first && _streamDock is not null)
+                    {
+                        // The StreamDock app keeps the first page in the profile's own manifest.
+                        pageManifest = (manifest, folder);
+                    }
+
                     var id = first ? rootId : $"{rootId}.page.{_layouts.Count}";
                     AddLayout(id, first ? name : $"{name} page", first ? null : ProfileKinds.Page, first ? null : rootId, pageManifest, folder);
                     first = false;
@@ -228,11 +272,11 @@ public static class StreamDeckProfileImporter
         {
             var entry = zip.Entries.FirstOrDefault(candidate =>
                 candidate.Name.Equals("manifest.json", StringComparison.OrdinalIgnoreCase) &&
-                Directory(candidate.FullName) is var folder &&
+                FolderOf(candidate.FullName) is var folder &&
                 folder.StartsWith(profileFolder, StringComparison.OrdinalIgnoreCase) &&
                 (Path.GetFileName(folder.TrimEnd('/')).Equals(id, StringComparison.OrdinalIgnoreCase) ||
                  Path.GetFileName(folder.TrimEnd('/')).Equals(id + ".sdProfile", StringComparison.OrdinalIgnoreCase)));
-            return entry is not null && ReadJson(entry) is { } manifest ? (manifest, Directory(entry.FullName)) : null;
+            return entry is not null && ReadJson(entry) is { } manifest ? (manifest, FolderOf(entry.FullName)) : null;
         }
 
         private void AddLayout(string id, string name, string? kind, string? parentId, (JsonObject Manifest, string Folder)? source, string profileFolder)
@@ -249,7 +293,11 @@ public static class StreamDeckProfileImporter
             if (source is { } layout)
             {
                 // One page: Actions at the top (single-page profiles) or per controller (paged ones).
-                if (layout.Manifest["Controllers"] is JsonArray controllers)
+                if (_streamDock is not null)
+                {
+                    AddKeys(StreamDockProfile.Place(layout.Manifest["Actions"] as JsonObject, Text(layout.Manifest, "DeviceUUID") is { Length: > 0 } device ? device : _streamDock, controls), layout.Folder, id, profileFolder, bindings);
+                }
+                else if (layout.Manifest["Controllers"] is JsonArray controllers)
                 {
                     foreach (var controller in controllers.OfType<JsonObject>())
                     {
@@ -276,6 +324,7 @@ public static class StreamDeckProfileImporter
             var keys = Keys;
             var encoders = Encoders;
             var columns = Math.Max(1, keys.Count(key => Math.Abs(key.Bounds.Y - (keys.FirstOrDefault()?.Bounds.Y ?? 0)) < 0.5));
+            var placed = new List<StreamDockProfile.Placed>();
             foreach (var (place, node) in actionsByPlace)
             {
                 if (node is not JsonObject action || ParsePlace(place) is not { } at)
@@ -286,10 +335,19 @@ public static class StreamDeckProfileImporter
                 var control = encoder
                     ? (at.Column < encoders.Count ? encoders[at.Column] : null)
                     : (at.Column < columns && (at.Row * columns) + at.Column < keys.Count ? keys[(at.Row * columns) + at.Column] : null);
+                placed.Add(new StreamDockProfile.Placed(action, control, encoder ? $"dial {at.Column + 1}" : $"row {at.Row + 1}, column {at.Column + 1}"));
+            }
+
+            AddKeys(placed, layoutFolder, layoutId, profileFolder, bindings);
+        }
+
+        private void AddKeys(IReadOnlyList<StreamDockProfile.Placed> placed, string layoutFolder, string layoutId, string profileFolder, List<ControlBinding> bindings)
+        {
+            foreach (var (action, control, where) in placed)
+            {
                 if (control is null)
                 {
                     _notPlaced++;
-                    var where = encoder ? $"dial {at.Column + 1}" : $"row {at.Row + 1}, column {at.Column + 1}";
                     _keys.Add(new StreamDeckImportedKey(layoutId, null, KeyName(action, null), StreamDeckKeyState.NotPlaced, $"This device has no {where}, so it is left out."));
                     continue;
                 }
@@ -320,7 +378,7 @@ public static class StreamDeckProfileImporter
 
         /// <summary>A plugin's action that isn't loaded (Elgato's own actions aren't a plugin anybody can install).</summary>
         private bool IsMissingPlugin(ActionReference action) =>
-            !IsStreamDeckApp(action.ActionId) && !IsStreamDeckApp(action.PluginId + ".") && !actions.Any(item => item.PluginId == action.PluginId && item.Id == action.ActionId);
+            !IsAppAction(action.ActionId) && !IsAppAction(action.PluginId + ".") && !actions.Any(item => item.PluginId == action.PluginId && item.Id == action.ActionId);
 
         private static string KeyName(JsonObject action, ControlBinding? binding) =>
             new[] { binding?.Appearance.Text, StateTitle(action), Text(action, "Name"), binding?.Action.ActionName, Text(action, "UUID") }
@@ -343,22 +401,35 @@ public static class StreamDeckProfileImporter
                     return Steps(control, appearance, ProfileActionKind.MultiActionSwitch, layoutId, (RoutineOf(action, 0), StepGroups.First), (RoutineOf(action, 1), StepGroups.Second));
                 case HotkeyUuid or HotkeySwitchUuid when MapHotkeys(uuid, settings, control, appearance) is { } hotkeys:
                     return hotkeys;
+                case StreamDockActions.HotkeyUuid or StreamDockActions.SuperHotkeyUuid or StreamDockActions.HotkeySwitchUuid:
+                    return MapStreamDockHotkeys(uuid, settings, control, appearance);
+                case StreamDockActions.MultimediaUuid when control.Type == ControlType.Encoder && StreamDockActions.Map(uuid, settings, onDial: true) is { } media:
+                    // Turning steps through the tracks, pressing does what was chosen.
+                    Note(media.Note);
+                    return OnDial(control, appearance, Reference(Media, "media.previous", []), Reference(Media, "media.next", []), Reference(media.PluginId, media.ActionId, media.Settings));
                 case "com.elgato.streamdeck.profile.openchild" when Text(settings, "ProfileUUID") is { } child:
                 {
                     // The folder's keys are in the child profile; it opens from this layout.
                     var folderId = $"{layoutId}.folder.{_layouts.Count + 1}";
-                    var childLayout = FindLayout(profileFolder, child);
+                    // A folder inside itself would never end.
+                    var opened = _opening.Add(child);
+                    var childLayout = opened ? FindLayout(profileFolder, child) : null;
                     if (childLayout is null)
                     {
                         _notes.Add("The file doesn't have this folder's keys, so it is empty.");
                     }
 
                     AddLayout(folderId, Text(childLayout?.Manifest, "Name") is { Length: > 0 } folderName ? folderName : appearance.Text ?? "Folder", ProfileKinds.Folder, layoutId, childLayout, profileFolder);
+                    if (opened)
+                    {
+                        _opening.Remove(child);
+                    }
+
                     return Single(control, appearance, BuiltIn, FolderAction.ActionId, (FolderAction.FolderIdKey, folderId), (FolderAction.NameKey, appearance.Text ?? "Folder"));
                 }
             }
 
-            if (MapAction(uuid, settings) is { } mapped)
+            if (MapAction(uuid, settings, control.Type == ControlType.Encoder) is { } mapped)
             {
                 Note(mapped.Note);
                 return Single(control, appearance, mapped.PluginId, mapped.ActionId, mapped.Settings);
@@ -378,7 +449,7 @@ public static class StreamDeckProfileImporter
             if (NoteUnavailable(action, uuid) is { } use)
             {
                 var pluginId = PluginIdOf(use) ?? uuid;
-                if (IsStreamDeckApp(uuid))
+                if (IsAppAction(uuid))
                 {
                     _notes.Add($"DeckHost has no “{name}” action. The key only keeps its look.");
                 }
@@ -397,10 +468,7 @@ public static class StreamDeckProfileImporter
                 : Single(control, appearance, BuiltIn, "builtin.display-content");
         }
 
-        /// <summary>One of Elgato's built-in actions as DeckHost's, and what the user has to look at.</summary>
-        private sealed record MappedAction(string PluginId, string ActionId, (string, string)[] Settings, string? Note = null);
-
-        private static MappedAction? MapAction(string uuid, JsonObject? settings) => uuid switch
+        private static MappedAction? MapAction(string uuid, JsonObject? settings, bool onDial) => uuid switch
         {
             "com.elgato.streamdeck.system.website" => new(System, "system.open", Pair("target", Text(settings, "path") ?? Text(settings, "url"))),
             "com.elgato.streamdeck.system.open" => new(System, "system.launch", Program(Text(settings, "path"))),
@@ -412,7 +480,7 @@ public static class StreamDeckProfileImporter
             "com.elgato.streamdeck.page.indicator" => new(BuiltIn, "builtin.page", [("mode", "next")]),
             "com.elgato.streamdeck.profile.backtoparent" => new(BuiltIn, FolderBackAction.ActionId, []),
             "com.elgato.streamdeck.profile.rotate" => new(BuiltIn, "builtin.switch-profile", [("mode", "next")]),
-            _ => null,
+            _ => StreamDockActions.Map(uuid, settings, onDial),
         };
 
         /// <summary>The app counts pages from 0, the Pages action from 1.</summary>
@@ -434,13 +502,6 @@ public static class StreamDeckProfileImporter
             }
 
             return [.. Pair("path", path[1..end]), .. Pair("arguments", path[(end + 1)..].Trim())];
-        }
-
-        private static string? TypedText(JsonObject? settings)
-        {
-            var text = Text(settings, "pastedText") ?? Text(settings, "text");
-            var pressesEnter = settings?["isSendingEnter"] is JsonValue value && value.TryGetValue<bool>(out var on) && on;
-            return pressesEnter ? text + "\n" : text;
         }
 
         private const string HotkeyUuid = "com.elgato.streamdeck.system.hotkey";
@@ -480,6 +541,59 @@ public static class StreamDeckProfileImporter
                 Group = !isSwitch ? null : index == 0 ? StepGroups.First : StepGroups.Second,
             });
             return Scaffold(control, appearance, isSwitch ? ProfileActionKind.MultiActionSwitch : ProfileActionKind.MultiAction, [.. steps]);
+        }
+
+        /// <summary>
+        /// The StreamDock app's Hotkey: a key presses its first combination; a knob has one for turning left, turning right
+        /// and pressing. A Hotkey Switch presses its first two in turn.
+        /// </summary>
+        private ControlBinding MapStreamDockHotkeys(string uuid, JsonObject? settings, PhysicalControl control, ControlAppearance appearance)
+        {
+            var slots = StreamDeckHotkey.ReadSlots(settings);
+            if (uuid == StreamDockActions.HotkeySwitchUuid)
+            {
+                return MapHotkeys(HotkeySwitchUuid, settings, control, appearance);
+            }
+
+            var used = control.Type == ControlType.Encoder ? slots.Take(3).ToList() : [.. slots.Take(1)];
+            if (used.Any(static slot => slot.IsUnreadable))
+            {
+                _notes.Add("DeckHost can't send its key combination. Record another one in the key's settings.");
+            }
+            else if (used.All(static slot => slot.Keys is null))
+            {
+                _notes.Add("The file has no key combination for it. Record one in the key's settings.");
+            }
+
+            var hotkeys = used.Select(slot => slot.Keys is null ? null : Reference(System, "system.hotkey", HotkeySettings(slot.Keys))).ToList();
+            return hotkeys.Count > 1 && (hotkeys[0] ?? hotkeys[1]) is not null
+                ? OnDial(control, appearance, hotkeys[0], hotkeys[1], hotkeys.ElementAtOrDefault(2))
+                : new ControlBinding(control.Id, ProfileActionKind.Single, hotkeys.LastOrDefault() ?? Reference(System, "system.hotkey", []), appearance, []);
+        }
+
+        /// <summary>A knob that does something else for each way it is used: a workflow with a row for each.</summary>
+        private ControlBinding OnDial(PhysicalControl control, ControlAppearance appearance, ActionReference? left, ActionReference? right, ActionReference? press)
+        {
+            var nodes = new List<WorkflowNode>();
+            var links = new List<WorkflowLink>();
+            foreach (var (trigger, action) in new[] { (WorkflowTriggers.RotateLeft, left), (WorkflowTriggers.RotateRight, right), (WorkflowTriggers.Down, press) })
+            {
+                if (action is null)
+                {
+                    continue;
+                }
+
+                var y = WorkflowConverter.Top + (links.Count * WorkflowConverter.RowHeight);
+                var start = new WorkflowNode($"n{nodes.Count + 1}", WorkflowNodeKinds.Trigger, WorkflowConverter.Left, y)
+                {
+                    Settings = new ActionSettings([new(WorkflowKeys.On, trigger)]),
+                };
+                var run = new WorkflowNode($"n{nodes.Count + 2}", WorkflowNodeKinds.Action, WorkflowConverter.Left + WorkflowConverter.ColumnWidth, y) { Action = action };
+                nodes.AddRange([start, run]);
+                links.Add(new WorkflowLink(start.Id, WorkflowPorts.Next, run.Id));
+            }
+
+            return new ControlBinding(control.Id, ProfileActionKind.Workflow, Reference(BuiltIn, WorkflowAction.ActionId, []), appearance, []) { Workflow = new Workflow { Nodes = nodes, Links = links } };
         }
 
         private ControlBinding Scaffold(PhysicalControl control, ControlAppearance appearance, ProfileActionKind kind, IReadOnlyList<MultiActionStep> steps) =>
@@ -556,7 +670,7 @@ public static class StreamDeckProfileImporter
                             Add(Reference(System, "system.hotkey", []));
                         }
                     }
-                    else if (MapAction(uuid, settings) is { } mapped)
+                    else if (MapAction(uuid, settings, onDial: false) is { } mapped)
                     {
                         Note(mapped.Note);
                         Add(Reference(mapped.PluginId, mapped.ActionId, mapped.Settings));
@@ -572,7 +686,7 @@ public static class StreamDeckProfileImporter
                     {
                         var name = Text(step, "Name") is { Length: > 0 } stepName ? stepName : uuid;
                         _unavailable.Add(name);
-                        if (NoteUnavailable(step, uuid) is { } use && !IsStreamDeckApp(uuid) && !actions.Any(item => item.Id.Equals(uuid, StringComparison.OrdinalIgnoreCase)))
+                        if (NoteUnavailable(step, uuid) is { } use && !IsAppAction(uuid) && !actions.Any(item => item.Id.Equals(uuid, StringComparison.OrdinalIgnoreCase)))
                         {
                             // Skipped until its plugin is installed, then it runs with the settings it had.
                             var pluginId = PluginIdOf(use) ?? uuid;
@@ -634,7 +748,7 @@ public static class StreamDeckProfileImporter
             var stateIndex = action["State"] is JsonValue value && value.TryGetValue<int>(out var index) ? index : 0;
             var state = states is { Count: > 0 } ? states[Math.Clamp(stateIndex, 0, states.Count - 1)] as JsonObject : null;
             var title = Text(state, "Title");
-            var showTitle = Text(state, "TitleShow") is not "off" and not "false";
+            var showTitle = Text(state, "TitleShow") is not "off" and not "false" && !(state?["ShowTitle"] is JsonValue shown && shown.TryGetValue<bool>(out var show) && !show);
             return new ControlAppearance(showTitle && !string.IsNullOrWhiteSpace(title) ? title : null, Unpack(Text(state, "Image"), layoutFolder));
         }
 
@@ -646,7 +760,7 @@ public static class StreamDeckProfileImporter
             }
 
             var relative = image.Replace('\\', '/').TrimStart('/');
-            var entry = zip.GetEntry(layoutFolder + relative)
+            var entry = _streamDock is not null ? FindStreamDockImage(relative, layoutFolder) : zip.GetEntry(layoutFolder + relative)
                         ?? zip.Entries.FirstOrDefault(candidate => candidate.FullName.StartsWith(layoutFolder, StringComparison.OrdinalIgnoreCase) &&
                                                                    candidate.FullName.EndsWith("/" + relative, StringComparison.OrdinalIgnoreCase));
             if (entry is null || entry.Length > Core.Plugins.StoreMedia.MaxImageBytes)
@@ -654,7 +768,7 @@ public static class StreamDeckProfileImporter
                 return null;
             }
 
-            global::System.IO.Directory.CreateDirectory(_assets);
+            Directory.CreateDirectory(_assets);
             var target = Path.Combine(_assets, $"{zip.Entries.IndexOf(entry):D4}{Path.GetExtension(entry.Name).ToLowerInvariant()}");
             if (!File.Exists(target))
             {
@@ -664,15 +778,12 @@ public static class StreamDeckProfileImporter
             return target;
         }
 
-        private static (int Column, int Row)? ParsePlace(string place)
-        {
-            var parts = place.Split(',');
-            return parts.Length == 2 &&
-                   int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var column) &&
-                   int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var row)
-                ? (column, row)
-                : null;
-        }
+        /// <summary>A picture by its name, in the page's Images or else the profile's; a name with a folder is one of the app's own icons.</summary>
+        private ZipArchiveEntry? FindStreamDockImage(string name, string layoutFolder) => name.Contains('/', StringComparison.Ordinal)
+            ? null
+            : new[] { layoutFolder, _profileFolder }
+                .Select(folder => zip.Entries.FirstOrDefault(entry => entry.FullName.Equals($"{folder}Images/{name}", StringComparison.OrdinalIgnoreCase)))
+                .FirstOrDefault(static entry => entry is not null);
 
         private static JsonObject? ReadJson(ZipArchiveEntry entry)
         {
@@ -680,13 +791,10 @@ public static class StreamDeckProfileImporter
             return JsonNode.Parse(stream) as JsonObject;
         }
 
-        private static string Directory(string entryPath)
+        private static string FolderOf(string entryPath)
         {
             var slash = entryPath.LastIndexOf('/');
             return slash < 0 ? string.Empty : entryPath[..(slash + 1)];
         }
-
-        private static string? Text(JsonObject? json, string key) =>
-            json?[key] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
     }
 }

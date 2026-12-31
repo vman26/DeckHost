@@ -18,6 +18,9 @@ public enum GuideStep
     /// <summary>The device: found, or help when it isn't.</summary>
     Device,
 
+    /// <summary>The programs the user uses most, on its keys.</summary>
+    Programs,
+
     /// <summary>Something useful on it (Ready-made, or a Stream Deck profile).</summary>
     Start,
 
@@ -36,12 +39,12 @@ public enum GuideStep
 
 /// <summary>
 /// The welcome guide, shown on the first start (and from More → Show tips) as a card over the real window: the device,
-/// something useful on it, the actions, changing one key, Ask DeckHost, and a few preferences. What it points at is the real thing, so what the user
+/// the programs the user uses, something useful on it, the actions, changing one key, Ask DeckHost, and a few preferences. What it points at is the real thing, so what the user
 /// does there stays. The main window lights up the part each step is about (<c>MainWindow.Guide.cs</c>).
 /// </summary>
 public sealed partial class WelcomeViewModel : ViewModelBase
 {
-    public const int StepCount = 6;
+    public const int StepCount = 7;
 
     /// <summary>The MiraBox plugin always lists its N4 Pro (so profiles can be made for it), even when none was ever plugged in.</summary>
     internal const string AlwaysListedDeviceId = "mirabox.n4pro";
@@ -69,7 +72,14 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     private DeviceSetupAdvice _advice;
 
     public WelcomeViewModel(MainViewModel? main = null, IDeviceHostService? host = null, UpdateViewModel? updates = null, DeviceSettingsService? deviceSettings = null)
+        : this(main, host, updates, deviceSettings, UsedPrograms.Find)
     {
+    }
+
+    /// <param name="findPrograms">Finds the programs the user uses most; called on a background thread.</param>
+    internal WelcomeViewModel(MainViewModel? main, IDeviceHostService? host, UpdateViewModel? updates, DeviceSettingsService? deviceSettings, Func<IReadOnlyList<UsedProgram>> findPrograms)
+    {
+        _findPrograms = findPrograms;
         _main = main;
         _host = host;
         _updates = updates;
@@ -94,7 +104,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     /// <summary>Raised for Try the simulator (after it was allowed in the settings): the main window starts a simulator window.</summary>
     public event EventHandler? SimulatorRequested;
 
-    /// <summary>Raised for Import from the Stream Deck app: the main window asks for the file and shows what is in it.</summary>
+    /// <summary>Raised for Import from the Stream Deck or StreamDock app: the main window asks for the file and shows what is in it.</summary>
     public event EventHandler? ImportRequested;
 
     [RelayCommand]
@@ -110,15 +120,22 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         {
             if (SetProperty(ref _step, value))
             {
-                foreach (var name in new[] { nameof(IsDeviceStep), nameof(IsStartStep), nameof(IsActionsStep), nameof(IsKeyStep), nameof(IsAskStep), nameof(IsPreferencesStep), nameof(CanGoBack), nameof(NextLabel), nameof(StepText), nameof(Title), nameof(Text) })
+                foreach (var name in new[] { nameof(IsDeviceStep), nameof(IsProgramsStep), nameof(IsStartStep), nameof(IsActionsStep), nameof(IsKeyStep), nameof(IsAskStep), nameof(IsPreferencesStep), nameof(CanGoBack), nameof(NextLabel), nameof(StepText), nameof(Title), nameof(Text) })
                 {
                     OnPropertyChanged(name);
+                }
+
+                if (IsProgramsStep)
+                {
+                    LookForPrograms();
                 }
             }
         }
     }
 
     public bool IsDeviceStep => Step == GuideStep.Device;
+
+    public bool IsProgramsStep => Step == GuideStep.Programs;
 
     public bool IsStartStep => Step == GuideStep.Start;
 
@@ -139,6 +156,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     public string Title => Step switch
     {
         GuideStep.Device => T("Welcome to DeckHost"),
+        GuideStep.Programs => T("Put your programs on it"),
         GuideStep.Start => T("Start with something useful"),
         GuideStep.Actions => T("Put an action on a key"),
         GuideStep.Key => HasSelectedControl ? T("This is its Setup") : T("Click a key"),
@@ -151,6 +169,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     {
         GuideStep.Device => HasConnectedDevice ? T("Your device is ready. Everything you set up here works on it right away.")
             : T("Plug your device in and it shows up here. You can set everything up without it too."),
+        GuideStep.Programs => T("Each program you tick gets a key that starts it. These are the ones you use most."),
         GuideStep.Start => T("Click Media, Streaming or Work on the device, or look on the right what is in them. Not what you want? Undo, or pick another."),
         GuideStep.Actions => T("Everything a key or knob can do is under Actions, next to Setup. Open a group and pick one:"),
         GuideStep.Key => HasSelectedControl
@@ -258,6 +277,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         if (_main is not null)
         {
             _main.PropertyChanged += OnMainChanged;
+            _main.LayoutsChanged += RefreshPrograms;
         }
 
         if (_host is not null)
@@ -279,6 +299,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
         if (_main is not null)
         {
             _main.PropertyChanged -= OnMainChanged;
+            _main.LayoutsChanged -= RefreshPrograms;
         }
 
         if (_host is not null)
