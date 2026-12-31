@@ -2429,6 +2429,9 @@ product and are kept as it grows.
 - **Device creator:** teach DeckHost any USB HID device without code: press each key and turn each
   knob, DeckHost learns the report bits (per-bit noise, relative and absolute knobs), and you lay
   the controls out by dragging. The result is a device description file (`devices/hid/<id>.json`).
+- **Ajazz and rebranded decks:** the AKP153, AKP05 and AKP03, and the same decks from Soomfon, Mars
+  Gaming, VSDinside and other brands, work directly over USB without a plugin (`DeckHost.Device.Ajazz`;
+  preview until an owner reports that a model works).
 - **Device list management:** a Devices page lists every device, plugged in or not, with Remove; new
   devices are added by themselves (a setting) or wait under Found for Add or Keep ignoring, and a
   removed device that is plugged in again is offered again. The decisions are kept in

@@ -18,6 +18,7 @@ public class ArchitectureTests
     [
         typeof(DeckHost.Device.MiraBox.MiraBoxDevicePlugin).Assembly,
         typeof(DeckHost.Device.Elgato.ElgatoDevicePlugin).Assembly,
+        typeof(DeckHost.Device.Ajazz.AjazzDevicePlugin).Assembly,
         typeof(DeckHost.Device.Web.WebDeckPlugin).Assembly,
         typeof(DeckHost.Device.Hid.HidDevicePlugin).Assembly,
         typeof(DeckHost.Device.Simulator.SimulatorDevicePlugin).Assembly,

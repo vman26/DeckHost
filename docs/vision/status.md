@@ -31,7 +31,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 | 4.1 Device simulation | 🟡 | Preview and simulated input in the editor; a separate simulator app is planned |
 | 4.1 Themes and design systems | 🟡 | App themes, tiles; no layout themes |
 | 4.1 Visual asset management | 🟡 | Icon library, `assets/` per imported profile; no asset manager |
-| 4.2 Keys, encoders, touch strips, pedals, LEDs, LED rings, generic HID, virtual | ✅ | MiraBox (N4 Pro and every SDK model), Elgato, HID creator, Web Deck |
+| 4.2 Keys, encoders, touch strips, pedals, LEDs, LED rings, generic HID, virtual | ✅ | MiraBox (N4 Pro and every SDK model), Elgato, Ajazz and rebrands (preview, not tried on hardware), HID creator, Web Deck |
 | 4.2 Touchscreens, sliders/faders, haptics, network controllers | 🟡 | Touch zones; N4 vibration setting; Web Deck; no sliders |
 | 4.4 Multi Action: sequence, delays, toggles | ✅ | |
 | 4.4 Multi Action: parallel, conditions, repeats, nested groups, error handling | ⬜ | Available in workflows, not in Multi Action |

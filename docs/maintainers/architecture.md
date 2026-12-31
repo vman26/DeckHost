@@ -26,7 +26,7 @@ The rules ([0001](adr/0001-dependency-rule.md)) are checked by `ArchitectureTest
 |---|---|---|
 | Contracts | Interfaces and records shared with plugins | `IDevicePlugin`, `IDeviceOutput`, `IDeckAction`, `IApplicationPlugin`, `ControlBinding`, `Workflow` |
 | Core | The host worker, input routing, rendering, profiles, plugins (and running them in their own process), updates, workflows, firmware, Stream Deck plugin runtime | `DeviceHostService`, `ActionRouter`, `WorkflowEngine`, `SurfaceRenderer`, `ProfileStore`, `PluginCatalog` |
-| Device plugins | Find devices, report input, show images and lights | `MiraBoxDevicePlugin`, `ElgatoDevicePlugin`, `WebDeckPlugin`, `HidDevicePlugin` (user-described USB devices) |
+| Device plugins | Find devices, report input, show images and lights | `MiraBoxDevicePlugin`, `ElgatoDevicePlugin`, `AjazzDevicePlugin`, `WebDeckPlugin`, `HidDevicePlugin` (user-described USB devices) |
 | App | Window, editor, pages, built-in actions, OS integration | `MainViewModel`, `WorkflowEditorViewModel`, `Platform/*` |
 
 ## Flows
@@ -50,7 +50,7 @@ The rules ([0001](adr/0001-dependency-rule.md)) are checked by `ArchitectureTest
 | NLog | Logging | BSD-3-Clause |
 | System.Reactive | Variable store | MIT |
 | NCalcSync (NCalc) | Workflow expressions, behind `WorkflowExpression` | MIT |
-| HidSharp | Elgato Stream Deck over USB | Apache-2.0 |
+| HidSharp | Elgato Stream Deck, Ajazz and described devices over USB | Apache-2.0 |
 | ModelContextProtocol.Core | The MCP server for AI assistants (`Mcp/McpHost`) | Apache-2.0 |
 | Swagger UI (`swagger-ui-dist` 5.36.0, unchanged files in `DeckHost.Core/Api/Page/swagger-ui`) | The page of the local API (`Api/ApiPage`) | Apache-2.0 |
 | Anthropic | The Claude API for Ask DeckHost (`Assistant/ClaudeConversation`); the other services need no package | Apache-2.0 |

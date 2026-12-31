@@ -668,6 +668,14 @@ msgstr "Na {0}"
 msgid "After {0} minutes"
 msgstr "Na {0} minuten"
 
+#: DeckHost.Device.Ajazz/plugin.json
+msgid "Ajazz AKP153, AKP05 and AKP03 decks over USB, also as sold by Soomfon, Mars Gaming, VSDinside and others."
+msgstr "Ajazz AKP153-, AKP05- en AKP03-decks via USB, ook zoals verkocht door Soomfon, Mars Gaming, VSDinside en andere merken."
+
+#: DeckHost.Device.Ajazz/plugin.json
+msgid "Ajazz and rebranded decks"
+msgstr "Ajazz-decks en dezelfde decks van andere merken"
+
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Alert"
 msgstr "Alarm"
@@ -9770,6 +9778,10 @@ msgstr "tekst of getal"
 #: workflow nodes
 msgid "text or number (add: 1)"
 msgstr "tekst of getal (optellen: 1)"
+
+#: DeckHost.App/Platform/DeviceSetupHelp.cs
+msgid "the Ajazz Stream Dock app"
+msgstr "de Stream Dock-app van Ajazz"
 
 #: DeckHost.App/Platform/DeviceSetupHelp.cs
 msgid "the Elgato Stream Deck app"

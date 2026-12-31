@@ -459,7 +459,7 @@ public partial class App : Application
         services.AddSingleton<DeckHost.Device.Hid.IHidDescriptionStore>(_ => new DeckHost.Device.Hid.HidDescriptionFiles());
         services.AddSingleton<DeckHost.Device.Hid.IHidDeviceSource, DeckHost.Device.Hid.HidSharpDeviceSource>();
 
-        // The Web Deck and Elgato plugins ship as packages under plugins/bundled and are loaded by the plugin catalog,
+        // The Web Deck, Elgato and Ajazz plugins ship as packages under plugins/bundled and are loaded by the plugin catalog,
         // like any installed plugin; what they add is announced to the host (see OnFrameworkInitializationCompleted).
         // Device plugins that are compiled in, plus the ones loaded from packages as they come and go:
         services.AddSingleton(provider => new Core.Devices.LiveDevicePlugins(provider.GetServices<IDevicePlugin>()));

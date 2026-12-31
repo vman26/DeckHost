@@ -88,6 +88,7 @@
     <ProjectReference Include="..\DeckHost.Contracts\DeckHost.Contracts.csproj" />
     <ProjectReference Include="..\DeckHost.Core\DeckHost.Core.csproj" />
     <!-- Bundled device plugins: built first, shipped as packages under plugins/bundled (not referenced by the app). -->
+    <ProjectReference Include="..\DeckHost.Device.Ajazz\DeckHost.Device.Ajazz.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\DeckHost.Device.Elgato\DeckHost.Device.Elgato.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\DeckHost.Device.Hid\DeckHost.Device.Hid.csproj" />
     <ProjectReference Include="..\DeckHost.Device.MiraBox\DeckHost.Device.MiraBox.csproj" ReferenceOutputAssembly="false" />

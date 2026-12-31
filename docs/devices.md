@@ -50,6 +50,22 @@ DeckHost talks to Stream Decks directly over USB, without Elgato's software. **C
 
 This support was written from the protocol and isn't tested on every model yet. Please report what works and what doesn't with a [device report](https://github.com/vman26/DeckHost/issues/new?template=device-report.yml).
 
+## Ajazz and rebranded decks (preview)
+
+DeckHost drives Ajazz's decks directly over USB, and the same decks sold under other brands. No plugin and no vendor app is needed.
+
+| Sold as | What DeckHost uses |
+|---|---|
+| Ajazz AKP153 / AKP153E / AKP153R, Mars Gaming MSD-ONE, Soomfon Stream Controller XF-CN001, Exibel XF-A3503A, Streonor S15, Mad Dog GK150K / GK150KN Neo, Risemode Vision 01, TMICE Stream Controller, Womier D15, Monstargear MonstarDeck TS115, Anko Shortcut Dock | 15 keys and 3 small displays (pictures only) |
+| Ajazz AKP05 / AKP05E / AKP05E Pro / AKP05CN Pro, VSDinside N4 / N4 Pro, Mars Gaming MSD-Pro, Soomfon CN003, Streonor S10 Pro, Redragon SS-552 | 10 keys, touch strip with 4 zones and swipes, 4 knobs; the Pro models also have a light under each knob |
+| Ajazz AKP03 / AKP03E / AKP03R, Soomfon Stream Controller SE, Mars Gaming MSD-TWO, TreasLin N3, Redragon Skyrider SS-551 | 6 keys, 3 buttons and 3 knobs |
+
+- **Preview** means: this was written from the published protocol and what owners of these decks found out, and nobody has tried it with DeckHost on a real deck yet. Please send a [device report](https://github.com/vman26/DeckHost/issues/new?template=device-report.yml), also when everything works.
+- **Did you use an OpenAction plugin for your deck** (OpenDeck's Ajazz plugins)? Turn it off or uninstall it on the **Plugins** page, and close the maker's own app: only one program can drive a deck. The deck shows up as a new device, so copy your profiles to it: click a profile, then **Copy to another device**.
+- The first versions of the AKP153 and its rebrands, and of the AKP03, don't report when a key is let go. **Hold** can't be used there, and DeckHost says so on the device's card.
+- The first versions of the AKP153 all have the same serial number. Two of them work side by side, but DeckHost can't always tell which is which after you unplug them.
+- Decks that use MiraBox's own USB ids, such as Soomfon's Studio Control Deck, are recognized as the MiraBox model they are.
+
 ## Tested hardware
 
 What people have checked on real hardware, from [device reports](https://github.com/vman26/DeckHost/issues?q=label%3Adevice-report). A model that isn't here works from its published protocol or SDK, and its Devices page card says *Preview*.
@@ -90,10 +106,10 @@ How it works:
 **Settings → All devices** (also **Devices** under the device button at the top left, and **N devices…** under **Built in and device support** on the Plugins page) lists every device DeckHost knows, plugged in or not: what each one is and can do, the plugin that connects it, its firmware, and **Settings…** for its own page. It's also where you take one out of the list.
 
 - **Your devices** are the ones behind the device button at the top left. **Remove** takes one out, whether or not it is plugged in, after you confirm. Its profiles are kept, so adding it again brings them back. DeckHost always keeps one device in the list.
-- **Removed** devices stay out of the list. DeckHost lets go of a removed Stream Deck or USB device (from the device creator), so another app such as Elgato's Stream Deck app or Bitfocus Companion can use it while DeckHost keeps running; **Add back** takes it again. MiraBox devices are still held by MiraBox's SDK while DeckHost runs. A removed device that is plugged in again after you unplugged it shows up under **Found**, with **Add** and **Keep ignoring**. **Add back** is there for the others.
+- **Removed** devices stay out of the list. DeckHost lets go of a removed Stream Deck, Ajazz deck or USB device (from the device creator), so another app such as Elgato's Stream Deck app or Bitfocus Companion can use it while DeckHost keeps running; **Add back** takes it again. MiraBox devices are still held by MiraBox's SDK while DeckHost runs. A removed device that is plugged in again after you unplugged it shows up under **Found**, with **Add** and **Keep ignoring**. **Add back** is there for the others.
 - **Found** devices are new devices waiting for your decision. By default DeckHost adds a new device by itself when it is plugged in; switch **Add new devices by themselves** off and a new device waits under **Found** instead (a **N new devices** button appears in the header).
 
-DeckHost remembers every MiraBox and Stream Deck it has seen, so you can edit them unplugged (and lists an N4 Pro before anything is plugged in). **Forget this device** on a device's settings page still works for an unplugged device; Devices from the device creator are also removed on its page.
+DeckHost remembers every MiraBox, Stream Deck and Ajazz deck it has seen, so you can edit them unplugged (and lists an N4 Pro before anything is plugged in). **Forget this device** on a device's settings page still works for an unplugged device; Devices from the device creator are also removed on its page.
 
 ## Device simulator
 
@@ -122,7 +138,7 @@ input like the real thing.
 
 ## Firmware
 
-**Firmware** on a device's page in **Settings** shows the version each device runs. DeckHost installs firmware for devices whose plugin supports it, after you confirm: it checks the download, and the device doesn't respond until it's done. The N4 Pro, Stream Decks and other USB devices only show their version: MiraBox has no update protocol, Elgato's isn't public (use Elgato's app with DeckHost closed), and other devices use their maker's tool.
+**Firmware** on a device's page in **Settings** shows the version each device runs. DeckHost installs firmware for devices whose plugin supports it, after you confirm: it checks the download, and the device doesn't respond until it's done. The N4 Pro, Stream Decks, Ajazz decks and other USB devices only show their version: MiraBox has no update protocol, Elgato's and Ajazz's aren't public (use the maker's app with DeckHost closed), and other devices use their maker's tool.
 
 ## Other USB devices (device creator)
 
@@ -175,7 +191,7 @@ With **Phones and tablets on this network** chosen, **Show a QR code for phones*
 
 ## Linux: the device rule
 
-Linux only lets programs open USB devices they're allowed to. `install.sh` installs a udev rule (`70-deckhost-mirabox.rules`) for the N4 Pro and Elgato devices; unplug the device and plug it in again afterwards. Without it, DeckHost lists the device as not connected.
+Linux only lets programs open USB devices they're allowed to. `install.sh` installs a udev rule (`70-deckhost-mirabox.rules`) for the MiraBox, Elgato and Ajazz devices (and Ajazz's rebrands); unplug the device and plug it in again afterwards. Without it, DeckHost lists the device as not connected.
 
 ### Linux: uninstalling
 

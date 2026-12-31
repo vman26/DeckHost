@@ -3,7 +3,7 @@
 A **device plugin** connects hardware to DeckHost: it finds devices, describes their controls,
 reports what the user presses and turns, and shows the images and lights DeckHost renders.
 DeckHost's own are `DeckHost.Device.MiraBox` (N4 Pro, through the vendor SDK), `DeckHost.Device.Elgato`
-(Stream Decks over USB HID), `DeckHost.Device.Web` (the Web Deck in a browser) and
+(Stream Decks over USB HID), `DeckHost.Device.Ajazz` (Ajazz decks and rebrands over USB HID), `DeckHost.Device.Web` (the Web Deck in a browser) and
 `DeckHost.Device.Hid` (USB devices described in the device creator), plus `DeckHost.Device.Simulator`.
 All of them ship as bundled plugin packages (see below).
 
