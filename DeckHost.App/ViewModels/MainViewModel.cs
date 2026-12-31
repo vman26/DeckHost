@@ -2727,7 +2727,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
                 placement.Control.Id,
                 placement.Control.DisplayName,
                 placement.Action.Label ?? item?.Name ?? placement.Action.ActionKey,
-                item?.Icon);
+                placement.Action.Icon is { } icon ? ListIcon.From(ReadyMadeIcons.PathOf(icon), ListIcon.Neutral, Contracts.Icons.Keyboard) : item?.Icon);
         })];
 
     /// <summary>The ready-made setups on top of the action list.</summary>
@@ -2755,6 +2755,24 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             OfferUndo(T($"{starter.Name} is on your empty controls"));
         }
     }
+
+    /// <summary>A new profile with a ready-made setup, which comes up by itself when the app it is made for is in front.</summary>
+    internal void MakeReadyMadeProfile(StarterLayout starter)
+    {
+        var profile = CreateProfile(starter.Name);
+        foreach (var program in starter.Programs)
+        {
+            profile.AutoSwitchApps.Add(program);
+        }
+
+        SelectedProfile = profile;
+        ApplyStarterLayout(starter);
+        NotifyProfilesEdited();
+        StatusMessage = T($"Made the profile {profile.Name}. It opens when {starter.App} is in front.");
+    }
+
+    /// <summary>Where the icons of ready-made and shared layouts are kept; null (tests, previews) leaves them out.</summary>
+    internal Core.Icons.IconLibrary? IconLibrary { get; set; }
 
     /// <summary>Whether an action plugin is loaded (its actions are in the list).</summary>
     public bool HasActionsOf(string pluginId) =>
@@ -2794,7 +2812,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
             if (placement.Action.Settings is { Count: > 0 } settings)
             {
-                ApplyBinding(placement.Control.Id, new ControlBinding(placement.Control.Id, ProfileActionKind.Single, action.ToActionReference(new ActionSettings(settings)), new ControlAppearance(), []));
+                ApplyBinding(placement.Control.Id, new ControlBinding(placement.Control.Id, ProfileActionKind.Single, action.ToActionReference(new ActionSettings(settings)), LookOf(placement.Action), []));
             }
             else
             {
@@ -2807,6 +2825,24 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         SelectControl(ControlItems[0].Control);
         StatusMessage = filled == 0 ? T("Every control already had an action.") : T($"Put {filled} everyday actions on the empty controls. Drag others from the list on the right.");
         return filled;
+    }
+
+    private ControlAppearance LookOf(StarterAction action)
+    {
+        string? icon = null;
+        if (action.Icon is { } name && IconLibrary is { } library)
+        {
+            try
+            {
+                icon = ReadyMadeIcons.SaveTo(library, name);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The key works without its icon: it shows the action's own.
+            }
+        }
+
+        return new ControlAppearance(action.Text) { IconPath = icon };
     }
 
     /// <summary>The action list's entry for an action (its name and icon), or null.</summary>

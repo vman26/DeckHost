@@ -670,7 +670,7 @@ public partial class MainViewModel
     private bool Fits(ControlBinding model, string controlId) =>
         _controlsById.TryGetValue(controlId, out var control) && Resolve(model)?.PrimaryAction.FitsControl(control.Control) != false;
 
-    private string NameOfControl(string controlId) => _controlsById.TryGetValue(controlId, out var control) ? control.DisplayName : controlId;
+    internal string NameOfControl(string controlId) => _controlsById.TryGetValue(controlId, out var control) ? control.DisplayName : controlId;
 
     private static string Count(int controls) => Plural(controls, $"{controls} control", $"{controls} controls");
 }

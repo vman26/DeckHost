@@ -62,6 +62,7 @@
 						<TextBlock Classes="section" Text="{Binding ThisText}" />
 						<WrapPanel ItemSpacing="8" LineSpacing="8" DataContext="{Binding Row}" x:DataType="vm:ProfileTreeRowViewModel">
 							<Button Content="Duplicate" Command="{Binding DuplicateCommand}" IsVisible="{Binding CanDuplicate}" />
+							<Button Name="ShareButton" Content="Share…" ToolTip.Tip="For everyone, under Ready-made. You see first what goes along." Click="Share_OnClick" IsVisible="{Binding CanDuplicate}" />
 							<Button Content="Move up" Command="{Binding MoveUpCommand}" IsVisible="{Binding CanMoveUp}" />
 							<Button Content="Move down" Command="{Binding MoveDownCommand}" IsVisible="{Binding CanMoveDown}" />
 							<Button Name="DeleteButton" Content="Delete" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" />

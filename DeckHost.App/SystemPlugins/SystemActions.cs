@@ -221,22 +221,25 @@ internal sealed class HotkeyAction() : DeckActionBase(
 }
 
 internal sealed class TypeTextAction() : DeckActionBase(
-    "system.type-text",
+    TypeTextAction.TypeTextId,
     "Type Text",
     InputCapabilities.Press,
     OutputCapabilities.None,
     "Types a piece of text into the active app.")
 {
-    private const string TextKey = "text";
+    internal const string TypeTextId = "system.type-text";
+
+    /// <summary>What it types: often a password or an address, so it is never shared.</summary>
+    internal const string TextSetting = "text";
 
     protected override IReadOnlyList<ActionSettingDefinition> OwnSettings { get; } =
     [
-        new(TextKey, "Text", Placeholder: "Text to type"),
+        new(TextSetting, "Text", Placeholder: "Text to type"),
     ];
 
     protected override void Run(ActionContext context)
     {
-        var text = context.Settings.Get(TextKey);
+        var text = context.Settings.Get(TextSetting);
         RunQueued(context, () => SystemControl.TypeText(text));
     }
 

@@ -274,6 +274,25 @@ public partial class MainWindow
         }
     }
 
+    private void TreeRowShare_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: ProfileTreeRowViewModel row } && DataContext is MainViewModel main)
+        {
+            ShareLayoutView.Open(this, main, row.Layout, wholeProfile: row.IsProfile);
+        }
+    }
+
+    private void SharedLayouts_OnClick(object? sender, RoutedEventArgs e) => OpenSharedLayouts();
+
+    /// <summary>The layouts other people shared.</summary>
+    internal void OpenSharedLayouts()
+    {
+        if (DataContext is MainViewModel main)
+        {
+            OpenSingle(T("Shared layouts"), () => new SharedLayoutsView { DataContext = new SharedLayoutsViewModel(main) });
+        }
+    }
+
     /// <summary>Asks for a profile file. A Stream Deck profile opens a page that shows it first; one of DeckHost is there at once.</summary>
     private async void ImportProfile_OnClick(object? sender, RoutedEventArgs e)
     {

@@ -21,6 +21,12 @@ public static partial class ApiSecrets
     [GeneratedRegex(@"eyJ[\w-]{10,}\.[\w-]+|://[^/\s:@]+:[^/\s@]+@|[?&][^=&\s]*(key|token|secret|sig|auth|password)[^=&\s]*=", RegexOptions.IgnoreCase)]
     private static partial Regex SecretValue();
 
+    /// <summary>Whether a setting's name says that it holds a password, key or token.</summary>
+    internal static bool IsSecretName(string name) => SecretName().IsMatch(name);
+
+    /// <summary>Whether a text has the form of a token, or an address with a password or key in it.</summary>
+    internal static bool IsSecretValue(string value) => SecretValue().IsMatch(value);
+
     public static JsonObject Hide(JsonObject settings)
     {
         ArgumentNullException.ThrowIfNull(settings);

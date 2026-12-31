@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using DeckHost.Contracts.Interfaces;
 using System.Collections.Generic;
 
@@ -16,6 +18,10 @@ public static class SystemPluginSet
 
     /// <summary>Plugins that can't be disabled.</summary>
     public static IReadOnlyList<string> RequiredPluginIds { get; } = [BuiltInPluginId];
+
+    /// <summary>Whether a plugin comes with DeckHost.</summary>
+    public static bool IsBuiltIn(string pluginId) =>
+        new[] { BuiltInPluginId, MediaPluginId, SystemControlsPluginId }.Contains(pluginId, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Which app is on which App Volume control, and which one was picked last.</summary>
     internal static SoundAppDeck SoundApps { get; } = new();

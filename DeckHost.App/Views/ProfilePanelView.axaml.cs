@@ -41,4 +41,12 @@ public partial class ProfilePanelView : UserControl
             vm.Export(path);
         }
     }
+
+    private void Share_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ProfileManagerViewModel { EditingProfile: { } layout } vm)
+        {
+            ShareLayoutView.Open(this, vm.Main, layout, wholeProfile: true);
+        }
+    }
 }
