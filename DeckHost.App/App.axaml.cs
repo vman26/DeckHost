@@ -503,6 +503,8 @@ public partial class App : Application
                         logger.Log(ToLogLevel(level), "{Message}", message);
                     }
                 });
+            // JavaScript plugins need Node.js: the user's own, else one from nodejs.org.
+            runtime.Node = new NodeRuntime(PluginStore.CreateHttpClient(), log: (level, message) => logger.Log(ToLogLevel(level), "{Message}", message));
             runtime.DevicesProvider = () => provider.GetRequiredService<IDeviceHostService>().Devices;
             if (Platform.WebView2PluginHost.IsSupported && Platform.WebViewSupport.IsAvailable)
             {

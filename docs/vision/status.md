@@ -93,7 +93,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 |---|---|---|
 | 8.1 Native actions, integrations, settings | ✅ | |
 | 8.1 Triggers, data providers, custom UI components, device drivers, background sources | ⬜ | Settings pages via URL only; device plugins are built in |
-| 8.2 Elgato: manifests, lifecycle, WebSocket, contexts, property inspectors, images, dials | ✅ | `StreamDeckRuntime`; dial and Neo info bar layouts, built-in and from the plugin (`DialLayout`, `DialRenderer`); HTML plugins on Windows only |
+| 8.2 Elgato: manifests, lifecycle, WebSocket, contexts, property inspectors, images, dials | ✅ | `StreamDeckRuntime`; dial and Neo info bar layouts, built-in and from the plugin (`DialLayout`, `DialRenderer`); Node.js is set up by itself (`NodeRuntime`); HTML plugins on Windows only |
 | 8.3 OpenAction runtime of its own | ⬜ | OpenAction plugins run on the Stream Deck runtime; OpenAction-only events aren't supported |
 | 8.4 MiraBox compatibility | 🟡 | Format, knobs, older argument order; no LED or device-specific extensions |
 | 8.5 Plugins outside the UI process | ✅ | Own process by default (ADR 0007); Stream Deck plugins always |

@@ -12,6 +12,9 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ### Added
 
+- **Plugins that need Node.js just run.** Many Stream Deck and StreamDock plugins are written for Node.js, which you had to install yourself. DeckHost now uses yours when it is version 20 or newer, and
+  otherwise downloads it from nodejs.org the first time a plugin needs it. Only DeckHost uses that copy, and it stays up to date by itself. The plugin's keys show dots until it is ready, and its page on the Plugins page shows how far the download is.
+  A plugin that keeps stopping because it was made for an older version, such as Node.js 20, offers to try just that one.
 - **Ajazz decks work without a plugin** (preview): the AKP153, AKP05 and AKP03, and the same decks from Soomfon, Mars Gaming, VSDinside, Redragon and other brands. Keys, small displays, touch strip,
   knobs, knob lights and brightness are written from the published protocol and not tried on a real deck yet, so please [report](https://github.com/vman26/DeckHost/issues/new?template=device-report.yml) how yours does.
   If you use an OpenAction plugin for the deck, turn it off first. On Linux, install the device rule again. See [Devices](https://vman26.github.io/DeckHost/devices/#ajazz-and-rebranded-decks-preview).

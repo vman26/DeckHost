@@ -293,7 +293,7 @@ Stream Deck plugins run through DeckHost's Stream Deck compatibility layer:
 
 Limits:
 
-- Node.js plugins need Node.js 20 or newer.
+- Node.js plugins run on your own Node.js when it is version 20 or newer; otherwise DeckHost downloads one from nodejs.org for its plugins only. A plugin that keeps stopping on a newer version than it was made for can be run on the older one.
 - Settings are kept per device, profile and control.
 
 You can also install a `.streamDeckPlugin` file with **From a file**.
