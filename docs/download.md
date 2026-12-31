@@ -72,8 +72,9 @@ Your antivirus program blocks or removes DeckHost? See
 
 ## Check a download
 
-- **Checksum:** every release has `SHA256SUMS.txt` with the checksum of each file. On Linux and
-  macOS: `sha256sum -c SHA256SUMS.txt --ignore-missing`. On Windows, in PowerShell:
+- **Checksum:** every release has `SHA256SUMS.txt` with the checksum of each file. On Linux:
+  `sha256sum -c SHA256SUMS.txt --ignore-missing`. On macOS:
+  `shasum -a 256 -c SHA256SUMS.txt --ignore-missing`. On Windows, in PowerShell:
   `Get-FileHash .\DeckHost-<version>-win-x64-install.exe`, then compare the hash with the file's line
   in `SHA256SUMS.txt`.
 - **Build provenance:** every file has an attestation from GitHub Actions. It proves the file was

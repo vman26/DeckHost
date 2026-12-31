@@ -30,6 +30,7 @@ You can translate DeckHost without building it: a language is one `.po` file, wh
    ```
    dotnet build DeckHost.slnx -p:EnableMiraBoxNativeBuild=false
    dotnet test DeckHost.Tests -p:EnableMiraBoxNativeBuild=false
+   dotnet test DeckHost.UiTests -p:EnableMiraBoxNativeBuild=false
    ```
 3. Follow what's there: the [architecture](docs/maintainers/architecture.md), the
    [decisions](docs/maintainers/adr/index.md) and `CLAUDE.md` (a detailed map of the code). In

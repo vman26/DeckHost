@@ -129,6 +129,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   back a moment later. Keys could stay blank or show an old picture.
 - An Elgato Stream Deck or USB device that briefly lost its connection works again by itself instead of only after plugging it in again.
 - Undo after removing a Folder key brings its folder back with everything in it; before, the key came back without its folder.
+- Linux: `install.sh` no longer says that giflib is missing for device support. DeckHost doesn't need it.
 
 ## [0.1.1] - 2026-12-29
 

@@ -8,7 +8,7 @@ Versions come from git (GitVersion, git-flow): `develop` builds alpha versions o
 
 ## Packages and updates (Velopack)
 
-DeckHost installs and updates through [Velopack](https://velopack.io) (the `Velopack` package in `DeckHost.App.csproj` and the `vpk` tool in the workflow, the same version; update both together). `scripts/package-velopack.sh` makes, per system, the installer, a self-updating portable package and the **update feed**: `releases.<channel>.json`, `assets.<channel>.json`, `RELEASES*` and `DeckHost-<version>-<channel>-full.nupkg` / `-delta.nupkg` (channels `win`, `linux`, `osx`). The feed files keep vpk's names, because the index names the packages; the installers get DeckHost's names:
+DeckHost installs and updates through [Velopack](https://velopack.io) (the `Velopack` package in `DeckHost.App.csproj` and the `vpk` tool in the workflow, the same version; update both together). `scripts/package-velopack.sh` makes, per system, the installer, a self-updating portable package and the **update feed**: `releases.<channel>.json`, `assets.<channel>.json`, `RELEASES*` and `DeckHost-<version>-<channel>-full.nupkg` / `-delta.nupkg` (channels `win`, `linux`, `osx`; on Windows without the channel: `DeckHost-<version>-full.nupkg`). The feed files keep vpk's names, because the index names the packages; the installers get DeckHost's names:
 
 | System | Files |
 |---|---|

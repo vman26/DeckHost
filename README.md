@@ -45,12 +45,12 @@ I'm saying this up front because you should know how the software you run is mad
 
 ## Download and install
 
-**[Download DeckHost](https://vman26.github.io/DeckHost/download/)** picks the package for your system. All releases are on the [**Releases** page](https://github.com/vman26/DeckHost/releases), one package per platform:
+**[Download DeckHost](https://vman26.github.io/DeckHost/download/)** picks the package for your system. All releases are on the [**Releases** page](https://github.com/vman26/DeckHost/releases). These are the packages to choose from. The other files there are for DeckHost's updater and for plugin authors; `*-win-x64-setup.exe` only moves old Windows installs to the current installer.
 
 | Platform | Package | Install |
 |---|---|---|
 | Windows 10/11 (x64) | `DeckHost-<version>-win-x64-install.exe` | Run it. Installs for your user (no administrator rights), with a Start menu entry and uninstaller. For all users: the `.msi`; a plain `.zip` is there too. To pick the folder: `install.exe --installto <folder>` or `msiexec /i <msi> VELOPACK_INSTALLDIR=<folder>` ([details](https://vman26.github.io/DeckHost/download/#install-in-another-folder)). It isn't code-signed yet: when Windows says "Windows protected your PC", choose **More info → Run anyway**. |
-| Linux (x64) | `DeckHost-<version>-linux-x64.tar.gz` | Unpack and run `./install.sh`: installs to `~/.local/share/deckhost` with a menu entry, and (with sudo, once) the udev rule that lets you use the N4 Pro and Elgato Stream Decks without root. `./install.sh --uninstall` removes it. |
+| Linux (x64) | `DeckHost-<version>-linux-x64.tar.gz` | Unpack and run `./install.sh`: installs to `~/.local/share/deckhost` with a menu entry, and (with sudo, once) the udev rule that lets you use the N4 Pro and Elgato Stream Decks without root. `./install.sh --uninstall` removes the app; your profiles and the udev rule stay ([remove those too](https://vman26.github.io/DeckHost/devices/#linux-uninstalling)). |
 | Linux (x64), no install | `DeckHost-<version>-linux-x86_64.AppImage` | `chmod +x` it and run it. The udev rule is installed once by hand ([notes](https://vman26.github.io/DeckHost/devices/#linux-appimage)). |
 | macOS 12+ (Apple Silicon) | `DeckHost-<version>-osx-arm64.zip` | Unzip and move **DeckHost.app** to Applications. It isn't notarized: the first time, right-click → **Open** (macOS 15 and newer: open it once, then **System Settings → Privacy & Security → Open Anyway**), or run `xattr -dr com.apple.quarantine /Applications/DeckHost.app`. |
 
@@ -105,18 +105,19 @@ On Linux, "close to tray" starts off, since not every desktop shows a tray icon;
 ### Prerequisites
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - CMake 3.21+ and a C++20 compiler (MSVC on Windows; Visual Studio's bundled CMake is detected automatically; GCC or Clang on Linux; Xcode command line tools on macOS)
-- Linux only: OpenCV, giflib and libudev development packages (Ubuntu: `libopencv-dev libgif-dev libudev-dev`), or a static OpenCV from `scripts/build-opencv-static.sh` (what releases use).
+- Linux only: `pkg-config`, the libudev and libusb 1.0 development packages, and OpenCV (Ubuntu: `sudo apt install build-essential cmake pkg-config libudev-dev libusb-1.0-0-dev libopencv-dev`). Instead of `libopencv-dev` you can use a static OpenCV from `scripts/build-opencv-static.sh` (what releases use).
 
 ### Steps
-```powershell
-git clone --recursive <repository-url>
+```shell
+git clone --recursive https://github.com/vman26/DeckHost.git
 cd DeckHost
-dotnet build .\DeckHost.slnx -c Debug
-dotnet run --project .\DeckHost.App
-dotnet test .\DeckHost.Tests
+dotnet build DeckHost.slnx -c Debug
+dotnet run --project DeckHost.App
+dotnet test DeckHost.Tests
+dotnet test DeckHost.UiTests
 ```
 
-`dotnet build` also configures and builds the native bridge (`native/MiraBoxBridge`) with CMake and copies it into the bundled MiraBox plugin (`plugins/bundled/deckhost-device-mirabox/` next to the app). To build only the C# code, add `-p:EnableMiraBoxNativeBuild=false`; the app then starts without device support.
+`dotnet build` also configures and builds the native bridge (`native/MiraBoxBridge`) with CMake and copies it into the bundled MiraBox plugin (`plugins/bundled/deckhost-device-mirabox/` next to the app). To build only the C# code, add `-p:EnableMiraBoxNativeBuild=false`; the app then starts without support for MiraBox / StreamDock devices; the other devices still work.
 
 The tests run on all three systems. On Linux, to build against the static OpenCV releases use:
 
@@ -124,6 +125,8 @@ The tests run on all three systems. On Linux, to build against the static OpenCV
 scripts/build-opencv-static.sh ~/opencv-static
 dotnet build DeckHost.slnx -p:MiraBoxCMakeArgs=-DOpenCV_DIR=$HOME/opencv-static/lib/cmake/opencv4
 ```
+
+If the native build failed, or you change its CMake arguments (such as `OpenCV_DIR`), delete `native/MiraBoxBridge/out` before you build again; otherwise the earlier configuration is used.
 
 ### Versions and releases
 
@@ -153,9 +156,9 @@ git tag v1.4.0
 git push origin v1.4.0
 ```
 
-The tag is the version. The **release** workflow then tests and publishes DeckHost self-contained for Windows, Linux and macOS, checks the native bridge in each package (`--check-native`), packages them (Windows installer and zip, Linux tarball, macOS app) and creates the GitHub release with notes and checksums. A tag with a suffix (`v1.4.0-rc.1`, `v1.3.1-beta.1`) becomes a pre-release; use the label of the branch you tag on (`rc` on `release/*`, `beta` on `hotfix/*`), so the builds after it count on from it. Run the workflow by hand to get the packages as build artifacts without releasing.
+The tag is the version. The **release** workflow then tests and publishes DeckHost self-contained for Windows, Linux and macOS, checks the native bridge in each package (`--check-native`), packages them (Windows installer, MSI and portable zip; Linux AppImage and tar.gz; macOS app in a zip, plus a `.pkg` when an installer certificate is configured) and creates the GitHub release with notes and checksums. A tag with a suffix (`v1.4.0-rc.1`, `v1.3.1-beta.1`) becomes a pre-release; use the label of the branch you tag on (`rc` on `release/*`, `beta` on `hotfix/*`), so the builds after it count on from it. Run the workflow by hand to get the packages as build artifacts without releasing.
 
-**Updates in the app** come from these releases: DeckHost asks GitHub's public API for the releases of the repository it was built for (`api.github.com/repos/<owner>/<repo>/releases`, no sign-in), takes the newest one whose tag is a higher version than its own, and downloads that release's package for the system (see [DeckHost settings and the tray](#deckhost-settings-and-the-tray)). A fork builds against its own releases (the build property `DeckHostUpdateRepository`, set by the release workflow to the repository it runs in).
+**Updates in the app** come from these releases: DeckHost asks GitHub's public API for the releases of the repository it was built for (`api.github.com/repos/<owner>/<repo>/releases`, no sign-in), takes the newest one whose tag is a higher version than its own, and downloads the update for the system (see [Settings and the tray](#settings-and-the-tray)). A fork builds against its own releases (the build property `DeckHostUpdateRepository`, set by the release workflow to the repository it runs in).
 
 **Download counts:** GitHub counts every download of a release file. `scripts/downloads.sh` lists them per release and file, with the total (`scripts/downloads.sh vman26/DeckHost`).
 
@@ -172,8 +175,8 @@ DeckHost ships with three **system plugins**. You can switch them off on the Plu
 | Plugin | Actions |
 |---|---|
 | DeckHost Built-ins (always on) | Pages, Folder, Back, Switch Profile, Clock, Counter, Timer, Show Variable, Workflow, Key ID (Diagnostic) |
-| Media Controls | Play / Pause, Next, Previous, Stop, Volume Up / Down, Mute, Volume Knob, App Volume, Track Swipe |
-| System Controls | Launch App, Open Website or File, Hotkey, Type Text, Lock Computer, System Info (CPU, memory, disk, uptime) |
+| Media Controls | Play / Pause, Next, Previous, Stop, Volume Up / Down, Mute, Volume Knob, App Volume, Track Swipe, Microphone Mute, Play Sound, Stop All Sounds |
+| System Controls | Launch App, Open Website or File, Hotkey, Type Text, Lock Computer, System Info (CPU, memory, disk, uptime), Run Command, Web Request |
 
 On the device the actions are drawn as an icon in the action's color on the profile background, with a short caption only where the icon needs one (the app to launch, the site, the hotkey). In the editor a control can get the action's colored tile (like a Stream Deck key) or a color of its own instead; your own text becomes the caption and your own image or icon replaces the action's icon. Stream Deck plugin images lose their black background (black that touches the edge of the picture), so the backgrounds show around them; black inside a picture stays. On the touch strip, readouts (volume, CPU, a counter, Stream Deck dials) are laid out like a Stream Deck +: the name small at the top left, the icon on the left, the value on the right with a thin level bar under it.
 
@@ -306,7 +309,7 @@ You can also install a `.streamDeckPlugin` file with **From a file**.
 - **Start in the tray when started at sign-in**: the device works without the window.
 - **Closing the window keeps DeckHost running in the tray**: use **Exit** in the tray menu to quit.
 - **Support DeckHost**: a **Buy me a coffee** button (and its QR code for your phone) for buymeacoffee.com/Vman26.
-- **Updates**: **Check for updates automatically** (on by default: 15 seconds after start and every 6 hours) asks GitHub for a newer release; **Include pre-releases** (on by default when you run one) also offers alpha, beta and rc builds; **Check now** checks right away. A new release shows a notice at the top of the main window (and an item in the tray menu): **What's new** lists the release notes of every release since yours, then **Install and restart** downloads the package for your system, checks it against the release's `SHA256SUMS.txt`, closes DeckHost, installs and starts the new version (Windows: the setup, silently when DeckHost was installed with it; Linux and macOS: the install folder or `DeckHost.app` is replaced). Where DeckHost can't replace itself (a folder you can't write, or a development build), the button is **Download** and the file is shown so you can install it like the first time. **Skip this version** stops the notice until a newer release; **✕** / **Later** hides it until the next start.
+- **Updates**: **Check for updates automatically** (on by default: 15 seconds after start and every 6 hours) asks GitHub for a newer release; **Include pre-releases** (on by default when you run one) also offers alpha, beta and rc builds; **Check now** checks right away. A new release shows a notice at the top of the main window (and an item in the tray menu): **What's new** lists the release notes of every release since yours, then **Install and restart** downloads the update, checks it, closes DeckHost, puts the new version in place and starts it. This works for the Windows installer, MSI and zip, the macOS app and the Linux AppImage. For the Linux tar.gz and development builds the button is **Download**: the file is checked against the release's `SHA256SUMS.txt` and shown, so you can install it like the first time. **Skip this version** stops the notice until a newer release; **✕** / **Later** hides it until the next start.
 
 **Help and about** also shows DeckHost's version.
 
@@ -354,7 +357,7 @@ Other plugins are installed from a package with **Plugins → From a file**. A p
 
 The assembly must contain a public `IApplicationPlugin` with a parameterless constructor whose `Id` matches the manifest. It must not ship its own copy of `DeckHost.Contracts`. Installed plugins live in `%AppData%/DeckHost/plugins/functional/<id>`. Plugins run with your user's rights, so only install packages you trust.
 
-`plugins/DeckHost.Plugin.Obs` is an example: OBS Studio control through obs-websocket 5 (OBS 28+). It can switch scenes, toggle mute, toggle streaming and recording, and save the replay buffer. Build it with `dotnet build .\plugins\DeckHost.Plugin.Obs` and install `artifacts\plugins\deckhost.plugin.obs.zip`. Then enter the OBS WebSocket password in each OBS action's settings (OBS: Tools → WebSocket Server Settings).
+`plugins/DeckHost.Plugin.Obs` is an example: OBS Studio control through obs-websocket 5 (OBS 28+). It can switch scenes, toggle mute, toggle streaming and recording, and save the replay buffer. Build it with `dotnet build plugins/DeckHost.Plugin.Obs` and install `artifacts/plugins/deckhost.plugin.obs.zip`. Then enter the OBS WebSocket password in each OBS action's settings (OBS: Tools → WebSocket Server Settings).
 
 ### Firmware
 
