@@ -51,4 +51,7 @@ Apache License 2.0, © its contributors. The Ask DeckHost panel uses the
 (`Update.exe` on Windows, and the one inside the macOS app and the AppImage) and the Windows
 installers ship with DeckHost; the MSI is built with Velopack's fork of the WiX Toolset (MS-RL).
 
+The icons of the ready-made layouts (`DeckHost.App/Assets/ready-made`) are
+[Material Design Icons](https://pictogrammers.com/library/mdi/), Apache License 2.0, © Pictogrammers.
+
 *This notice isn't legal advice; for questions about using DeckHost commercially, open an issue.*

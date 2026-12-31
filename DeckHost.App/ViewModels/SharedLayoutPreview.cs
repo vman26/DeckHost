@@ -2,6 +2,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using DeckHost.App.Sharing;
 using DeckHost.App.Views;
+using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Models;
 using DeckHost.Core.Icons;
 using System;
@@ -38,18 +39,20 @@ internal static class SharedLayoutPreview
     private const uint DefaultScreen = 0xFF0B1220;
 
     public static IReadOnlyList<SharedPreviewPage> Of(IReadOnlyList<DeviceProfile> layouts, IReadOnlyDictionary<string, string> icons, DeviceDefinition device, DeviceGeometry geometry, MainViewModel main) =>
-        [.. layouts.Select(layout => new SharedPreviewPage(
-            LayoutContents.NameOf(layout, layouts),
-            BrushOf(layout.Background?.Color ?? layouts[0].Background?.Color) ?? new SolidColorBrush(Color.FromUInt32(DefaultScreen)),
-            [.. device.Controls.Select(control => TileOf(control, layout, icons, geometry, main))]))];
+        [.. layouts.Select(layout =>
+        {
+            var screen = BrushOf(layout.Background?.Color ?? layouts[0].Background?.Color) ?? new SolidColorBrush(Color.FromUInt32(DefaultScreen));
+            return new SharedPreviewPage(LayoutContents.NameOf(layout, layouts), screen, [.. device.Controls.Select(control => TileOf(control, layout, icons, geometry, screen, main))]);
+        })];
 
-    private static SharedPreviewTile TileOf(PhysicalControl control, DeviceProfile layout, IReadOnlyDictionary<string, string> icons, DeviceGeometry geometry, MainViewModel main)
+    private static SharedPreviewTile TileOf(PhysicalControl control, DeviceProfile layout, IReadOnlyDictionary<string, string> icons, DeviceGeometry geometry, IBrush screen, MainViewModel main)
     {
         var bounds = geometry.Place(control);
+        var background = control.Outputs.HasFlag(OutputCapabilities.ColorImage) ? screen : Brushes.Transparent;
         var name = main.NameOfControl(control.Id);
         if (layout.Bindings.FirstOrDefault(binding => string.Equals(binding.ControlId, control.Id, StringComparison.OrdinalIgnoreCase)) is not { } binding)
         {
-            return new SharedPreviewTile(bounds, name, string.Empty, null, null, Brushes.Transparent, false);
+            return new SharedPreviewTile(bounds, name, string.Empty, null, null, background, false);
         }
 
         var item = main.FindActionItem(binding.Action);
@@ -62,7 +65,7 @@ internal static class SharedLayoutPreview
             text,
             picture is null ? item?.Icon.Geometry : null,
             picture ?? item?.Icon.Image,
-            (IBrush?)BrushOf(binding.Appearance.BackgroundColor) ?? Brushes.Transparent,
+            (IBrush?)BrushOf(binding.Appearance.BackgroundColor) ?? background,
             true);
     }
 

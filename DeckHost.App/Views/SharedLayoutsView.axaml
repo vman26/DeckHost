@@ -64,7 +64,7 @@
 										</ItemsControl.Styles>
 										<ItemsControl.ItemTemplate>
 											<DataTemplate x:DataType="vm:SharedPreviewTile">
-												<Border Width="{Binding Bounds.Width}" Height="{Binding Bounds.Height}" Background="{Binding Background}" CornerRadius="8" ClipToBounds="True"
+												<Border Width="{Binding Bounds.Width}" Height="{Binding Bounds.Height}" Background="{Binding Background}" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="12" ClipToBounds="True"
 														ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
 													<StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="4" IsVisible="{Binding IsUsed}">
 														<Viewbox Width="{Binding IconSize}" Height="{Binding IconSize}" IsVisible="{Binding HasShape}">

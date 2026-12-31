@@ -22,6 +22,20 @@ new version: author ──GitHub release──▶ update workflow (every 6 h, ch
 | New permissions, lower version, failed checks | A release | Approve the `review-update` issue (Actions → update → *approve*) |
 | Category, icon, page, repository | A pull request | Merge |
 
+## Shared layouts
+
+The same repository has the pages and profiles people share from DeckHost ([for users](../profiles.md#sharing-with-everyone)):
+
+```
+DeckHost, Share… ──form filled in──▶ issue ──share-layout workflow──▶ pull request ──review, merge──▶ layouts.json ──▶ Ready-made
+```
+
+- DeckHost cleans the layout (`LayoutCleaner`, `PrivateText`) and packs it as text (`SharedLayout.ToCode`: `DHL1:`, zlib, base64url). `tools/layouts.py` there unpacks it, checks for anything private again and writes `layouts/<name>-<issue>.json`.
+- The pull request lists the plugins and everything the keys start, open, send or type. Merge only when you know what every line does.
+- DeckHost checks what it reads once more (`SharedLayoutReader`): limits, icons that only draw, no network paths, and workflows that start by themselves are turned off.
+- When the format changes, raise `SharedLayout.CurrentVersion` and change `tools/layouts.py` first: an older DeckHost says that it needs an update for a newer layout.
+- These files are only in `vman26/deckhost-plugins`, not in the template in `packaging/plugins-repo`.
+
 ## Setting it up (once)
 
 1. **Create the repository** `vman26/deckhost-plugins` (public), and copy everything from

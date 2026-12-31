@@ -10,6 +10,14 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
+### Added
+
+- **Ready-made layouts for your apps**: Discord, Microsoft Teams, Zoom, Photoshop, Premiere Pro, DaVinci Resolve, PowerPoint, Visual Studio Code and web browsers are now
+  under **Ready-made**, next to Media, Streaming and Work. Put one on the page you are on, or make a new profile that opens when the app is in front.
+- **Share your own page or profile**: right-click it in the list on the left and choose **Share…**. DeckHost first shows what goes along, and leaves out passwords, texts to type,
+  pictures and files of your computer. It is looked at on GitHub, and then everyone can find it.
+- **Ready-made → More, made by other people** has the layouts that people shared. Before you add one, you see the plugins it uses and everything its keys start, open or send.
+
 ## [0.2.0] - 2026-12-31
 
 ### Added
