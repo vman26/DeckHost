@@ -2505,6 +2505,15 @@ msgstr "Téléchargement de DeckHost {0} : 0 %"
 msgid "Downloading DeckHost {0}: {1} %"
 msgstr "Téléchargement de DeckHost {0} : {1} %"
 
+#. {0} = percent
+#: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
+msgid "Downloading Node.js, which this plugin runs on ({0} %)…"
+msgstr "Téléchargement de Node.js, dont ce plugin a besoin ({0} %)…"
+
+#: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
+msgid "Downloading Node.js, which this plugin runs on…"
+msgstr "Téléchargement de Node.js, dont ce plugin a besoin…"
+
 #. {0} = fraction
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
@@ -3106,6 +3115,10 @@ msgstr "Plus de plugins"
 msgid "Get {0}"
 msgstr "Obtenir {0}"
 
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Getting Node.js…"
+msgstr "Récupération de Node.js…"
+
 #: DeckHost.App/Views/SupportView.axaml
 msgid "Getting started, devices, profiles, pages and folders, workflows, plugins and troubleshooting."
 msgstr "Prise en main, appareils, profils, pages et dossiers, workflows, plugins et dépannage."
@@ -3672,7 +3685,7 @@ msgstr "Il peut {0} et {1}."
 msgid "It can {0}."
 msgstr "Il peut {0}."
 
-#: DeckHost.App/Views/PluginPageView.axaml
+#: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "It crashed several times in a row, so DeckHost stopped restarting it. Its log may say why."
 msgstr "Il a planté plusieurs fois de suite, DeckHost a donc cessé de le redémarrer. Son journal dit peut-être pourquoi."
 
@@ -3717,9 +3730,19 @@ msgstr "Il ne tourne pas."
 msgid "It loses access at once. Remove it?"
 msgstr "L'application perd l'accès immédiatement. La retirer ?"
 
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "It runs on Node.js, which DeckHost couldn't download."
+msgstr "Il a besoin de Node.js, que DeckHost n'a pas pu télécharger."
+
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 msgid "It turns off before it would dim: choose a shorter time to dim it first."
 msgstr "Il s'éteint avant de s'assombrir : choisissez un délai plus court pour l'assombrir d'abord."
+
+#. {0} = major
+#. {1} = major
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "It was made for Node.js {0} but ran on a newer one, which may be why it stops. DeckHost can run it on Node.js {1}, and downloads that if you don't have it. An old version may no longer get security fixes."
+msgstr "Il a été conçu pour Node.js {0} mais tournait sur une version plus récente, ce qui explique peut-être ses arrêts. DeckHost peut l'exécuter avec Node.js {1}, et télécharge cette version si vous ne l'avez pas. Une ancienne version ne reçoit peut-être plus de correctifs de sécurité."
 
 #: DeckHost.App/Platform/StartupGuard.cs
 msgid "It was started in safe mode."
@@ -4726,6 +4749,10 @@ msgstr "Aucun workflow choisi."
 #: DeckHost.App/Views/AutomationsView.axaml
 msgid "No workflows yet. Make one with New, or select a key and choose Open as workflow in Setup."
 msgstr "Pas encore de workflows. Créez-en un avec Nouveau, ou choisissez une touche puis « Ouvrir comme workflow » dans Régler."
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Node.js is missing"
+msgstr "Node.js est manquant"
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Nodes"
@@ -7123,8 +7150,8 @@ msgid "Stream Deck plugins aren't supported in this build."
 msgstr "Les plugins Stream Deck ne sont pas pris en charge dans cette version."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Stream Deck plugins come from the OpenAction catalog and a community archive of the Elgato store (Elgato has no public store API). They run as separate programs with your user's rights, so only install what you trust. Node.js plugins need Node.js 20 or newer."
-msgstr "Les plugins Stream Deck viennent du catalogue OpenAction et d'une archive communautaire du store d'Elgato (Elgato n'a pas d'API publique). Ils tournent comme des programmes à part avec les droits de votre compte, n'installez donc que ce à quoi vous faites confiance. Les plugins Node.js nécessitent Node.js 20 ou plus récent."
+msgid "Stream Deck plugins come from the OpenAction catalog and a community archive of the Elgato store (Elgato has no public store API). They run as separate programs with your user's rights, so only install what you trust. DeckHost downloads Node.js from nodejs.org when a plugin runs on it and you don't have version 20 or newer."
+msgstr "Les plugins Stream Deck viennent du catalogue OpenAction et d'une archive communautaire du store d'Elgato (Elgato n'a pas d'API publique). Ils tournent comme des programmes à part avec les droits de votre compte, n'installez donc que ce à quoi vous faites confiance. DeckHost télécharge Node.js depuis nodejs.org quand un plugin en a besoin et que vous n'avez pas la version 20 ou plus récente."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Stream Deck plugins folder"
@@ -7440,6 +7467,10 @@ msgstr "L'AppImage ne peut pas l'installer elle-même : exécutez ces commandes
 #: DeckHost.App/Platform/WebViewSupport.cs
 msgid "The Microsoft Edge WebView2 runtime isn't installed (or can't be found)."
 msgstr "Le runtime Microsoft Edge WebView2 n'est pas installé (ou est introuvable)."
+
+#: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
+msgid "The Node.js that DeckHost downloaded is gone; maybe an antivirus program removed it."
+msgstr "Le Node.js téléchargé par DeckHost a disparu ; un antivirus l'a peut-être supprimé."
 
 #: DeckHost.Core/StreamDeck/OpenActionDevicePlugin.cs
 msgid "The OpenAction plugin reports the device is gone, or the plugin stopped."
@@ -8108,6 +8139,22 @@ msgstr "Ce plugin est une page web (un plugin HTML) ; pour l'instant, DeckHost 
 msgid "This plugin needs Node.js 20 or newer on the PATH (nodejs.org)."
 msgstr "Ce plugin nécessite Node.js 20 ou plus récent dans le PATH (nodejs.org)."
 
+#. {0} = reason
+#. {1} = major
+#: DeckHost.Core/StreamDeck/NodeRuntime.cs
+msgid "This plugin runs on Node.js, and DeckHost couldn't download it ({0}). Check your internet connection and restart the plugin, or install Node.js {1} yourself from nodejs.org."
+msgstr "Ce plugin a besoin de Node.js, et DeckHost n'a pas pu le télécharger ({0}). Vérifiez votre connexion internet et redémarrez le plugin, ou installez vous-même Node.js {1} depuis nodejs.org."
+
+#. {0} = major
+#: DeckHost.Core/StreamDeck/NodeRuntime.cs
+msgid "This plugin runs on Node.js, and nodejs.org has no download for this computer. Install Node.js {0} yourself."
+msgstr "Ce plugin a besoin de Node.js, et nodejs.org n'a pas de téléchargement pour cet ordinateur. Installez vous-même Node.js {0}."
+
+#. {0} = major
+#: DeckHost.Core/StreamDeck/NodeRuntime.cs
+msgid "This plugin runs on Node.js, but the one DeckHost downloaded doesn't run on this computer. Install Node.js {0} yourself from nodejs.org."
+msgstr "Ce plugin a besoin de Node.js, mais la version téléchargée par DeckHost ne fonctionne pas sur cet ordinateur. Installez vous-même Node.js {0} depuis nodejs.org."
+
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "This profile"
 msgstr "Ce profil"
@@ -8253,6 +8300,11 @@ msgstr "Essayez ici sur l'appareil. Ses réglages s'ouvrent alors à droite."
 #: DeckHost.App/Views/SettingsBrowserHost.cs
 msgid "Try the built-in browser again"
 msgstr "Réessayer le navigateur intégré"
+
+#. {0} = major
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "Try with Node.js {0}"
+msgstr "Essayer avec Node.js {0}"
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
 msgid "Turn"
@@ -10365,6 +10417,11 @@ msgstr "{0} peut seulement appeler des webhooks. Changez cela dans Réglages de 
 msgid "{0} min"
 msgstr "{0} min"
 
+#. {0} = Plugin.Name
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "{0} needs Node.js"
+msgstr "{0} a besoin de Node.js"
+
 #. {0} = _discoveredDevices
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "{0} new device"
@@ -10385,6 +10442,12 @@ msgid "{0} node."
 msgid_plural "{0} nodes."
 msgstr[0] "{0} nœud."
 msgstr[1] "{0} nœuds."
+
+#. {0} = plugin.Name
+#. {1} = plugin.Entry.OfferedNode
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "{0} now runs on Node.js {1}. If it has to be downloaded first, that takes a moment."
+msgstr "{0} utilise maintenant Node.js {1}. S'il faut d'abord le télécharger, cela prend un moment."
 
 #. {0} = (int)Step + 1
 #. {1} = StepCount

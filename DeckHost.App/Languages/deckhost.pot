@@ -2505,6 +2505,15 @@ msgstr ""
 msgid "Downloading DeckHost {0}: {1} %"
 msgstr ""
 
+#. {0} = percent
+#: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
+msgid "Downloading Node.js, which this plugin runs on ({0} %)…"
+msgstr ""
+
+#: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
+msgid "Downloading Node.js, which this plugin runs on…"
+msgstr ""
+
 #. {0} = fraction
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
@@ -3106,6 +3115,10 @@ msgstr ""
 msgid "Get {0}"
 msgstr ""
 
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Getting Node.js…"
+msgstr ""
+
 #: DeckHost.App/Views/SupportView.axaml
 msgid "Getting started, devices, profiles, pages and folders, workflows, plugins and troubleshooting."
 msgstr ""
@@ -3672,7 +3685,7 @@ msgstr ""
 msgid "It can {0}."
 msgstr ""
 
-#: DeckHost.App/Views/PluginPageView.axaml
+#: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "It crashed several times in a row, so DeckHost stopped restarting it. Its log may say why."
 msgstr ""
 
@@ -3717,8 +3730,18 @@ msgstr ""
 msgid "It loses access at once. Remove it?"
 msgstr ""
 
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "It runs on Node.js, which DeckHost couldn't download."
+msgstr ""
+
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 msgid "It turns off before it would dim: choose a shorter time to dim it first."
+msgstr ""
+
+#. {0} = major
+#. {1} = major
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "It was made for Node.js {0} but ran on a newer one, which may be why it stops. DeckHost can run it on Node.js {1}, and downloads that if you don't have it. An old version may no longer get security fixes."
 msgstr ""
 
 #: DeckHost.App/Platform/StartupGuard.cs
@@ -4725,6 +4748,10 @@ msgstr ""
 
 #: DeckHost.App/Views/AutomationsView.axaml
 msgid "No workflows yet. Make one with New, or select a key and choose Open as workflow in Setup."
+msgstr ""
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Node.js is missing"
 msgstr ""
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
@@ -7123,7 +7150,7 @@ msgid "Stream Deck plugins aren't supported in this build."
 msgstr ""
 
 #: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Stream Deck plugins come from the OpenAction catalog and a community archive of the Elgato store (Elgato has no public store API). They run as separate programs with your user's rights, so only install what you trust. Node.js plugins need Node.js 20 or newer."
+msgid "Stream Deck plugins come from the OpenAction catalog and a community archive of the Elgato store (Elgato has no public store API). They run as separate programs with your user's rights, so only install what you trust. DeckHost downloads Node.js from nodejs.org when a plugin runs on it and you don't have version 20 or newer."
 msgstr ""
 
 #: DeckHost.App/Views/PluginManagerView.axaml
@@ -7439,6 +7466,10 @@ msgstr ""
 
 #: DeckHost.App/Platform/WebViewSupport.cs
 msgid "The Microsoft Edge WebView2 runtime isn't installed (or can't be found)."
+msgstr ""
+
+#: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
+msgid "The Node.js that DeckHost downloaded is gone; maybe an antivirus program removed it."
 msgstr ""
 
 #: DeckHost.Core/StreamDeck/OpenActionDevicePlugin.cs
@@ -8108,6 +8139,22 @@ msgstr ""
 msgid "This plugin needs Node.js 20 or newer on the PATH (nodejs.org)."
 msgstr ""
 
+#. {0} = reason
+#. {1} = major
+#: DeckHost.Core/StreamDeck/NodeRuntime.cs
+msgid "This plugin runs on Node.js, and DeckHost couldn't download it ({0}). Check your internet connection and restart the plugin, or install Node.js {1} yourself from nodejs.org."
+msgstr ""
+
+#. {0} = major
+#: DeckHost.Core/StreamDeck/NodeRuntime.cs
+msgid "This plugin runs on Node.js, and nodejs.org has no download for this computer. Install Node.js {0} yourself."
+msgstr ""
+
+#. {0} = major
+#: DeckHost.Core/StreamDeck/NodeRuntime.cs
+msgid "This plugin runs on Node.js, but the one DeckHost downloaded doesn't run on this computer. Install Node.js {0} yourself from nodejs.org."
+msgstr ""
+
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "This profile"
 msgstr ""
@@ -8252,6 +8299,11 @@ msgstr ""
 
 #: DeckHost.App/Views/SettingsBrowserHost.cs
 msgid "Try the built-in browser again"
+msgstr ""
+
+#. {0} = major
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "Try with Node.js {0}"
 msgstr ""
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
@@ -10365,6 +10417,11 @@ msgstr ""
 msgid "{0} min"
 msgstr ""
 
+#. {0} = Plugin.Name
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "{0} needs Node.js"
+msgstr ""
+
 #. {0} = _discoveredDevices
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "{0} new device"
@@ -10385,6 +10442,12 @@ msgid "{0} node."
 msgid_plural "{0} nodes."
 msgstr[0] ""
 msgstr[1] ""
+
+#. {0} = plugin.Name
+#. {1} = plugin.Entry.OfferedNode
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "{0} now runs on Node.js {1}. If it has to be downloaded first, that takes a moment."
+msgstr ""
 
 #. {0} = (int)Step + 1
 #. {1} = StepCount

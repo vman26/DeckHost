@@ -232,7 +232,7 @@
 							<Button Content="Save and reload" Command="{Binding SaveCatalogUrlsCommand}" HorizontalAlignment="Left" />
 						</StackPanel>
 						<TextBlock Classes="hint"
-								   Text="Stream Deck plugins come from the OpenAction catalog and a community archive of the Elgato store (Elgato has no public store API). They run as separate programs with your user's rights, so only install what you trust. Node.js plugins need Node.js 20 or newer." />
+								   Text="Stream Deck plugins come from the OpenAction catalog and a community archive of the Elgato store (Elgato has no public store API). They run as separate programs with your user's rights, so only install what you trust. DeckHost downloads Node.js from nodejs.org when a plugin runs on it and you don't have version 20 or newer." />
 					</StackPanel>
 				</Expander>
 			</StackPanel>
