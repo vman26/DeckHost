@@ -2429,6 +2429,9 @@ product and are kept as it grows.
 - **Device creator:** teach DeckHost any USB HID device without code: press each key and turn each
   knob, DeckHost learns the report bits (per-bit noise, relative and absolute knobs), and you lay
   the controls out by dragging. The result is a device description file (`devices/hid/<id>.json`).
+- **Ajazz and rebranded decks:** the AKP153, AKP05 and AKP03, and the same decks from Soomfon, Mars
+  Gaming, VSDinside and other brands, work directly over USB without a plugin (`DeckHost.Device.Ajazz`;
+  preview until an owner reports that a model works).
 - **Device list management:** a Devices page lists every device, plugged in or not, with Remove; new
   devices are added by themselves (a setting) or wait under Found for Add or Keep ignoring, and a
   removed device that is plugged in again is offered again. The decisions are kept in
@@ -2527,6 +2530,8 @@ product and are kept as it grows.
   and right-click menus.
 - **Plugin updates:** checked against the store; update one, all, or automatically; **roll back** to
   the previous version.
+- **Node.js set up by itself:** a JavaScript plugin runs on the user's own Node.js, or on a copy from nodejs.org
+  (checked against its SHA-256 list) that DeckHost downloads when it is needed and keeps up to date (`NodeRuntime`); a plugin that keeps stopping on it can be run on the older version it was made for.
 - **Install from GitHub:** a repository's newest release, checked against GitHub's checksum.
 - **Plugin catalog repository:** pull-request based, with checks, an Add a plugin issue form and
   weekly discovery of plugins on GitHub.

@@ -10,6 +10,7 @@ using DeckHost.Core.Localization;
 using DeckHost.Core.Plugins;
 using DeckHost.Core.State;
 using DeckHost.Core.Workflows;
+using DeckHost.Device.Ajazz;
 using DeckHost.Device.Elgato;
 using DeckHost.Device.MiraBox;
 using DeckHost.Device.Web;
@@ -143,8 +144,9 @@ internal sealed class TranslationTexts
         {
             using var mirabox = new MiraBoxDevicePlugin(folder);
             using var elgato = new ElgatoDevicePlugin(folder);
+            using var ajazz = new AjazzDevicePlugin(folder);
             using var web = new WebDeckPlugin(folder);
-            foreach (var plugin in new IDevicePlugin[] { mirabox, elgato, web })
+            foreach (var plugin in new IDevicePlugin[] { mirabox, elgato, ajazz, web })
             {
                 foreach (var device in ((IDeviceModelCatalog)plugin).DescribeModels())
                 {

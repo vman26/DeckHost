@@ -11,7 +11,7 @@
 
 DeckHost is a free, open-source host for physical control surfaces (macro pads, rotary consoles, touch strips) on Windows, Linux and macOS. It separates the hardware from the actions: device plugins drive the hardware, application plugins provide the actions, and the editor lets you map one onto the other.
 
-- **Devices:** the **MiraBox / StreamDock N4 Pro** (10 LCD keys, a touch strip with 4 zones and swipe, 4 knobs with RGB rings) and the other StreamDock models (N4, 293, 293s, M18, XL, M3, N3, N1, K1 Pro, Mini; preview), **Elgato Stream Decks** (MK.2, XL, Neo, +, Pedal, Mini, the first edition; preview), a **Web Deck** on your phone or tablet, **other USB devices** you teach it in the device creator, and a **device simulator** that acts like any of them without the hardware.
+- **Devices:** the **MiraBox / StreamDock N4 Pro** (10 LCD keys, a touch strip with 4 zones and swipe, 4 knobs with RGB rings) and the other StreamDock models (N4, 293, 293s, M18, XL, M3, N3, N1, K1 Pro, Mini; preview), **Elgato Stream Decks** (MK.2, XL, Neo, +, Pedal, Mini, the first edition; preview), **Ajazz decks** and the same decks from Soomfon, Mars Gaming, VSDinside and others (AKP153, AKP05, AKP03; preview), a **Web Deck** on your phone or tablet, **other USB devices** you teach it in the device creator, and a **device simulator** that acts like any of them without the hardware.
 - **Actions:** media, volume, apps, hotkeys, profiles, pages and folders; several actions on one key (press, press twice, hold, taking turns) and visual **workflows**; DeckHost plugins and thousands of **Stream Deck and OpenAction plugins**.
 - **Languages:** English, Dutch, German and French; [add or improve one](docs/translating.md) without building anything.
 - **Documentation:** [vman26.github.io/DeckHost](https://vman26.github.io/DeckHost/).
@@ -50,7 +50,7 @@ I'm saying this up front because you should know how the software you run is mad
 | Platform | Package | Install |
 |---|---|---|
 | Windows 10/11 (x64) | `DeckHost-<version>-win-x64-install.exe` | Run it. Installs for your user (no administrator rights), with a Start menu entry and uninstaller. For all users: the `.msi`; a plain `.zip` is there too. To pick the folder: `install.exe --installto <folder>` or `msiexec /i <msi> VELOPACK_INSTALLDIR=<folder>` ([details](https://vman26.github.io/DeckHost/download/#install-in-another-folder)). It isn't code-signed yet: when Windows says "Windows protected your PC", choose **More info → Run anyway**. |
-| Linux (x64) | `DeckHost-<version>-linux-x64.tar.gz` | Unpack and run `./install.sh`: installs to `~/.local/share/deckhost` with a menu entry, and (with sudo, once) the udev rule that lets you use the N4 Pro and Elgato Stream Decks without root. `./install.sh --uninstall` removes the app; your profiles and the udev rule stay ([remove those too](https://vman26.github.io/DeckHost/devices/#linux-uninstalling)). |
+| Linux (x64) | `DeckHost-<version>-linux-x64.tar.gz` | Unpack and run `./install.sh`: installs to `~/.local/share/deckhost` with a menu entry, and (with sudo, once) the udev rule that lets you use the N4 Pro, Elgato Stream Decks and Ajazz decks without root. `./install.sh --uninstall` removes the app; your profiles and the udev rule stay ([remove those too](https://vman26.github.io/DeckHost/devices/#linux-uninstalling)). |
 | Linux (x64), no install | `DeckHost-<version>-linux-x86_64.AppImage` | `chmod +x` it and run it. The udev rule is installed once by hand ([notes](https://vman26.github.io/DeckHost/devices/#linux-appimage)). |
 | macOS 12+ (Apple Silicon) | `DeckHost-<version>-osx-arm64.zip` | Unzip and move **DeckHost.app** to Applications. It isn't notarized: the first time, right-click → **Open** (macOS 15 and newer: open it once, then **System Settings → Privacy & Security → Open Anyway**), or run `xattr -dr com.apple.quarantine /Applications/DeckHost.app`. |
 
@@ -63,6 +63,7 @@ I'm saying this up front because you should know how the software you run is mad
 | N4 Pro (keys, touch strip, knobs, LEDs, settings) | ✓ | ✓ (udev rule) | ✓ |
 | Other StreamDock models: keys, buttons, knobs, small displays (preview) | ✓ | ✓ (udev rule) | ✓ |
 | Elgato Stream Deck: MK.2, Original v2, XL, Neo, +, Pedal (preview, see below) | ✓ | ✓ (udev rule) | ✓ |
+| Ajazz AKP153, AKP05, AKP03 and their rebrands (preview, see [Devices](docs/devices.md#ajazz-and-rebranded-decks-preview)) | ✓ | ✓ (udev rule) | ✓ |
 | Web Deck: keys on a phone, tablet or browser window | ✓ | ✓ | ✓ |
 | Media keys, volume | ✓ | playerctl; wpctl, pactl or amixer | ✓ (volume HUD) |
 | Hotkey, Type Text | ✓ | xdotool (X11) or wtype (Wayland) | ✓ (Accessibility permission) |
@@ -293,7 +294,7 @@ Stream Deck plugins run through DeckHost's Stream Deck compatibility layer:
 
 Limits:
 
-- Node.js plugins need Node.js 20 or newer.
+- Node.js plugins run on your own Node.js when it is version 20 or newer; otherwise DeckHost downloads one from nodejs.org for its plugins only. A plugin that keeps stopping on a newer version than it was made for can be run on the older one.
 - Settings are kept per device, profile and control.
 
 You can also install a `.streamDeckPlugin` file with **From a file**.

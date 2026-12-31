@@ -1,6 +1,7 @@
 using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Interfaces;
 using DeckHost.Contracts.Models;
+using DeckHost.Device.Ajazz;
 using DeckHost.Device.Elgato;
 using DeckHost.Device.MiraBox;
 using DeckHost.Device.Simulator;
@@ -54,6 +55,7 @@ public sealed class SimulatorTests : IAsyncDisposable
     [
         .. MiraBoxModels.All.Select(model => model.Describe(model.DefaultDeviceId, model.ShortName, null, false, null)),
         .. StreamDeckModel.All.Select(model => model.Describe($"elgato.{model.ProductId:x4}", false, null, null, null)),
+        .. AjazzModel.All.Select(model => model.Describe(model.BaseDeviceId, false, null, null, null)),
     ];
 
     private static DeviceDefinition AcrossTheWire(DeviceDefinition device) =>

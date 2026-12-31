@@ -1,0 +1,10 @@
+{
+  "id": "deckhost.device.ajazz",
+  "name": "Ajazz and rebranded decks",
+  "version": "1.0.0",
+  "author": "DeckHost",
+  "description": "Ajazz AKP153, AKP05 and AKP03 decks over USB, also as sold by Soomfon, Mars Gaming, VSDinside and others.",
+  "assembly": "DeckHost.Device.Ajazz.dll",
+  "hostApiVersion": 1,
+  "kind": "device"
+}
