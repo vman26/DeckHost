@@ -7,6 +7,7 @@ DeckHost has no account, no analytics and no telemetry. It only goes online for 
 | Update check | `api.github.com` (DeckHost's releases on GitHub) | Now and then, unless turned off in DeckHost settings |
 | Downloading an update | `github.com` | When you choose to update |
 | The plugin store | The store sources (DeckHost catalogs, OpenAction, the Elgato community archive and its mirror on `vman26.github.io` and `github.com`), `raw.githubusercontent.com` for READMEs, icon hosts | When you open the store |
+| Node.js for plugins | `nodejs.org` | When a plugin runs on Node.js and you have no version 20 or newer; after that, a look for a newer version at most every two weeks, when such a plugin starts |
 | Icon search | `api.iconify.design` | When you search for icons |
 | Plugins | Wherever a plugin connects | Plugins run on their own; DeckHost doesn't see or limit their traffic |
 | Web Deck | Nothing outside your network; phones connect to DeckHost | When you turn sharing on |

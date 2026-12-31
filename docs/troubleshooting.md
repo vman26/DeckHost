@@ -22,6 +22,9 @@ every second or so.
 
 - **Plugins page:** is the plugin running? Its status says so, or why not (Node.js missing, made for
   another system, stopped after crashing).
+- **Node.js is missing:** DeckHost downloads Node.js for plugins that run on it, and that didn't work. Check your
+  internet connection and that a firewall doesn't block `nodejs.org`, then use **Restart plugin**. Or install
+  [Node.js](https://nodejs.org) 20 or newer yourself: DeckHost uses it when it is there.
 - **Its log:** `logs/plugins/<plugin id>.log` (Help and support → Open logs) shows what the plugin
   printed since it last started; `<plugin id>.previous.log` is the run before (after a crash, what it
   printed before it ended). HTML plugins (whose program is a web page) run in DeckHost's built-in browser on Windows;

@@ -69,6 +69,22 @@ public sealed class PluginsPageTests
         Assert.That((page.ShownPlugins.Single().Name, page.SupportPlugins.Any(static plugin => plugin.Name == LampName), page.SupportPlugins.Count > 0), Is.EqualTo((LampName, false, true)));
     }
 
+    [TestCase(true, false, "Getting Node.js…", false)]
+    [TestCase(false, true, "Node.js is missing", true)]
+    [AvaloniaTest]
+    public async Task CardStatus_APluginThatNeedsNode_SaysWhatHappens(bool isGettingNode, bool lacksNode, string expected, bool offersRestart)
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync(withStreamDeck: true);
+        var entry = Install(editor, LampId, LampName) with { IsEnabled = true, Error = null, IsGettingNode = isGettingNode, LacksNode = lacksNode, HasStopped = lacksNode };
+
+        // Act
+        var card = new PluginEntryViewModel(PageOf(editor), entry);
+
+        // Assert
+        Assert.That((card.CardStatus, card.OffersRestart, card.NeedsAttention), Is.EqualTo((expected, offersRestart, offersRestart)));
+    }
+
     [AvaloniaTest]
     public async Task SearchText_ASharedWord_ShowsOnlyWhatMatches()
     {

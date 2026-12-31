@@ -10,6 +10,11 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
+### Added
+
+- **Plugins that need Node.js just run.** Many Stream Deck and StreamDock plugins are written for Node.js, which you had to install yourself. DeckHost now uses yours when it is version 20 or newer, and
+  otherwise downloads it from nodejs.org the first time a plugin needs it. Only DeckHost uses that copy, and it stays up to date by itself. The plugin's keys show dots until it is ready, and its page on the Plugins page shows how far the download is.
+
 ## [0.2.0] - 2026-12-31
 
 ### Added

@@ -2526,6 +2526,8 @@ product and are kept as it grows.
   and right-click menus.
 - **Plugin updates:** checked against the store; update one, all, or automatically; **roll back** to
   the previous version.
+- **Node.js set up by itself:** a JavaScript plugin runs on the user's own Node.js, or on a copy from nodejs.org
+  (checked against its SHA-256 list) that DeckHost downloads when it is needed and keeps up to date (`NodeRuntime`).
 - **Install from GitHub:** a repository's newest release, checked against GitHub's checksum.
 - **Plugin catalog repository:** pull-request based, with checks, an Add a plugin issue form and
   weekly discovery of plugins on GitHub.

@@ -23,6 +23,10 @@ Writing a plugin? See [Writing a plugin](maintainers/plugins.md) and the [plugin
 DeckHost runs Stream Deck plugins in their own processes and speaks their protocol, so they work as in the Elgato app: their actions, their images, and their settings pages, which show next to the editor.
 
 - Native and Node.js plugins run on every system they ship a build for.
+- Node.js plugins need nothing extra. DeckHost uses your own Node.js when it is version 20 or newer, and otherwise
+  downloads a long-term support version from nodejs.org the first time a plugin needs it (about 60 MB). That copy is only for DeckHost's
+  plugins: it isn't added to your PATH, and DeckHost looks for a newer one now and then. It is in `%LocalAppData%/DeckHost/node`
+  (Linux: `~/.local/share/DeckHost/node`, macOS: `~/Library/Application Support/DeckHost/node`).
 - HTML plugins (that run in a web page) run on Windows.
 - MiraBox StreamDock plugins use the same format: install the file you download from MiraBox's
   Space with **From a file**. Their knob actions go on knobs; plugins made with MiraBox's older

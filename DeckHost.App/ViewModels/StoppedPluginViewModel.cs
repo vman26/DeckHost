@@ -18,7 +18,7 @@ public sealed partial class StoppedPluginViewModel(StoppedPlugin plugin, PluginC
 
     public StoppedPlugin Plugin { get; } = plugin;
 
-    public string Title => T($"{Plugin.Name} stopped working");
+    public string Title => Plugin.LacksNode ? T($"{Plugin.Name} needs Node.js") : T($"{Plugin.Name} stopped working");
 
     public string Message => Plugin.Problem;
 

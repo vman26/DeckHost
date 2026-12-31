@@ -594,7 +594,9 @@ public partial class PluginEntryViewModel : ViewModelBase
         IsBusy ? BusyText
         : !IsEnabled ? T("Turned off")
         : HasError ? T("Can't run")
+        : Entry.LacksNode ? T("Node.js is missing")
         : HasStopped ? T("Stopped after a crash")
+        : Entry.IsGettingNode ? T("Getting Node.js…")
         : Update is { } update ? T($"Update to {update.ToVersion} ready")
         : HasWarnings ? T("Needs a look")
         : IsDevicePlugin ? Version
@@ -815,6 +817,11 @@ public partial class PluginEntryViewModel : ViewModelBase
     public string RollBackLabel => T($"Back to v{Entry.PreviousVersion}");
 
     /// <summary>Its process crashed so often that DeckHost stopped restarting it.</summary>
+    /// <summary>Why it stopped, for its page (<see cref="ProcessStatus"/>, further down, has the details).</summary>
+    public string StoppedText => Entry.LacksNode
+        ? T("It runs on Node.js, which DeckHost couldn't download.")
+        : T("It crashed several times in a row, so DeckHost stopped restarting it. Its log may say why.");
+
     public bool HasStopped => Entry is { HasStopped: true, IsEnabled: true };
 
     [RelayCommand]

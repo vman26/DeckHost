@@ -2505,6 +2505,15 @@ msgstr "DeckHost {0} downloaden: 0 %"
 msgid "Downloading DeckHost {0}: {1} %"
 msgstr "DeckHost {0} downloaden: {1} %"
 
+#. {0} = percent
+#: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
+msgid "Downloading Node.js, which this plugin runs on ({0} %)…"
+msgstr "Node.js downloaden, waar deze plug-in op draait ({0} %)…"
+
+#: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
+msgid "Downloading Node.js, which this plugin runs on…"
+msgstr "Node.js downloaden, waar deze plug-in op draait…"
+
 #. {0} = fraction
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
@@ -3106,6 +3115,10 @@ msgstr "Meer plug-ins"
 msgid "Get {0}"
 msgstr "{0} ophalen"
 
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Getting Node.js…"
+msgstr "Node.js ophalen…"
+
 #: DeckHost.App/Views/SupportView.axaml
 msgid "Getting started, devices, profiles, pages and folders, workflows, plugins and troubleshooting."
 msgstr "Aan de slag, apparaten, profielen, pagina's en mappen, workflows, plug-ins en problemen oplossen."
@@ -3672,7 +3685,7 @@ msgstr "De plug-in mag {0} en {1}."
 msgid "It can {0}."
 msgstr "De plug-in mag {0}."
 
-#: DeckHost.App/Views/PluginPageView.axaml
+#: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "It crashed several times in a row, so DeckHost stopped restarting it. Its log may say why."
 msgstr "Hij is meerdere keren achter elkaar gecrasht, dus DeckHost start hem niet meer opnieuw. In het logboek staat misschien waarom."
 
@@ -3716,6 +3729,10 @@ msgstr "Het draait niet."
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "It loses access at once. Remove it?"
 msgstr "De app verliest meteen de toegang. Verwijderen?"
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "It runs on Node.js, which DeckHost couldn't download."
+msgstr "Hij draait op Node.js, en dat kon DeckHost niet downloaden."
 
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 msgid "It turns off before it would dim: choose a shorter time to dim it first."
@@ -4726,6 +4743,10 @@ msgstr "Geen workflow gekozen."
 #: DeckHost.App/Views/AutomationsView.axaml
 msgid "No workflows yet. Make one with New, or select a key and choose Open as workflow in Setup."
 msgstr "Nog geen workflows. Maak er een met Nieuw, of kies een toets en dan “Openen als workflow” bij Instellen."
+
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "Node.js is missing"
+msgstr "Node.js ontbreekt"
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Nodes"
@@ -7123,8 +7144,8 @@ msgid "Stream Deck plugins aren't supported in this build."
 msgstr "Stream Deck-plug-ins worden in deze versie niet ondersteund."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
-msgid "Stream Deck plugins come from the OpenAction catalog and a community archive of the Elgato store (Elgato has no public store API). They run as separate programs with your user's rights, so only install what you trust. Node.js plugins need Node.js 20 or newer."
-msgstr "Stream Deck-plug-ins komen uit de OpenAction-catalogus en een communityarchief van de Elgato-store (Elgato heeft geen openbare store-API). Ze draaien als losse programma's met de rechten van je account, dus installeer alleen wat je vertrouwt. Node.js-plug-ins hebben Node.js 20 of nieuwer nodig."
+msgid "Stream Deck plugins come from the OpenAction catalog and a community archive of the Elgato store (Elgato has no public store API). They run as separate programs with your user's rights, so only install what you trust. DeckHost downloads Node.js from nodejs.org when a plugin runs on it and you don't have version 20 or newer."
+msgstr "Stream Deck-plug-ins komen uit de OpenAction-catalogus en een communityarchief van de Elgato-store (Elgato heeft geen openbare store-API). Ze draaien als losse programma's met de rechten van je account, dus installeer alleen wat je vertrouwt. DeckHost downloadt Node.js van nodejs.org als een plug-in erop draait en je geen versie 20 of nieuwer hebt."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Stream Deck plugins folder"
@@ -7440,6 +7461,10 @@ msgstr "De AppImage kan de regel niet zelf installeren: voer deze opdrachten é�
 #: DeckHost.App/Platform/WebViewSupport.cs
 msgid "The Microsoft Edge WebView2 runtime isn't installed (or can't be found)."
 msgstr "De Microsoft Edge WebView2-runtime is niet geïnstalleerd (of niet te vinden)."
+
+#: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
+msgid "The Node.js that DeckHost downloaded is gone; maybe an antivirus program removed it."
+msgstr "De Node.js die DeckHost heeft gedownload is weg; misschien heeft een antivirusprogramma hem verwijderd."
 
 #: DeckHost.Core/StreamDeck/OpenActionDevicePlugin.cs
 msgid "The OpenAction plugin reports the device is gone, or the plugin stopped."
@@ -8107,6 +8132,22 @@ msgstr "Deze plug-in is een webpagina (een HTML-plug-in); DeckHost voert die voo
 #: DeckHost.Core/StreamDeck/StreamDeckRuntime.cs
 msgid "This plugin needs Node.js 20 or newer on the PATH (nodejs.org)."
 msgstr "Deze plug-in heeft Node.js 20 of nieuwer op het PATH nodig (nodejs.org)."
+
+#. {0} = reason
+#. {1} = MinimumMajor
+#: DeckHost.Core/StreamDeck/NodeRuntime.cs
+msgid "This plugin runs on Node.js, and DeckHost couldn't download it ({0}). Check your internet connection and restart the plugin, or install Node.js {1} or newer yourself from nodejs.org."
+msgstr "Deze plug-in draait op Node.js, en DeckHost kon dat niet downloaden ({0}). Controleer je internetverbinding en herstart de plug-in, of installeer zelf Node.js {1} of nieuwer van nodejs.org."
+
+#. {0} = MinimumMajor
+#: DeckHost.Core/StreamDeck/NodeRuntime.cs
+msgid "This plugin runs on Node.js, and nodejs.org has no download for this computer. Install Node.js {0} or newer yourself."
+msgstr "Deze plug-in draait op Node.js, en nodejs.org heeft geen download voor deze computer. Installeer zelf Node.js {0} of nieuwer."
+
+#. {0} = MinimumMajor
+#: DeckHost.Core/StreamDeck/NodeRuntime.cs
+msgid "This plugin runs on Node.js, but the one DeckHost downloaded doesn't run on this computer. Install Node.js {0} or newer yourself from nodejs.org."
+msgstr "Deze plug-in draait op Node.js, maar de versie die DeckHost heeft gedownload werkt niet op deze computer. Installeer zelf Node.js {0} of nieuwer van nodejs.org."
 
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "This profile"
@@ -10364,6 +10405,11 @@ msgstr "{0} mag alleen webhooks aanroepen. Wijzig dat in DeckHost-instellingen �
 #: DeckHost.App/ViewModels/UndoListViewModel.cs
 msgid "{0} min"
 msgstr "{0} min"
+
+#. {0} = Plugin.Name
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "{0} needs Node.js"
+msgstr "{0} heeft Node.js nodig"
 
 #. {0} = _discoveredDevices
 #: DeckHost.App/ViewModels/MainViewModel.cs
