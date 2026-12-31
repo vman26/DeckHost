@@ -60,7 +60,7 @@ Tests follow Microsoft's [unit testing best practices](https://learn.microsoft.c
 
 ## AI-assisted contributions
 
-DeckHost itself is written by an AI coding assistant (see the README), so
+DeckHost itself is built with an AI coding assistant (see the README), so
 AI-assisted contributions are welcome under the same rules:
 
 - **You** are the author: you've read every line, you understand it, and you've run it.

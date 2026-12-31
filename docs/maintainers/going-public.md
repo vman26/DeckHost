@@ -39,7 +39,7 @@ before announcing it:
 - [ ] **Announce** small: one post in one place, asking for a few testers. Not a launch.
       - Read the community's own rules on the day you post, also about AI-made projects. When they don't
         say, ask a moderator first.
-      - Say in the first lines that DeckHost is written by AI and which deck it was tested on.
+      - Say in the post that DeckHost is built with AI and which deck it was tested on.
       - Not in r/opensource: since October 2026 it doesn't allow projects made with AI.
       - Not in the communities of other deck apps, such as OpenDeck.
       - Hacker News doesn't want generated text, so a post there has to be your own words.

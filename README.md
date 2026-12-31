@@ -18,8 +18,8 @@ DeckHost is a free, open-source host for physical control surfaces (macro pads, 
 
 ## Good to know before you install
 
-- **It's written by AI.** The code comes from **Claude**, an AI coding assistant. I'm Marco, I decide what DeckHost does and how it should work, and I test it on my own deck. If you don't want to run AI-written software, I get that, and then this one is not for you.
-- **Most decks are not really tested.** I test on a MiraBox N4 Pro on Windows. Linux and macOS only had automated tests, without a deck. The other decks should work, but nobody has confirmed that yet, so expect some bugs. If you try one, please [tell me what works and what doesn't](https://github.com/vman26/DeckHost/issues/new?template=device-report.yml).
+- **It's built with AI.** I'm Marco, a software developer. I started DeckHost without AI, until I asked myself what my goal was: learning something new, or creating the one tool I wanted in a shorter time. It became the second one, so I use **Claude** to speed up the development, like an employee on this project. I make all the architecture and design decisions and I review the code. If you don't want software that is made with AI, I get that.
+- **I cannot guarantee that it works on every deck and every OS.** I test on a MiraBox N4 Pro on Windows. Linux and macOS only had automated tests, without a deck, and nobody has confirmed the other decks yet. So I need your feedback: just download it, try it, and [tell me what works and what doesn't](https://github.com/vman26/DeckHost/issues/new?template=device-report.yml). Then we can fix it together.
 - **I do this in my spare time, because it's fun.** An answer or a fix can take a while, or not come at all.
 - **There are other good apps for this**, like the one that came with your deck, [OpenDeck](https://github.com/nekename/OpenDeck) or [Bitfocus Companion](https://github.com/bitfocus/companion). If you are happy with yours, just keep using it.
 
