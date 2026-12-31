@@ -287,6 +287,12 @@ public partial class App : Application
 
             logger.LogInformation("DeckHost {Version} started on {OS}.", AppInfo.Version, System.Runtime.InteropServices.RuntimeInformation.OSDescription);
             _ = deviceHostService.StartAsync(CancellationToken.None);
+            if (!Platform.SafeMode.IsOn)
+            {
+                var sharedDevices = services.GetRequiredService<Sharing.SharedDeviceFinder>();
+                mainViewModel.SharedDevices = sharedDevices;
+                sharedDevices.Start();
+            }
 
             // Workflows that start on a hotkey: the combinations follow the profiles and what the devices show.
             var hotkeys = new Platform.GlobalHotkeys(warning =>
@@ -458,6 +464,18 @@ public partial class App : Application
         // The generic USB (HID) plugin is a bundled package too; the device creator writes the description files it reads.
         services.AddSingleton<DeckHost.Device.Hid.IHidDescriptionStore>(_ => new DeckHost.Device.Hid.HidDescriptionFiles());
         services.AddSingleton<DeckHost.Device.Hid.IHidDeviceSource, DeckHost.Device.Hid.HidSharpDeviceSource>();
+        // Recognizes the ones other people described and shared.
+        services.AddSingleton(provider => new Sharing.SharedDeviceFinder(
+            provider.GetRequiredService<DeckHost.Device.Hid.IHidDeviceSource>(),
+            provider.GetRequiredService<DeckHost.Device.Hid.IHidDescriptionStore>(),
+            new Sharing.SharedDeviceCatalog(PluginStore.CreateHttpClient()).LoadAsync,
+            static () =>
+            {
+                var settings = Platform.AppSettings.Load();
+                return new Sharing.SharedDeviceChoices(settings.RecognizeSharedDevices, settings.RefusedSharedDevices ?? []);
+            },
+            static choices => Platform.AppSettings.Save(Platform.AppSettings.Load() with { RecognizeSharedDevices = choices.IsOn, RefusedSharedDevices = [.. choices.Refused] }),
+            message => provider.GetRequiredService<ILogger<App>>().LogWarning("{Message}", message)));
 
         // The Web Deck, Elgato and Ajazz plugins ship as packages under plugins/bundled and are loaded by the plugin catalog,
         // like any installed plugin; what they add is announced to the host (see OnFrameworkInitializationCompleted).

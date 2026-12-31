@@ -2341,6 +2341,21 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     private int _discoveredDevices;
 
+    /// <summary>Recognizes USB devices other people taught DeckHost; they count as new devices in the header.</summary>
+    internal Sharing.SharedDeviceFinder? SharedDevices
+    {
+        get;
+        set
+        {
+            field = value;
+            if (value is not null)
+            {
+                value.Changed += () => Dispatcher.UIThread.Post(RefreshDiscovered);
+                RefreshDiscovered();
+            }
+        }
+    }
+
     /// <summary>Devices DeckHost found that wait for Add or Keep ignoring (the Devices page).</summary>
     public bool HasDiscoveredDevices => _discoveredDevices > 0;
 
@@ -2350,7 +2365,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     private void RefreshDiscovered()
     {
-        var count = _deviceHostService.DeviceRoster().Count(static entry => entry.Listing == Core.Devices.DeviceListing.Discovered);
+        var count = _deviceHostService.DeviceRoster().Count(static entry => entry.Listing == Core.Devices.DeviceListing.Discovered) + (SharedDevices?.Found.Count ?? 0);
         if (count == _discoveredDevices)
         {
             return;

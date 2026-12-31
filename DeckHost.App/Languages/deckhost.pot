@@ -335,10 +335,15 @@ msgstr ""
 msgid "A little after start and every few hours, DeckHost asks GitHub for a new release and shows a notice when there is one."
 msgstr ""
 
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "A mode it has to be in, or another brand that sells it"
+msgstr ""
+
 #: DeckHost.App/ViewModels/VariablesViewModel.cs
 msgid "A name can't contain | or start with system."
 msgstr ""
 
+#: DeckHost.App/Views/ShareDeviceView.axaml
 #: DeckHost.App/Views/ShareLayoutView.axaml
 msgid "A name everyone may see"
 msgstr ""
@@ -692,6 +697,10 @@ msgstr ""
 
 #: DeckHost.App/Views/SupportView.axaml
 msgid "After a crash, offer to report it when DeckHost starts"
+msgstr ""
+
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "After a maintainer looked at it, DeckHost recognizes this device for everyone who plugs one in."
 msgstr ""
 
 #. {0} = last.Action.NameWith(last.ToSettings())
@@ -1309,6 +1318,10 @@ msgstr ""
 
 #: workflow nodes
 msgid "Check"
+msgstr ""
+
+#: DeckHost.App/Views/DeviceManagerView.axaml
+msgid "Check and add…"
 msgstr ""
 
 #: DeckHost.App/Views/WelcomeView.axaml
@@ -2221,6 +2234,14 @@ msgstr ""
 msgid "DeckHost does everything without it too. Nothing goes to an AI until you connect one."
 msgstr ""
 
+#: DeckHost.App/Views/DeviceManagerView.axaml
+msgid "DeckHost doesn't offer it again. You can still add it with Add a USB device."
+msgstr ""
+
+#: DeckHost.App/Views/DeviceManagerView.axaml
+msgid "DeckHost downloads the list and looks your device up on this computer. What you have plugged in isn't sent."
+msgstr ""
+
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "DeckHost found a device that isn't in the list yet"
 msgstr ""
@@ -2260,6 +2281,10 @@ msgstr ""
 
 #: DeckHost.App/Platform/TrayCloseNotice.cs
 msgid "DeckHost keeps running in the tray, so your deck keeps working. Quit from the tray icon, or change this in DeckHost settings."
+msgstr ""
+
+#: DeckHost.App/Views/DeviceCreatorView.axaml
+msgid "DeckHost knows this device"
 msgstr ""
 
 #: DeckHost.App/Views/DeviceCreatorView.axaml
@@ -2312,6 +2337,10 @@ msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "DeckHost stays in the tray"
+msgstr ""
+
+#: DeckHost.App/Views/DeviceCreatorView.axaml
+msgid "DeckHost then recognizes this device for everyone who has one"
 msgstr ""
 
 #: DeckHost.App/Views/WhatsNewView.axaml
@@ -2574,6 +2603,10 @@ msgstr ""
 
 #: DeckHost.App/Views/MainWindow.Search.cs
 msgid "Documentation, reporting a problem and the log"
+msgstr ""
+
+#: DeckHost.App/Views/DeviceManagerView.axaml
+msgid "Don't use it"
 msgstr ""
 
 #: DeckHost.App/SystemPlugins/ToolActions.cs
@@ -2954,6 +2987,10 @@ msgstr ""
 msgid "Everything else is in Settings, and Show tips under More brings this guide back."
 msgstr ""
 
+#: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
+msgid "Everything works. Click Save device."
+msgstr ""
+
 #: DeckHost.App/ViewModels/VariablesViewModel.cs
 msgid "Everywhere"
 msgstr ""
@@ -3032,6 +3069,10 @@ msgstr ""
 
 #: DeckHost.App/Views/MainWindow.Search.cs
 msgid "Fill a page in one go: media, streaming, work, or for one app such as Discord or Photoshop"
+msgstr ""
+
+#: DeckHost.App/ViewModels/ShareDeviceViewModel.cs
+msgid "Fill in the maker and the model. They are on the device or its box."
 msgstr ""
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
@@ -3387,6 +3428,14 @@ msgstr ""
 
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 msgid "Going on at \"On error\"."
+msgstr ""
+
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "Good to know"
+msgstr ""
+
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "Good to know (optional)"
 msgstr ""
 
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
@@ -3878,6 +3927,10 @@ msgstr ""
 msgid "Is"
 msgstr ""
 
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "Is it one of these?"
+msgstr ""
+
 #: DeckHost.App/Views/StreamDeckImportPreviewView.axaml
 msgid "It becomes a new profile. Your other profiles stay as they are."
 msgstr ""
@@ -3932,10 +3985,19 @@ msgstr ""
 msgid "It gets a key of its own and an example to try. An app that may change keys can put any action on a key, also one that starts a program."
 msgstr ""
 
+#. {0} = string.Join(", ", Device.Matches.Select(static match => match.FullName))
+#: DeckHost.App/ViewModels/DeviceManagerViewModel.cs
+msgid "It is one of these: {0}."
+msgstr ""
+
 #. {0} = string.Join(", ", callers.Take(3))
 #. {1} = (callers.Count > 3 ? ", …" : string.Empty)
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "It is still called by {0}{1}."
+msgstr ""
+
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "It is this one"
 msgstr ""
 
 #: DeckHost.App/Platform/RunningApps.cs
@@ -4075,6 +4137,8 @@ msgid "Key Logic"
 msgstr ""
 
 #. {0} = keys + 1
+#. {0} = number
+#: DeckHost.App/Sharing/SharedDevice.cs
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
 msgid "Key {0}"
 msgstr ""
@@ -4123,6 +4187,8 @@ msgid "Knob lights"
 msgstr ""
 
 #. {0} = knobs + 1
+#. {0} = number
+#: DeckHost.App/Sharing/SharedDevice.cs
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
 msgid "Knob {0}"
 msgstr ""
@@ -4519,6 +4585,10 @@ msgstr ""
 msgid "Make this panel wider, or narrow again"
 msgstr ""
 
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "Maker"
+msgstr ""
+
 #: DeckHost.App/ViewModels/AppStarterLayouts.cs
 msgid "Mark in"
 msgstr ""
@@ -4598,6 +4668,7 @@ msgid "MiraBox StreamDock"
 msgstr ""
 
 #: DeckHost.App/Views/AssistantView.axaml
+#: DeckHost.App/Views/ShareDeviceView.axaml
 msgid "Model"
 msgstr ""
 
@@ -5506,6 +5577,7 @@ msgstr ""
 msgid "Open {0}"
 msgstr ""
 
+#: DeckHost.App/Views/ShareDeviceView.axaml
 #: DeckHost.App/Views/ShareLayoutView.axaml
 msgid "Opens a form in your browser. Nothing is public until you submit it there, with a free GitHub account."
 msgstr ""
@@ -5979,6 +6051,12 @@ msgstr ""
 msgid "Press"
 msgstr ""
 
+#. {0} = seen
+#. {1} = Controls.Count
+#: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
+msgid "Press each key and turn each knob: it lights up here when it is right ({0} of {1} so far). Then click Save device."
+msgstr ""
+
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
 msgid "Press runs a moment after you let go, to see whether you press twice."
 msgstr ""
@@ -6198,6 +6276,10 @@ msgstr[1] ""
 msgid "Puts back what was there before this answer"
 msgstr ""
 
+#: DeckHost.App/Views/DeviceCreatorView.axaml
+msgid "Puts its keys and knobs on the canvas; nothing is saved yet"
+msgstr ""
+
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Quit DeckHost"
 msgstr ""
@@ -6229,6 +6311,14 @@ msgstr ""
 
 #: DeckHost.App/Views/MainWindow.Search.cs
 msgid "Ready-made keys"
+msgstr ""
+
+#: DeckHost.App/Views/DeviceManagerView.axaml
+msgid "Recognize USB devices that other people taught DeckHost"
+msgstr ""
+
+#: DeckHost.App/Views/DeviceManagerView.axaml
+msgid "Recognized"
 msgstr ""
 
 #: DeckHost.App/Views/PluginPageView.axaml
@@ -7143,10 +7233,19 @@ msgstr ""
 msgid "Setup"
 msgstr ""
 
+#: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
+msgid "Several devices use the same USB ids. Pick the one with the name on yours, then press its keys to check."
+msgstr ""
+
+#: DeckHost.App/Views/DeviceCreatorView.axaml.cs
+msgid "Share a USB device"
+msgstr ""
+
 #: DeckHost.App/Views/ShareLayoutView.axaml.cs
 msgid "Share a layout"
 msgstr ""
 
+#: DeckHost.App/Views/ShareDeviceView.axaml
 #: DeckHost.App/Views/ShareLayoutView.axaml
 msgid "Share on GitHub…"
 msgstr ""
@@ -7202,6 +7301,7 @@ msgstr ""
 msgid "Shares the Web Deck with phones on this network and opens a QR code to scan."
 msgstr ""
 
+#: DeckHost.App/Views/DeviceCreatorView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/PagePanelView.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
@@ -7427,6 +7527,14 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
 msgid "Solid color"
+msgstr ""
+
+#: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
+msgid "Somebody already taught DeckHost this device. Take it over, then press its keys to check."
+msgstr ""
+
+#: DeckHost.App/ViewModels/DeviceManagerViewModel.cs
+msgid "Somebody taught DeckHost this device. It becomes a deck after a short check."
 msgstr ""
 
 #. {0} = changed
@@ -7869,6 +7977,10 @@ msgstr ""
 msgid "Take off its links"
 msgstr ""
 
+#: DeckHost.App/Views/DeviceCreatorView.axaml
+msgid "Take over"
+msgstr ""
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Take turns"
 msgstr ""
@@ -7891,6 +8003,19 @@ msgstr ""
 
 #: workflow nodes
 msgid "Tapped (not held; waits for a double press if there is one)"
+msgstr ""
+
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "Taught by"
+msgstr ""
+
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "Taught by (optional)"
+msgstr ""
+
+#. {0} = author
+#: DeckHost.App/ViewModels/DeviceManagerViewModel.cs
+msgid "Taught by {0}. It becomes a deck after a short check."
 msgstr ""
 
 #: DeckHost.App/Views/WelcomeView.axaml
@@ -8077,8 +8202,14 @@ msgstr ""
 msgid "The backup is empty."
 msgstr ""
 
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "The brand on the device"
+msgstr ""
+
 #. {0} = SharedLayoutCatalog.ShareUrl
+#. {1} = SharedDeviceCatalog.ShareForm
 #. {1} = SharedLayoutCatalog.ShareForm
+#: DeckHost.App/Views/ShareDeviceView.axaml.cs
 #: DeckHost.App/Views/ShareLayoutView.axaml.cs
 msgid "The browser didn't open. The form is at {0}?template={1}"
 msgstr ""
@@ -8093,6 +8224,10 @@ msgstr ""
 
 #: DeckHost.App/Views/SupportView.axaml
 msgid "The bundle holds the logs of the last days, crash reports, settings and the plugin list; your home folder and user name are replaced. Profiles are left out unless you tick this: actions keep passwords (OBS, for example) in them."
+msgstr ""
+
+#: DeckHost.App/Views/ShareDeviceView.axaml.cs
+msgid "The clipboard can't be used here, and this device is too long to open the form with it."
 msgstr ""
 
 #: DeckHost.App/Views/ShareLayoutView.axaml.cs
@@ -8141,6 +8276,10 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/AppSettingsViewModel.cs
 msgid "The device stays on. Choose a time to dim it or turn it off when nobody touches it."
+msgstr ""
+
+#: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
+msgid "The device was unplugged. Plug it in and click Refresh."
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
@@ -8212,8 +8351,13 @@ msgstr ""
 msgid "The first press runs one set of steps, the next press the other: on, then off"
 msgstr ""
 
+#: DeckHost.App/Views/ShareDeviceView.axaml.cs
 #: DeckHost.App/Views/ShareLayoutView.axaml.cs
 msgid "The form is open in your browser with everything filled in. Submit it there."
+msgstr ""
+
+#: DeckHost.App/Views/ShareDeviceView.axaml.cs
+msgid "The form is open in your browser. The device is on your clipboard: paste it in the field Device, then submit it."
 msgstr ""
 
 #: DeckHost.App/Views/ShareLayoutView.axaml.cs
@@ -8265,6 +8409,11 @@ msgstr ""
 msgid "The last part of its address: letters, digits, - and _. Turn on DeckHost settings → Local API and AI, where you also find the address and its key."
 msgstr ""
 
+#: DeckHost.App/Sharing/SharedDevice.cs
+#: DeckHost.App/Sharing/SharedDeviceCatalog.cs
+msgid "The list of shared devices can't be read."
+msgstr ""
+
 #: DeckHost.Core/Sharing/SharedLayoutCatalog.cs
 #: DeckHost.Core/Sharing/SharedLayoutReader.cs
 msgid "The list of shared layouts can't be read."
@@ -8285,6 +8434,15 @@ msgstr ""
 
 #: DeckHost.App/Platform/SystemVolume.Microphone.cs
 msgid "The microphone can't be muted."
+msgstr ""
+
+#. {0} = named.Name
+#: DeckHost.App/ViewModels/ShareDeviceViewModel.cs
+msgid "The name of {0} looks private. Change it with Edit first."
+msgstr ""
+
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "The name or number on the device or its box"
 msgstr ""
 
 #: DeckHost.App/Platform/UpdateInstaller.cs
@@ -8586,6 +8744,10 @@ msgstr ""
 msgid "There is nothing to share: put something on a key first."
 msgstr ""
 
+#: DeckHost.App/ViewModels/ShareDeviceViewModel.cs
+msgid "There is something private in it, such as your name or an e-mail address. Take it out first."
+msgstr ""
+
 #: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
 msgid "There isn't room for all of them: the first ones get a key."
 msgstr ""
@@ -8607,6 +8769,10 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 msgid "These two can't be combined on one control. Hold Ctrl to keep it on its own key too."
+msgstr ""
+
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "They are in the list with the same USB ids. Pick yours to improve it, or fill in the maker and model below when it is another device."
 msgstr ""
 
 #: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
@@ -8677,6 +8843,10 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
 msgid "This copy of DeckHost can't update itself: the new version is downloaded for you to install."
+msgstr ""
+
+#: DeckHost.App/ViewModels/ShareDeviceViewModel.cs
+msgid "This device is in the list already. Yours is then an improvement of it."
 msgstr ""
 
 #: DeckHost.Core/Firmware/FirmwareService.cs
@@ -9044,6 +9214,10 @@ msgstr ""
 
 #: DeckHost.Device.Hid/plugin.json
 msgid "USB devices (generic HID)"
+msgstr ""
+
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "USB ids:"
 msgstr ""
 
 #: DeckHost.App/ViewModels/MainViewModel.cs
@@ -9509,6 +9683,7 @@ msgstr ""
 msgid "What a phone enters to connect (dashes and upper or lower case don't matter). New pairing code below makes another one and disconnects every phone."
 msgstr ""
 
+#: DeckHost.App/Views/ShareDeviceView.axaml
 #: DeckHost.App/Views/ShareLayoutView.axaml
 msgid "What goes along"
 msgstr ""
@@ -9915,6 +10090,10 @@ msgstr ""
 
 #: DeckHost.App/Views/MainWindow.Search.cs
 msgid "Your keys in a small window on top of other windows"
+msgstr ""
+
+#: DeckHost.App/Views/ShareDeviceView.axaml
+msgid "Your own name for the device and what you put on its keys stay here."
 msgstr ""
 
 #: DeckHost.App/Views/PluginManagerView.axaml

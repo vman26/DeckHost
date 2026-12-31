@@ -28,9 +28,12 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - **Share your own page or profile**: right-click it in the list on the left and choose **Share…**. DeckHost first shows what goes along, and leaves out passwords, texts to type,
   pictures and files of your computer. It is looked at on GitHub, and then everyone can find it.
 - **Ready-made → More, made by other people** has the layouts that people shared. Before you add one, you see the plugins it uses and everything its keys start, open or send.
+- **DeckHost recognizes USB devices that other people taught it.** Plug in a pedal, button box or pad that is in the shared list, press its keys to check, and it is a deck. **Share…** in the device creator puts yours in the list
+  after it was looked at on GitHub, one entry per real device. See [Devices](https://vman26.github.io/DeckHost/devices/#devices-other-people-taught-deckhost).
 
 ### Fixed
 
+- A new USB device with the same name as one you already have no longer replaces it.
 - The search finds your profiles by name, not only their other pages and folders.
 
 ## [0.2.0] - 2026-12-31

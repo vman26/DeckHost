@@ -608,7 +608,7 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         if (TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>() is { } host)
         {
             pages.Add(new SettingsPage(SettingsPage.Devices, T("All devices"), T("Devices"),
-                () => new DeviceManagerView { DataContext = new DeviceManagerViewModel(host, TryResolve<DeviceSettingsService>()) },
+                () => new DeviceManagerView { DataContext = new DeviceManagerViewModel(host, TryResolve<DeviceSettingsService>(), Shared()) },
                 () => T("Add, remove and look up your devices")));
         }
 
@@ -691,12 +691,25 @@ public partial class MainWindow : Window, IPageHost, IDragGhostHost
         }
     }
 
+    /// <summary>Recognizes shared USB devices; not in safe mode, which leaves out what isn't needed.</summary>
+    private static Sharing.SharedDeviceFinder? Shared() => Platform.SafeMode.IsOn ? null : TryResolve<Sharing.SharedDeviceFinder>();
+
+    /// <summary>The device creator with a recognized device in it, to be checked and saved.</summary>
+    internal void OpenDeviceCreator(Sharing.RecognizedDevice recognized)
+    {
+        OpenDeviceCreator();
+        if (_pages.Select(static entry => entry.Page).OfType<DeviceCreatorView>().LastOrDefault()?.DataContext is DeviceCreatorViewModel creator)
+        {
+            creator.Check(recognized);
+        }
+    }
+
     /// <summary>The device creator: a USB device DeckHost doesn't know, made into a deck.</summary>
     public void OpenDeviceCreator()
     {
         if (TryResolve<DeckHost.Device.Hid.IHidDeviceSource>() is { } source)
         {
-            OpenSingle(T("Add a USB device"), () => new DeviceCreatorView { DataContext = new DeviceCreatorViewModel(TryResolve<DeckHost.Device.Hid.IHidDescriptionStore>(), source) });
+            OpenSingle(T("Add a USB device"), () => new DeviceCreatorView { DataContext = new DeviceCreatorViewModel(TryResolve<DeckHost.Device.Hid.IHidDescriptionStore>(), source, shared: Shared()) });
         }
     }
 

@@ -155,7 +155,23 @@ What to know:
 - **Windows keeps keyboards and mice to itself**: DeckHost can't read those interfaces. Many macro pads also have a vendor-defined interface (often listed as *vendor-defined*), which does work. A device that types keys will also keep typing them; DeckHost can't stop that.
 - **Linux** needs a device rule, as for Stream Decks. The page shows the line and where to put it.
 - **macOS** may ask to allow input monitoring for some devices.
-- Descriptions are kept in `devices/hid/<name>.json`; they can be shared.
+- Descriptions are kept in `devices/hid/<name>.json`.
+
+### Devices other people taught DeckHost
+
+Somebody may have the same pedal or pad. DeckHost keeps one list of the devices people taught it and shared, so you don't have to teach it yours again:
+
+1. Plug the device in. When it is in the list, the header shows **1 new device**, and the Devices page has it under **Recognized**.
+2. Click **Check and add…**, press each key and turn each knob. They light up as they do when you teach a device yourself.
+3. **Save device**. It is a deck now.
+
+Cheap pads often use the USB ids of other pads. DeckHost then says which ones it can be, and you pick yours in the device creator under **DeckHost knows this device**. **Don't use it** stops DeckHost from offering a device.
+
+DeckHost downloads the whole list and looks your device up on your computer; what you have plugged in isn't sent. To turn this off, use **Recognize USB devices that other people taught DeckHost** on the Devices page.
+
+**Share yours:** when every key and knob works, click **Share…** next to your device in the device creator. Fill in the maker and the model as they are on the device, because that is its name for everyone. The page shows what goes along: the USB ids, the keys and knobs, and where they sit. Your own name for the device and your profiles stay on your computer. **Share on GitHub…** opens a form with everything filled in; nothing is public until you submit it, with a free GitHub account. A maintainer looks at it, and after that DeckHost recognizes the device for everyone. If it is in the list already, yours improves that one.
+
+Your own device keeps working as it was when you share it. Devices that need screens or lights need a [device plugin](maintainers/device-plugins.md).
 
 ## Web Deck (phone, tablet or a window)
 

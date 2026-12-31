@@ -34,6 +34,9 @@ public interface IHidDeviceSource
 {
     IReadOnlyList<HidDeviceInfo> List();
 
+    /// <summary>A USB device was plugged in or unplugged (on a background thread, often several times in a row).</summary>
+    event EventHandler? Changed;
+
     /// <summary>
     /// Opens <paramref name="path"/> and calls <paramref name="report"/> for every input report (on a
     /// background thread) until disposed; <paramref name="failed"/> when it can't be opened or is unplugged.
@@ -44,6 +47,39 @@ public interface IHidDeviceSource
 /// <summary>The real hardware, through HidSharp.</summary>
 public sealed class HidSharpDeviceSource : IHidDeviceSource
 {
+    private readonly Lock _sync = new();
+    private EventHandler? _changed;
+
+    public event EventHandler? Changed
+    {
+        add
+        {
+            lock (_sync)
+            {
+                if (_changed is null)
+                {
+                    DeviceList.Local.Changed += OnListChanged;
+                }
+
+                _changed += value;
+            }
+        }
+
+        remove
+        {
+            lock (_sync)
+            {
+                _changed -= value;
+                if (_changed is null)
+                {
+                    DeviceList.Local.Changed -= OnListChanged;
+                }
+            }
+        }
+    }
+
+    private void OnListChanged(object? sender, DeviceListChangedEventArgs e) => _changed?.Invoke(this, EventArgs.Empty);
+
     public IReadOnlyList<HidDeviceInfo> List()
     {
         try

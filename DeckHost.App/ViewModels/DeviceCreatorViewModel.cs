@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
+using DeckHost.App.Sharing;
 using DeckHost.Device.Hid;
 
 namespace DeckHost.App.ViewModels;
@@ -28,6 +30,7 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
 
     private readonly IHidDescriptionStore? _plugin;
     private readonly IHidDeviceSource _source;
+    private readonly SharedDeviceFinder? _shared;
     private readonly Action<Action> _post;
     private readonly Func<DateTimeOffset> _clock;
     private readonly List<(DateTimeOffset Time, byte[] Report)> _recent = [];
@@ -43,11 +46,14 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
     private string _lastReport = string.Empty;
     private string _status = T("Pick the device in the list. Plug it in first; it shows up after Refresh.");
     private string? _editingId;
+    private SharedDevice? _trying;
+    private (string? Maker, string? Model) _made;
     private int _reportCount;
     private int _columns = 4;
 
-    public DeviceCreatorViewModel(IHidDescriptionStore? plugin, IHidDeviceSource source, Action<Action>? post = null, Func<DateTimeOffset>? clock = null)
+    public DeviceCreatorViewModel(IHidDescriptionStore? plugin, IHidDeviceSource source, Action<Action>? post = null, Func<DateTimeOffset>? clock = null, SharedDeviceFinder? shared = null)
     {
+        _shared = shared;
         _plugin = plugin;
         _source = source;
         _post = post ?? (action => Avalonia.Threading.Dispatcher.UIThread.Post(action));
@@ -82,6 +88,7 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
             }
 
             Listen();
+            _ = FindSharedAsync();
             OnPropertyChanged(nameof(HasHardware));
             OnPropertyChanged(nameof(CanSave));
             OnPropertyChanged(nameof(UdevRule));
@@ -140,6 +147,116 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
     {
         get => _status;
         private set => SetProperty(ref _status, value);
+    }
+
+    // ---------------------------------------------------------------- devices other people taught DeckHost
+
+    /// <summary>The page that shares a saved device.</summary>
+    internal ShareDeviceViewModel CreateShare(HidDeviceDescription device)
+    {
+        // Saved before DeckHost kept it: what the device calls itself, when it is plugged in now.
+        var hardware = Hardware.FirstOrDefault(item => device.IsFor(item.Info.VendorId, item.Info.ProductId, item.Info.UsagePage, item.Info.Usage));
+        return new ShareDeviceViewModel(device with { UsbName = device.UsbName ?? hardware?.Info.Name }, _shared, hardware?.Info.Manufacturer);
+    }
+
+    /// <summary>The shared devices the picked one can be.</summary>
+    public IReadOnlyList<SharedDevice> SharedMatches
+    {
+        get;
+        private set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(HasSharedMatches));
+                OnPropertyChanged(nameof(SharedMatchesHint));
+            }
+        }
+    } = [];
+
+    public bool HasSharedMatches => SharedMatches.Count > 0;
+
+    public string SharedMatchesHint => SharedMatches.Count > 1
+        ? T("Several devices use the same USB ids. Pick the one with the name on yours, then press its keys to check.")
+        : T("Somebody already taught DeckHost this device. Take it over, then press its keys to check.");
+
+    /// <summary>The list for the picked device; nothing when it can't be read, since everything here works without it.</summary>
+    internal async Task FindSharedAsync()
+    {
+        SharedMatches = [];
+        if (_shared is not { IsOn: true } || _selectedHardware is not { } item || item.Info.IsKnownDeck)
+        {
+            return;
+        }
+
+        try
+        {
+            var list = await _shared.ListAsync();
+            if (ReferenceEquals(item, _selectedHardware))
+            {
+                SharedMatches = SharedDeviceFinder.MatchesOf(item.Info, list);
+            }
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or System.IO.IOException or OperationCanceledException or ObjectDisposedException or SharedDeviceException)
+        {
+            // Offline: teach it by hand.
+        }
+    }
+
+    /// <summary>Picks a recognized device and puts what is known about it on the canvas, to be checked.</summary>
+    public void Check(RecognizedDevice recognized)
+    {
+        ArgumentNullException.ThrowIfNull(recognized);
+        RefreshHardware();
+        if (Hardware.FirstOrDefault(item => item.Info.Path == recognized.Hardware.Path) is not { } hardware)
+        {
+            Status = T("The device was unplugged. Plug it in and click Refresh.");
+            return;
+        }
+
+        New();
+        SelectedHardware = hardware;
+        TakeOver(recognized.Matches[0]);
+    }
+
+    /// <summary>Puts a shared device's keys and knobs on the canvas. Nothing is saved until Save device.</summary>
+    [RelayCommand]
+    private void TakeOver(SharedDevice device)
+    {
+        StopLearning();
+        var description = device.ToDescription();
+        _trying = device;
+        _made = (device.Maker, device.Model);
+        Name = description.Name;
+        Show(description);
+        Status = CheckText;
+    }
+
+    /// <summary>How far checking a shared device is: every control has to answer once.</summary>
+    private string CheckText
+    {
+        get
+        {
+            var seen = Controls.Count(static control => control.WasUsed);
+            return seen == Controls.Count
+                ? T("Everything works. Click Save device.")
+                : T($"Press each key and turn each knob: it lights up here when it is right ({seen} of {Controls.Count} so far). Then click Save device.")
+                    + (_trying?.Notes is { } notes ? Environment.NewLine + notes : string.Empty);
+        }
+    }
+
+    private void Show(HidDeviceDescription description)
+    {
+        Controls.Clear();
+        SelectedControl = null;
+        foreach (var control in description.Controls)
+        {
+            Controls.Add(CreatorControlViewModel.From(this, control));
+        }
+
+        OnPropertyChanged(nameof(HasControls));
+        OnPropertyChanged(nameof(CanSave));
+        OnControlMoved();
+        Rebuild();
     }
 
     private void Listen()
@@ -674,12 +791,19 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        var used = false;
         foreach (var input in _liveParser.Parse(report))
         {
             if (Controls.FirstOrDefault(control => control.Id == input.ControlId) is { } control)
             {
+                used |= !control.WasUsed;
                 control.ShowInput(input);
             }
+        }
+
+        if (used && _trying is not null)
+        {
+            Status = CheckText;
         }
     }
 
@@ -709,7 +833,7 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
     {
         var info = _selectedHardware?.Info;
         return new HidDeviceDescription(
-            _editingId ?? HidDeviceDescription.MakeId(Name),
+            _editingId ?? _trying?.Id ?? HidDeviceDescription.MakeId(Name),
             Name.Trim(),
             info?.VendorId ?? 0,
             info?.ProductId ?? 0,
@@ -717,6 +841,9 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
         {
             UsagePage = info?.UsagePage,
             Usage = info?.Usage,
+            Maker = _made.Maker,
+            Model = _made.Model,
+            UsbName = info?.Name,
         };
     }
 
@@ -733,10 +860,17 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
 
         Rebuild();
         var description = BuildDescription();
+        if (_editingId is null)
+        {
+            description = description with { Id = FreeId(description.Id) };
+        }
+
         try
         {
             _plugin.Save(description);
             _editingId = description.Id;
+            _trying = null;
+            _ = _shared?.LookAsync();
             OnPropertyChanged(nameof(SavedDevices));
             OnPropertyChanged(nameof(HasSavedDevices));
             Status = T($"Saved {description.Name}. It's in the device picker in the header, with its own profiles.")
@@ -748,25 +882,30 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>A new device never takes the place of another one that has the same name.</summary>
+    private string FreeId(string wanted)
+    {
+        var taken = SavedDevices.Select(static device => device.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var id = wanted;
+        for (var number = 2; taken.Contains(id); number++)
+        {
+            id = string.Create(CultureInfo.InvariantCulture, $"{wanted}-{number}");
+        }
+
+        return id;
+    }
+
     /// <summary>Opens a saved device for changes (its hardware is picked when it's plugged in).</summary>
     [RelayCommand]
     private void Edit(HidDeviceDescription description)
     {
         _editingId = description.Id;
+        _trying = null;
+        _made = (description.Maker, description.Model);
         Name = description.Name;
-        Controls.Clear();
-        foreach (var control in description.Controls)
-        {
-            Controls.Add(CreatorControlViewModel.From(this, control));
-        }
-
-        SelectedHardware = Hardware.FirstOrDefault(item => item.Info.VendorId == description.VendorId && item.Info.ProductId == description.ProductId &&
-            (description.UsagePage is null || item.Info.UsagePage == description.UsagePage));
+        Show(description);
+        SelectedHardware = Hardware.FirstOrDefault(item => description.IsFor(item.Info.VendorId, item.Info.ProductId, item.Info.UsagePage, item.Info.Usage));
         Status = SelectedHardware is null ? T($"Editing {description.Name}. Plug it in and click Refresh to test or add controls.") : T($"Editing {description.Name}.");
-        OnPropertyChanged(nameof(HasControls));
-        OnPropertyChanged(nameof(CanSave));
-        OnControlMoved();
-        Rebuild();
     }
 
     [RelayCommand]
@@ -778,6 +917,8 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
             _editingId = null;
         }
 
+        _ = _shared?.LookAsync();
+
         OnPropertyChanged(nameof(SavedDevices));
         OnPropertyChanged(nameof(HasSavedDevices));
         Status = T($"Removed {description.Name}. Its profiles stay saved in case you add it again.");
@@ -787,6 +928,8 @@ public sealed partial class DeviceCreatorViewModel : ViewModelBase, IDisposable
     private void New()
     {
         _editingId = null;
+        _trying = null;
+        _made = default;
         Controls.Clear();
         SelectedControl = null;
         Name = _selectedHardware?.Info.Name ?? T("My USB device");
@@ -932,6 +1075,9 @@ public sealed partial class CreatorControlViewModel : ViewModelBase
         private set => SetProperty(ref _activity, value);
     }
 
+    /// <summary>It answered since it was put here: a shared device is checked this way.</summary>
+    public bool WasUsed { get; private set; }
+
     public string Summary => Input.Describe() + (Press is { } press ? T($"; push: {press.Describe()}") : string.Empty);
 
     /// <summary>Moves it (snapped to a 4-unit grid, never off the canvas's top-left).</summary>
@@ -947,6 +1093,7 @@ public sealed partial class CreatorControlViewModel : ViewModelBase
 
     internal void ShowInput(HidInputEvent input)
     {
+        WasUsed = true;
         switch (input.Event)
         {
             case Contracts.Enums.InputCapabilities.Press:

@@ -109,6 +109,7 @@ internal sealed class Sandbox : IDisposable
             ["CheckForUpdates"] = false,
             ["InstallUpdatesAutomatically"] = false,
             ["AutoUpdatePlugins"] = false,
+            ["RecognizeSharedDevices"] = false,
             ["DeviceSimulator"] = true,
             ["WelcomeShown"] = true,
             ["WorkflowGuideShown"] = true,
