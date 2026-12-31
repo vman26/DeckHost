@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A DeckHost device plugin. "dotnet build" also writes bin/plugin/you.device.example.zip, which you
+       install in DeckHost (Plugins → From a file) or publish (see README.md). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- plugin.json has the version; the assembly gets the same one. -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)plugin.json')), '"version"\s*:\s*"([^"]+)"').Groups[1].Value)</Version>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <PluginId>you.device.example</PluginId>
+    <PluginPackageDirectory>$(MSBuildThisFileDirectory)bin\plugin\</PluginPackageDirectory>
+  </PropertyGroup>
+
+  <!-- DeckHost supplies DeckHost.Contracts at run time: never ship a copy inside the package.
+       Pin the version you test with (the oldest DeckHost your plugin needs). -->
+  <ItemGroup>
+    <PackageReference Include="DeckHost.Contracts" Version="CONTRACTS_VERSION" ExcludeAssets="runtime" PrivateAssets="all" />
+    <!-- USB. It goes into the package. -->
+    <PackageReference Include="HidSharp" Version="2.6.4" />
+    <!-- For making JPEG pictures. DeckHost has it already, so it stays out of the package. -->
+    <PackageReference Include="SkiaSharp" Version="4.151.1" ExcludeAssets="runtime;native" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="README.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="PackPluginPackage" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <PluginStagingDirectory>$(IntermediateOutputPath)package\</PluginStagingDirectory>
+      <PluginPackagePath>$(PluginPackageDirectory)$(PluginId).zip</PluginPackagePath>
+    </PropertyGroup>
+    <RemoveDir Directories="$(PluginStagingDirectory)" />
+    <Copy SourceFiles="$(TargetPath);$(OutDir)plugin.json;$(OutDir)README.md" DestinationFolder="$(PluginStagingDirectory)" />
+    <!-- The libraries (NuGet packages) your plugin uses go along. -->
+    <Copy SourceFiles="@(ReferenceCopyLocalPaths->WithMetadataValue('Extension', '.dll'))" DestinationFolder="$(PluginStagingDirectory)" />
+    <MakeDir Directories="$(PluginPackageDirectory)" />
+    <ZipDirectory SourceDirectory="$(PluginStagingDirectory)" DestinationFile="$(PluginPackagePath)" Overwrite="true" />
+    <Message Importance="high" Text="Plugin package: $(PluginPackagePath)" />
+  </Target>
+
+</Project>

@@ -5,16 +5,12 @@ using DeckHost.Contracts.Models;
 
 namespace MyPlugin;
 
-/// <summary>The plugin: DeckHost creates it with this constructor and lists its actions.</summary>
+/// <summary>The plugin: DeckHost creates it and lists its actions. Its version and author are in plugin.json.</summary>
 public sealed class MyPluginPlugin : IApplicationPlugin
 {
     public string Id => "you.plugin.example";
 
     public string Name => "MyPlugin";
-
-    public string Version => "1.0.0";
-
-    public string? Author => "PLUGIN_AUTHOR";
 
     public IReadOnlyCollection<IDeckAction> Actions { get; } = [new HelloAction()];
 }
