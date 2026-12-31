@@ -668,6 +668,14 @@ msgstr ""
 msgid "After {0} minutes"
 msgstr ""
 
+#: DeckHost.Device.Ajazz/plugin.json
+msgid "Ajazz AKP153, AKP05 and AKP03 decks over USB, also as sold by Soomfon, Mars Gaming, VSDinside and others."
+msgstr ""
+
+#: DeckHost.Device.Ajazz/plugin.json
+msgid "Ajazz and rebranded decks"
+msgstr ""
+
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Alert"
 msgstr ""
@@ -9717,6 +9725,10 @@ msgstr ""
 
 #: workflow nodes
 msgid "text or number (add: 1)"
+msgstr ""
+
+#: DeckHost.App/Platform/DeviceSetupHelp.cs
+msgid "the Ajazz Stream Dock app"
 msgstr ""
 
 #: DeckHost.App/Platform/DeviceSetupHelp.cs

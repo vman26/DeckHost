@@ -196,6 +196,7 @@ public class DevicePluginPackageTests
     [
         typeof(DeckHost.Device.MiraBox.MiraBoxDevicePlugin),
         typeof(DeckHost.Device.Elgato.ElgatoDevicePlugin),
+        typeof(DeckHost.Device.Ajazz.AjazzDevicePlugin),
         typeof(DeckHost.Device.Web.WebDeckPlugin),
         typeof(DeckHost.Device.Hid.HidDevicePlugin),
         typeof(DeckHost.Device.Simulator.SimulatorDevicePlugin),

@@ -10,6 +10,12 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
+### Added
+
+- **Ajazz decks work without a plugin** (preview): the AKP153, AKP05 and AKP03, and the same decks from Soomfon, Mars Gaming, VSDinside, Redragon and other brands. Keys, small displays, touch strip,
+  knobs, knob lights and brightness are written from the published protocol and not tried on a real deck yet, so please [report](https://github.com/vman26/DeckHost/issues/new?template=device-report.yml) how yours does.
+  If you use an OpenAction plugin for the deck, turn it off first. On Linux, install the device rule again. See [Devices](https://vman26.github.io/DeckHost/devices/#ajazz-and-rebranded-decks-preview).
+
 ## [0.2.0] - 2026-12-31
 
 ### Added

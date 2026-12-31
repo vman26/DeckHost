@@ -1,6 +1,7 @@
 using DeckHost.App.ViewModels;
 using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Models;
+using DeckHost.Device.Ajazz;
 using DeckHost.Device.Elgato;
 using DeckHost.Device.MiraBox;
 using DeckHost.Device.Web;
@@ -28,6 +29,11 @@ public sealed class DeviceDescriptorTests : IDisposable
         foreach (var model in StreamDeckModel.All)
         {
             yield return model.Describe($"elgato.{model.ProductId:x4}.test", false, "TEST", null, null);
+        }
+
+        foreach (var model in AjazzModel.All)
+        {
+            yield return model.Describe(model.BaseDeviceId, false, "TEST", null, null);
         }
 
         using var web = new WebDeckPlugin(_directory);
