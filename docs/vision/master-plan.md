@@ -2492,7 +2492,8 @@ product and are kept as it grows.
   right, and swipe.
 - **Automations page:** every workflow of every device with what starts it, its last run and a switch, and the variables below it.
 - **One Settings page** with a page per device and DeckHost's own sections, a search over every setting, and device settings that apply without a Save button.
-- **Search for anything (Ctrl+K):** actions for the selected control, layouts and DeckHost's pages, then the plugin store and
+- **Search for anything (Ctrl+K):** actions for the selected control, the controls in use on every layout of every device
+  (by text, action, settings and plugin; a choice jumps to the control), layouts and DeckHost's pages, then the plugin store and
   Ask DeckHost with the same words.
 - **One list for what a control does:** press, press twice and hold, each with steps and waits, or two sets that take
   turns. Multi Action, Multi Action Switch and Key Logic open in it, and what they can't hold is saved as a workflow.

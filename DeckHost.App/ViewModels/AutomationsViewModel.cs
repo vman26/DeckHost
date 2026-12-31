@@ -216,9 +216,7 @@ public sealed partial class AutomationRowViewModel : ViewModelBase
         Name = !string.IsNullOrWhiteSpace(placed.Workflow.Name) ? placed.Workflow.Name
             : !string.IsNullOrWhiteSpace(ownText) ? ownText.ReplaceLineEndings(" ")
             : FirstAction?.Name ?? T("Workflow");
-        var layout = placed.Layout;
-        var place = layout.IsRoot ? layout.Name : $"{layout.RootProfile.Name}, {(layout.IsFolder ? layout.Name : layout.PageTitle)}";
-        Place = T($"{Numbered(placed.Control.DisplayName)} on {place}") + (showDevice ? $" · {placed.Device.Name}" : string.Empty);
+        Place = MainViewModel.PlaceText(placed.Layout, placed.Device, placed.Control, showDevice);
 
         // Its key starts it, or something else: then that is what counts, and the tool tip says where it is.
         var others = placed.Workflow.Nodes.Where(static node => node.Kind == WorkflowNodeKinds.Trigger && WorkflowTriggers.IsEvent(TriggerOf(node))).Select(WorkflowNodeTypes.Summarize).Distinct().ToList();

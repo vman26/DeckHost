@@ -81,16 +81,7 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>Shows the control in the editor, on its own device.</summary>
-    internal void ShowPlace(PlacedWorkflow placed)
-    {
-        if (SelectedDevice is not { } device || !SameId(device.Id, placed.Device.Id))
-        {
-            SwitchDevice(placed.Device);
-        }
-
-        SelectedProfile = AllLayouts.FirstOrDefault(layout => layout.Id == placed.Layout.Id) ?? SelectedProfile;
-        SelectControl(placed.Control);
-    }
+    internal void ShowPlace(PlacedWorkflow placed) => ShowPlace(placed.Layout, placed.Control);
 
     /// <summary>Makes a workflow on the selected control when it is empty, else on the first empty key shown, and opens it.</summary>
     /// <returns>Why there is no place for it; null when it is made.</returns>

@@ -19,6 +19,12 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   knobs, knob lights and brightness are written from the published protocol and not tried on a real deck yet, so please [report](https://github.com/vman26/DeckHost/issues/new?template=device-report.yml) how yours does.
   If you use an OpenAction plugin for the deck, turn it off first. On Linux, install the device rule again. See [Devices](https://vman26.github.io/DeckHost/devices/#ajazz-and-rebranded-decks-preview).
 - **Import your layouts from the StreamDock app** (MiraBox, Ajazz): **+ → Import a profile…** lists the profiles the app has on this computer, or takes a `.streamDockProfile` file. You see every page on your device first, with what needs a look, and nothing changes until you import it.
+- **Find a key you set up**: the search (**Ctrl+K**, ⌘K on macOS) now also looks through the keys and knobs of every profile, page and folder, on all your devices.
+  Type a key's text, its action, or what is in its settings, such as a program, a website or a hotkey. **Enter** goes to the key and opens its Setup.
+
+### Fixed
+
+- The search finds your profiles by name, not only their other pages and folders.
 
 ## [0.2.0] - 2026-12-31
 

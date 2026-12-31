@@ -3879,6 +3879,10 @@ msgstr "Tasten"
 msgid "Keys and knobs are numbered by where they sit (left to right, top to bottom). Drag to snap to the others (hold Alt to place freely); Ctrl or Shift and a click selects several, and so does Shift and a drag over the empty canvas; then line them up or spread them. Right-click for more. The device only sends input: it has no screens or lights DeckHost could use."
 msgstr "Tasten und Drehregler sind nach ihrer Lage nummeriert (von links nach rechts, von oben nach unten). Beim Ziehen rasten sie an den anderen ein (Alt halten, um frei zu platzieren); Strg oder Umschalt mit Klick wählt mehrere aus, ebenso Umschalt und Ziehen über die leere Fläche; danach kannst du sie ausrichten oder verteilen. Rechtsklick für mehr. Das Gerät sendet nur Eingaben: Es hat keine Bildschirme oder Lichter, die DeckHost nutzen könnte."
 
+#: DeckHost.App/ViewModels/SearchViewModel.cs
+msgid "Keys and knobs you set up"
+msgstr "Tasten und Drehregler, die du eingerichtet hast"
+
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Keys in a grid, knobs in a row below; each keeps its number"
 msgstr "Tasten im Raster, Drehregler in einer Reihe darunter; jedes behält seine Nummer"
@@ -10477,12 +10481,12 @@ msgstr "{0} läuft jetzt auf Node.js {1}. Wenn das erst heruntergeladen werden m
 msgid "{0} of {1}"
 msgstr "{0} von {1}"
 
-#. {0} = Numbered(placed.Control.DisplayName)
+#. {0} = Numbered(control.DisplayName)
 #. {0} = item.DisplayName
 #. {1} = page
 #. {1} = place
-#: DeckHost.App/ViewModels/AutomationsViewModel.cs
 #: DeckHost.App/ViewModels/ControlPlaceViewModel.cs
+#: DeckHost.App/ViewModels/MainViewModel.FindKeys.cs
 msgid "{0} on {1}"
 msgstr "{0} auf {1}"
 
