@@ -111,8 +111,8 @@
 					</StackPanel>
 
 					<!-- 3: something useful -->
-					<Button Classes="link" IsVisible="{Binding IsStartStep}" Content="Import from the Stream Deck app instead…" Command="{Binding ImportCommand}"
-							ToolTip.Tip="Bring your .streamDeckProfile files along: the keys and dials land where they were, and DeckHost says which plugins they need." />
+					<Button Classes="link" IsVisible="{Binding IsStartStep}" Content="Import from the Stream Deck or StreamDock app instead…" Command="{Binding ImportCommand}"
+							ToolTip.Tip="Bring your .streamDeckProfile or .streamDockProfile files along: the keys and dials land where they were, and DeckHost says which plugins they need." />
 
 					<!-- 4: the actions -->
 					<Grid IsVisible="{Binding IsActionsStep}" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">

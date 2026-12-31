@@ -180,4 +180,33 @@ public sealed class StreamDeckImportPreviewTests
         Assert.That(tiles.Select(static tile => tile.TranslatePoint(default, tile.FindAncestorOfType<ItemsControl>()!)).Distinct().Count(), Is.EqualTo(GridDevice.Keys), "each at its own place");
         window.Close();
     }
+
+    [AvaloniaTest]
+    public async Task ImportPage_WithTheStreamDockAppOnThisComputer_PreviewsAProfileOfItWithoutAnExport()
+    {
+        // Arrange
+        await using var page = await OpenPage();
+        var profiles = Path.Combine(Path.GetDirectoryName(page.File)!, "streamdock");
+        var folder = Directory.CreateDirectory(Path.Combine(profiles, "OWN.sdProfile")).FullName;
+        await File.WriteAllTextAsync(Path.Combine(folder, "manifest.json"), $$"""
+            { "Name": "{{ProfileName}}", "DeviceUUID": "293S", "Pages": { "Pages": [ "OWN.sdProfile" ] },
+              "Actions": { "0,0": { "UUID": "com.hotspot.streamdock.system.website", "Settings": { "path": "https://example.com" }, "States": [ { "Title": "Site" } ] } } }
+            """);
+        page.Profiles.StreamDockFolders = [profiles];
+        page.Profiles.Section = ProfileManagerViewModel.ManagerSection.Import;
+        var window = new Window { Width = 1100, Height = 800, Content = new ProfileManagerView { DataContext = page.Profiles } };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var listed = page.Profiles.ShowStreamDockProfiles;
+
+        // Act
+        page.Profiles.StreamDockProfiles.Single().OpenCommand.Execute(null);
+
+        // Assert
+        Assert.That((listed, page.Profiles.ShowStreamDockProfiles), Is.EqualTo((true, false)), "the preview takes its place");
+        Assert.That(page.Profiles.ImportPreview!.Summary, Is.EqualTo("1 of 1 key ready to use."));
+        page.Profiles.ImportPreview.ImportCommand.Execute(null);
+        Assert.That(page.Main.SelectedRootProfile!.Name, Is.EqualTo(ProfileName));
+        window.Close();
+    }
 }

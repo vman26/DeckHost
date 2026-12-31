@@ -1632,7 +1632,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         DeckHost.App.Profiles.StreamDeckProfileImporter.Import(path, SelectedDevice!.Id, [.. ControlItems.Select(static item => item.Control)], [.. _actionsByKey.Values], assetDirectory);
 
     /// <summary>
-    /// What importing a <c>.streamDeckProfile</c> onto the edited device would bring, without changing anything.
+    /// What importing a <c>.streamDeckProfile</c> or <c>.streamDockProfile</c> onto the edited device would bring, without changing anything.
     /// </summary>
     public StreamDeckImportPreviewViewModel PreviewStreamDeckProfile(string path)
     {
@@ -1657,14 +1657,14 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     /// <summary>
     /// Imports a DeckHost profile (<c>.deckhostprofile</c>) or a Stream Deck profile
-    /// (<c>.streamDeckProfile</c>) as a new profile and shows it. Returns what happened.
+    /// (<c>.streamDeckProfile</c>, or <c>.streamDockProfile</c> of the StreamDock app or its folder) as a new profile and shows it. Returns what happened.
     /// </summary>
     public string ImportProfile(string path)
     {
         LastImportUnavailableActions = [];
         string summary;
         IReadOnlyList<DeviceProfile> layouts;
-        if (path.EndsWith(DeckHost.App.Profiles.StreamDeckProfileImporter.Extension, StringComparison.OrdinalIgnoreCase))
+        if (DeckHost.App.Profiles.StreamDeckProfileImporter.CanRead(path))
         {
             var result = ReadStreamDeckProfile(path, ImportedAssetsDirectory);
             foreach (var kept in result.PluginSettings)

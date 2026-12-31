@@ -318,6 +318,17 @@ public partial class PluginManagerViewModel : ViewModelBase
             _ => T($"Restarted {plugin.Name}. Its keys come back by themselves."),
             plugin);
 
+    internal async Task UseOfferedNodeAsync(PluginEntryViewModel plugin) =>
+        await RunBusyAsync<object?>(
+            T($"Restarting {plugin.Name}…"),
+            _ =>
+            {
+                _catalog.UseOfferedNode(plugin.Id);
+                return null;
+            },
+            _ => T($"{plugin.Name} now runs on Node.js {plugin.Entry.OfferedNode}. If it has to be downloaded first, that takes a moment."),
+            plugin);
+
     internal async Task RollBackAsync(PluginEntryViewModel plugin)
     {
         await RunBusyAsync(
@@ -594,7 +605,9 @@ public partial class PluginEntryViewModel : ViewModelBase
         IsBusy ? BusyText
         : !IsEnabled ? T("Turned off")
         : HasError ? T("Can't run")
+        : Entry.LacksNode ? T("Node.js is missing")
         : HasStopped ? T("Stopped after a crash")
+        : Entry.IsGettingNode ? T("Getting Node.js…")
         : Update is { } update ? T($"Update to {update.ToVersion} ready")
         : HasWarnings ? T("Needs a look")
         : IsDevicePlugin ? Version
@@ -815,6 +828,21 @@ public partial class PluginEntryViewModel : ViewModelBase
     public string RollBackLabel => T($"Back to v{Entry.PreviousVersion}");
 
     /// <summary>Its process crashed so often that DeckHost stopped restarting it.</summary>
+    /// <summary>It may need the older Node.js it was made for.</summary>
+    public bool OffersNode => HasStopped && Entry.OfferedNode is not null;
+
+    public string OfferedNodeLabel => StoppedPluginViewModel.NodeLabel(Entry.OfferedNode);
+
+    public string OfferedNodeText => StoppedPluginViewModel.NodeText(Entry.OfferedNode);
+
+    [RelayCommand]
+    private Task UseOfferedNode() => _owner.UseOfferedNodeAsync(this);
+
+    /// <summary>Why it stopped, for its page (<see cref="ProcessStatus"/>, further down, has the details).</summary>
+    public string StoppedText => Entry.LacksNode
+        ? T("It runs on Node.js, which DeckHost couldn't download.")
+        : T("It crashed several times in a row, so DeckHost stopped restarting it. Its log may say why.");
+
     public bool HasStopped => Entry is { HasStopped: true, IsEnabled: true };
 
     [RelayCommand]

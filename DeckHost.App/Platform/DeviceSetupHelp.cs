@@ -18,7 +18,7 @@ internal enum HelpSystem
 /// <param name="AppImagePath">The AppImage DeckHost runs from (Linux), else null.</param>
 /// <param name="RuleInstalled">Whether DeckHost's udev rule is installed (Linux); null elsewhere.</param>
 /// <param name="RuleBesideProgram">The rule file next to the program (the Linux tar.gz), else null.</param>
-/// <param name="SupportedDevicePlugged">Whether a USB device with a MiraBox or Elgato vendor id is plugged in (Linux).</param>
+/// <param name="SupportedDevicePlugged">Whether a USB device with the vendor id of a deck DeckHost drives is plugged in (Linux).</param>
 /// <param name="HoldingApps">The vendor apps that are running and hold the device (Windows, macOS).</param>
 internal sealed record DeviceSetupFacts(
     HelpSystem System,
@@ -53,14 +53,14 @@ internal static class DeviceSetupHelp
     /// <summary>Where udev reads rules from.</summary>
     internal static readonly string[] RuleDirectories = ["/etc/udev/rules.d", "/usr/lib/udev/rules.d", "/lib/udev/rules.d"];
 
-    /// <summary>The USB vendor ids of the devices the rule covers: MiraBox / StreamDock (every model in the SDK) and Elgato.</summary>
-    internal static readonly string[] SupportedVendorIds = ["5548", "5500", "6602", "6603", "0fd9"];
+    /// <summary>The USB vendor ids of the devices the rule covers: MiraBox / StreamDock (every model in the SDK), Elgato, and Ajazz with the brands that sell its decks.</summary>
+    internal static readonly string[] SupportedVendorIds = ["5548", "5500", "6602", "6603", "0fd9", "0100", "0200", "0300", "0400", "0500", "0600", "0a00", "0b00", "0c00", "1200", "1500"];
 
     /// <summary>Whether a USB vendor id (as <c>/sys/bus/usb/devices/*/idVendor</c> has it) is one DeckHost drives (pure).</summary>
     public static bool IsSupportedVendor(string? vendorId) =>
         vendorId is not null && SupportedVendorIds.Contains(vendorId.Trim().ToLowerInvariant(), StringComparer.Ordinal);
 
-    /// <summary>The vendor apps among running processes that would hold a device (pure): the Elgato Stream Deck app and the MiraBox StreamDock app.</summary>
+    /// <summary>The vendor apps among running processes that would hold a device (pure): the Elgato Stream Deck app, the MiraBox StreamDock app and Ajazz's version of it.</summary>
     public static IReadOnlyList<string> HoldingApps(IEnumerable<string> processNames)
     {
         var apps = new List<string>();
@@ -71,6 +71,7 @@ internal static class DeviceSetupHelp
             {
                 "streamdeck" => T("the Elgato Stream Deck app"),
                 "streamdock" or "mirabox" or "miraboxstreamdock" or "streamdockai" => T("the MiraBox StreamDock app"),
+                "streamdockajazz" or "ajazzstreamdock" => T("the Ajazz Stream Dock app"),
                 _ => null,
             };
             if (app is not null && !apps.Contains(app))

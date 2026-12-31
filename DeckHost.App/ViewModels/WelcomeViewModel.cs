@@ -104,7 +104,7 @@ public sealed partial class WelcomeViewModel : ViewModelBase
     /// <summary>Raised for Try the simulator (after it was allowed in the settings): the main window starts a simulator window.</summary>
     public event EventHandler? SimulatorRequested;
 
-    /// <summary>Raised for Import from the Stream Deck app: the main window asks for the file and shows what is in it.</summary>
+    /// <summary>Raised for Import from the Stream Deck or StreamDock app: the main window asks for the file and shows what is in it.</summary>
     public event EventHandler? ImportRequested;
 
     [RelayCommand]

@@ -2,7 +2,7 @@
 
 **One platform. Unlimited control.**
 
-DeckHost drives your control surfaces from one app: the MiraBox / StreamDock **N4 Pro**, **Elgato Stream Decks** (preview), a **Web Deck** on your phone, tablet or a browser window, and **USB button boxes, pedals and jog wheels** you teach it. It runs on Windows, Linux and macOS, and it runs Stream Deck and OpenAction plugins.
+DeckHost drives your control surfaces from one app: the MiraBox / StreamDock **N4 Pro**, **Elgato Stream Decks** (preview), **Ajazz decks** and their rebrands (preview), a **Web Deck** on your phone, tablet or a browser window, and **USB button boxes, pedals and jog wheels** you teach it. It runs on Windows, Linux and macOS, and it runs Stream Deck and OpenAction plugins.
 
 [Download DeckHost](download.md){ .md-button .md-button--primary } [Getting started](getting-started.md){ .md-button }
 
