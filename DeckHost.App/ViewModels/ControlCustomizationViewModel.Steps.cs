@@ -111,6 +111,7 @@ public partial class ControlCustomizationViewModel
         }
 
         PairSteps();
+        LinkPrograms(saved: true);
         foreach (var step in Steps)
         {
             step.Settings?.ApplyLimits();
@@ -260,6 +261,12 @@ public partial class ControlCustomizationViewModel
 
         // The first action keeps a plugin's settings under the control's own name, the next ones under their own.
         var isFirst = Steps.Count == 0;
+        if (settings is null && row == KeyRow.Hold && item.Id == SystemPlugins.LaunchAppAction.ActionId && Steps.Any(static other => other.StartsProgram is not null))
+        {
+            // Holding a key that starts an app: most likely to close it.
+            settings = item.DefaultSettings.With(SystemPlugins.LaunchAppAction.DoesKey, SystemPlugins.LaunchAppAction.Closes);
+        }
+
         var step = CreateStep(item, settings ?? (isFirst && row == KeyRow.Press && _kindBefore == ProfileActionKind.Single ? item.NewControlSettings : isFirst ? item.DefaultSettings : item.NewStepSettings()), row, 0,
             asLongPress: row == KeyRow.Hold && item.TwoThings is not null && Steps.Any(other => other.Action == item && !other.AsLongPress));
         foreach (var other in Steps)
@@ -338,6 +345,7 @@ public partial class ControlCustomizationViewModel
                 return;
             }
 
+            LinkPrograms();
             if (IsAlone != _wasAlone)
             {
                 // There is room for other steps now, or no longer.
@@ -357,6 +365,7 @@ public partial class ControlCustomizationViewModel
         try
         {
             PairSteps();
+            LinkPrograms();
             SortSteps();
             if (_settingsPageStep is { } shown && !Steps.Contains(shown) || _wasOneAction != IsOneAction)
             {
@@ -409,6 +418,30 @@ public partial class ControlCustomizationViewModel
             var start = step.AsLongPress ? StartOf(step) : null;
             step.Follow(step.Follows is { AsLongPress: false } follows && step.AsLongPress && Steps.Contains(follows) ? follows
                 : start is not null && start.ToSettings().Equals(step.ToSettings()) ? start : null);
+        }
+    }
+
+    /// <summary>A Launch App step that closes uses the program that another step starts, until it gets one of its own.</summary>
+    private void LinkPrograms(bool saved = false)
+    {
+        var updating = _updatingSteps;
+        _updatingSteps = true;
+        try
+        {
+            var started = Steps.Select(static step => step.StartsProgram).OfType<string>().OrderByDescending(static program => program.Length > 0).FirstOrDefault();
+            foreach (var step in Steps)
+            {
+                if (saved)
+                {
+                    step.LinkSavedProgram(started);
+                }
+
+                step.LinkProgram(started);
+            }
+        }
+        finally
+        {
+            _updatingSteps = updating;
         }
     }
 

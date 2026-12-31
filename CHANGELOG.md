@@ -21,7 +21,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - **What a key does is one list**: **Press**, **Press twice** and **Hold**, each with one action or several steps, on every key and knob. Point between two steps to **set a delay**, and **Take turns** makes
   each press run the other of two sets. This takes the place of the separate Multi Action, Multi Action Switch and Key Logic actions; the keys you have with them keep working and open in the same list.
 - **Timer, Counter and Launch App let you choose what each step does**: start or pause, or reset; count, or back to zero; start the app, or close it. Each works under Press, Press twice and Hold, and
-  the list shows both from the start. Launch App's setting **Hold the key to close it** is now a step under Hold; keys that used it keep working.
+  the list shows both from the start. Launch App's setting **Hold the key to close it** is now a step under Hold, which closes the app that the key starts unless you choose another; keys that used it keep working.
 - Drag an action and **hold it over a key that is in use**: Setup shows where it can go (Press, Then, Press twice, Hold), and you drop it on one.
 - Hold a **key of the deck over another key** in the same way: they switch places, or the dragged one becomes a step there, or what pressing twice or holding does.
 - **Search for anything** with **Ctrl+K** (⌘K on macOS) or the box at the top: actions for the key you selected, your profiles, pages and folders, and DeckHost's own pages.

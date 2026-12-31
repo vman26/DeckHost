@@ -345,6 +345,83 @@ public sealed class KeyListEditorTests
         Assert.That(editor.Main.Editor!.Steps.Select(static step => (step.Row, step.Name)), Is.EqualTo(new[] { (KeyRow.Press, "Launch App"), (KeyRow.Hold, "Close spotify") }));
     }
 
+    private const string Spotify = "/usr/bin/spotify";
+    private const string Firefox = "/usr/bin/firefox";
+
+    private static SettingFieldViewModel ProgramOf(MultiActionStepEditorViewModel step) => step.Settings!.Fields.First(static field => field.Definition.Key == "path");
+
+    private static string SavedToClose(TestEditor editor) => KeyList.Of(Saved(editor)!)!.Hold[0].Action.EffectiveSettings.Get("path");
+
+    /// <summary>A key that starts Spotify, with Launch App added under Hold.</summary>
+    private static ControlCustomizationViewModel PutStartAndClose(TestEditor editor)
+    {
+        var setup = Put(editor, Key, Launch);
+        ProgramOf(setup.Steps[0]).Value = Spotify;
+        editor.Main.PlaceOnKey(KeyPlace.Hold, Action(editor, Launch));
+        return editor.Main.Editor!;
+    }
+
+    [AvaloniaTest]
+    public async Task PlaceOnKey_LaunchAppUnderHold_ClosesTheAppTheKeyStarts()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+
+        // Act
+        var close = PutStartAndClose(editor).RowOf(KeyRow.Hold).Steps[0];
+
+        // Assert
+        Assert.That((close.Name, close.ClosesLinkedProgram, SavedToClose(editor)), Is.EqualTo(("Close spotify", true, Spotify)));
+    }
+
+    [AvaloniaTest]
+    public async Task Program_ChangedAfterSelectingTheKeyAgain_ChangesWhatIsClosedToo()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        PutStartAndClose(editor);
+        Select(editor, OtherKey);
+        Select(editor, Key);
+
+        // Act: cleared first, as when typing another one
+        var program = ProgramOf(editor.Main.Editor!.RowOf(KeyRow.Press).Steps[0]);
+        program.Value = string.Empty;
+        program.Value = Firefox;
+
+        // Assert
+        Assert.That(SavedToClose(editor), Is.EqualTo(Firefox));
+    }
+
+    [AvaloniaTest]
+    public async Task Program_ChosenForTheStepThatCloses_StaysWhenTheOtherChanges()
+    {
+        // Arrange
+        const string Another = "/usr/bin/gimp";
+        await using var editor = await TestEditor.OpenAsync();
+        var setup = PutStartAndClose(editor);
+        ProgramOf(setup.RowOf(KeyRow.Hold).Steps[0]).Value = Firefox;
+
+        // Act
+        ProgramOf(setup.RowOf(KeyRow.Press).Steps[0]).Value = Another;
+
+        // Assert
+        Assert.That(SavedToClose(editor), Is.EqualTo(Firefox));
+    }
+
+    [AvaloniaTest]
+    public async Task RemoveStep_TheOneThatStarts_KeepsWhatTheOtherCloses()
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync();
+        var setup = PutStartAndClose(editor);
+
+        // Act
+        setup.RowOf(KeyRow.Press).Steps[0].RemoveCommand.Execute(null);
+
+        // Assert
+        Assert.That((SavedToClose(editor), ProgramOf(setup.Steps[0]).Value), Is.EqualTo((Spotify, Spotify)));
+    }
+
     // ---------------------------------------------------------------- picking and dragging
 
     [AvaloniaTest]

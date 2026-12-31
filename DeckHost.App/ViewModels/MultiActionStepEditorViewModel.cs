@@ -42,6 +42,8 @@ public partial class MultiActionStepEditorViewModel : ViewModelBase
         editor.Changed += (_, _) =>
         {
             OnPropertyChanged(nameof(Name));
+            OnPropertyChanged(nameof(ClosesLinkedProgram));
+            OnPropertyChanged(nameof(LinkedProgramHint));
             Changed?.Invoke(this, EventArgs.Empty);
         };
         return editor;
@@ -70,7 +72,55 @@ public partial class MultiActionStepEditorViewModel : ViewModelBase
     public event EventHandler? Changed;
 
     /// <summary>The step's settings; an action without fields keeps what was stored (a Stream Deck plugin's step name).</summary>
-    public ActionSettings ToSettings() => Follows?.ToSettings() ?? Settings?.ToSettings() ?? _stored;
+    public ActionSettings ToSettings()
+    {
+        var settings = Follows?.ToSettings() ?? Settings?.ToSettings() ?? _stored;
+        return ClosesLinkedProgram ? settings.With(LaunchAppAction.PathKey, _linkedProgram) : settings;
+    }
+
+    // ---------------------------------------------------------------- Launch App: closing what the control starts
+
+    private string _linkedProgram = string.Empty;
+
+    private SettingFieldViewModel? Program => Action.Id != LaunchAppAction.ActionId ? null : Settings?.Fields.FirstOrDefault(static candidate => candidate.Definition.Key == LaunchAppAction.PathKey);
+
+    private bool Closes => Program is not null && Settings!.ToSettings().Get(LaunchAppAction.DoesKey) == LaunchAppAction.Closes;
+
+    /// <summary>The program this step starts (empty until one is chosen); null for a step that starts none.</summary>
+    internal string? StartsProgram => Program is { } program && !Closes ? program.Value.Trim() : null;
+
+    /// <summary>It closes the program another step starts: its own field is empty then, and it is saved with that program.</summary>
+    public bool ClosesLinkedProgram => _linkedProgram.Length > 0 && Closes && string.IsNullOrWhiteSpace(Program!.Value);
+
+    public string LinkedProgramHint => ClosesLinkedProgram
+        ? T($"Closes {LaunchAppAction.ProgramName(_linkedProgram)}, which this control starts. Choose a program to close another one.")
+        : string.Empty;
+
+    /// <summary>Tells the step which program the control starts (null: it has no such step any more, and this one keeps the program it had as its own).</summary>
+    internal void LinkProgram(string? started)
+    {
+        if (!Closes || started == _linkedProgram)
+        {
+            return;
+        }
+
+        if (started is null && ClosesLinkedProgram)
+        {
+            Program!.Value = _linkedProgram;
+        }
+
+        _linkedProgram = started ?? string.Empty;
+        OnPropertyChanged(string.Empty);
+    }
+
+    /// <summary>Shows a saved program that is the one the control starts as linked to it.</summary>
+    internal void LinkSavedProgram(string? started)
+    {
+        if (started is { Length: > 0 } && Closes && Program!.Value.Trim() == started)
+        {
+            Program.Value = string.Empty;
+        }
+    }
 
     /// <summary>With these settings it can't share the control with other steps.</summary>
     internal bool WorksAlone => Action.WorksAloneWith(ToSettings());

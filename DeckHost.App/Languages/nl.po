@@ -1429,10 +1429,15 @@ msgstr "Tabblad sluiten"
 msgid "Close the app"
 msgstr "De app sluiten"
 
-#. {0} = Path.GetFileNameWithoutExtension(path)
+#. {0} = ProgramName(path)
 #: DeckHost.App/SystemPlugins/SystemActions.cs
 msgid "Close {0}"
 msgstr "{0} sluiten"
+
+#. {0} = LaunchAppAction.ProgramName(_linkedProgram)
+#: DeckHost.App/ViewModels/MultiActionStepEditorViewModel.cs
+msgid "Closes {0}, which this control starts. Choose a program to close another one."
+msgstr "Sluit {0}, dat deze bediening start. Kies een programma om een ander te sluiten."
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Closing the window keeps DeckHost running in the tray"

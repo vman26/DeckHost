@@ -365,6 +365,7 @@
 																			</UniformGrid>
 																		</Border>
 																	</StackPanel>
+																	<TextBlock Name="LinkedProgram" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource C.93C5FD}" Text="{Binding LinkedProgramHint}" IsVisible="{Binding ClosesLinkedProgram}" />
 																	<ContentControl Content="{Binding Settings}" IsVisible="{Binding HasSettings}" />
 																	<!-- A Stream Deck plugin's step: its own page, shown below the list. -->
 																	<Button Content="{Binding SettingsPageLabel}" Command="{Binding ToggleSettingsPageCommand}" IsVisible="{Binding OffersSettingsPage}" />

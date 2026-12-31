@@ -30,6 +30,8 @@ Some actions can do more than one thing. Under **What it does** in the step you 
 
 Each works under **Press**, **Press twice** and **Hold**. A new Timer or Counter comes with both: a press starts or counts, and holding resets. Remove or change either one as you like; a Timer you add under **Hold** later is the reset again. The reset uses the settings of the Timer it belongs to, so you set those once.
 
+**Launch App** under **Hold** on a key that starts an app closes that app; you only choose a program there to close another one.
+
 ## Taking turns
 
 With two steps or more under Press you can choose **Take turns** instead of **Same every time**: the first press runs the first set, the next press the second, and so on. Made for pairs such as mute and unmute. Each set can show its own title.

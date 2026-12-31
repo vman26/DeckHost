@@ -1429,9 +1429,14 @@ msgstr ""
 msgid "Close the app"
 msgstr ""
 
-#. {0} = Path.GetFileNameWithoutExtension(path)
+#. {0} = ProgramName(path)
 #: DeckHost.App/SystemPlugins/SystemActions.cs
 msgid "Close {0}"
+msgstr ""
+
+#. {0} = LaunchAppAction.ProgramName(_linkedProgram)
+#: DeckHost.App/ViewModels/MultiActionStepEditorViewModel.cs
+msgid "Closes {0}, which this control starts. Choose a program to close another one."
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml

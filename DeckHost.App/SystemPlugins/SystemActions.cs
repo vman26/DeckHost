@@ -20,7 +20,7 @@ internal sealed class LaunchAppAction() : DeckActionBase(
     "Starts a program, script or shortcut, or closes an app.")
 {
     internal const string ActionId = "system.launch";
-    private const string PathKey = "path";
+    internal const string PathKey = "path";
     private const string ArgumentsKey = "arguments";
     private const string WorkingDirectoryKey = "workingDirectory";
     private const string ShowRunningKey = "showRunning";
@@ -38,12 +38,14 @@ internal sealed class LaunchAppAction() : DeckActionBase(
         new(ShowRunningKey, "Show a green dot while it runs", ActionSettingKind.Toggle, "true"),
     ];
 
+    internal static string ProgramName(string path) => Path.GetFileNameWithoutExtension(path.Trim());
+
     /// <summary>"Close Spotify" for the one that closes.</summary>
     public override string NameWith(ActionSettings settings) => settings.Get(DoesKey) == Closes ? StepNameWith(settings) : base.NameWith(settings);
 
     public override string StepNameWith(ActionSettings settings) => settings.Get(DoesKey) != Closes
         ? base.StepNameWith(settings)
-        : settings.Get(PathKey) is { Length: > 0 } path ? T($"Close {Path.GetFileNameWithoutExtension(path)}") : T("Close the app");
+        : settings.Get(PathKey) is { Length: > 0 } path ? T($"Close {ProgramName(path)}") : T("Close the app");
 
     public override TimeSpan? RefreshInterval => TimeSpan.FromSeconds(2);
 
