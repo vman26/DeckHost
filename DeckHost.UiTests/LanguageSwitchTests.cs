@@ -30,10 +30,16 @@ public sealed class LanguageSwitchTests : IDisposable
         ViewTexts.Install();
     }
 
-    private static MainWindow Show(MainViewModel main)
+    /// <summary>
+    /// A shown window with its keys drawn. A key says its name until its picture is there; the host makes
+    /// those in the background, again for each window that is shown.
+    /// </summary>
+    private static async Task<MainWindow> ShowAsync(TestEditor editor)
     {
-        var window = new MainWindow { DataContext = main };
+        var window = new MainWindow { DataContext = editor.Main };
         window.Show();
+        Dispatcher.UIThread.RunJobs();
+        await editor.Host.WhenIdleAsync();
         Draw(window);
         return window;
     }
@@ -44,13 +50,13 @@ public sealed class LanguageSwitchTests : IDisposable
         window.CaptureRenderedFrame()?.Dispose();
     }
 
-    private static MainWindow Switch(MainWindow window, MainViewModel main, string? code)
+    private static async Task<MainWindow> SwitchAsync(MainWindow window, TestEditor editor, string? code)
     {
         Use(code);
         window.LetGo();
-        main.FollowLanguage();
+        editor.Main.FollowLanguage();
         window.Close();
-        return Show(main);
+        return await ShowAsync(editor);
     }
 
     private static List<string> TextsOf(Window window) =>
@@ -84,15 +90,15 @@ public sealed class LanguageSwitchTests : IDisposable
         // Arrange: the same deck, opened in the language from the start
         Use(code);
         await using var fresh = await OpenWithClockAsync(NameProfiles);
-        var freshWindow = Show(fresh.Main);
+        var freshWindow = await ShowAsync(fresh);
         var expected = TextsOf(freshWindow);
         freshWindow.Close();
         Use("fr");
         await using var editor = await OpenWithClockAsync(NameProfiles);
-        var window = Show(editor.Main);
+        var window = await ShowAsync(editor);
 
         // Act
-        window = Switch(window, editor.Main, code);
+        window = await SwitchAsync(window, editor, code);
 
         // Assert: apart from the status line, which says what was done last
         var texts = TextsOf(window);
@@ -105,10 +111,10 @@ public sealed class LanguageSwitchTests : IDisposable
     {
         // Arrange
         await using var editor = await OpenWithClockAsync();
-        var window = Show(editor.Main);
+        var window = await ShowAsync(editor);
 
         // Act
-        window = Switch(window, editor.Main, "de");
+        window = await SwitchAsync(window, editor, "de");
 
         // Assert
         var selected = editor.Main.SelectedControl;
@@ -127,7 +133,7 @@ public sealed class LanguageSwitchTests : IDisposable
     {
         // Arrange
         await using var editor = await OpenWithClockAsync();
-        var window = Show(editor.Main);
+        var window = await ShowAsync(editor);
 
         // Act
         window.LetGo();
