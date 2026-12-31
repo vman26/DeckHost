@@ -103,7 +103,8 @@
 						<TextBlock Classes="section" Text="This profile" />
 						<WrapPanel ItemSpacing="8" LineSpacing="8">
 							<Button Content="Duplicate" Command="{Binding DuplicateProfileCommand}" />
-							<Button Content="Export…" ToolTip.Tip="This profile with its pages, folders and images, to share or keep" Click="ExportProfile_OnClick" />
+							<Button Content="Export…" ToolTip.Tip="This profile with its pages, folders and images, as a file" Click="ExportProfile_OnClick" />
+							<Button Name="ShareButton" Content="Share…" ToolTip.Tip="For everyone, under Ready-made. You see first what goes along." Click="Share_OnClick" />
 							<Button Name="DeleteButton" Content="Delete" Command="{Binding DeleteProfileCommand}" IsEnabled="{Binding CanDelete}" />
 						</WrapPanel>
 						<StackPanel Spacing="6" IsVisible="{Binding HasOtherDevices}">

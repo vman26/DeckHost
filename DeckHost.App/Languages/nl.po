@@ -323,6 +323,10 @@ msgstr "Een sneltoets wordt ingedrukt"
 msgid "A hotkey is pressed on the keyboard"
 msgstr "Een sneltoets wordt op het toetsenbord ingedrukt"
 
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "A key does this when you press it. Only add the layout when you know what these are."
+msgstr "Een toets doet dit als je erop drukt. Voeg de indeling alleen toe als je weet wat dit is."
+
 #: built-in actions
 msgid "A key that opens a layout of its own, with a Back key to return. Double-click it, or press Open folder on the right, to fill it."
 msgstr "Een toets die een eigen indeling opent, met een Terug-toets om terug te gaan. Dubbelklik erop of druk rechts op Map openen om hem te vullen."
@@ -335,6 +339,10 @@ msgstr "Kort na het starten en daarna om de paar uur vraagt DeckHost bij GitHub 
 msgid "A name can't contain | or start with system."
 msgstr "Een naam mag geen | bevatten en niet met system beginnen."
 
+#: DeckHost.App/Views/ShareLayoutView.axaml
+msgid "A name everyone may see"
+msgstr "Een naam die iedereen mag zien"
+
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "A name for the workflow; it shows in the title and is the file name when you export it"
 msgstr "Een naam voor de workflow; die staat in de titel en is de bestandsnaam bij het exporteren"
@@ -342,6 +350,10 @@ msgstr "Een naam voor de workflow; die staat in de titel en is de bestandsnaam b
 #: DeckHost.App/ViewModels/DeviceCreatorViewModel.cs
 msgid "A new device: add its keys and knobs."
 msgstr "Een nieuw apparaat: voeg de toetsen en draaiknoppen toe."
+
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "A new profile that comes up when you use the app, and goes away when you leave it"
+msgstr "Een nieuw profiel dat verschijnt als je de app gebruikt en weggaat als je hem verlaat"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "A new version downloads in the background and installs when you close DeckHost. Plugin updates have their own setting on the Plugins page."
@@ -441,6 +453,10 @@ msgstr "Een venster dat eruitziet en werkt als een echt apparaat (een N4 Pro, ee
 msgid "A window with the Web Deck's keys, on top of other windows."
 msgstr "Een venster met de toetsen van het Web Deck, boven andere vensters."
 
+#: DeckHost.App/Sharing/LayoutContents.cs
+msgid "A workflow"
+msgstr "Een workflow"
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "A workflow that does the same on a canvas, to add conditions (If), loops and variables"
 msgstr "Een workflow die hetzelfde doet op een canvas, om voorwaarden (Als), lussen en variabelen toe te voegen"
@@ -530,6 +546,10 @@ msgstr "Actie toevoegen"
 msgid "Add and make a key"
 msgstr "Toevoegen en sleutel maken"
 
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "Add as a new profile"
+msgstr "Toevoegen als nieuw profiel"
+
 #: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 msgid "Add as the next step"
 msgstr "Als volgende stap toevoegen"
@@ -566,6 +586,10 @@ msgstr "Zet dit erin en sla op. Staat er al mcpServers in het bestand, voeg daar
 msgid "Add to the workflow"
 msgstr "Aan de workflow toevoegen"
 
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "Add to this profile"
+msgstr "Toevoegen aan dit profiel"
+
 #: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
 msgid "Add what it should do"
 msgstr "Voeg toe wat hij moet doen"
@@ -587,6 +611,11 @@ msgstr "Pagina {0} toegevoegd. Zet een Pagina's-actie op een toets (of veeg over
 #: built-in actions
 msgid "Added per press or knob step."
 msgstr "Komt erbij per druk of draaistap."
+
+#. {0} = SelectedProfile.Name
+#: DeckHost.App/ViewModels/MainViewModel.Sharing.cs
+msgid "Added the profile {0}."
+msgstr "Het profiel {0} is toegevoegd."
 
 #. {0} = T(type.Name)
 #. {0} = action.Name
@@ -625,6 +654,13 @@ msgstr "{0} in een verbinding toegevoegd"
 msgid "Added {0} to the workflow on {1}."
 msgstr "{0} toegevoegd aan de workflow op {1}."
 
+#. {0} = shared.Name
+#. {1} = profile.Name
+#: DeckHost.App/ViewModels/MainViewModel.Sharing.cs
+msgid "Added {0} to {1}. Swipe, or a Pages key, turns to it."
+msgstr "{0} is toegevoegd aan {1}. Veeg, of gebruik een toets Pagina's, om erheen te gaan."
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: built-in actions
 msgid "Address"
@@ -705,6 +741,11 @@ msgstr "Alle apparaten"
 msgid "All files"
 msgstr "Alle bestanden"
 
+#. {0} = _layout.RootProfile.Name
+#: DeckHost.App/ViewModels/ShareLayoutViewModel.cs
+msgid "All of {0}"
+msgstr "Heel {0}"
+
 #: lists
 msgid "All sources"
 msgstr "Alle bronnen"
@@ -740,6 +781,10 @@ msgstr "Een andere AI-app"
 #: DeckHost.Core/Firmware/FirmwareService.cs
 msgid "Another firmware update is running; wait for it to finish."
 msgstr "Er loopt al een andere firmware-update; wacht tot die klaar is."
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Answer"
+msgstr "Opnemen"
 
 #: built-in actions
 msgid "Any app with sound (fills itself)"
@@ -800,6 +845,10 @@ msgstr "Schikken"
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Arranged"
 msgstr "Geschikt"
+
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "As a profile it opens by itself with"
+msgstr "Als profiel opent het vanzelf bij"
 
 #: DeckHost.App/Views/AssistantView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
@@ -901,6 +950,7 @@ msgstr "Automatiseringen"
 msgid "B"
 msgstr "B"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/WelcomeView.axaml
 #: DeckHost.App/Views/WorkflowGuideView.axaml
@@ -979,6 +1029,10 @@ msgstr "Back-ups"
 msgid "Black"
 msgstr "Zwart"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Black screen"
+msgstr "Zwart scherm"
+
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Blink"
 msgstr "Knipperen"
@@ -986,6 +1040,10 @@ msgstr "Knipperen"
 #: DeckHost.App/Views/ControlLooksView.axaml
 msgid "Blink instead of a steady color"
 msgstr "Knipperen in plaats van een vaste kleur"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Blur"
+msgstr "Vervagen"
 
 #: built-in actions
 msgid "Body"
@@ -996,6 +1054,10 @@ msgstr "Inhoud"
 msgid "Bold"
 msgstr "Vet"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Bookmark"
+msgstr "Bladwijzer"
+
 #: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "Border that fills with the volume"
 msgstr "Rand die zich vult met het volume"
@@ -1003,6 +1065,10 @@ msgstr "Rand die zich vult met het volume"
 #: lists
 msgid "Bottom"
 msgstr "Onder"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Breakpoint"
+msgstr "Breekpunt"
 
 #. {0} = SummaryOf(node)
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.Shared.cs
@@ -1131,6 +1197,10 @@ msgstr "Aanroepen zijn meer dan {0} niveaus diep genest."
 msgid "Came from"
 msgstr "Afkomstig van"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Camera"
+msgstr "Camera"
+
 #. {0} = row.Name
 #. {1} = why
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.Shared.cs
@@ -1228,6 +1298,10 @@ msgstr "Wordt"
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Chase"
 msgstr "Looplicht"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Chat"
+msgstr "Chat"
 
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Chat here"
@@ -1412,6 +1486,18 @@ msgstr "Klik op een knooppunt om het in te stellen, klik op een verbinding om di
 msgid "Click to press · mouse wheel turns knobs and switches · drag across a touch strip to swipe"
 msgstr "Klik om te drukken · muiswiel draait knoppen en schakelaars · sleep over een aanraakstrip om te vegen"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Clip on or off"
+msgstr "Clip aan of uit"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Clip speed"
+msgstr "Clipsnelheid"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Clipping mask"
+msgstr "Uitknipmasker"
+
 #: built-in actions
 msgid "Clock"
 msgstr "Klok"
@@ -1428,6 +1514,7 @@ msgstr "Sluiten (Esc)"
 msgid "Close plugin settings"
 msgstr "Plug-in-instellingen sluiten"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: built-in actions
 msgid "Close tab"
 msgstr "Tabblad sluiten"
@@ -1510,6 +1597,14 @@ msgstr "Kolommen"
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Combine them as you like. Without its icon, a key shows the app's name. A profile can have a look of its own (Profiles)."
 msgstr "Combineer ze zoals je wilt. Zonder pictogram toont een toets de naam van de app. Een profiel kan een eigen uiterlijk hebben (Profielen)."
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Commands"
+msgstr "Opdrachten"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Comment"
+msgstr "Opmerking"
 
 #: lists
 msgid "Communication"
@@ -1990,15 +2085,24 @@ msgstr "Ctrl+Shift+M"
 msgid "Ctrl+Z"
 msgstr "Ctrl+Z"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Curves"
+msgstr "Curven"
+
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Custom (compose your own)"
 msgstr "Aangepast (stel zelf samen)"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 #: built-in actions
 msgid "Cut"
 msgstr "Knippen"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Cut all tracks"
+msgstr "Alle sporen knippen"
 
 #. {0} = ClipboardName
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
@@ -2027,6 +2131,11 @@ msgstr "Gegevens"
 msgid "Date"
 msgstr "Datum"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Deafen"
+msgstr "Geluid uit"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Debug"
 msgstr "Debug"
@@ -2245,6 +2354,10 @@ msgstr "DeckHost {0} kan nog niet worden geïnstalleerd (de updatepakketten zijn
 msgid "DeckHost {0} on {1}"
 msgstr "DeckHost {0} op {1}"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Decline"
+msgstr "Weigeren"
+
 #: DeckHost.App/ViewModels/MainViewModel.cs
 #: DeckHost.App/ViewModels/SettingsEditorViewModels.cs
 #: built-in actions
@@ -2307,6 +2420,10 @@ msgstr "{0} verwijderd."
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Deletes the keys and connections from this computer"
 msgstr "Verwijdert de sleutels en verbindingen van deze computer"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Deselect"
+msgstr "Deselecteren"
 
 #: DeckHost.App/App.axaml.cs
 #: DeckHost.App/Views/MainWindow.Search.cs
@@ -2619,6 +2736,10 @@ msgstr "Zet {0} op een van deze"
 msgid "Duplicate"
 msgstr "Dupliceren"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Duplicate layer"
+msgstr "Laag dupliceren"
+
 #. {0} = SummaryOf(node)
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Duplicated {0}"
@@ -2710,6 +2831,10 @@ msgstr "Elgato Stream Decks via USB, zonder de software van Elgato."
 msgid "Else"
 msgstr "Anders"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Emoji"
+msgstr "Emoji"
+
 #: built-in actions
 msgid "Emoji picker"
 msgstr "Emoji-kiezer"
@@ -2730,6 +2855,10 @@ msgstr "Inschakelen…"
 #: devices
 msgid "Encrypts the page and the deck with a certificate DeckHost makes for this computer (it isn't signed by anyone, so a phone asks you to trust it once). Browsers only offer to install the deck as an app over HTTPS (or on this computer)."
 msgstr "Versleutelt de pagina en het deck met een certificaat dat DeckHost voor deze computer maakt (het is door niemand ondertekend, dus een telefoon vraagt je één keer om het te vertrouwen). Browsers bieden alleen via HTTPS (of op deze computer) aan om het deck als app te installeren."
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "End show"
+msgstr "Voorstelling stoppen"
 
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 msgid "Ended by a Stop node."
@@ -2779,6 +2908,10 @@ msgstr "Gelijke tussenruimte van links naar rechts (drie of meer)"
 msgid "Equal gaps from top to bottom (three or more)"
 msgstr "Gelijke tussenruimte van boven naar onder (drie of meer)"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Erase"
+msgstr "Wissen"
+
 #: workflow nodes
 msgid "Every"
 msgstr "Elke"
@@ -2809,6 +2942,10 @@ msgstr "Elke workflow (globaal), alleen de workflows van dit profiel, of alleen 
 msgid "Every {0}"
 msgstr "Elke {0}"
 
+#: DeckHost.App/Views/ShareLayoutView.axaml
+msgid "Everyone can find it under Ready-made once it was looked at. Passwords, texts to type, pictures and files of your computer stay here, and so do the settings of plugins with a page of their own. Check below what goes along."
+msgstr "Iedereen kan het vinden onder Kant-en-klaar nadat het bekeken is. Wachtwoorden, teksten om te typen, afbeeldingen en bestanden van je computer blijven hier, net als de instellingen van plugins met een eigen pagina. Kijk hieronder wat er meegaat."
+
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Everything a key or knob can do is under Actions, next to Setup. Open a group and pick one:"
 msgstr "Alles wat een toets of knop kan staat onder Acties, naast Instellen. Open een groep en kies er een:"
@@ -2838,6 +2975,10 @@ msgstr "Uitklappen"
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Expand all"
 msgstr "Alles uitklappen"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Export"
+msgstr "Exporteren"
 
 #: DeckHost.App/Views/ProfilePanelView.axaml.cs
 msgid "Export the profile"
@@ -2890,8 +3031,8 @@ msgid "File"
 msgstr "Bestand"
 
 #: DeckHost.App/Views/MainWindow.Search.cs
-msgid "Fill a page in one go: media, streaming or work"
-msgstr "Vul een pagina in één keer: media, streamen of werk"
+msgid "Fill a page in one go: media, streaming, work, or for one app such as Discord or Photoshop"
+msgstr "Vul een pagina in één keer: media, streamen, werk, of voor één app zoals Discord of Photoshop"
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.cs
 #: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
@@ -2906,6 +3047,7 @@ msgstr "Vul de lege plekken van een pagina in één keer"
 msgid "Fills the key, like an image file"
 msgstr "Vult de toets, zoals een afbeeldingsbestand"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: built-in actions
 msgid "Find"
 msgstr "Zoeken"
@@ -2913,6 +3055,10 @@ msgstr "Zoeken"
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Find an action, a page or a setting, or ask DeckHost"
 msgstr "Zoek een actie, pagina of instelling, of vraag het DeckHost"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Find in files"
+msgstr "Zoeken in bestanden"
 
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Find models"
@@ -2983,6 +3129,7 @@ msgstr "{0} omdraaien"
 #: DeckHost.App/ViewModels/MainViewModel.cs
 #: DeckHost.App/ViewModels/ProfileTreeViewModel.cs
 #: DeckHost.App/Views/PluginPageView.axaml
+#: DeckHost.Core/Sharing/LayoutCleaner.cs
 #: built-in actions
 msgid "Folder"
 msgstr "Map"
@@ -2995,6 +3142,11 @@ msgstr "Map in {0}"
 #: built-in actions
 msgid "Folder name"
 msgstr "Mapnaam"
+
+#. {0} = layout.Name
+#: DeckHost.App/Sharing/LayoutContents.cs
+msgid "Folder {0}"
+msgstr "Map {0}"
 
 #: DeckHost.App/Views/BackgroundLayersEditor.axaml
 msgid "Follows a variable"
@@ -3031,6 +3183,11 @@ msgstr "Voor een telefoon of een smarthome-hub, met de sleutel van een app die a
 msgid "For all profiles at once"
 msgstr "Voor alle profielen tegelijk"
 
+#: DeckHost.App/Views/PagePanelView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "For everyone, under Ready-made. You see first what goes along."
+msgstr "Voor iedereen, onder Kant-en-klaar. Je ziet eerst wat er meegaat."
+
 #: DeckHost.App/ViewModels/AiAppSetupViewModel.cs
 msgid "For example, ask:"
 msgstr "Vraag bijvoorbeeld:"
@@ -3055,9 +3212,14 @@ msgstr "Vergeten. Het komt terug zodra de plug-in het meldt."
 msgid "Form"
 msgstr "Formulier"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: built-in actions
 msgid "Format"
 msgstr "Notatie"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Forward"
+msgstr "Vooruit"
 
 #: DeckHost.App/Views/DeviceManagerView.axaml
 msgid "Found"
@@ -3106,6 +3268,10 @@ msgstr "Uit een bestand"
 msgid "From the StreamDock app on this computer"
 msgstr "Uit de StreamDock-app op deze computer"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "From this slide"
+msgstr "Vanaf deze dia"
+
 #: DeckHost.App/Views/ControlLooksView.axaml
 msgid "From your icon packs or Iconify's free icon sets. It takes the place of the action's own icon on its tile; single-color icons are drawn in white."
 msgstr "Uit je pictogrampakketten of de gratis pictogramsets van Iconify. Het komt op de tegel in de plaats van het pictogram van de actie; eenkleurige pictogrammen worden wit getekend."
@@ -3143,6 +3309,10 @@ msgstr "Node.js ophalen…"
 msgid "Getting started, devices, profiles, pages and folders, workflows, plugins and troubleshooting."
 msgstr "Aan de slag, apparaten, profielen, pagina's en mappen, workflows, plug-ins en problemen oplossen."
 
+#: DeckHost.App/ViewModels/SharedLayoutsViewModel.cs
+msgid "Getting the list…"
+msgstr "De lijst ophalen…"
+
 #. {0} = (int)response.StatusCode
 #. {1} = response.ReasonPhrase
 #: DeckHost.Core/Updates/UpdateChecker.cs
@@ -3176,6 +3346,10 @@ msgstr "Het antwoord van GitHub was geen lijst met releases."
 msgid "GitHub's limit for update checks from this network is reached; try again in an hour."
 msgstr "De limiet van GitHub voor updatecontroles vanaf dit netwerk is bereikt; probeer het over een uur opnieuw."
 
+#: DeckHost.App/ViewModels/ShareLayoutViewModel.cs
+msgid "Give it a name."
+msgstr "Geef het een naam."
+
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Give the workflow a name first: Call nodes list shared workflows by name."
 msgstr "Geef de workflow eerst een naam: aanroepknooppunten tonen gedeelde workflows op naam."
@@ -3187,6 +3361,10 @@ msgstr "Terug naar de versie van voor de laatste update (deze blijft op zijn beu
 #: built-in actions
 msgid "Go to"
 msgstr "Ga naar"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Go to file"
+msgstr "Naar bestand"
 
 #: DeckHost.App/Assistant/AiAppConnection.cs
 msgid "Go to that window. The first time, sign in there with your account."
@@ -3514,6 +3692,7 @@ msgstr "Binnen DeckHost start en tekent {0} iets sneller, maar als de plug-in cr
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/PluginManagerView.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/SharedLayoutsView.axaml
 #: DeckHost.App/Views/StorePluginView.axaml
 msgid "Install"
 msgstr "Installeren"
@@ -3606,6 +3785,7 @@ msgstr "{0} op {1} installeren? Laat het apparaat aangesloten en DeckHost open t
 msgid "Install, update, turn off or remove plugins, and the store"
 msgstr "Plug-ins installeren, bijwerken, uitzetten of verwijderen, en de store"
 
+#: DeckHost.App/Sharing/LayoutContents.cs
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 #: DeckHost.App/Views/PluginManagerView.axaml
 #: DeckHost.App/Views/StorePluginView.axaml
@@ -3654,10 +3834,18 @@ msgstr "{0} is geïnstalleerd, maar kan niet draaien: {1}"
 msgid "Installed {0}. Its actions are in the action list now."
 msgstr "{0} geïnstalleerd. De acties staan nu in de actielijst."
 
+#: DeckHost.App/Sharing/LayoutContents.cs
+msgid "Installed, but another version: some keys won't work"
+msgstr "Geïnstalleerd, maar een andere versie: sommige toetsen werken niet"
+
 #. {0} = installed.Error
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
 msgid "Installed, but it can't run: {0}"
 msgstr "Geïnstalleerd, maar kan niet draaien: {0}"
+
+#: DeckHost.App/Sharing/LayoutContents.cs
+msgid "Installed, but turned off"
+msgstr "Geïnstalleerd, maar uitgezet"
 
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
 msgid "Installed. Its keys work again by themselves; you may have to sign in to its account."
@@ -3682,6 +3870,10 @@ msgstr "Installeren… sta wijzigingen toe wanneer Windows erom vraagt."
 msgid "Invalid plugin: {0}"
 msgstr "Ongeldige plug-in: {0}"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Invert selection"
+msgstr "Selectie omkeren"
+
 #: workflow nodes
 msgid "Is"
 msgstr "Is"
@@ -3704,6 +3896,10 @@ msgstr "De plug-in mag {0} en {1}."
 #: DeckHost.Core/Plugins/PluginDiagnostics.cs
 msgid "It can {0}."
 msgstr "De plug-in mag {0}."
+
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "It comes turned off. Turn it on under Automations when you want it."
+msgstr "Het komt uitgeschakeld binnen. Zet het aan onder Automatiseringen als je het wilt."
 
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "It crashed several times in a row, so DeckHost stopped restarting it. Its log may say why."
@@ -3803,6 +3999,10 @@ msgstr "Eigen actie"
 msgid "Its own light (instead of the Knob lights in Device Settings)"
 msgstr "Een eigen licht (in plaats van Draaiknoplichten bij Apparaatinstellingen)"
 
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "Its pages come after the pages of the profile you are in"
+msgstr "De pagina's komen na die van het profiel waarin je bent"
+
 #: workflow nodes
 msgid "Its value (a whole number, up to 1000) is how many times. Set it with a Set variable node."
 msgstr "De waarde (een geheel getal, tot 1000) bepaalt hoe vaak. Zet hem met een knooppunt Variabele zetten."
@@ -3879,6 +4079,10 @@ msgstr "Toetslogica"
 msgid "Key {0}"
 msgstr "Toets {0}"
 
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "Keyboard shortcuts it presses"
+msgstr "Sneltoetsen die het indrukt"
+
 #: built-in actions
 msgid "Keys"
 msgstr "Toetsen"
@@ -3935,6 +4139,10 @@ msgstr "Leds volgen de helderheid van de toetsen"
 msgid "Language"
 msgstr "Taal"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Laser"
+msgstr "Laser"
+
 #. {0} = last.ToLocalTime()
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
 msgid "Last checked {0:g}."
@@ -3978,6 +4186,10 @@ msgstr "Lagen en effecten"
 msgid "Learn push"
 msgstr "Indrukken leren"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Leave"
+msgstr "Verlaten"
+
 #: devices
 msgid "Leave as it is"
 msgstr "Laten zoals het is"
@@ -4001,6 +4213,15 @@ msgstr "Verlaat de map: terug naar de pagina of map van waaruit hij is geopend. 
 #: lists
 msgid "Left"
 msgstr "Links"
+
+#: DeckHost.App/Views/ShareLayoutView.axaml
+msgid "Left out of the page:"
+msgstr "Weggelaten van de pagina:"
+
+#. {0} = string.Join(", ", _leftOut)
+#: DeckHost.App/ViewModels/ShareLayoutViewModel.cs
+msgid "Left out: {0}"
+msgstr "Weggelaten: {0}"
 
 #: devices
 msgid "Left touch point"
@@ -4033,6 +4254,10 @@ msgstr "De stilstaande uitvoering doorlaten tot het volgende onderbrekingspunt"
 #: built-in actions
 msgid "Level"
 msgstr "Niveau"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Levels"
+msgstr "Niveaus"
 
 #: DeckHost.App/Views/IconPickerWindow.axaml
 msgid "License"
@@ -4193,6 +4418,14 @@ msgstr "Map gemaakt op {0}. Druk rechts op Map openen om hem te vullen; de eerst
 msgid "Made a workflow on {0}."
 msgstr "Workflow gemaakt op {0}."
 
+#: DeckHost.App/Views/ShareLayoutView.axaml
+msgid "Made by"
+msgstr "Gemaakt door"
+
+#: DeckHost.App/Views/ShareLayoutView.axaml
+msgid "Made by (optional)"
+msgstr "Gemaakt door (optioneel)"
+
 #: DeckHost.Core/StreamDeck/StreamDeckManifest.cs
 msgid "Made for an information display: it shows its picture here, but may not react to presses or turns."
 msgstr "Gemaakt voor een informatiescherm: hier toont het zijn beeld, maar het reageert misschien niet op drukken of draaien."
@@ -4243,6 +4476,20 @@ msgstr "Alleen gemaakt voor {0}: hij werkt niet op deze computer."
 msgid "Made for {0}, so it runs here.{1}"
 msgstr "Gemaakt voor {0}, dus het draait hier.{1}"
 
+#: DeckHost.App/ViewModels/SharedLayoutsViewModel.cs
+msgid "Made on Windows or Linux: Ctrl in its shortcuts is Cmd here."
+msgstr "Gemaakt op Windows of Linux: Ctrl in de sneltoetsen is hier Cmd."
+
+#: DeckHost.App/ViewModels/SharedLayoutsViewModel.cs
+msgid "Made on a Mac: Cmd in its shortcuts is Ctrl here."
+msgstr "Gemaakt op een Mac: Cmd in de sneltoetsen is hier Ctrl."
+
+#. {0} = profile.Name
+#. {1} = starter.App
+#: DeckHost.App/ViewModels/MainViewModel.cs
+msgid "Made the profile {0}. It opens when {1} is in front."
+msgstr "Het profiel {0} is gemaakt. Het opent als {1} vooraan staat."
+
 #. {0} = name
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.Shared.cs
 msgid "Made the shared workflow {0} and set this node to call it. Choose Open workflow to build it."
@@ -4272,6 +4519,22 @@ msgstr "Maak een nieuwe gedeelde workflow en roep hem hier aan"
 msgid "Make this panel wider, or narrow again"
 msgstr "Dit paneel breder of weer smal maken"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Mark in"
+msgstr "Beginpunt"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Mark out"
+msgstr "Eindpunt"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Mark read"
+msgstr "Gelezen"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Marker"
+msgstr "Markering"
+
 #: DeckHost.App/Platform/AppVolume.cs
 msgid "Master volume"
 msgstr "Hoofdvolume"
@@ -4289,6 +4552,10 @@ msgstr "Mediabediening"
 msgid "Media keys aren't supported on this system."
 msgstr "Mediatoetsen worden op dit systeem niet ondersteund."
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Members"
+msgstr "Leden"
+
 #: DeckHost.App/SystemPlugins/SystemActions.cs
 #: DeckHost.Core/State/VariableCatalog.cs
 msgid "Memory"
@@ -4297,6 +4564,14 @@ msgstr "Geheugen"
 #: built-in actions
 msgid "Memory usage"
 msgstr "Geheugengebruik"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Mentions"
+msgstr "Vermeldingen"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Merge visible"
+msgstr "Zichtbare samenvoegen"
 
 #: built-in actions
 msgid "Method"
@@ -4337,6 +4612,10 @@ msgstr "Meer"
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "More places to get plugins"
 msgstr "Meer plekken voor plug-ins"
+
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "More, made by other people…"
+msgstr "Meer, gemaakt door anderen…"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 #: DeckHost.App/Views/MainWindow.axaml
@@ -4443,9 +4722,22 @@ msgstr "Multitouch"
 msgid "Music"
 msgstr "Muziek"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: built-in actions
 msgid "Mute"
 msgstr "Dempen"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Mute, camera, raise your hand, blur the background and leave the meeting in Microsoft Teams, with a timer for the time."
+msgstr "Dempen, camera, je hand opsteken, de achtergrond vervagen en de vergadering verlaten in Microsoft Teams, met een timer voor de tijd."
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Mute, camera, raise your hand, chat, record and leave the meeting in Zoom, with a timer for the time."
+msgstr "Dempen, camera, je hand opsteken, chatten, opnemen en de vergadering verlaten in Zoom, met een timer voor de tijd."
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Mute, deafen, answer a call, find a chat, mentions, emoji and more in Discord."
+msgstr "Dempen, geluid uit, een oproep opnemen, een chat zoeken, vermeldingen, emoji en meer in Discord."
 
 #: DeckHost.App/SystemPlugins/AppVolumeAction.cs
 #: DeckHost.App/SystemPlugins/MediaActions.cs
@@ -4486,6 +4778,7 @@ msgstr "Mijn pakketten"
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/PagePanelView.axaml
 #: DeckHost.App/Views/ProfilePanelView.axaml
+#: DeckHost.App/Views/ShareLayoutView.axaml
 #: DeckHost.App/Views/VariablesView.axaml
 msgid "Name"
 msgstr "Naam"
@@ -4545,6 +4838,7 @@ msgstr "Netwerk"
 msgid "Never"
 msgstr "Nooit"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "New chat"
 msgstr "Nieuwe chat"
@@ -4561,6 +4855,10 @@ msgstr "Nieuw in DeckHost {0}"
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "New key"
 msgstr "Nieuwe sleutel"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "New layer"
+msgstr "Nieuwe laag"
 
 #: DeckHost.App/ViewModels/ProfileTreeViewModel.cs
 #: DeckHost.App/Views/MainWindow.axaml
@@ -4581,6 +4879,12 @@ msgstr "Nieuwe koppelcode"
 msgid "New profile"
 msgstr "Nieuw profiel"
 
+#. {0} = Starter.App
+#: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
+msgid "New profile that opens with {0}"
+msgstr "Nieuw profiel dat opent bij {0}"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: built-in actions
 msgid "New tab"
 msgstr "Nieuw tabblad"
@@ -4598,6 +4902,7 @@ msgstr "Nieuwe workflow {0}"
 msgid "New workflow…"
 msgstr "Nieuwe workflow…"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 #: DeckHost.App/ViewModels/WorkflowGuideViewModel.cs
 msgid "Next"
@@ -4627,6 +4932,10 @@ msgstr "Volgend profiel"
 #: DeckHost.Core/Workflows/WorkflowEngine.cs
 msgid "Next round in {0}"
 msgstr "Volgende ronde over {0}"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Next tab"
+msgstr "Volgend tabblad"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 msgid "Next to the editor: the selected control's inputs and outputs, the runtime connection and the runtime log."
@@ -4718,6 +5027,10 @@ msgstr "Geen geïnstalleerd pictogram gevonden."
 msgid "No layers yet."
 msgstr "Nog geen lagen."
 
+#: DeckHost.App/ViewModels/SharedLayoutsViewModel.cs
+msgid "No layout matches your search."
+msgstr "Geen indeling past bij je zoekopdracht."
+
 #: DeckHost.App/ViewModels/IconPickerViewModel.cs
 msgid "No license file in the pack."
 msgstr "Geen licentiebestand in het pakket."
@@ -4778,6 +5091,10 @@ msgstr "Geen workflow gekozen."
 msgid "No workflows yet. Make one with New, or select a key and choose Open as workflow in Setup."
 msgstr "Nog geen workflows. Maak er een met Nieuw, of kies een toets en dan “Openen als workflow” bij Instellen."
 
+#: DeckHost.App/ViewModels/SharedLayoutsViewModel.cs
+msgid "Nobody has shared a layout yet. Share one of yours: right-click a page or profile in the list on the left, then Share."
+msgstr "Niemand heeft nog een indeling gedeeld. Deel er een van jou: klik met rechts op een pagina of profiel in de lijst links, en dan op Delen."
+
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Node.js is missing"
 msgstr "Node.js ontbreekt"
@@ -4804,6 +5121,10 @@ msgstr "Nog geen. Een knooppunt Variabele zetten (of de velden hieronder) maakt 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "None yet. Name a workflow, then Save as shared in the toolbar to run it from other workflows with a Call workflow node."
 msgstr "Nog geen. Geef een workflow een naam en kies Delen in de werkbalk om hem vanuit andere workflows uit te voeren met een knooppunt Workflow aanroepen."
+
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "None: everything in it comes with DeckHost."
+msgstr "Geen: alles erin hoort bij DeckHost."
 
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Not Started"
@@ -4859,6 +5180,7 @@ msgstr "Niet voor {0}"
 msgid "Not in the store. Look for “{0}” on the Elgato Marketplace. If you get a file there, {1}. If that file is locked to Elgato's app, use the author's own download."
 msgstr "Niet in de store. Zoek “{0}” op de Elgato Marketplace. Krijg je daar een bestand, {1}. Is dat bestand vergrendeld voor de app van Elgato, gebruik dan de eigen download van de maker."
 
+#: DeckHost.App/Sharing/LayoutContents.cs
 #: lists
 msgid "Not installed"
 msgstr "Niet geïnstalleerd"
@@ -4925,6 +5247,10 @@ msgstr "Niets om opnieuw te doen"
 msgid "Nothing to undo"
 msgstr "Niets om ongedaan te maken"
 
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "Nothing: no key starts a program, opens a file or website, sends a web request or types text."
+msgstr "Niets: geen toets start een programma, opent een bestand of website, verstuurt een webverzoek of typt tekst."
+
 #: lists
 msgid "Number"
 msgstr "Getal"
@@ -4941,6 +5267,7 @@ msgstr "OBS Studio is niet geïnstalleerd, dus de toetsen ervoor zijn weggelaten
 msgid "Ocean"
 msgstr "Oceaan"
 
+#: DeckHost.App/Sharing/LayoutContents.cs
 #: DeckHost.App/Views/PluginPageView.axaml
 #: devices
 msgid "Off"
@@ -4967,6 +5294,7 @@ msgstr "Uit: niets start hem"
 msgid "Often used"
 msgstr "Vaak gebruikt"
 
+#: DeckHost.App/Sharing/LayoutContents.cs
 #: DeckHost.App/Views/AutomationsView.axaml
 #: DeckHost.App/Views/PluginManagerView.axaml
 #: DeckHost.App/Views/PluginPageView.axaml
@@ -5017,6 +5345,11 @@ msgstr "Op dit scherm"
 #: DeckHost.App/Views/DesktopDeckWindow.cs
 msgid "On top"
 msgstr "Bovenop"
+
+#. {0} = mapped.Summary
+#: DeckHost.App/ViewModels/SharedLayoutsViewModel.cs
+msgid "On your device: {0}."
+msgstr "Op je apparaat: {0}."
 
 #. {0} = page
 #: DeckHost.App/ViewModels/ControlPlaceViewModel.cs
@@ -5173,6 +5506,10 @@ msgstr "Workfloweditor openen"
 msgid "Open {0}"
 msgstr "{0} openen"
 
+#: DeckHost.App/Views/ShareLayoutView.axaml
+msgid "Opens a form in your browser. Nothing is public until you submit it there, with a free GitHub account."
+msgstr "Opent een formulier in je browser. Er is niets openbaar totdat je het daar verstuurt, met een gratis GitHub-account."
+
 #: DeckHost.App/Views/SupportView.axaml
 msgid "Opens a new GitHub issue with DeckHost's version, your system and your devices filled in. Describe what happened; attaching a support bundle helps."
 msgstr "Opent een nieuw GitHub-issue met de versie van DeckHost, je systeem en je apparaten ingevuld. Beschrijf wat er gebeurde; een ondersteuningspakket bijvoegen helpt."
@@ -5312,15 +5649,19 @@ msgstr "Pagina"
 
 #. {0} = Number
 #. {0} = PageNumber
+#. {0} = index + 1
 #. {0} = layout.PageNumber
+#. {0} = layouts.TakeWhile(other => other.Id != layout.Id).Count(static other => other.Kind != ProfileKinds.Folder) + 1
 #. {0} = number
 #. {0} = settings.GetInt(PageKey, 1)
+#: DeckHost.App/Sharing/LayoutContents.cs
 #: DeckHost.App/SystemPlugins/NavigationActions.cs
 #: DeckHost.App/ViewModels/MainViewModel.ApiLayouts.cs
 #: DeckHost.App/ViewModels/MainViewModel.Layouts.cs
 #: DeckHost.App/ViewModels/MainViewModel.cs
 #: DeckHost.App/ViewModels/ProfileTreeViewModel.cs
 #: DeckHost.App/ViewModels/ProfileViewModels.cs
+#: DeckHost.Core/Sharing/LayoutCleaner.cs
 msgid "Page {0}"
 msgstr "Pagina {0}"
 
@@ -5335,9 +5676,25 @@ msgstr "Pagina {0} van {1}"
 msgid "Pages"
 msgstr "Pagina's"
 
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "Pages and folders of the layout"
+msgstr "Pagina's en mappen van de indeling"
+
 #: DeckHost.App/Views/StreamDeckImportPreviewView.axaml
 msgid "Pages and folders of the profile"
 msgstr "Pagina's en mappen van het profiel"
+
+#: DeckHost.App/Views/MainWindow.Search.cs
+msgid "Pages and profiles that other people made"
+msgstr "Pagina's en profielen die anderen hebben gemaakt"
+
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "Pages and profiles that people made and shared. Each one was looked at before it came in the list. Look here at what it uses before you add it."
+msgstr "Pagina's en profielen die mensen hebben gemaakt en gedeeld. Elke indeling is bekeken voordat hij in de lijst kwam. Kijk hier wat hij gebruikt voordat je hem toevoegt."
+
+#: DeckHost.App/Views/MainWindow.axaml
+msgid "Pages and profiles that people shared"
+msgstr "Pagina's en profielen die mensen hebben gedeeld"
 
 #. {0} = price
 #. {1} = InstallTheFile
@@ -5399,6 +5756,10 @@ msgstr "Gepauzeerd (stap)"
 msgid "Paused at a breakpoint"
 msgstr "Gepauzeerd bij een onderbrekingspunt"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Pen"
+msgstr "Pen"
+
 #: devices
 msgid "Phones and tablets on this network"
 msgstr "Telefoons en tablets in dit netwerk"
@@ -5406,6 +5767,10 @@ msgstr "Telefoons en tablets in dit netwerk"
 #: devices
 msgid "Phones that are connected now are disconnected and need the new code."
 msgstr "Telefoons die nu verbonden zijn, worden verbroken en hebben de nieuwe code nodig."
+
+#: DeckHost.App/Views/ShareLayoutView.axaml
+msgid "Photoshop retouching"
+msgstr "Photoshop retoucheren"
 
 #: DeckHost.App/Views/ColorField.axaml
 msgid "Pick a color"
@@ -5463,6 +5828,14 @@ msgstr "Afbeelding (PNG, JPG, SVG of bewegende GIF)"
 msgid "Picture fit"
 msgstr "Afbeelding passend maken"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Pins"
+msgstr "Vastgemaakt"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Play"
+msgstr "Afspelen"
+
 #: built-in actions
 msgid "Play / Pause"
 msgstr "Afspelen / pauzeren"
@@ -5478,6 +5851,14 @@ msgstr "Geluid afspelen"
 #: devices
 msgid "Play the start-up animation"
 msgstr "De opstartanimatie afspelen"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Play, cut, ripple delete, in and out points, markers, transitions, render and export in Premiere Pro."
+msgstr "Afspelen, knippen, ripple-verwijderen, begin- en eindpunten, markeringen, overgangen, renderen en exporteren in Premiere Pro."
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Play, split, ripple delete, in and out points, markers, snapping and transitions on the Edit page of DaVinci Resolve."
+msgstr "Afspelen, splitsen, ripple-verwijderen, begin- en eindpunten, markeringen, magnetisch uitlijnen en overgangen op de Edit-pagina van DaVinci Resolve."
 
 #: built-in actions
 msgid "Play/pause, track skipping, volume (also per app), microphone mute and a soundboard."
@@ -5555,9 +5936,17 @@ msgstr "Plug-ins voegen acties voor andere apps toe: OBS, Discord, Spotify, lamp
 msgid "Plugins folder"
 msgstr "Plug-inmap"
 
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "Plugins it uses"
+msgstr "Plugins die het gebruikt"
+
 #: DeckHost.App/ViewModels/SearchViewModel.cs
 msgid "Plugins that add more actions"
 msgstr "Plug-ins die meer acties toevoegen"
+
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "Plugins you don't have"
+msgstr "Plugins die je niet hebt"
 
 #: DeckHost.App/Views/ColorPickerPanel.axaml.cs
 msgid "Point at a color anywhere on the screen, then click (or press Space). Esc cancels."
@@ -5648,6 +6037,10 @@ msgstr "Voorbeeld"
 #: DeckHost.App/Views/SoundAppPartsView.axaml
 msgid "Preview of a key with a sound app"
 msgstr "Voorbeeld van een toets met een geluidsapp"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Previous"
+msgstr "Vorige"
 
 #: built-in actions
 msgid "Previous Track"
@@ -5825,6 +6218,10 @@ msgstr "Radiaal verloop"
 msgid "Rainbow"
 msgstr "Regenboog"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Raise hand"
+msgstr "Hand opsteken"
+
 #: DeckHost.App/ViewModels/ReadyMadeViewModel.cs
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Ready-made"
@@ -5838,6 +6235,7 @@ msgstr "Kant-en-klare toetsen"
 msgid "Recommended: a plugin that crashes or hangs then can't take DeckHost and your devices with it, and DeckHost restarts it."
 msgstr "Aanbevolen: een plug-in die crasht of vastloopt, sleept DeckHost en je apparaten dan niet mee, en DeckHost start hem opnieuw."
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: DeckHost.App/ViewModels/SettingsEditorViewModels.cs
 msgid "Record"
 msgstr "Opnemen"
@@ -5903,6 +6301,10 @@ msgstr "Releasepagina"
 #: workflow nodes
 msgid "Released"
 msgstr "Losgelaten"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Reload"
+msgstr "Vernieuwen"
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "Reload the store"
@@ -6067,6 +6469,7 @@ msgstr "Verwijderen…"
 msgid "Removing files…"
 msgstr "Bestanden verwijderen…"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "Rename"
 msgstr "Naam wijzigen"
@@ -6075,9 +6478,17 @@ msgstr "Naam wijzigen"
 msgid "Renamed"
 msgstr "Naam gewijzigd"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Render"
+msgstr "Renderen"
+
 #: built-in actions
 msgid "Reopen closed tab"
 msgstr "Gesloten tabblad heropenen"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Reopen tab"
+msgstr "Tabblad heropenen"
 
 #: workflow nodes
 msgid "Repeat"
@@ -6190,6 +6601,10 @@ msgstr "Rechter aanraakpunt"
 #: devices
 msgid "Right wheel"
 msgstr "Rechterwiel"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Ripple delete"
+msgstr "Ripple-verwijderen"
 
 #: lists
 msgid "Rotate"
@@ -6501,6 +6916,7 @@ msgstr "Schermafbeelding"
 msgid "Screenshot (area)"
 msgstr "Schermafbeelding (gebied)"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Search"
 msgstr "Zoeken"
@@ -6513,6 +6929,10 @@ msgstr "Acties zoeken"
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Search all plugins"
 msgstr "Alle plug-ins doorzoeken"
+
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "Search by name, maker or plugin"
+msgstr "Zoek op naam, maker of plugin"
 
 #: DeckHost.App/Views/IconPickerWindow.axaml
 msgid "Search icons (play, microphone, spotify, ...)"
@@ -6539,6 +6959,10 @@ msgstr "De Elgato Marketplace in de browser doorzoeken"
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Search the actions, or say what you want (Ctrl+K)"
 msgstr "Doorzoek de acties, of zeg wat je wilt (Ctrl+K)"
+
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "Search the shared layouts"
+msgstr "Zoek in de gedeelde indelingen"
 
 #: DeckHost.App/ViewModels/PluginViewModels.cs
 msgid "Search your plugins"
@@ -6719,9 +7143,37 @@ msgstr "Instellingen…"
 msgid "Setup"
 msgstr "Instellen"
 
+#: DeckHost.App/Views/ShareLayoutView.axaml.cs
+msgid "Share a layout"
+msgstr "Een indeling delen"
+
+#: DeckHost.App/Views/ShareLayoutView.axaml
+msgid "Share on GitHub…"
+msgstr "Delen op GitHub…"
+
+#: DeckHost.App/Views/ShareLayoutView.axaml
+msgid "Share this key"
+msgstr "Deze toets delen"
+
+#. {0} = Where
+#. {1} = Name
+#: DeckHost.App/ViewModels/ShareLayoutViewModel.cs
+msgid "Share {0}, {1}"
+msgstr "{0}, {1} delen"
+
 #: workflow nodes
 msgid "Shared by"
 msgstr "Gedeeld door"
+
+#: DeckHost.App/Views/MainWindow.Panels.cs
+#: DeckHost.App/Views/MainWindow.Search.cs
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "Shared layouts"
+msgstr "Gedeelde indelingen"
+
+#: DeckHost.App/Sharing/LayoutContents.cs
+msgid "Shared workflow"
+msgstr "Gedeelde workflow"
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Shared workflows"
@@ -6749,6 +7201,12 @@ msgstr "Gedeeld: andere workflows starten hem met een knooppunt Workflow aanroep
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Shares the Web Deck with phones on this network and opens a QR code to scan."
 msgstr "Deelt het Web Deck met telefoons in dit netwerk en opent een QR-code om te scannen."
+
+#: DeckHost.App/Views/MainWindow.axaml
+#: DeckHost.App/Views/PagePanelView.axaml
+#: DeckHost.App/Views/ProfilePanelView.axaml
+msgid "Share…"
+msgstr "Delen…"
 
 #: built-in actions
 msgid "Shortcut"
@@ -6959,6 +7417,10 @@ msgstr "Slaapstand en vergrendeling"
 msgid "Slider"
 msgstr "Schuifregelaar"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Snapping"
+msgstr "Uitlijnen"
+
 #: lists
 msgid "Social & web"
 msgstr "Social media en web"
@@ -6966,6 +7428,13 @@ msgstr "Social media en web"
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
 msgid "Solid color"
 msgstr "Effen kleur"
+
+#. {0} = changed
+#: DeckHost.App/ViewModels/ShareLayoutViewModel.cs
+msgid "Something was taken out of {0} of them."
+msgid_plural "Something was taken out of {0} of them."
+msgstr[0] "Bij {0} ervan is iets weggehaald."
+msgstr[1] "Bij {0} ervan is iets weggehaald."
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/MainWindow.Search.cs
@@ -6984,9 +7453,17 @@ msgstr "Geluidsbestand"
 msgid "Source code"
 msgstr "Broncode"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Source control"
+msgstr "Versiebeheer"
+
 #: DeckHost.App/ViewModels/LightStyleEditorViewModel.cs
 msgid "Sparkle"
 msgstr "Fonkeling"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Split"
+msgstr "Splitsen"
 
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "Spread across"
@@ -7000,6 +7477,10 @@ msgstr "Verticaal verdelen"
 #: DeckHost.App/ViewModels/MultiSelectionViewModel.cs
 msgid "Square"
 msgstr "Vierkant"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Start"
+msgstr "Starten"
 
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/WelcomeView.axaml
@@ -7043,6 +7524,10 @@ msgstr "Opnieuw beginnen: stop de lopende uitvoering en start opnieuw (een wacht
 msgid "Start the app"
 msgstr "De app starten"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Start the slide show, go through the slides, a black or white screen, the laser pointer and the pen in PowerPoint, with a timer for the time."
+msgstr "Start de diavoorstelling, ga door de dia's, een zwart of wit scherm, de laseraanwijzer en de pen in PowerPoint, met een timer voor de tijd."
+
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "Start the workflow as if the control was used: the selected When node, else the first"
 msgstr "De workflow starten alsof het bedieningselement is gebruikt: het geselecteerde Wanneer-knooppunt, anders het eerste"
@@ -7065,6 +7550,10 @@ msgstr "Starten…"
 #: built-in actions
 msgid "Starts a program, script or shortcut, or closes an app."
 msgstr "Start een programma, script of snelkoppeling, of sluit een app."
+
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "Starts by itself"
+msgstr "Start vanzelf"
 
 #: workflow nodes
 msgid "Starts the workflow when this happens on the control."
@@ -7368,6 +7857,10 @@ msgstr "Systeeminfo"
 msgid "Systems not listed"
 msgstr "Systemen niet vermeld"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Tabs, back and forward, reload, find, the address bar and a bookmark in Chrome, Edge, Firefox and other browsers."
+msgstr "Tabbladen, terug en vooruit, vernieuwen, zoeken, de adresbalk en een bladwijzer in Chrome, Edge, Firefox en andere browsers."
+
 #: DeckHost.App/ViewModels/DeviceManagerViewModel.cs
 msgid "Take it out of the list. Its profiles are kept for when it is added again."
 msgstr "Haal het uit de lijst. De profielen blijven bewaard voor als je het weer toevoegt."
@@ -7403,6 +7896,10 @@ msgstr "Getikt (niet vastgehouden; wacht op een dubbele druk als die er is)"
 #: DeckHost.App/Views/WelcomeView.axaml
 msgid "Teach DeckHost another USB device…"
 msgstr "DeckHost een ander USB-apparaat leren…"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Terminal"
+msgstr "Terminal"
 
 #: DeckHost.App/Views/ControlLooksView.axaml
 #: built-in actions
@@ -7580,6 +8077,12 @@ msgstr "De achtergrond van elk profiel zonder eigen achtergrond: een kleur, een 
 msgid "The backup is empty."
 msgstr "De back-up is leeg."
 
+#. {0} = SharedLayoutCatalog.ShareUrl
+#. {1} = SharedLayoutCatalog.ShareForm
+#: DeckHost.App/Views/ShareLayoutView.axaml.cs
+msgid "The browser didn't open. The form is at {0}?template={1}"
+msgstr "De browser ging niet open. Het formulier staat op {0}?template={1}"
+
 #: DeckHost.App/Views/SettingsBrowserHost.cs
 msgid "The built-in browser isn't available on this computer."
 msgstr "De ingebouwde browser is op deze computer niet beschikbaar."
@@ -7592,9 +8095,17 @@ msgstr "De ingebouwde browser heeft WebKitGTK (libwebkit2gtk-4.1) nodig."
 msgid "The bundle holds the logs of the last days, crash reports, settings and the plugin list; your home folder and user name are replaced. Profiles are left out unless you tick this: actions keep passwords (OBS, for example) in them."
 msgstr "Het pakket bevat de logboeken van de laatste dagen, crashrapporten, instellingen en de lijst met plug-ins; je thuismap en gebruikersnaam worden vervangen. Profielen gaan alleen mee als je dit aanvinkt: acties bewaren er wachtwoorden in (OBS bijvoorbeeld)."
 
+#: DeckHost.App/Views/ShareLayoutView.axaml.cs
+msgid "The clipboard can't be used here, and this layout is too long to open the form with it. Share fewer keys."
+msgstr "Het klembord werkt hier niet, en deze indeling is te lang om het formulier ermee te openen. Deel minder toetsen."
+
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
 msgid "The color follows the variable."
 msgstr "De kleur volgt de variabele."
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "The command palette, open a file, search, the terminal, debug, format, comment and rename in Visual Studio Code."
+msgstr "Het opdrachtenpalet, een bestand openen, zoeken, de terminal, debuggen, opmaken, commentaar en hernoemen in Visual Studio Code."
 
 #: DeckHost.App/Views/MainWindow.Search.cs
 msgid "The debug panel and the device simulator"
@@ -7701,6 +8212,14 @@ msgstr "De eerste pagina ziet eruit als het profiel. Verander de achtergrond van
 msgid "The first press runs one set of steps, the next press the other: on, then off"
 msgstr "De eerste druk voert de ene set stappen uit, de volgende druk de andere: aan, dan uit"
 
+#: DeckHost.App/Views/ShareLayoutView.axaml.cs
+msgid "The form is open in your browser with everything filled in. Submit it there."
+msgstr "Het formulier is open in je browser, met alles ingevuld. Verstuur het daar."
+
+#: DeckHost.App/Views/ShareLayoutView.axaml.cs
+msgid "The form is open in your browser. The layout is on your clipboard: paste it in the field Layout, then submit it."
+msgstr "Het formulier is open in je browser. De indeling staat op je klembord: plak hem in het veld Layout en verstuur het dan."
+
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
 msgid "The gradient's last color follows the variable."
 msgstr "De laatste kleur van het verloop volgt de variabele."
@@ -7745,6 +8264,16 @@ msgstr "Tot slot"
 #: workflow nodes
 msgid "The last part of its address: letters, digits, - and _. Turn on DeckHost settings → Local API and AI, where you also find the address and its key."
 msgstr "Het laatste deel van het adres: letters, cijfers, - en _. Zet DeckHost-instellingen → Lokale API en AI aan; daar vind je ook het adres en de sleutel."
+
+#: DeckHost.Core/Sharing/SharedLayoutCatalog.cs
+#: DeckHost.Core/Sharing/SharedLayoutReader.cs
+msgid "The list of shared layouts can't be read."
+msgstr "De lijst met gedeelde indelingen kan niet worden gelezen."
+
+#. {0} = ex.Message
+#: DeckHost.App/ViewModels/SharedLayoutsViewModel.cs
+msgid "The list of shared layouts couldn't be read: {0}"
+msgstr "De lijst met gedeelde indelingen kon niet worden gelezen: {0}"
 
 #: DeckHost.App/ViewModels/MainViewModel.Assistant.cs
 msgid "The local API"
@@ -8053,6 +8582,10 @@ msgstr "Er is geen profiel om te exporteren."
 msgid "There is no profile to put it in."
 msgstr "Er is geen profiel om hem in te zetten."
 
+#: DeckHost.App/ViewModels/ShareLayoutViewModel.cs
+msgid "There is nothing to share: put something on a key first."
+msgstr "Er is niets om te delen: zet eerst iets op een toets."
+
 #: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
 msgid "There isn't room for all of them: the first ones get a key."
 msgstr "Er is geen plek voor allemaal: de eerste krijgen een toets."
@@ -8166,9 +8699,17 @@ msgstr "Dit is een workflow"
 msgid "This is its Setup"
 msgstr "Dit is de instelling ervan"
 
+#: DeckHost.App/ViewModels/ShareLayoutViewModel.cs
+msgid "This is too much for one layout. Share one page, or leave some keys out."
+msgstr "Dit is te veel voor één indeling. Deel één pagina, of laat een paar toetsen weg."
+
 #: DeckHost.Core/Plugins/PluginCatalog.cs
 msgid "This isn't a DeckHost plugin (no plugin.json) or a Stream Deck plugin (no .sdPlugin folder with a manifest.json)."
 msgstr "Dit is geen DeckHost-plug-in (geen plugin.json) en geen Stream Deck-plug-in (geen .sdPlugin-map met een manifest.json)."
+
+#: DeckHost.Core/Sharing/SharedLayoutReader.cs
+msgid "This layout was shared by a newer DeckHost. Update DeckHost to use it."
+msgstr "Deze indeling is gedeeld met een nieuwere DeckHost. Werk DeckHost bij om hem te gebruiken."
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "This node continues on several branches. What should the nodes before it do?"
@@ -8228,13 +8769,17 @@ msgid "This profile uses {0} plugins you don't have"
 msgstr "Dit profiel gebruikt {0} plug-ins die je niet hebt"
 
 #: DeckHost.App/Views/ProfilePanelView.axaml
-msgid "This profile with its pages, folders and images, to share or keep"
-msgstr "Dit profiel met zijn pagina's, mappen en afbeeldingen, om te delen of te bewaren"
+msgid "This profile with its pages, folders and images, as a file"
+msgstr "Dit profiel met zijn pagina's, mappen en afbeeldingen, als bestand"
 
 #. {0} = UpdateChecker.CurrentRuntimeIdentifier
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
 msgid "This release has no package for {0}; the release page opens instead."
 msgstr "Deze release heeft geen pakket voor {0}; in plaats daarvan opent de releasepagina."
+
+#: DeckHost.Core/Sharing/SharedLayoutReader.cs
+msgid "This shared layout can't be read."
+msgstr "Deze gedeelde indeling kan niet worden gelezen."
 
 #: DeckHost.App/Views/PageLoading.cs
 msgid "This takes longer than usual. You can wait, or use the settings in your browser: changes there are saved too."
@@ -8322,6 +8867,14 @@ msgstr "Van plaats wisselen met de kleur ervoor"
 msgid "Traffic light"
 msgstr "Verkeerslicht"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Transform"
+msgstr "Transformeren"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Transition"
+msgstr "Overgang"
+
 #: DeckHost.App/Views/ColorField.axaml
 msgid "Transparent"
 msgstr "Transparant"
@@ -8344,6 +8897,7 @@ msgstr "Proberen"
 
 #: DeckHost.App/Views/MainWindow.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
+#: DeckHost.App/Views/SharedLayoutsView.axaml
 msgid "Try again"
 msgstr "Opnieuw proberen"
 
@@ -8510,6 +9064,7 @@ msgstr "{0} stappen ongedaan gemaakt."
 msgid "Undid {0}."
 msgstr "Ongedaan gemaakt: {0}."
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
 #: DeckHost.App/ViewModels/StarterLayouts.cs
 #: DeckHost.App/Views/AssistantView.axaml
 #: DeckHost.App/Views/AutomationsView.axaml
@@ -8542,6 +9097,10 @@ msgid "Undo {0} step"
 msgid_plural "Undo {0} steps"
 msgstr[0] "{0} stap ongedaan maken"
 msgstr[1] "{0} stappen ongedaan maken"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Undo, transform, layers, selections, levels and curves in Photoshop."
+msgstr "Ongedaan maken, transformeren, lagen, selecties, niveaus en curven in Photoshop."
 
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Undone"
@@ -8679,6 +9238,10 @@ msgstr "Updates: Instellingen… → Firmware."
 #: DeckHost.App/ViewModels/PluginUpdatesViewModel.cs
 msgid "Updating {0} to {1}…"
 msgstr "{0} bijwerken naar {1}…"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Upload"
+msgstr "Uploaden"
 
 #: DeckHost.App/SystemPlugins/SystemActions.cs
 #: built-in actions
@@ -8914,6 +9477,10 @@ msgstr "Web Deck"
 msgid "Web Request"
 msgstr "Webverzoek"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "Web browser"
+msgstr "Webbrowser"
+
 #: workflow nodes
 msgid "Webhook name"
 msgstr "Webhooknaam"
@@ -8942,6 +9509,10 @@ msgstr "Wat een toets toont"
 msgid "What a phone enters to connect (dashes and upper or lower case don't matter). New pairing code below makes another one and disconnects every phone."
 msgstr "Wat een telefoon invoert om te verbinden (streepjes en hoofdletters maken niet uit). Nieuwe koppelcode hieronder maakt een andere en verbreekt elke telefoon."
 
+#: DeckHost.App/Views/ShareLayoutView.axaml
+msgid "What goes along"
+msgstr "Wat er meegaat"
+
 #: DeckHost.App/Views/MainWindow.axaml
 msgid "What goes on the device"
 msgstr "Wat er op het apparaat komt"
@@ -8959,6 +9530,10 @@ msgstr "Wat hij doet en hoe hij eruitziet: elke wijziging zie je meteen op het a
 msgid "What it does, its actions, its version and how it runs"
 msgstr "Wat hij doet, zijn acties, zijn versie en hoe hij draait"
 
+#: DeckHost.App/Views/ShareLayoutView.axaml
+msgid "What it is for"
+msgstr "Waar het voor is"
+
 #: DeckHost.App/Views/DeviceCreatorView.axaml
 msgid "What it sends"
 msgstr "Wat het verstuurt"
@@ -8966,6 +9541,10 @@ msgstr "Wat het verstuurt"
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "What it shows"
 msgstr "Wat het toont"
+
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "What its keys start, open or send"
+msgstr "Wat de toetsen starten, openen of versturen"
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "What keys with sound apps show…"
@@ -9174,6 +9753,10 @@ msgstr "In rust"
 msgid "While running: {0}"
 msgstr "Tijdens het uitvoeren: {0}"
 
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "White screen"
+msgstr "Wit scherm"
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Wider"
 msgstr "Breder"
@@ -9263,6 +9846,10 @@ msgstr "Gisteren {0}"
 #: DeckHost.App/Views/WorkflowEditorView.axaml
 msgid "You are editing a shared workflow: every change is kept and applies wherever a Call workflow node runs it."
 msgstr "Je bewerkt een gedeelde workflow: elke wijziging wordt bewaard en geldt overal waar een knooppunt Workflow aanroepen hem uitvoert."
+
+#: DeckHost.App/Views/SharedLayoutsView.axaml
+msgid "You can also install them later: their keys are marked on the device until then."
+msgstr "Je kunt ze ook later installeren: tot dan zijn hun toetsen gemarkeerd op het apparaat."
 
 #: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "You can import a profile of DeckHost (.deckhostprofile), the Stream Deck app (.streamDeckProfile) or the StreamDock app of MiraBox and Ajazz (.streamDockProfile). It becomes a new profile, so nothing you have now changes."
@@ -9387,6 +9974,10 @@ msgstr "een aantal keer"
 msgid "a shared workflow"
 msgstr "een gedeelde workflow"
 
+#: DeckHost.Core/Sharing/LayoutCleaner.cs
+msgid "a value in its workflow"
+msgstr "een waarde in de workflow"
+
 #: DeckHost.App/Views/ControlLooksView.axaml
 #: DeckHost.App/Views/MultiSelectionView.axaml
 msgid "action default"
@@ -9403,6 +9994,10 @@ msgstr "altijd, welk profiel er ook wordt getoond"
 #: DeckHost.Core/Workflows/WorkflowNodeTypes.cs
 msgid "an app"
 msgstr "een app"
+
+#: DeckHost.Core/Sharing/LayoutCleaner.cs
+msgid "an app with a window title to switch on"
+msgstr "een app met een venstertitel om op te wisselen"
 
 #: DeckHost.App/Platform/DeviceSetupHelp.cs
 #: DeckHost.Core/Plugins/PluginPlatforms.cs
@@ -9445,10 +10040,12 @@ msgid "buymeacoffee.com/Vman26"
 msgstr "buymeacoffee.com/Vman26"
 
 #. {0} = Entry.Author
+#. {0} = Layout.Author
 #. {0} = author
 #: DeckHost.App/ViewModels/PluginDocsViewModel.cs
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 #: DeckHost.App/ViewModels/PluginViewModels.cs
+#: DeckHost.App/ViewModels/SharedLayoutsViewModel.cs
 msgid "by {0}"
 msgstr "door {0}"
 
@@ -9613,9 +10210,25 @@ msgstr "heeft een waarde"
 msgid "its color (from one color to another)"
 msgstr "de kleur (van de ene kleur naar de andere)"
 
+#: DeckHost.Core/Sharing/LayoutCleaner.cs
+msgid "its icon"
+msgstr "het pictogram"
+
+#: DeckHost.Core/Sharing/LayoutCleaner.cs
+msgid "its name"
+msgstr "de naam"
+
 #: DeckHost.App/ViewModels/BackgroundLayersViewModel.cs
 msgid "its opacity (more visible as the value grows)"
 msgstr "de dekking (zichtbaarder naarmate de waarde stijgt)"
+
+#: DeckHost.Core/Sharing/LayoutCleaner.cs
+msgid "its picture"
+msgstr "de afbeelding"
+
+#: DeckHost.Core/Sharing/LayoutCleaner.cs
+msgid "its text"
+msgstr "de tekst"
 
 #: workflow nodes
 msgid "less than"
@@ -9642,6 +10255,11 @@ msgstr "macOS heeft geen toets {0}."
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "made for another device: {0}."
 msgstr "gemaakt voor een ander apparaat: {0}."
+
+#. {0} = Layout.Device
+#: DeckHost.App/ViewModels/SharedLayoutsViewModel.cs
+msgid "made on {0}"
+msgstr "gemaakt op {0}"
 
 #: DeckHost.Core/StreamDeck/StreamDeckManifest.cs
 msgid "manifest.json is not a JSON object."
@@ -9889,6 +10507,23 @@ msgstr "het uiterlijk van {0}"
 msgid "the move"
 msgstr "het verplaatsen"
 
+#: DeckHost.Core/Sharing/LayoutCleaner.cs
+msgid "the name of a step"
+msgstr "de naam van een stap"
+
+#: DeckHost.Core/Sharing/LayoutCleaner.cs
+msgid "the picture in the background"
+msgstr "de afbeelding op de achtergrond"
+
+#. {0} = action.ActionName
+#: DeckHost.Core/Sharing/LayoutCleaner.cs
+msgid "the settings of {0}"
+msgstr "de instellingen van {0}"
+
+#: DeckHost.Core/Sharing/LayoutCleaner.cs
+msgid "the workflow's name"
+msgstr "de naam van de workflow"
+
 #. {0} = layout.Name
 #: DeckHost.App/ViewModels/MainViewModel.Clipboard.cs
 msgid "the {0} folder"
@@ -9956,6 +10591,10 @@ msgstr "of de laag zichtbaar is (boven een waarde)"
 #: workflow nodes
 msgid "while a variable condition is true"
 msgstr "zolang een voorwaarde waar is"
+
+#: DeckHost.App/ViewModels/AppStarterLayouts.cs
+msgid "your browser"
+msgstr "je browser"
 
 #. {0} = color.R
 #. {1} = color.G
@@ -10455,6 +11094,13 @@ msgstr "{0} is niet geïnstalleerd op deze computer. Het is een ander programma 
 #: DeckHost.App/Assistant/AiAppConnection.cs
 msgid "{0} isn't installed on this computer. It is a different program from {1}. If you have that one, choose “{2}” in the list. Otherwise get {3} first."
 msgstr "{0} is niet geïnstalleerd op deze computer. Het is een ander programma dan {1}. Heb je dat, kies dan ‘{2}’ in de lijst. Haal anders eerst {3} op."
+
+#. {0} = shared
+#: DeckHost.App/ViewModels/ShareLayoutViewModel.cs
+msgid "{0} key goes along."
+msgid_plural "{0} keys go along."
+msgstr[0] "{0} toets gaat mee."
+msgstr[1] "{0} toetsen gaan mee."
 
 #. {0} = result.Imported
 #: DeckHost.App/ViewModels/MainViewModel.cs

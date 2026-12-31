@@ -57,4 +57,7 @@ found out by the authors of [mirajazz](https://github.com/4ndv/mirajazz),
 [opendeck-akp05](https://github.com/ambiso/opendeck-akp05). Ajazz, Soomfon, Mars Gaming, VSDinside and the other names of
 decks belong to their owners; DeckHost isn't affiliated with them.
 
+The icons of the ready-made layouts (`DeckHost.App/Assets/ready-made`) are
+[Material Design Icons](https://pictogrammers.com/library/mdi/), Apache License 2.0, © Pictogrammers.
+
 *This notice isn't legal advice; for questions about using DeckHost commercially, open an issue.*

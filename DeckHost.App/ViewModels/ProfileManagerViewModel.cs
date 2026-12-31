@@ -17,6 +17,8 @@ namespace DeckHost.App.ViewModels;
 public partial class ProfileManagerViewModel : ViewModelBase
 {
     private readonly MainViewModel _main;
+
+    internal MainViewModel Main => _main;
     private ProfileItemViewModel? _editingProfile;
     private string _newAppName = string.Empty;
     private string? _selectedRunningApp;

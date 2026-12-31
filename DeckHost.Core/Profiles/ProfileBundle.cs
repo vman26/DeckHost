@@ -196,6 +196,17 @@ public static class ProfileBundle
         return [.. layouts.Select(layout => Renumber(layout, ids, deviceId, new Dictionary<string, string>()))];
     }
 
+    /// <summary>As <see cref="Copy(IReadOnlyList{DeviceProfile}, string)"/>, with the shared workflows the layouts call (new ids; the Call nodes follow).</summary>
+    public static Imported Copy(IReadOnlyList<DeviceProfile> layouts, IReadOnlyList<Workflow> sharedWorkflows, string deviceId)
+    {
+        var stamp = Guid.NewGuid().ToString("N")[..8];
+        var ids = layouts.ToDictionary(static layout => layout.Id, layout => $"{layout.Id}.{stamp}", StringComparer.Ordinal);
+        var workflowIds = sharedWorkflows.Select(static workflow => workflow.Id).OfType<string>().Distinct(StringComparer.Ordinal).ToDictionary(static id => id, id => $"{id}.{stamp}", StringComparer.Ordinal);
+        return new Imported(
+            [.. layouts.Select(layout => Renumber(layout, ids, deviceId, workflowIds))],
+            [.. sharedWorkflows.Where(static workflow => workflow.Id is not null).DistinctBy(static workflow => workflow.Id).Select(workflow => RemapCalls(workflow, workflowIds) with { Id = workflowIds[workflow.Id!] })]);
+    }
+
     /// <summary>A layout with every image path passed through <paramref name="map"/>.</summary>
     internal static DeviceProfile MapFiles(DeviceProfile layout, Func<string?, string?> map) => layout with
     {

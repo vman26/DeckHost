@@ -33,6 +33,18 @@ A profile can have a background color and an image or animated GIF that spans al
 
 **Copy to another device** in the profile's settings (shown when DeckHost knows more than one device) makes a copy of the profile, with its pages and folders, for another device. Keys keep their row and column where the other device has them; keys that don't fit go, in order, onto pages added to the copy; dials and touch zones the other device lacks are left out. Importing a profile made for another device places it the same way.
 
+## Sharing with everyone
+
+**Share…** (right-click a page or profile in the list, or its settings) puts it under **Ready-made → More, made by other people** for everyone:
+
+1. Give it a name, and say what it is for if you like. The page shows every key that goes along and what was taken out; turn a key off to leave it out.
+2. **Share on GitHub…** opens a form in your browser with everything filled in. A large layout goes to your clipboard instead: paste it in the field **Layout**. Nothing is public until you submit the form, for which you need a free GitHub account.
+3. A maintainer looks at it. Once it is approved, it is in the list in DeckHost.
+
+What always stays on your computer: passwords, keys and tokens, texts to type, e-mail addresses, addresses in your home network, files and folders of your own, pictures, and the settings of plugins with a settings page of their own, since those can hold an account. DeckHost can't know what every text means, so read the list before you share.
+
+**Adding one:** pick a layout to see it on your device, with the plugins it uses (and which you don't have yet), the shortcuts it presses, and every program, file, website, web request and command its keys start. Then add it to this profile as extra pages, or as a new profile. **Undo** takes it out again. Workflows that start by themselves come turned off; turn them on under **Automations**. Keys made for another device are placed the way **Copy to another device** does it, and Ctrl and Cmd are swapped between a Mac and Windows or Linux.
+
 ## Export, import and backups
 
 - **Export…** in the profile's settings saves it with its pages, folders and images as a `.deckhostprofile` file. **+ → Import a profile…** adds one as a new profile.

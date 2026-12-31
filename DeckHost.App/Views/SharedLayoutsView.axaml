@@ -1,0 +1,169 @@
+<UserControl
+		xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DeckHost.App.ViewModels"
+		xmlns:local="using:DeckHost.App.Views"
+		xmlns:sharing="using:DeckHost.App.Sharing"
+		x:Class="DeckHost.App.Views.SharedLayoutsView"
+		x:DataType="vm:SharedLayoutsViewModel">
+
+	<!-- What other people shared: the list on the left, everything about the chosen one next to it. -->
+	<Grid RowDefinitions="Auto,*" Margin="20,8,20,20" RowSpacing="14">
+		<StackPanel Spacing="10">
+			<TextBlock Classes="hint" Text="Pages and profiles that people made and shared. Each one was looked at before it came in the list. Look here at what it uses before you add it." />
+			<TextBox Classes="search" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Search by name, maker or plugin" AutomationProperties.Name="Search the shared layouts" />
+			<StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasMessage}">
+				<TextBlock Classes="hint" Text="{Binding Message}" VerticalAlignment="Center" MaxWidth="560" />
+				<Button Content="Try again" Command="{Binding LoadCommand}" IsVisible="{Binding HasFailed}" />
+			</StackPanel>
+		</StackPanel>
+
+		<Grid Grid.Row="1" ColumnDefinitions="230,*" ColumnSpacing="16">
+			<ListBox Name="LayoutList" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected, Mode=TwoWay}" Background="Transparent" AutomationProperties.Name="Shared layouts">
+				<ListBox.ItemTemplate>
+					<DataTemplate x:DataType="vm:SharedLayoutItemViewModel">
+						<StackPanel Spacing="2">
+							<TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" TextTrimming="CharacterEllipsis" />
+							<TextBlock Text="{Binding By}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" TextTrimming="CharacterEllipsis" />
+						</StackPanel>
+					</DataTemplate>
+				</ListBox.ItemTemplate>
+			</ListBox>
+
+			<Grid Grid.Column="1" RowDefinitions="*,Auto" RowSpacing="12" IsVisible="{Binding HasDetail}">
+				<ScrollViewer HorizontalScrollBarVisibility="Disabled">
+					<StackPanel Spacing="14" Margin="0,0,12,0">
+						<StackPanel Spacing="14" DataContext="{Binding Detail}" x:DataType="vm:SharedLayoutDetailViewModel">
+							<StackPanel Spacing="3">
+								<TextBlock Text="{Binding Name}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" TextWrapping="Wrap" />
+								<TextBlock Classes="hint" Text="{Binding By}" />
+							</StackPanel>
+							<TextBlock Text="{Binding Description}" IsVisible="{Binding HasDescription}" Foreground="{DynamicResource C.E2E8F0}" TextWrapping="Wrap" />
+
+							<ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage, Mode=TwoWay}" IsVisible="{Binding HasSeveralPages}" Background="Transparent" AutomationProperties.Name="Pages and folders of the layout">
+								<ListBox.ItemsPanel>
+									<ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+								</ListBox.ItemsPanel>
+								<ListBox.ItemTemplate>
+									<DataTemplate x:DataType="vm:SharedPreviewPage"><TextBlock Text="{Binding Name}" FontSize="13" /></DataTemplate>
+								</ListBox.ItemTemplate>
+							</ListBox>
+
+							<Viewbox Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="300" HorizontalAlignment="Left">
+								<Panel Width="{Binding Geometry.Width, FallbackValue=0}" Height="{Binding Geometry.Height, FallbackValue=0}">
+									<local:DeviceBodyView Geometry="{Binding Geometry}" Screen="{Binding SelectedPage.Screen, FallbackValue={x:Null}}" />
+									<ItemsControl ItemsSource="{Binding SelectedPage.Tiles, FallbackValue={x:Null}}">
+										<ItemsControl.ItemsPanel>
+											<ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+										</ItemsControl.ItemsPanel>
+										<ItemsControl.Styles>
+											<Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:SharedPreviewTile">
+												<Setter Property="Canvas.Left" Value="{Binding Bounds.X}" />
+												<Setter Property="Canvas.Top" Value="{Binding Bounds.Y}" />
+											</Style>
+										</ItemsControl.Styles>
+										<ItemsControl.ItemTemplate>
+											<DataTemplate x:DataType="vm:SharedPreviewTile">
+												<Border Width="{Binding Bounds.Width}" Height="{Binding Bounds.Height}" Background="{Binding Background}" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="12" ClipToBounds="True"
+														ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
+													<StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="4" IsVisible="{Binding IsUsed}">
+														<Viewbox Width="{Binding IconSize}" Height="{Binding IconSize}" IsVisible="{Binding HasShape}">
+															<Canvas Width="24" Height="24"><Path Data="{Binding Shape}" Fill="White" /></Canvas>
+														</Viewbox>
+														<Image Source="{Binding Picture}" Width="{Binding IconSize}" Height="{Binding IconSize}" IsVisible="{Binding HasPicture}" Stretch="Uniform" />
+														<TextBlock Text="{Binding Text}" IsVisible="{Binding HasText}" FontSize="{Binding TextSize}" Foreground="White" FontWeight="SemiBold" Margin="3,0"
+																   MaxLines="2" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+													</StackPanel>
+												</Border>
+											</DataTemplate>
+										</ItemsControl.ItemTemplate>
+									</ItemsControl>
+								</Panel>
+							</Viewbox>
+							<TextBlock Classes="hint" Text="{Binding Fit}" IsVisible="{Binding HasFit}" Foreground="{DynamicResource C.FDE68A}" />
+
+							<Border Classes="card">
+								<StackPanel Spacing="8">
+									<TextBlock Classes="section" Text="Plugins it uses" />
+									<TextBlock Classes="hint" Text="None: everything in it comes with DeckHost." IsVisible="{Binding !HasPlugins}" />
+									<ItemsControl ItemsSource="{Binding Plugins}">
+										<ItemsControl.ItemTemplate>
+											<DataTemplate x:DataType="sharing:SharedPluginUse">
+												<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,3">
+													<TextBlock Text="{Binding Name}" Foreground="{DynamicResource C.E2E8F0}" TextTrimming="CharacterEllipsis" />
+													<TextBlock Grid.Column="1" Text="{Binding State}" FontSize="13" Foreground="{DynamicResource C.94A3B8}" />
+												</Grid>
+											</DataTemplate>
+										</ItemsControl.ItemTemplate>
+									</ItemsControl>
+								</StackPanel>
+							</Border>
+
+							<Border Classes="card">
+								<StackPanel Spacing="8">
+									<TextBlock Classes="section" Text="What its keys start, open or send" />
+									<TextBlock Classes="hint" Text="Nothing: no key starts a program, opens a file or website, sends a web request or types text." IsVisible="{Binding !HasCommands}" />
+									<TextBlock Classes="hint" Text="A key does this when you press it. Only add the layout when you know what these are." IsVisible="{Binding HasCommands}" Foreground="{DynamicResource C.FDE68A}" />
+									<ItemsControl ItemsSource="{Binding Commands}" ItemTemplate="{DynamicResource CommandTemplate}" />
+									<StackPanel Spacing="2" IsVisible="{Binding HasSelfStarting}">
+										<TextBlock Classes="label" Text="Starts by itself" />
+										<TextBlock Classes="hint" Text="It comes turned off. Turn it on under Automations when you want it." />
+										<ItemsControl ItemsSource="{Binding SelfStarting}" ItemTemplate="{DynamicResource CommandTemplate}" />
+									</StackPanel>
+									<StackPanel Spacing="2" IsVisible="{Binding HasShortcuts}">
+										<TextBlock Classes="label" Text="Keyboard shortcuts it presses" />
+										<TextBlock Text="{Binding Shortcuts}" Foreground="{DynamicResource C.E2E8F0}" FontSize="13" TextWrapping="Wrap" />
+										<TextBlock Classes="hint" Text="{Binding Keyboard}" IsVisible="{Binding HasKeyboard}" />
+									</StackPanel>
+									<StackPanel Spacing="2" IsVisible="{Binding HasApps}">
+										<TextBlock Classes="label" Text="As a profile it opens by itself with" />
+										<TextBlock Text="{Binding Apps}" Foreground="{DynamicResource C.E2E8F0}" FontSize="13" TextWrapping="Wrap" />
+									</StackPanel>
+								</StackPanel>
+							</Border>
+						</StackPanel>
+
+						<Border Classes="card" IsVisible="{Binding MissingPlugins.HasItems}">
+							<StackPanel Spacing="8">
+								<TextBlock Classes="section" Text="Plugins you don't have" />
+								<TextBlock Classes="hint" Text="You can also install them later: their keys are marked on the device until then." />
+								<TextBlock Classes="hint" Text="{Binding MissingPlugins.StoreStatus}" IsVisible="{Binding MissingPlugins.HasStoreStatus}" />
+								<ItemsControl ItemsSource="{Binding MissingPlugins.Items}">
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="vm:MissingPluginItemViewModel">
+											<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,4">
+												<StackPanel Spacing="2">
+													<TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" TextTrimming="CharacterEllipsis" />
+													<TextBlock Classes="hint" Text="{Binding StatusText}" IsVisible="{Binding HasStatusText}" />
+													<TextBlock Text="{Binding Progress}" IsVisible="{Binding HasProgress}" FontSize="13" Foreground="{DynamicResource C.93C5FD}" TextWrapping="Wrap" />
+												</StackPanel>
+												<Button Grid.Column="1" Content="Install" Command="{Binding InstallCommand}" IsVisible="{Binding ShowInstall}" VerticalAlignment="Center" />
+											</Grid>
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+							</StackPanel>
+						</Border>
+					</StackPanel>
+				</ScrollViewer>
+
+				<WrapPanel Grid.Row="1" ItemSpacing="8" LineSpacing="8">
+					<Button Classes="accent" Content="Add as a new profile" Command="{Binding AddAsProfileCommand}" />
+					<Button Content="Add to this profile" Command="{Binding AddAsPageCommand}" ToolTip.Tip="Its pages come after the pages of the profile you are in" />
+				</WrapPanel>
+			</Grid>
+		</Grid>
+	</Grid>
+
+	<UserControl.Resources>
+		<DataTemplate x:Key="CommandTemplate" x:DataType="sharing:SharedCommand">
+			<StackPanel Margin="0,4" Spacing="1">
+				<TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource C.E2E8F0}">
+					<Run Text="{Binding What, Mode=OneWay}" FontWeight="SemiBold" />
+					<Run Text="{Binding Where, Mode=OneWay}" Foreground="{DynamicResource C.94A3B8}" />
+				</TextBlock>
+				<SelectableTextBlock Text="{Binding Details}" IsVisible="{Binding HasDetails}" FontSize="13" FontFamily="Consolas, Menlo, monospace" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
+			</StackPanel>
+		</DataTemplate>
+	</UserControl.Resources>
+</UserControl>

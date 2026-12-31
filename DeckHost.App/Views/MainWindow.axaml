@@ -307,6 +307,7 @@
 														<MenuItem Header="Move up" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}" IsVisible="{Binding CanDuplicate}" />
 														<MenuItem Header="Move down" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}" IsVisible="{Binding CanDuplicate}" />
 														<MenuItem Header="Background, apps and export" Click="TreeRowSettings_OnClick" IsVisible="{Binding IsProfile}" />
+														<MenuItem Header="Share…" Click="TreeRowShare_OnClick" IsVisible="{Binding CanDuplicate}" />
 														<Separator />
 														<MenuItem Header="Collapse all" Command="{Binding CollapseAllCommand}" />
 														<MenuItem Header="Expand all" Command="{Binding ExpandAllCommand}" />
@@ -904,12 +905,14 @@
 														<TextBlock Classes="hint" Text="{Binding Note}" IsVisible="{Binding HasNote}" Foreground="{DynamicResource C.FDE68A}" />
 														<TextBlock Classes="hint" Text="{Binding Hint}" />
 														<Button Classes="accent" Content="{Binding PutLabel}" Command="{Binding PutCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="{Binding Description}" />
+														<Button Content="{Binding MakeProfileLabel}" Command="{Binding MakeProfileCommand}" IsVisible="{Binding CanMakeProfile}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="A new profile that comes up when you use the app, and goes away when you leave it" />
 													</StackPanel>
 												</Border>
 											</StackPanel>
 										</DataTemplate>
 									</ItemsControl.ItemTemplate>
 								</ItemsControl>
+								<Button x:Name="SharedLayoutsButton" Classes="link" Content="More, made by other people…" Click="SharedLayouts_OnClick" IsVisible="{Binding IsExpanded}" Margin="26,0,0,8" ToolTip.Tip="Pages and profiles that people shared" />
 							</StackPanel>
 							<ItemsControl ItemsSource="{Binding ActionGroups}">
 								<ItemsControl.ItemTemplate>

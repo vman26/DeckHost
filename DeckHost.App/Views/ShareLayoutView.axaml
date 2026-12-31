@@ -1,0 +1,84 @@
+<UserControl
+		xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DeckHost.App.ViewModels"
+		x:Class="DeckHost.App.Views.ShareLayoutView"
+		x:DataType="vm:ShareLayoutViewModel">
+
+	<UserControl.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceInclude Source="avares://DeckHost.App/Themes/Segments.axaml" />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</UserControl.Resources>
+
+	<Grid RowDefinitions="*,Auto" Margin="20,8,20,20" RowSpacing="12">
+		<ScrollViewer HorizontalScrollBarVisibility="Disabled">
+			<StackPanel Spacing="14" Margin="0,0,12,0">
+				<TextBlock Classes="hint" Text="Everyone can find it under Ready-made once it was looked at. Passwords, texts to type, pictures and files of your computer stay here, and so do the settings of plugins with a page of their own. Check below what goes along." />
+
+				<Border Classes="segments" IsVisible="{Binding HasChoice}">
+					<UniformGrid Rows="1">
+						<RadioButton Name="PageChoice" Theme="{StaticResource SegmentTheme}" Content="{Binding PageChoice}" IsChecked="{Binding OnlyPage, Mode=TwoWay}" />
+						<RadioButton Name="ProfileChoice" Theme="{StaticResource SegmentTheme}" Content="{Binding ProfileChoice}" IsChecked="{Binding WholeProfile, Mode=TwoWay}" />
+					</UniformGrid>
+				</Border>
+
+				<Border Classes="card">
+					<StackPanel Spacing="8">
+						<TextBlock Classes="label" Text="Name" />
+						<TextBox Name="NameBox" Text="{Binding Name, Mode=TwoWay}" MaxLength="{Binding NameLength}" AutomationProperties.Name="Name" PlaceholderText="Photoshop retouching" />
+						<TextBlock Classes="label" Text="What it is for" />
+						<TextBox Text="{Binding Description, Mode=TwoWay}" MaxLength="{Binding DescriptionLength}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" AutomationProperties.Name="What it is for" />
+						<TextBlock Classes="label" Text="Made by (optional)" />
+						<TextBox Text="{Binding Author, Mode=TwoWay}" MaxLength="60" AutomationProperties.Name="Made by" PlaceholderText="A name everyone may see" />
+					</StackPanel>
+				</Border>
+
+				<Border Classes="card">
+					<StackPanel Spacing="8">
+						<TextBlock Classes="section" Text="What goes along" />
+						<TextBlock Classes="hint" Text="{Binding Summary}" />
+						<ItemsControl ItemsSource="{Binding LeftOutOfPages}" IsVisible="{Binding HasLeftOutOfPages}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="x:String">
+									<TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource C.FDE68A}">
+										<Run Text="Left out of the page:" />
+										<Run Text="{Binding Mode=OneWay}" />
+									</TextBlock>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+						<ItemsControl Name="KeyList" ItemsSource="{Binding Keys}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="vm:ShareKeyViewModel">
+									<Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" Margin="0,4">
+										<CheckBox IsChecked="{Binding IsShared, Mode=TwoWay}" VerticalAlignment="Top" MinWidth="0" AutomationProperties.Name="{Binding ToggleName}" ToolTip.Tip="Share this key" />
+										<StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+											<TextBlock TextWrapping="Wrap" Foreground="{DynamicResource C.E2E8F0}">
+												<Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
+												<Run Text="{Binding Where, Mode=OneWay}" Foreground="{DynamicResource C.94A3B8}" />
+											</TextBlock>
+											<TextBlock Classes="hint" Text="{Binding GoesOut}" IsVisible="{Binding HasGoesOut}" />
+											<TextBlock Text="{Binding LeftOut}" IsVisible="{Binding HasLeftOut}" FontSize="13" Foreground="{DynamicResource C.FDE68A}" TextWrapping="Wrap" />
+										</StackPanel>
+									</Grid>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+					</StackPanel>
+				</Border>
+			</StackPanel>
+		</ScrollViewer>
+
+		<StackPanel Grid.Row="1" Spacing="8">
+			<TextBlock Classes="hint" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" Foreground="{DynamicResource C.FDE68A}" />
+			<TextBlock Classes="hint" Text="{Binding Result}" IsVisible="{Binding HasResult}" Foreground="{DynamicResource C.93C5FD}" />
+			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+				<Button Name="ShareButton" Classes="accent" Content="Share on GitHub…" IsEnabled="{Binding CanShare}" Click="Share_OnClick" />
+				<TextBlock Grid.Column="1" Classes="hint" VerticalAlignment="Center" Text="Opens a form in your browser. Nothing is public until you submit it there, with a free GitHub account." />
+			</Grid>
+		</StackPanel>
+	</Grid>
+</UserControl>

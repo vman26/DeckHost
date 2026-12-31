@@ -12,10 +12,13 @@ namespace DeckHost.App.ViewModels;
 /// <param name="Settings">Settings the action gets (a Hotkey's preset); null for none.</param>
 public sealed record StarterAction(string ActionKey, string? Label = null, IReadOnlyDictionary<string, string>? Settings = null)
 {
-    /// <summary>How its control looks (a program's name and icon); null for the action's own look.</summary>
+    /// <summary>How its control looks (its text, a program's icon); null for the action's own look.</summary>
     public ControlAppearance? Appearance { get; init; }
 
     public string PluginId => ActionKey.Split(':')[0];
+
+    /// <summary>The key's icon, one of <see cref="ReadyMadeIcons"/>, saved in the icon library when it is placed; null for the one of <see cref="Appearance"/> or the action's own.</summary>
+    public string? Icon { get; init; }
 
     /// <summary>Whether a control's action is this one: the same action with at least the same settings (a Hotkey with this preset).</summary>
     public bool Is(ActionReference action)
@@ -41,6 +44,15 @@ public sealed record StarterLayout(
     string? RequiredPluginId = null,
     string? MissingNote = null)
 {
+    /// <summary>The app it is made for, as in "opens with Photoshop"; null for one that isn't about one app.</summary>
+    public string? App { get; init; }
+
+    /// <summary>The names the app goes by when it is in front (as <see cref="DeviceProfile.AutoSwitchApps"/> takes them, * for any text), on every system.</summary>
+    public IReadOnlyList<string> Programs { get; init; } = [];
+
+    /// <summary>Its icon in the list, path data on the 24×24 grid; null for the one that goes with its <see cref="Id"/>.</summary>
+    public string? Icon { get; init; }
+
     public override string ToString() => Name;
 
     /// <summary>This starter without the keys that are on the layout already, so filling up a page doesn't double them.</summary>
@@ -114,7 +126,11 @@ public static class StarterLayouts
         new(VolumeKnob),
         new(TrackSwipe),
         Obs,
-        T("OBS Studio isn't installed, so its keys are left out (Plugins → Discover has it).")));
+        T("OBS Studio isn't installed, so its keys are left out (Plugins → Discover has it)."))
+    {
+        App = "OBS Studio",
+        Programs = ["obs64", "obs", "OBS Studio"],
+    });
 
     /// <summary>Everyday office shortcuts.</summary>
     public static StarterLayout WorkStarter => MadeWork.Value;
@@ -138,7 +154,11 @@ public static class StarterLayouts
         new(VolumeKnob),
         new(TrackSwipe)));
 
+    /// <summary>The everyday ones: what the welcome guide and an empty page offer.</summary>
     public static IReadOnlyList<StarterLayout> All => [MediaStarter, StreamingStarter, WorkStarter];
+
+    /// <summary>The ones for one app, with its own shortcuts.</summary>
+    public static IReadOnlyList<StarterLayout> Apps => AppStarterLayouts.All;
 
     /// <summary>
     /// What a starter puts where (pure): each empty key gets the next action that exists and fits it,

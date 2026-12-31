@@ -563,7 +563,10 @@ public partial class App : Application
             provider.GetRequiredService<IDeviceHostService>(),
             provider.GetRequiredService<PluginCatalog>(),
             provider.GetRequiredService<ProfileStore>(),
-            provider.GetRequiredService<IPluginStateTransfer>()));
+            provider.GetRequiredService<IPluginStateTransfer>())
+        {
+            IconLibrary = provider.GetRequiredService<IconLibrary>(),
+        });
         services.AddSingleton(provider => new Platform.WorkflowRuns(provider.GetRequiredService<IDeviceHostService>(), Path.Combine(Path.GetDirectoryName(Core.Api.LocalApiSettings.DefaultPath)!, "workflow-runs.json")));
         services.AddSingleton(provider => new Platform.LocalApiService(
             provider.GetRequiredService<IDeviceHostService>(),

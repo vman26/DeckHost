@@ -19,7 +19,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 | Marketplace: dependency resolution, publisher verification, signatures | ⬜ | sha256 only; no signatures, no dependencies |
 | Marketplace: Elgato archive mirror | ✅ | `tools/mirror.py` in deckhost-plugins copies open-source plugins with the community archive's notice and credit, behind a licence gate; the store prefers a checksummed copy |
 | Marketplace: purchase and entitlements | 🟡 | A Buy link; no entitlements |
-| Marketplace content beyond plugins (profiles, themes, icon packs, backgrounds, drivers, templates) | ⬜ | Icon packs install from files, not the store |
+| Marketplace content beyond plugins (profiles, themes, icon packs, backgrounds, drivers, templates) | 🟡 | Shared pages and profiles (**Ready-made → More, made by other people**, reviewed in deckhost-plugins); icon packs install from files, themes and backgrounds not yet |
 
 ## 4. Product pillars
 

@@ -21,7 +21,7 @@ public sealed class ReadyMadeViewModel : ViewModelBase
     {
         ArgumentNullException.ThrowIfNull(main);
         _main = main;
-        _all = [.. StarterLayouts.All.Select(starter => new ReadyMadeItemViewModel(this, main, starter.Id))];
+        _all = [.. StarterLayouts.All.Concat(StarterLayouts.Apps).Select(starter => new ReadyMadeItemViewModel(this, main, starter.Id))];
         Refresh();
     }
 
@@ -40,8 +40,8 @@ public sealed class ReadyMadeViewModel : ViewModelBase
         }
     }
 
-    /// <summary>The ones that have something for the shown page, whatever is searched for: the buttons on an empty one.</summary>
-    public IReadOnlyList<ReadyMadeItemViewModel> Fitting => [.. _all.Where(static item => item is { HasAny: true, NeedsNewPage: false })];
+    /// <summary>The everyday ones that have something for the shown page, whatever is searched for: the buttons on an empty one.</summary>
+    public IReadOnlyList<ReadyMadeItemViewModel> Fitting => [.. _all.Where(static item => item is { IsEveryday: true, HasAny: true, NeedsNewPage: false })];
 
     public bool HasFitting => Fitting.Count > 0;
 
@@ -71,7 +71,7 @@ public sealed class ReadyMadeViewModel : ViewModelBase
         }
 
         var ownName = T("Ready-made").Contains(search, StringComparison.OrdinalIgnoreCase);
-        Items = [.. _all.Where(item => item.HasAny && (ownName || item.Name.Contains(search, StringComparison.OrdinalIgnoreCase)))];
+        Items = [.. _all.Where(item => item.HasAny && (ownName || item.Matches(search)))];
         if (searching || _wasSearching)
         {
             IsExpanded = searching || _expandedBeforeSearch;
@@ -106,12 +106,21 @@ public sealed class ReadyMadeItemViewModel : ViewModelBase
         _owner = owner;
         _main = main;
         _id = id;
-        Icon = ListIcon.From(StarterIcon(id), ListIcon.Neutral, Contracts.Icons.Apps);
+        IsEveryday = StarterLayouts.All.Any(starter => starter.Id == id);
+        Icon = ListIcon.From(Starter.Icon ?? StarterIcon(id), ListIcon.Neutral, Contracts.Icons.Apps);
         PutCommand = new CommunityToolkit.Mvvm.Input.RelayCommand(Put);
+        MakeProfileCommand = new CommunityToolkit.Mvvm.Input.RelayCommand(MakeProfile);
     }
 
     // Read each time: it follows the language.
-    private StarterLayout Starter => StarterLayouts.All.First(starter => starter.Id == _id);
+    private StarterLayout Starter => StarterLayouts.All.Concat(StarterLayouts.Apps).First(starter => starter.Id == _id);
+
+    /// <summary>Media, Streaming and Work: useful whatever apps someone has.</summary>
+    internal bool IsEveryday { get; }
+
+    /// <summary>By its name, or by the app it is for (OBS finds Streaming).</summary>
+    internal bool Matches(string words) =>
+        Starter.Name.Contains(words, StringComparison.OrdinalIgnoreCase) || words.Length > 0 && Starter.App?.Contains(words, StringComparison.OrdinalIgnoreCase) == true;
 
     public string Name => Starter.Name;
 
@@ -120,6 +129,14 @@ public sealed class ReadyMadeItemViewModel : ViewModelBase
     public ListIcon Icon { get; }
 
     public CommunityToolkit.Mvvm.Input.IRelayCommand PutCommand { get; }
+
+    /// <summary>Puts it on a new profile that comes up when its app is in front.</summary>
+    public CommunityToolkit.Mvvm.Input.IRelayCommand MakeProfileCommand { get; }
+
+    /// <summary>Shortcuts only work while their app is in front, so a profile that comes up with the app is often better than a page.</summary>
+    public bool CanMakeProfile => Starter.App is not null && _main.AutoSwitchSupported;
+
+    public string MakeProfileLabel => T($"New profile that opens with {Starter.App}");
 
     public bool IsOpen
     {
@@ -177,6 +194,7 @@ public sealed class ReadyMadeItemViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasNote));
         OnPropertyChanged(nameof(Hint));
         OnPropertyChanged(nameof(PutLabel));
+        OnPropertyChanged(nameof(MakeProfileLabel));
     }
 
     private void Put()
@@ -184,6 +202,12 @@ public sealed class ReadyMadeItemViewModel : ViewModelBase
         _main.PutReadyMade(Starter, NeedsNewPage);
 
         // Done: the list is back to the actions, to go on from there.
+        IsOpen = false;
+    }
+
+    private void MakeProfile()
+    {
+        _main.MakeReadyMadeProfile(Starter);
         IsOpen = false;
     }
 

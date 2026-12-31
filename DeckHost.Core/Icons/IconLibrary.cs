@@ -189,6 +189,9 @@ public sealed partial class IconLibrary
         return true;
     }
 
+    /// <summary>Where <see cref="SaveDownloaded"/> keeps icons, as <c>set/name.svg</c>.</summary>
+    public string DownloadsDirectory => Path.Combine(RootDirectory, DownloadsPackId, IconsFolder);
+
     /// <summary>
     /// Keeps an icon downloaded from Iconify in the downloads pack, with its set's license, and
     /// returns its file. Saving the same icon again returns the existing file.

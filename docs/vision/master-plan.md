@@ -2503,10 +2503,12 @@ product and are kept as it grows.
 - **Welcome guide** (cards over the real window, `MainWindow.Guide.cs`), one for the workflow editor and a **debug panel**. The guide follows devices live, explains a missing Linux
   device rule or an app holding the device (`Platform/DeviceSetupHelp`), offers the desktop deck, the
   phone and the simulator without a device, puts the programs the user uses most on keys (`Platform/UsedPrograms`), and has three starter layouts with a preview
-  (`StarterLayouts`), which are also on top of the action list as **Ready-made** (`ReadyMadeViewModel`). A hint with the same three on an empty
+  (`StarterLayouts`), which are also on top of the action list as **Ready-made** (`ReadyMadeViewModel`), together with layouts for apps (`AppStarterLayouts`). A hint with the same three on an empty
   layout, a one-time tray question on the first close (`TrayCloseNotice`), **What's new** after an
   update (`WhatsNewViewModel`, the embedded changelog) and the plugins a Stream Deck import needs
   (`MissingPluginsViewModel`).
+- **Shared layouts:** people share a page or profile from DeckHost without an account or server of ours. `Core/Sharing` takes out what is private
+  and packs it; it is reviewed as a pull request in deckhost-plugins, and shows its plugins and commands before someone adds it. Ratings and direct uploads are for later.
 - **Keyboard and screen readers:** the device canvas and the action list are focusable and named;
   Enter, Space, +/−, Delete and arrow keys work on controls (`CanvasNavigation`), and icon buttons
   take their tooltip as their accessible name (`AccessibleNames`, guarded by `AccessibilityTests`).

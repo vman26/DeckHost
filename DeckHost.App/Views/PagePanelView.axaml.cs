@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using DeckHost.App.ViewModels;
 
 namespace DeckHost.App.Views;
@@ -27,6 +28,14 @@ public partial class PagePanelView : UserControl
             e.Handled = true;
             page.EditingName = box.Text ?? string.Empty;
             box.Text = page.EditingName;
+        }
+    }
+
+    private void Share_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ProfileManagerViewModel { EditingProfile: { } layout } vm)
+        {
+            ShareLayoutView.Open(this, vm.Main, layout, wholeProfile: false);
         }
     }
 }

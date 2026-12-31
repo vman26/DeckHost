@@ -23,6 +23,11 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   Type a key's text, its action, or what is in its settings, such as a program, a website or a hotkey. **Enter** goes to the key and opens its Setup.
 - **The welcome guide puts your own programs on your keys**: its second step shows the programs you use most on this computer, with the first ones ticked. One click gives each a key with its name and icon that starts it,
   and **Undo** takes them off again. **More → Show tips** opens the guide again if you have seen it.
+- **Ready-made layouts for your apps**: Discord, Microsoft Teams, Zoom, Photoshop, Premiere Pro, DaVinci Resolve, PowerPoint, Visual Studio Code and web browsers are now
+  under **Ready-made**, next to Media, Streaming and Work. Put one on the page you are on, or make a new profile that opens when the app is in front.
+- **Share your own page or profile**: right-click it in the list on the left and choose **Share…**. DeckHost first shows what goes along, and leaves out passwords, texts to type,
+  pictures and files of your computer. It is looked at on GitHub, and then everyone can find it.
+- **Ready-made → More, made by other people** has the layouts that people shared. Before you add one, you see the plugins it uses and everything its keys start, open or send.
 
 ### Fixed
 
