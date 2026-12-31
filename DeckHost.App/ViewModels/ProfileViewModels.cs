@@ -88,6 +88,40 @@ public class ProfileItemViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The name the user gave this page (a profile: its first page); null for one called by its number.</summary>
+    public string? PageName
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, NullIfEmpty(value ?? string.Empty)))
+            {
+                OnPropertyChanged(nameof(PageTitle));
+            }
+        }
+    }
+
+    /// <summary>The page's number in its profile, from 1 (a folder: the number of the page it is on).</summary>
+    public int PageNumber
+    {
+        get
+        {
+            var page = PageLayout;
+            for (var index = 0; index < PageLayouts.Count; index++)
+            {
+                if (PageLayouts[index] == page)
+                {
+                    return index + 1;
+                }
+            }
+
+            return 1;
+        }
+    }
+
+    /// <summary>What a page is called: its own name, else "Page 2".</summary>
+    public string PageTitle => PageName ?? T($"Page {PageNumber}");
+
     public string DeviceId { get; }
 
     /// <summary>Profile background color (#RRGGBB) behind every control.</summary>
@@ -99,7 +133,7 @@ public class ProfileItemViewModel : ViewModelBase
     /// <summary>Whether the profile uses its own background instead of the default; off keeps the stored background but doesn't use it.</summary>
     public bool OverridesBackground { get; set; }
 
-    /// <summary>What Sound App keys show on this profile; null for what DeckHost's settings say (see <see cref="DeviceProfile.SoundAppLook"/>).</summary>
+    /// <summary>What keys with sound apps show here; null for the profile's look (a page or folder) or what DeckHost's settings say (see <see cref="DeviceProfile.SoundAppLook"/>).</summary>
     public SoundAppParts? SoundAppLook { get; set; }
 
     /// <summary>More background layers over the color and image (gradients, pictures, layers that follow a variable).</summary>
@@ -180,6 +214,7 @@ public class ProfileItemViewModel : ViewModelBase
     {
         ParentId = ParentId,
         Kind = Kind,
+        PageName = PageName,
         OverridesBackground = OverridesBackground,
         SoundAppLook = SoundAppLook,
     };
@@ -201,24 +236,20 @@ public class ProfileItemViewModel : ViewModelBase
 /// An immutable binding (<see cref="Model"/>) plus the loaded actions it refers to. Edits create
 /// a new model, and with it a new view model.
 /// </summary>
-public class ControlBindingViewModel : ViewModelBase
+public class ControlBindingViewModel(ControlBinding model, ActionItemViewModel primaryAction, IReadOnlyList<StepItemViewModel> steps) : ViewModelBase
 {
-    public ControlBindingViewModel(ControlBinding model, ActionItemViewModel primaryAction, IReadOnlyList<StepItemViewModel> steps)
-    {
-        Model = model;
-        PrimaryAction = primaryAction;
-        Steps = new ObservableCollection<StepItemViewModel>(steps);
-    }
-
-    public ControlBinding Model { get; }
+    public ControlBinding Model { get; } = model;
 
     public string ControlId => Model.ControlId;
 
-    public ActionItemViewModel PrimaryAction { get; }
+    public ActionItemViewModel PrimaryAction { get; } = primaryAction;
 
     public ActionSettings Settings => Model.Action.EffectiveSettings;
 
-    public ObservableCollection<StepItemViewModel> Steps { get; }
+    /// <summary>Its one action can't become a step with these settings.</summary>
+    public bool WorksAlone => Model.ActionKind == ProfileActionKind.Single && PrimaryAction.WorksAloneWith(Settings);
+
+    public ObservableCollection<StepItemViewModel> Steps { get; } = new(steps);
 
     public string AppearanceText => Model.Appearance.Text ?? string.Empty;
 
@@ -234,15 +265,29 @@ public class ControlBindingViewModel : ViewModelBase
 
     public bool IsDisplayContentOnly => PrimaryAction.IsDisplayContentAction;
 
-    public string DisplayName => IsWorkflow
+    /// <summary>A workflow made by the list in Setup, and still shown as that list.</summary>
+    public bool IsKeyList { get; } = model.ActionKind == ProfileActionKind.Workflow && Core.Workflows.KeyList.Of(model) is not null;
+
+    /// <summary>The first action, and how many more there are.</summary>
+    private string ListName => Steps.Count switch
+    {
+        0 => T("No steps yet"),
+        1 => Steps[0].Name,
+        _ => $"{Steps[0].Name} + {Steps.Count - 1}",
+    };
+
+    public string DisplayName => IsKeyList || IsMultiAction ? ListName : IsWorkflow
         ? Plural(Model.Workflow?.Nodes.Count ?? 0, $"{PrimaryAction.Name} ({Model.Workflow?.Nodes.Count ?? 0} node)", $"{PrimaryAction.Name} ({Model.Workflow?.Nodes.Count ?? 0} nodes)")
-        : IsMultiAction
-        ? Plural(Steps.Count, $"{PrimaryAction.Name} ({Steps.Count} step)", $"{PrimaryAction.Name} ({Steps.Count} steps)")
         : IsDisplayContentOnly ? T("Text / image only") : PrimaryAction.Name;
 
-    public string CapabilitySummary => IsWorkflow
+    /// <summary>What the control is called where it is moved about: its own text, else what its action does ("Copy" for a Hotkey).</summary>
+    public string Called => Model.Appearance.Text?.Trim() is { Length: > 0 } text && !text.Contains('{') ? text.ReplaceLineEndings(" ")
+        : Model.ActionKind == ProfileActionKind.Single && !IsDisplayContentOnly ? PrimaryAction.NameWith(Settings)
+        : DisplayName;
+
+    public string CapabilitySummary => IsWorkflow && !IsKeyList
         ? Steps.Count == 0 ? T("No actions yet: open the workflow editor.") : string.Join(", ", Steps.Select(static step => step.Name).Distinct())
-        : IsMultiAction
-        ? Steps.Count == 0 ? T("No steps yet: add them in Customize.") : string.Join(" → ", Steps.Select(static step => step.Name))
+        : IsMultiAction || IsKeyList
+        ? Steps.Count == 0 ? T("No steps yet: add them under Setup.") : string.Join(" → ", Steps.Select(static step => step.Name))
         : PrimaryAction.Summary;
 }

@@ -41,7 +41,7 @@ public static class ViewTexts
 
     private static bool _installed;
 
-    /// <summary>Starts translating; nothing is installed for English.</summary>
+    /// <summary>Starts translating; nothing is installed for English, so call it again when another language is picked.</summary>
     public static void Install()
     {
         if (_installed || Translator.Current is null)

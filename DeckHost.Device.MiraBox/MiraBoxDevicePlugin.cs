@@ -87,17 +87,18 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
             return null; // Saved; applied when the device connects.
         }
 
-        var problems = ApplyStoredSettings(deviceId, deviceKey);
+        var problems = ApplyStoredSettings(deviceId, deviceKey, connected: false);
         return problems.Count == 0 ? null : "Not everything could be applied: " + string.Join("; ", problems);
     }
 
     /// <summary>When the images are sent again after writing the idle screen.</summary>
     internal static readonly TimeSpan[] IdleScreenRedrawDelays = [TimeSpan.FromSeconds(1.5), TimeSpan.FromSeconds(4)];
 
-    private List<string> ApplyStoredSettings(string deviceId, string deviceKey)
+    /// <param name="connected">The device was just plugged in and may have forgotten its settings.</param>
+    private List<string> ApplyStoredSettings(string deviceId, string deviceKey, bool connected)
     {
         var settings = MiraBoxDeviceSettings.Load(deviceId);
-        var (problems, idleScreenWritten) = MiraBoxDeviceSettings.Apply(deviceKey, ModelOf(deviceId), settings, BacklightOf(deviceId), (marker, value) =>
+        var (problems, idleScreenWritten) = MiraBoxDeviceSettings.Apply(deviceKey, ModelOf(deviceId), settings, BacklightOf(deviceId), connected, (marker, value) =>
             MiraBoxDeviceSettings.Remember(deviceId, marker, value));
         // Writing the idle screen blanks the keys, and the device configuration resets the LEDs to
         // the device's own lighting: send images and lights again.
@@ -640,7 +641,7 @@ public sealed unsafe class MiraBoxDevicePlugin : IDevicePlugin, IDeviceOutput, I
             if (state == "Connected" && TryGetConnectedKey(deviceId, out var deviceKey, out _))
             {
                 // Device settings (vibration, brightness, idle screen) are re-applied on every connect.
-                ApplyStoredSettings(deviceId, deviceKey);
+                ApplyStoredSettings(deviceId, deviceKey, connected: true);
             }
         }
 

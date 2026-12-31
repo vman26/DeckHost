@@ -25,6 +25,9 @@ public static class VariableSuggestions
     /// <summary>The full keys (<c>system.cpu</c>, <c>vars.name</c>) for a place that follows a variable of any kind.</summary>
     public static IReadOnlyList<string> Keys() => [.. Read().Select(static info => info.Key)];
 
+    /// <summary>The heading of a name in the list.</summary>
+    public static string GroupOf(string name) => VariableCatalog.TitleOf(name) is null ? T("Yours") : T("From DeckHost");
+
     private static IReadOnlyList<VariableInfo> Read()
     {
         try

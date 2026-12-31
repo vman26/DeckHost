@@ -19,24 +19,24 @@ Download the package for your system from the [Download](download.md) page (the 
 
     Your antivirus program blocks it? See [If your antivirus blocks DeckHost](troubleshooting.md#if-your-antivirus-blocks-deckhost).
 
-## The welcome tour
+## The welcome guide
 
-The first start opens a short tour:
+The first start opens a short guide over the real window. It lights up what each step is about, and what you do there stays.
 
-1. **Your devices**: what DeckHost found, updated as you plug devices in. If yours isn't there, it says why when it can (on Linux a missing device rule, with the commands to copy; elsewhere the Elgato or MiraBox app holding the device). No device? Open a deck on this screen, use your phone, or try the device simulator.
-2. **A starting point**: pick a starter (Media, Streaming or Work), see a preview, and put it on your plugged-in deck. Controls that already have an action keep it. Coming from the Stream Deck app? Import a `.streamDeckProfile` here: you see it on your device before it is added, and DeckHost lists the plugins it needs that you don't have, with **Install**.
-3. **Preferences**: start with your sign-in, keep running in the tray when you close the window, check for updates, the look, and offer to report crashes.
-4. **How it works**: four short tips and a link to this documentation.
+1. **Your device**: found, or help when it isn't. DeckHost says why when it can (on Linux a missing device rule, with the commands to copy; elsewhere the Elgato or MiraBox app holding the device), and notices your device as soon as you plug it in. No device? Try DeckHost **on this screen**, **on your phone** or **with the simulator**.
+2. **Something useful on it**: click **Media**, **Streaming** or **Work** in the middle of the device, or look on the right first what is in them. Coming from the Stream Deck app? **Import from the Stream Deck app** shows your `.streamDeckProfile` on your device before it is added, and lists the plugins it needs that you don't have, with **Install**.
+3. **Actions**: everything a key or knob can do is under **Actions**, next to Setup. Click one to put it on the selected key, drag it onto any key or knob, or find it by name with the search at the top (**Ctrl+K**). The **+** gets more with plugins.
+4. **Change a key**: click one, and its Setup opens on the right. **Press twice** and **Hold** can each do something else, in one step or several.
+5. **Ask DeckHost**, if you want it: say what you want and an AI sets it up, with a plan you already have, an API key or a model on your own computer. Nothing goes to an AI until you connect one. See [Ask DeckHost](ask-deckhost.md).
+6. **The last few things**: start when you sign in, keep running in the tray, check for updates, offer to report crashes, and the look.
 
-After the tour three tips point at the action list, the device and the pickers in the header. Show them again from **☰ → Show tips**.
-
-Open it again from **☰ → Welcome tour**.
+**Esc** or **Skip the guide** ends it. **More → Show tips** brings it back.
 
 ## Your first key
 
-1. Find an action in the list on the right (search, or open a plugin's group).
-2. Drag it onto a key. The device shows it right away.
-3. Click the key to set it up below the device: the action's settings, the text, icon and background, and the light.
+1. Click a key, then **Choose what it does** on the right (or open **Actions** there and drag an action onto any key).
+2. Search, or open a plugin's group, and click the action. The device shows it right away.
+3. Set it up on the right: the action's settings, the text, icon and background, and the light.
 4. Double-click the key to try it.
 
-Drag an action off a key to remove it, or right-click → **Remove assignment**.
+Drag an action off a key to remove it, or right-click → **Delete**.

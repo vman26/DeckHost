@@ -2,7 +2,7 @@
 
 A workflow is what a control does, drawn as nodes linked on a canvas. Drop the **Workflow** action on a control (or use **Turn into a workflow…** in its editor), then **Open workflow editor**.
 
-![A workflow in the editor: a tap checks a variable, then either clears it and plays, or sets it, waits five seconds (the node fills up while a run waits) and mutes](images/workflow.png)
+![A workflow in the editor: a tap checks a variable, then plays or pauses, or mutes the microphone, waits and sets the variable; the run log on the right shows each step](images/workflow.png)
 
 ## How a run goes
 
@@ -24,6 +24,8 @@ A run starts at a **When** node and follows the links from left to right. A node
 | **Stop** | Ends the run, including branches that are still waiting. |
 
 Variables are shared by all workflows (names ignore case) unless a node says otherwise: **Set variable**, **If**, **Repeat** and the "variable changes" trigger have a **Shared by** setting: every workflow (the default), only this profile's workflows, or only this control's workflow, so two keys can both use a variable called `count` without touching each other. The editor lists scoped variables as `count (profile …)` and `count (key.3 on …)`. The **Show Variable** action shows one on a key. They start empty when DeckHost starts. The **Variables** page (☰ menu) lists every variable with its scope, type and live value, and lets you create, change and remove your own; variable boxes in the editor offer that list while you can still type a new name.
+
+**Show Variable** puts a value on a key. Its list has your own variables and DeckHost's: `system.cpu` and `system.memory` (in percent), `system.foregroundApp` (the app in front) and `system.foregroundTitle` (its window title).
 
 ## Workflows that start by themselves
 
@@ -58,6 +60,17 @@ Calculate (in Set variable) and the If check **An expression** take a small form
 
 Variables are stored as text and read back by what they look like: `true` / `false` are true/false values, `12.5` is a number, anything else is text. The variable view shows each variable's kind. Comparisons in an If node compare numbers as numbers (`10` is greater than `9`).
 
+## All your workflows
+
+**Automations**, in the list on the left, shows the workflows of every device: the first steps, what starts each one (its key, a hotkey, a webhook, a device, a timer) and when it last ran. Click one to open it. The deck keeps showing what it showed, also when the workflow is on another profile or device.
+
+- The **switch** turns a workflow off: nothing starts it, and it keeps its steps. **Run** in the editor still works, so you can test it first.
+- **+ New** makes a workflow on the selected key when it is empty, else on the first empty key of the page that is shown, or a shared one (see below).
+- **⋯** or a right-click has **Show its key** and removing it. **Undo** brings it back.
+- Keys that only have a list of steps (Press, Press twice, Hold) aren't here: you change those in Setup.
+
+**Values you can use** below it lists the variables: DeckHost's own, such as the CPU load and the app in front, and yours. **New value** makes one.
+
 ## Shared workflows
 
 A workflow you want to use from several controls can be kept once. Give it a name in the box above the canvas and click **Save as shared**; it then shows in the **Shared workflows** list (with what uses it) and in the **Call workflow** node's list. On a **Call workflow** node, **New workflow…** makes an empty shared workflow and points the node at it. **Open** edits it in an editor of its own: every change is kept and applies wherever it is called. A shared workflow can't be deleted while a control or another shared workflow calls it. Exporting a profile takes the shared workflows it calls along (with new ids, so an import never replaces yours).
@@ -74,6 +87,8 @@ A workflow you want to use from several controls can be kept once. Give it a nam
 When the same input comes again before its run is done (for example it is still in a wait), the workflow can **start over** (stop the run and start again, so a wait begins again; the default for new workflows), **run in parallel** (every press starts its own run, and each run's wait shows on the node), **ignore** the press until the run is done (the log says so), or **stop the run**, which makes the key a stop button. Choose it in the editor with nothing selected, under **When triggered again while running**. Workflows made before this keep the setting they had.
 
 ## The editor
+
+The first time you open it, five short cards show how it works on the real canvas. **⋯ → Show the guide** brings them back.
 
 - Click a node to set it up on the right; click a link to select it. **Delete** takes a node out of the flow (what led into it is linked to what it led to; when it continues on several branches DeckHost asks which one to keep, and **Shift+Delete** removes it and its links without linking anything), **Ctrl+D** duplicates, **Ctrl+Z / Ctrl+Y** undo and redo. Right-click a node for Duplicate, Take off its links and Remove, a link for Remove link, or the background for Fit, Arrange and Undo.
 - Drop a node onto a link, from the lists or by dragging one that isn't linked yet, and the link opens up and the node goes in between (one undo step). The node after it and everything that follows move to the right to make room, so nothing ends up on top of anything else. Stop and When nodes can't go into a link.

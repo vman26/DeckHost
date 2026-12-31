@@ -112,7 +112,7 @@ public sealed partial class WhatsNewViewModel : ViewModelBase
 
     /// <summary>
     /// What to do on a start: nothing seen yet only remembers the version on a fresh install, and shows the page after an
-    /// update from a DeckHost that came before this page (the welcome tour was already shown there); a newer version than the one seen shows the page; the same (build metadata aside), an older one or a
+    /// update from a DeckHost that came before this page (the welcome guide was already shown there); a newer version than the one seen shows the page; the same (build metadata aside), an older one or a
     /// version that can't be read shows nothing.
     /// </summary>
     internal static WhatsNewDecision Decide(string? lastSeenVersion, string currentVersion, bool welcomeShown = false)

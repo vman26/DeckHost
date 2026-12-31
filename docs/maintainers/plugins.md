@@ -3,7 +3,7 @@
 A DeckHost plugin adds **actions**: things a key, knob or touch zone can do and show. It's a .NET
 library built against `DeckHost.Contracts` (MIT, so your plugin can use any license, free or paid),
 packaged as a `.zip` with a `plugin.json`, and listed in the
-[plugin catalog](plugin-store.md) so people find it in **Plugins → Store**.
+[plugin catalog](plugin-store.md) so people find it in **Plugins → Discover**.
 
 Plugins for new **hardware** are different: see [Device plugins](device-plugins.md). Stream Deck and
 OpenAction plugins (`.sdPlugin`) also run in DeckHost as they are; this guide is for DeckHost's own format.
@@ -209,7 +209,7 @@ DeckHost --check-plugin artifacts/plugins/you.plugin.example.zip
 
 checks `plugin.json`, the files it names, the version and permissions, then loads the plugin in a
 scratch folder (nothing is installed) and lists its actions. It exits with 1 on errors, so put it
-in your plugin's CI. To try it for real: **Plugins → Install plugin…** and pick the zip; the Plugins
+in your plugin's CI. To try it for real: **Plugins → From a file** and pick the zip; the Plugins
 page shows warnings and lets you go **Back** to the previous version after an update.
 
 To publish: release the zip (a GitHub release of your repository is best) and add it to the

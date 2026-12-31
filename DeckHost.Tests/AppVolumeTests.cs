@@ -331,7 +331,7 @@ public sealed class AppVolumeTests
         canvas.Clear(SKColors.Black);
         using var resources = new SkiaDrawingResources();
         var context = new SkiaRenderContext(canvas, width, height, "dev", "key.0", store ?? new VariableStore(), resources, settings);
-        new AppVolumeAction().Draw(context, apps);
+        new AppVolumeAction(new SoundAppDeck(), new SoundAppOptionsStore(Path.Combine(TestContext.CurrentContext.WorkDirectory, "no-sound-apps.json"))).Draw(context, apps);
         canvas.Flush();
         return bitmap;
     }

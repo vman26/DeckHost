@@ -28,7 +28,7 @@ internal sealed record DeviceSetupFacts(
     bool SupportedDevicePlugged = false,
     IReadOnlyList<string>? HoldingApps = null);
 
-/// <summary>The help the welcome tour shows when no device is connected.</summary>
+/// <summary>The help the welcome guide shows when no device is connected.</summary>
 /// <param name="Text">What to do, in a few sentences.</param>
 /// <param name="Commands">Terminal commands to copy (Linux), else null.</param>
 /// <param name="DocsPath">A page of the documentation site with the details (relative to its root), else null.</param>

@@ -1,0 +1,127 @@
+<UserControl
+		xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DeckHost.App.ViewModels"
+		xmlns:local="using:DeckHost.App.Views"
+		x:Class="DeckHost.App.Views.ProfilePanelView"
+		x:DataType="vm:ProfileManagerViewModel">
+
+	<UserControl.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceInclude Source="avares://DeckHost.App/Themes/Segments.axaml" />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</UserControl.Resources>
+
+	<!-- The profile in Setup: click it in the list on the left. Everything applies at once. -->
+	<Grid RowDefinitions="Auto,*">
+		<StackPanel Margin="16,4,16,12" Spacing="2">
+			<TextBlock Text="{Binding EditingProfile.Name}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" TextTrimming="CharacterEllipsis" />
+			<TextBlock Classes="hint" Text="{Binding ProfileSummary}" />
+		</StackPanel>
+		<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+			<StackPanel Spacing="14" Margin="14,0,14,14">
+				<TextBlock Classes="hint" Text="{Binding Message}" IsVisible="{Binding HasMessage}" Foreground="{DynamicResource C.93C5FD}" Margin="2,0" />
+
+				<Border Classes="card">
+					<StackPanel Spacing="8">
+						<TextBlock Classes="section" Text="Name" />
+						<TextBox Name="NameBox" Text="{Binding EditingName, Mode=TwoWay}" AutomationProperties.Name="Name" />
+					</StackPanel>
+				</Border>
+
+				<Border Classes="card">
+					<StackPanel Spacing="10">
+						<TextBlock Classes="section" Text="Background" />
+						<Border Classes="segments">
+							<UniformGrid Rows="1">
+								<RadioButton Name="DefaultBackgroundChoice" Theme="{StaticResource SegmentTheme}" Content="The default" IsChecked="{Binding UsesDefaultBackground, Mode=TwoWay}" />
+								<RadioButton Name="OwnBackgroundChoice" Theme="{StaticResource SegmentTheme}" Content="Its own" IsChecked="{Binding EditingOverridesBackground, Mode=TwoWay}" />
+							</UniformGrid>
+						</Border>
+						<local:BackgroundPreviewView DataContext="{Binding ProfilePreview}" />
+						<StackPanel Spacing="10" IsVisible="{Binding !EditingOverridesBackground}">
+							<TextBlock Classes="hint" Text="The default is the same for every profile without a background of its own." />
+							<Button Content="Change the default…" Click="ChangeDefault_OnClick" />
+						</StackPanel>
+						<local:LayoutBackgroundEditor IsVisible="{Binding EditingOverridesBackground}" />
+					</StackPanel>
+				</Border>
+
+				<Border Classes="card">
+					<StackPanel Spacing="10">
+						<TextBlock Classes="section" Text="Switch to it by itself" />
+						<TextBlock Classes="hint" Text="When one of these apps is in front. With another app in front, DeckHost goes back to the profile you picked." />
+						<ItemsControl Name="Apps" ItemsSource="{Binding EditingProfile.AutoSwitchApps}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="x:String">
+									<Border Background="{DynamicResource C.1E222B}" CornerRadius="8" Padding="12,4,4,4" Margin="0,0,0,6">
+										<Grid ColumnDefinitions="*,Auto">
+											<TextBlock Text="{Binding}" Foreground="{DynamicResource C.E2E8F0}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+											<Button Grid.Column="1" Content="✕" Padding="8,4" Background="Transparent" ToolTip.Tip="Remove"
+													Command="{Binding $parent[UserControl].((vm:ProfileManagerViewModel)DataContext).RemoveAppCommand}" CommandParameter="{Binding}" />
+										</Grid>
+									</Border>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+						<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+							<ComboBox ItemsSource="{Binding RunningApps}" SelectedItem="{Binding SelectedRunningApp, Mode=TwoWay}" PlaceholderText="Pick a running app" HorizontalAlignment="Stretch" />
+							<Button Grid.Column="1" Content="↻" ToolTip.Tip="Refresh the list" Command="{Binding RefreshRunningAppsCommand}" />
+							<Button Grid.Column="2" Content="Add" Command="{Binding AddRunningAppCommand}" />
+						</Grid>
+						<Expander Header="By name or window title" HorizontalAlignment="Stretch">
+							<StackPanel Spacing="8">
+								<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+									<TextBox Text="{Binding NewAppName, Mode=TwoWay}" PlaceholderText="chrome | *YouTube*" />
+									<Button Grid.Column="1" Content="Add" Command="{Binding AddAppCommand}" />
+								</Grid>
+								<TextBlock Classes="hint" Text="Add a window title after a bar to switch on it: chrome | *YouTube* (only YouTube tabs), * | *Zoom Meeting* (any app). * matches any text and ? one character, also in app names: steam_app_* for every Steam game. A rule with a title wins over one without. Window titles are read on Windows and Linux (X11)." />
+								<TextBlock Classes="hint">
+									<Run Text="Active app: " />
+									<Run Text="{Binding CurrentAppName}" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" />
+								</TextBlock>
+							</StackPanel>
+						</Expander>
+						<CheckBox Content="Switch profiles automatically" IsChecked="{Binding AutoSwitchEnabled}" IsEnabled="{Binding AutoSwitchSupported}" ToolTip.Tip="For all profiles at once" />
+						<TextBlock Classes="hint" IsVisible="{Binding AutoSwitchUnsupported}" Text="{Binding AutoSwitchUnsupportedReason}" />
+					</StackPanel>
+				</Border>
+
+			<Border Classes="card" IsVisible="{Binding HasSoundApps}">
+				<StackPanel Spacing="10">
+					<TextBlock Classes="section" Text="Keys with sound apps" />
+					<CheckBox IsChecked="{Binding EditingOwnSoundLook, Mode=TwoWay}" Content="Use a look of its own" />
+					<TextBlock Classes="hint" IsVisible="{Binding !EditingOwnSoundLook}" Text="They show what DeckHost settings, Sound apps say. Tick the box to choose something else for this profile, its pages and its folders." />
+					<Panel IsVisible="{Binding EditingOwnSoundLook}"><local:SoundAppPartsView DataContext="{Binding SoundParts}" /></Panel>
+				</StackPanel>
+			</Border>
+
+				<Border Classes="card">
+					<StackPanel Spacing="10">
+						<TextBlock Classes="section" Text="This profile" />
+						<WrapPanel ItemSpacing="8" LineSpacing="8">
+							<Button Content="Duplicate" Command="{Binding DuplicateProfileCommand}" />
+							<Button Content="Export…" ToolTip.Tip="This profile with its pages, folders and images, to share or keep" Click="ExportProfile_OnClick" />
+							<Button Name="DeleteButton" Content="Delete" Command="{Binding DeleteProfileCommand}" IsEnabled="{Binding CanDelete}" />
+						</WrapPanel>
+						<StackPanel Spacing="6" IsVisible="{Binding HasOtherDevices}">
+							<TextBlock Classes="label" Text="Copy to another device" />
+							<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+								<ComboBox ItemsSource="{Binding OtherDevices}" SelectedItem="{Binding CopyTarget}" HorizontalAlignment="Stretch">
+									<ComboBox.ItemTemplate>
+										<DataTemplate x:DataType="vm:DeviceChoiceViewModel">
+											<TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+										</DataTemplate>
+									</ComboBox.ItemTemplate>
+								</ComboBox>
+								<Button Grid.Column="1" Content="Copy" Command="{Binding CopyToDeviceCommand}" ToolTip.Tip="A copy of this profile for another device: keys keep their place where they fit, the rest go on added pages" />
+							</Grid>
+						</StackPanel>
+					</StackPanel>
+				</Border>
+			</StackPanel>
+		</ScrollViewer>
+	</Grid>
+</UserControl>

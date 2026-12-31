@@ -6,30 +6,6 @@
 		x:Class="DeckHost.App.Views.DeviceSettingsView"
 		x:DataType="vm:DeviceSettingsViewModel">
 
-	<UserControl.Styles>
-		<Style Selector="TextBlock.label">
-			<Setter Property="FontWeight" Value="SemiBold" />
-			<Setter Property="Foreground" Value="{DynamicResource C.E2E8F0}" />
-		</Style>
-		<Style Selector="TextBlock.hint">
-			<Setter Property="FontSize" Value="12" />
-			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
-			<Setter Property="TextWrapping" Value="Wrap" />
-		</Style>
-		<Style Selector="TextBlock.error">
-			<Setter Property="FontSize" Value="12" />
-			<Setter Property="Foreground" Value="{DynamicResource C.FCA5A5}" />
-			<Setter Property="TextWrapping" Value="Wrap" />
-		</Style>
-		<Style Selector="Border.card">
-			<Setter Property="Background" Value="{DynamicResource C.0F172A}" />
-			<Setter Property="BorderBrush" Value="{DynamicResource C.1E293B}" />
-			<Setter Property="BorderThickness" Value="1" />
-			<Setter Property="CornerRadius" Value="12" />
-			<Setter Property="Padding" Value="14" />
-		</Style>
-	</UserControl.Styles>
-
 	<UserControl.DataTemplates>
 		<DataTemplate DataType="vm:TextSettingField">
 			<StackPanel Spacing="4">
@@ -43,7 +19,7 @@
 			<StackPanel Spacing="4">
 				<TextBlock Classes="label" Text="{Binding Label}" />
 				<TextBox Text="{Binding Value, Mode=TwoWay}" PasswordChar="•" RevealPassword="{Binding #Reveal.IsChecked}" PlaceholderText="{Binding Placeholder}" />
-				<CheckBox x:Name="Reveal" Content="Show" FontSize="12" />
+				<CheckBox x:Name="Reveal" Content="Show" FontSize="13" />
 				<TextBlock Classes="hint" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
 			</StackPanel>
 		</DataTemplate>
@@ -101,16 +77,18 @@
 		</DataTemplate>
 	</UserControl.DataTemplates>
 
-	<Grid RowDefinitions="Auto,*,Auto">
-		<Border Padding="20,16" Background="{DynamicResource C.0F172A}" BorderBrush="{DynamicResource C.1E293B}" BorderThickness="0,0,0,1">
+	<Grid RowDefinitions="Auto,*">
+		<Border Padding="24,18,24,4">
 			<StackPanel Spacing="4">
 				<TextBlock Text="{Binding DeviceName}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource C.F8FAFC}" />
 				<TextBlock Text="{Binding ConnectionText}" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap" />
+				<!-- What the last change did; it applies by itself. -->
+				<TextBlock x:Name="StatusLine" Text="{Binding Status}" IsVisible="{Binding HasStatus}" Classes.error="{Binding StatusIsError}" Classes.hint="{Binding !StatusIsError}" TextWrapping="Wrap" />
 			</StackPanel>
 		</Border>
 
 		<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-			<StackPanel Margin="20" Spacing="12">
+			<StackPanel Margin="24,12" Spacing="12">
 				<Border Classes="card" IsVisible="{Binding HasEditor}">
 					<ContentControl Content="{Binding Editor}" />
 				</Border>
@@ -177,7 +155,7 @@
 				<Border Classes="card" IsVisible="{Binding HasLights}">
 					<StackPanel Spacing="10" DataContext="{Binding Lights}" x:DataType="vm:KnobLightsViewModel">
 						<TextBlock Text="Knob lights" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource C.F1F5F9}" />
-						<TextBlock Classes="hint" Text="What the LEDs show while idle, in every profile. A knob can have a light of its own in Customize → Light. Changes show right away." />
+						<TextBlock Classes="hint" Text="What the LEDs show while idle, in every profile. A knob can have a light of its own under How it looks. Changes show right away." />
 						<CheckBox Content="Each knob its own effect" IsChecked="{Binding EachLedOwn}" IsVisible="{Binding CanEachLedOwn}" />
 						<Panel IsVisible="{Binding ShowSharedEditor}">
 							<local:LightStyleEditor DataContext="{Binding Editor}" />
@@ -196,21 +174,8 @@
 						</TabControl>
 					</StackPanel>
 				</Border>
-				<TextBlock Classes="hint" IsVisible="{Binding HasEditor}"
-						   Text="&quot;Device default&quot; leaves a setting as the device has it. The idle screen is what the device shows when DeckHost isn't running; choose Black to remove an old image that is stuck on the display." />
 			</StackPanel>
 		</ScrollViewer>
 
-		<Border Grid.Row="2" Padding="20,12" Background="{DynamicResource C.0F172A}" BorderBrush="{DynamicResource C.1E293B}" BorderThickness="0,1,0,0">
-			<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-				<TextBlock Text="{Binding Status}"
-						   IsVisible="{Binding HasStatus}"
-						   Classes.error="{Binding StatusIsError}"
-						   VerticalAlignment="Center"
-						   TextWrapping="Wrap" />
-				<Button Grid.Column="1" Content="Close" Click="Close_OnClick" />
-				<Button Grid.Column="2" Content="Save" Classes="accent" IsEnabled="{Binding CanSave}" IsVisible="{Binding HasEditor}" Command="{Binding SaveCommand}" />
-			</Grid>
-		</Border>
 	</Grid>
 </UserControl>

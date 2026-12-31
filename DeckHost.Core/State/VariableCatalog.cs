@@ -20,7 +20,7 @@ public enum VariableScope
     Control,
 }
 
-/// <summary>A variable as the Variables page and the pickers list it.</summary>
+/// <summary>A variable as the Automations page and the pickers list it.</summary>
 /// <param name="Key">The variable store key (<c>vars.name</c>).</param>
 /// <param name="Name">What the user sees: the name, with the profile or control for those scopes.</param>
 /// <param name="Scope">Where the variable lives.</param>
@@ -96,6 +96,26 @@ public static class VariableCatalog
 {
     /// <summary>The variables DeckHost publishes itself; listed even before they have a value.</summary>
     public static IReadOnlyList<string> SystemKeys { get; } = ["system.cpu", "system.memory", VariableKeys.ForegroundApp, VariableKeys.ForegroundTitle];
+
+    /// <summary>The store key of a variable that is shown: one of DeckHost's own by its key, else the user's.</summary>
+    public static string KeyOf(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return SystemKeys.FirstOrDefault(key => string.Equals(key, name.Trim(), StringComparison.OrdinalIgnoreCase)) ?? VariableKeys.UserVariable(name);
+    }
+
+    /// <summary>Whether the value is a percentage (0 to 100).</summary>
+    public static bool IsPercent(string key) => key is "system.cpu" or "system.memory";
+
+    /// <summary>What one of DeckHost's own variables is, in words; null for the user's.</summary>
+    public static string? TitleOf(string key) => key switch
+    {
+        "system.cpu" => T("CPU"),
+        "system.memory" => T("Memory"),
+        VariableKeys.ForegroundApp => T("App in front"),
+        VariableKeys.ForegroundTitle => T("Window title"),
+        _ => null,
+    };
 
     /// <summary>Describes one store entry.</summary>
     public static VariableInfo Describe(string key, string? value)

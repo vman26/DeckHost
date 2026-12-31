@@ -262,6 +262,33 @@ public sealed class UpdateCheckerTests : IDisposable
         Assert.That(alpha.Newer[0].Version.ToString(), Is.EqualTo("1.4.0"));
     }
 
+    [TestCase("2026-11-09T10:00:00Z", true, TestName = "Evaluate_AReleasePublishedAfterThisBuild_IsOffered")]
+    [TestCase("2026-11-12T10:00:00Z", false, TestName = "Evaluate_AReleaseOlderThanThisBuild_IsNotOffered")]
+    public void Evaluate_APrereleaseBuildFromACommit(string builtFrom, bool offered)
+    {
+        // Arrange
+        var releases = UpdateChecker.ParseReleases(Releases);
+
+        // Act: 1.5.0-alpha.2 was published on 10 November.
+        var result = UpdateChecker.Evaluate(SemanticVersion.Parse("1.5.0-alpha.1"), releases, includePrereleases: true, DateTimeOffset.Parse(builtFrom, System.Globalization.CultureInfo.InvariantCulture));
+
+        // Assert
+        Assert.That(result.IsUpdateAvailable, Is.EqualTo(offered));
+    }
+
+    [Test]
+    public void Evaluate_AStableBuild_IsOfferedEveryNewerRelease()
+    {
+        // Arrange: a version is newer or it isn't, whenever this one was built.
+        var releases = UpdateChecker.ParseReleases(Releases);
+
+        // Act
+        var result = UpdateChecker.Evaluate(SemanticVersion.Parse(RunningVersion), releases, includePrereleases: false, DateTimeOffset.MaxValue);
+
+        // Assert
+        Assert.That(result.Newer[0].Version.ToString(), Is.EqualTo("1.4.0"));
+    }
+
     // ---------------------------------------------------------------- packages
 
     [TestCase("win-x64", "DeckHost-1.4.0-win-x64-setup.exe")]

@@ -56,15 +56,21 @@ public sealed partial class MarkdownView : UserControl
         .Build();
 
     private static readonly FontFamily Monospace = new("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
-    private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#CBD5E1"));
-    private static readonly IBrush HeadingBrush = new SolidColorBrush(Color.Parse("#F8FAFC"));
-    private static readonly IBrush LinkBrush = new SolidColorBrush(Color.Parse("#60A5FA"));
-    private static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#94A3B8"));
-    private static readonly IBrush CodeBackground = new SolidColorBrush(Color.Parse("#1E293B"));
-    private static readonly IBrush RuleBrush = new SolidColorBrush(Color.Parse("#334155"));
+    private static IBrush TextBrush => Themed("C.CBD5E1");
+    private static IBrush HeadingBrush => Themed("C.F8FAFC");
+    private static IBrush LinkBrush => Themed("C.93C5FD");
+    private static IBrush MutedBrush => Themed("C.94A3B8");
+    private static IBrush CodeBackground => Themed("C.1E222B");
+    private static IBrush RuleBrush => Themed("C.334155");
 
     private int _generation;
     private bool _rebuildPending;
+
+    /// <summary>A color of the theme in use; the view is built again when the theme changes.</summary>
+    private static IBrush Themed(string key) =>
+        Application.Current is { } app && app.TryGetResource(key, app.ActualThemeVariant, out var value) && value is IBrush brush ? brush : Brushes.Gray;
+
+    public MarkdownView() => ActualThemeVariantChanged += (_, _) => ScheduleRebuild();
 
     static MarkdownView()
     {

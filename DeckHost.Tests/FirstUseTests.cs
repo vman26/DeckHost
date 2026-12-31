@@ -93,123 +93,63 @@ public class TrayCloseNoticeTests
     }
 }
 
-/// <summary>The tips over the main window after the welcome tour.</summary>
-public class CoachMarksViewModelTests
+/// <summary>Where the welcome guide puts its card.</summary>
+public class GuidePlacementTests
 {
     private const double Gap = 12;
     private static readonly Avalonia.Size Window = new(1440, 920);
-    private static readonly Avalonia.Size Card = new(300, 120);
+    private static readonly Avalonia.Size Card = new(380, 260);
 
     [Test]
-    public void Marks_InOrder_PointAtActionsThenDeviceThenPickers()
+    public void Beside_APartOnTheRight_GoesLeftOfIt()
     {
-        // Arrange (the fixed tips)
+        // Arrange
+        var list = new Avalonia.Rect(1120, 160, 320, 200);
 
         // Act
-        var targets = CoachMarksViewModel.Marks.Select(static mark => mark.Target);
+        var place = GuidePlacement.Beside(list, Card, Window, Gap);
 
         // Assert
-        Assert.That(targets, Is.EqualTo(new[] { CoachMarkTarget.Actions, CoachMarkTarget.Device, CoachMarkTarget.Pickers }));
+        Assert.That(place, Is.EqualTo(new Avalonia.Point(list.X - Gap - Card.Width, list.Y)));
     }
 
     [Test]
-    public void Constructor_NewTips_StartAtTheActionList()
+    public void Beside_APartOnTheLeft_GoesRightOfIt()
     {
         // Arrange
+        var device = new Avalonia.Rect(10, 60, 220, 54);
 
         // Act
-        var marks = new CoachMarksViewModel();
+        var place = GuidePlacement.Beside(device, Card, Window, Gap);
 
         // Assert
-        Assert.That((marks.Current.Target, marks.StepText, marks.NextLabel), Is.EqualTo((CoachMarkTarget.Actions, "1 of 3", "Next")));
+        Assert.That(place, Is.EqualTo(new Avalonia.Point(device.Right + Gap, device.Y)));
     }
 
     [Test]
-    public void Next_ToTheLastTip_ShowsThePickersWithDone()
+    public void Beside_APartAtTheBottom_StaysInsideTheWindow()
     {
         // Arrange
-        var marks = new CoachMarksViewModel();
+        var settings = new Avalonia.Rect(10, 840, 220, 36);
 
         // Act
-        marks.Next();
-        marks.Next();
+        var place = GuidePlacement.Beside(settings, Card, Window, Gap);
 
         // Assert
-        Assert.That((marks.Current.Target, marks.IsLast, marks.NextLabel), Is.EqualTo((CoachMarkTarget.Pickers, true, "Done")));
+        Assert.That(place.Y, Is.EqualTo(Window.Height - Card.Height - Gap));
     }
 
     [Test]
-    public void Next_OnTheLastTip_FinishesOnce()
+    public void OverTheBottomOf_TheDevice_IsInTheMiddleAtItsBottom()
     {
         // Arrange
-        var marks = new CoachMarksViewModel();
-        var finished = 0;
-        marks.Finished += (_, _) => finished++;
-        foreach (var _ in CoachMarksViewModel.Marks)
-        {
-            marks.Next();
-        }
+        var device = new Avalonia.Rect(260, 180, 700, 580);
 
         // Act
-        marks.Next();
+        var place = GuidePlacement.OverTheBottomOf(device, Card, Window, Gap);
 
         // Assert
-        Assert.That((finished, marks.IsFinished), Is.EqualTo((1, true)));
-    }
-
-    [Test]
-    public void Skip_OnTheFirstTip_FinishesOnce()
-    {
-        // Arrange
-        var marks = new CoachMarksViewModel();
-        var finished = 0;
-        marks.Finished += (_, _) => finished++;
-
-        // Act
-        marks.Skip();
-        marks.Skip();
-
-        // Assert
-        Assert.That((finished, marks.IsFinished, marks.Index), Is.EqualTo((1, true, 0)));
-    }
-
-    [Test]
-    public void PlaceCard_TallListOnTheRight_GoesLeftOfIt()
-    {
-        // Arrange
-        var list = new Avalonia.Rect(1120, 60, 320, 860);
-
-        // Act
-        var place = CoachMarksViewModel.PlaceCard(list, Card, Window, Gap);
-
-        // Assert
-        Assert.That(place, Is.EqualTo(new Avalonia.Point(list.X - Gap - Card.Width, list.Y + Gap)));
-    }
-
-    [Test]
-    public void PlaceCard_HeaderPicker_GoesBelowIt()
-    {
-        // Arrange
-        var picker = new Avalonia.Rect(70, 8, 240, 44);
-
-        // Act
-        var place = CoachMarksViewModel.PlaceCard(picker, Card, Window, Gap);
-
-        // Assert
-        Assert.That(place.Y, Is.EqualTo(picker.Bottom + Gap));
-    }
-
-    [Test]
-    public void PlaceCard_TargetAtTheLeftEdge_StaysInsideTheWindow()
-    {
-        // Arrange
-        var picker = new Avalonia.Rect(0, 8, 100, 44);
-
-        // Act
-        var place = CoachMarksViewModel.PlaceCard(picker, Card, Window, Gap);
-
-        // Assert
-        Assert.That(place.X, Is.EqualTo(Gap));
+        Assert.That(place, Is.EqualTo(new Avalonia.Point(device.Center.X - Card.Width / 2, device.Bottom - Gap - Card.Height)));
     }
 }
 

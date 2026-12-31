@@ -9,13 +9,13 @@ All of them ship as bundled plugin packages (see below).
 
 !!! tip "No code needed for input-only USB devices"
     A button box, pedal or jog wheel that only sends input can usually be added with
-    **☰ → Add a USB device**: press each key, turn each knob, save. Write a device plugin when the
+    **Device button (top left) → Add a USB device**: press each key, turn each knob, save. Write a device plugin when the
     device has screens or lights, or a protocol the device creator can't learn.
 
 !!! note "Device plugins are packages, like action plugins"
     A device plugin is a plugin package whose `plugin.json` says `"kind": "device"`: its assembly has
     a public `IDevicePlugin` (a parameterless constructor, or one whose parameters are all optional)
-    with the same `Id` as the manifest. Install it from the Plugin Manager like any other package.
+    with the same `Id` as the manifest. Install it from the Plugins page like any other package.
     It runs **inside DeckHost** (devices need the live output and input callbacks; running them in their
     own process is not supported yet), takes SkiaSharp from the host as well as `DeckHost.Contracts`,
     and may be disabled and re-enabled without a restart: DeckHost blanks and unlists its devices,
@@ -136,7 +136,7 @@ Report connection changes with `context.ReportConnectionStatus(deviceId, "Connec
 
 ## Settings and firmware
 
-- `IConfigurableDevicePlugin`: settings for **Device settings** (brightness, idle screen, …) as
+- `IConfigurableDevicePlugin`: settings for the device's page in **Settings** (brightness, idle screen, …) as
   `ActionSettingDefinition`s; you store them and apply them again when the device reconnects.
 - `IDeviceFirmware`: report the firmware version; install firmware only with the maker's documented
   protocol. DeckHost handles downloads, checksums, confirmation and pausing the device
@@ -145,8 +145,8 @@ Report connection changes with `context.ReportConnectionStatus(deviceId, "Connec
 ## Your models in the device simulator
 
 Implement the optional `IDeviceModelCatalog` (`DescribeModels()`): every model your plugin drives,
-as an unplugged `DeviceDefinition`. The device simulator (**DeckHost settings → Developer → Device
-simulator**, then **☰ → Device simulator** or `DeckHost --simulator`) then offers them; a simulator window acting as one appears as a connected
+as an unplugged `DeviceDefinition`. The device simulator (**Settings → Developer → Device
+simulator**, then **More → Device simulator** or `DeckHost --simulator`) then offers them; a simulator window acting as one appears as a connected
 device (`simulator.<your device id>`), so you can try your layout, rendering and input mapping
 without the hardware. The simulator uses only the descriptor, so a good descriptor (control bounds,
 displays, `LedIndex`, `DisplayControlId`, capabilities such as `Haptics`) is what makes it look

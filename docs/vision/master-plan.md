@@ -2442,8 +2442,8 @@ product and are kept as it grows.
   key, touch zone or knob (the action list can hide those made for another kind of control),
   whichever device it was made for (a Stream Deck + dial action, a Neo or
   StreamDock information-display action); the plugin is told the controller that fits, and its
-  pictures are fitted to the control's shape (Customize → Picture fit: automatic, fill, whole,
-  stretch). Where the action was made for another kind of control, the action list and Customize
+  pictures are fitted to the control's shape (Setup → Picture fit: automatic, fill, whole,
+  stretch). Where the action was made for another kind of control, the action list and Setup
   say what doesn't work there.
 - **Lock screen:** while the computer is locked, every device turns dark (the default), shows a lock
   background (color, image, layers) or stays on; input is ignored unless it stays on
@@ -2462,7 +2462,11 @@ product and are kept as it grows.
 - **N4 Pro specifics:** vibration, boot video, idle screen, LED brightness, key lights.
 - **Releasing devices:** a device removed on the Devices page is let go (`IDeviceRelease`: Elgato,
   USB devices), so another app can open it while DeckHost runs.
-- **Desktop deck:** a window (☰, tray) that shows a device's keys as rendered and presses them on
+- **Main window:** the device in the middle, a list of profiles with their pages and folders on the left,
+  and one panel on the right (Setup with What it does and How it looks, Actions, Ask), optionally with
+  the actions side by side. The window, the panel and what is collapsed are remembered. A knob and its
+  screen stay two controls with a button from one to the other; a profile's settings are in Setup too.
+- **Desktop deck:** a window (the header, **More**, tray) that shows a device's keys as rendered and presses them on
   click, optionally on top of other windows; the Web Deck by default.
 - **Device simulator:** a window (`DeckHost --simulator`) that acts as any model a device plugin
   describes (`IDeviceModelCatalog`): DeckHost sees it as a connected device and sends it images,
@@ -2483,22 +2487,27 @@ product and are kept as it grows.
 - **Own text on every action**, in the user's text style (font, size, alignment, wrap).
 - **Per-input settings:** one control can do different things on press, hold, turn left and turn
   right, and swipe.
-- **Key Logic:** press, double press and hold on one key; **Multi Action Switch** for toggles.
+- **Automations page:** every workflow of every device with what starts it, its last run and a switch, and the variables below it.
+- **One Settings page** with a page per device and DeckHost's own sections, a search over every setting, and device settings that apply without a Save button.
+- **Search for anything (Ctrl+K):** actions for the selected control, layouts and DeckHost's pages, then the plugin store and
+  Ask DeckHost with the same words.
+- **One list for what a control does:** press, press twice and hold, each with steps and waits, or two sets that take
+  turns. Multi Action, Multi Action Switch and Key Logic open in it, and what they can't hold is saved as a workflow.
 - **Undo and redo** with merged quick edits; **drag a control onto another** to move, swap or copy.
 - **Several controls at once:** select with Ctrl+click, Shift+click, a rectangle or Ctrl+A; move, copy, paste, delete
   and style them together, each as one undo step.
-- **Welcome tour** and a **debug panel**. The tour follows devices live, explains a missing Linux
+- **Welcome guide** (cards over the real window, `MainWindow.Guide.cs`), one for the workflow editor and a **debug panel**. The guide follows devices live, explains a missing Linux
   device rule or an app holding the device (`Platform/DeviceSetupHelp`), offers the desktop deck, the
   phone and the simulator without a device, and has three starter layouts with a preview
-  (`StarterLayouts`). Tips over the window after it (`CoachMarksViewModel`), a hint on an empty
+  (`StarterLayouts`), which are also on top of the action list as **Ready-made** (`ReadyMadeViewModel`). A hint with the same three on an empty
   layout, a one-time tray question on the first close (`TrayCloseNotice`), **What's new** after an
   update (`WhatsNewViewModel`, the embedded changelog) and the plugins a Stream Deck import needs
   (`MissingPluginsViewModel`).
 - **Keyboard and screen readers:** the device canvas and the action list are focusable and named;
   Enter, Space, +/−, Delete and arrow keys work on controls (`CanvasNavigation`), and icon buttons
   take their tooltip as their accessible name (`AccessibleNames`, guarded by `AccessibilityTests`).
-- **Built-in tools:** volume per app (`AppVolume`) with keys that fill themselves with the sound apps (`SoundAppDeck`), soundboard, microphone mute and push to talk, timer and stopwatch, run command,
-  web request, hotkey presets, Launch App's running dot and hold to close.
+- **Built-in tools:** volume per app (`AppVolume`) in one action, with keys that fill themselves with the sound apps (`SoundAppDeck`), soundboard, microphone mute and push to talk, timer and stopwatch, run command,
+  web request, hotkey presets, Launch App's running dot and closing an app.
 
 **Profiles**
 
@@ -2511,6 +2520,8 @@ product and are kept as it grows.
 - **Key status:** a key says what its plugin is doing: loading dots until it is set up, blue dots for a
   waiting press, its last picture (dimmed) after a restart, and a red mark with **Restart plugin** once a
   crashing plugin stays stopped. Stream Deck plugins are told when the computer wakes (`systemDidWakeUp`).
+- **Plugins page:** cards that say how each plugin is doing (used, update ready, stopped), a page per plugin,
+  and Discover with the same search.
 - **Plugin documentation pages:** each plugin's actions, links and README, from the Plugins page
   and right-click menus.
 - **Plugin updates:** checked against the store; update one, all, or automatically; **roll back** to
@@ -2541,8 +2552,9 @@ product and are kept as it grows.
 
 **Application**
 
-- **Languages:** Dutch, German and French besides English, following the system; anyone can add or
-  improve one with a `.po` file and try it from the `languages` folder without building.
+- **Languages:** Dutch, German and French besides English, following the system, changed while
+  DeckHost runs (no restart); anyone can add or improve one with a `.po` file and try it from the `languages` folder
+  without building.
 - **Updates:** checked against checksums and build provenance; install now, or automatically when
   DeckHost closes.
 - **Crash reports** offered (never sent without asking) and **support bundles**.

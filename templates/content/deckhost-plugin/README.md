@@ -9,7 +9,7 @@ dotnet build
 ```
 
 writes `bin/plugin/you.plugin.example.zip`. Check it, then install it in DeckHost
-(**Plugins → Install plugin…**):
+(**Plugins → From a file**):
 
 ```
 DeckHost --check-plugin bin/plugin/you.plugin.example.zip

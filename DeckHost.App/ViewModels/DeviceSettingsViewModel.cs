@@ -1,4 +1,5 @@
 using System;
+using Avalonia.Threading;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -39,7 +40,7 @@ public sealed class DeviceSettingsService(IEnumerable<IDevicePlugin> plugins, Fu
             && plugin.Devices.Any(device => string.Equals(device.Id, deviceId, StringComparison.OrdinalIgnoreCase))) as IConfigurableDevicePlugin;
 }
 
-/// <summary>The Device Settings window: an editor generated from the device plugin's setting definitions.</summary>
+/// <summary>A device's settings: an editor generated from the device plugin's setting definitions.</summary>
 public sealed partial class DeviceSettingsViewModel : ViewModelBase
 {
     private readonly IConfigurableDevicePlugin? _plugin;
@@ -47,6 +48,37 @@ public sealed partial class DeviceSettingsViewModel : ViewModelBase
     private string _status = string.Empty;
     private bool _statusIsError;
     private bool _isSaving;
+    private bool _changedWhileSaving;
+    private readonly DispatcherTimer _applyTimer;
+    private ActionSettings _seen;
+
+    /// <summary>How long after the last change the settings are applied: a slider or typing is one change.</summary>
+    internal static readonly TimeSpan ApplyDelay = TimeSpan.FromMilliseconds(700);
+
+    /// <summary>Text is applied later: half a pairing code or path is no setting.</summary>
+    internal static readonly TimeSpan TypingDelay = TimeSpan.FromMilliseconds(1500);
+
+    private void OnEditorChanged(object? sender, EventArgs e)
+    {
+        var settings = Editor.ToSettings();
+        var typed = Editor.Fields.Any(setting => setting is TextSettingField or SecretSettingField or FilePathSettingField && settings.Get(setting.Definition.Key) != _seen.Get(setting.Definition.Key));
+        _seen = settings;
+        _applyTimer.Stop();
+        _applyTimer.Interval = typed ? TypingDelay : ApplyDelay;
+        _applyTimer.Start();
+    }
+
+    /// <summary>Applies a change that is still waiting.</summary>
+    public void ApplyPending()
+    {
+        if (!_applyTimer.IsEnabled)
+        {
+            return;
+        }
+
+        _applyTimer.Stop();
+        _ = SaveAsync();
+    }
 
     public DeviceSettingsViewModel(IConfigurableDevicePlugin? plugin, DeviceDefinition device, KnobLightsViewModel? lights = null, FirmwareViewModel? firmware = null)
     {
@@ -55,6 +87,10 @@ public sealed partial class DeviceSettingsViewModel : ViewModelBase
         Editor = plugin is null
             ? new SettingsEditorViewModel([], ActionSettings.Empty)
             : new SettingsEditorViewModel(plugin.GetDeviceSettingDefinitions(device.Id), plugin.GetDeviceSettings(device.Id));
+        _seen = Editor.ToSettings();
+        Editor.Changed += OnEditorChanged;
+        _applyTimer = new DispatcherTimer { Interval = ApplyDelay };
+        _applyTimer.Tick += (_, _) => ApplyPending();
         Lights = lights;
         Firmware = firmware;
         if (plugin is IDeviceSettingActions actions)
@@ -76,7 +112,11 @@ public sealed partial class DeviceSettingsViewModel : ViewModelBase
             return;
         }
 
+        _applyTimer.Stop();
+        Editor.Changed -= OnEditorChanged;
         Editor = new SettingsEditorViewModel(_plugin.GetDeviceSettingDefinitions(_device.Id), _plugin.GetDeviceSettings(_device.Id));
+        _seen = Editor.ToSettings();
+        Editor.Changed += OnEditorChanged;
         OnPropertyChanged(nameof(Editor));
     }
 
@@ -87,6 +127,11 @@ public sealed partial class DeviceSettingsViewModel : ViewModelBase
     }
 
     public string DeviceId => _device.Id;
+
+    /// <summary>What can be set here, for the search on the Settings page.</summary>
+    public string SearchWords => string.Join('\n', Editor.Fields.SelectMany(static setting => new[] { setting.Label, setting.Description })
+        .Concat(Actions.Select(static action => action.Label))
+        .Append(HasLights ? T("Knob lights") : null).Append(HasFirmware ? T("Firmware") : null).Where(static text => !string.IsNullOrWhiteSpace(text)));
 
     /// <summary>The device's firmware (version, updates); null when its plugin doesn't report it.</summary>
     public FirmwareViewModel? Firmware { get; }
@@ -104,9 +149,9 @@ public sealed partial class DeviceSettingsViewModel : ViewModelBase
     public string DeviceName => _device.Name;
 
     public string ConnectionText => !HasEditor
-        ? (_device.IsConnected ? "Connected." : T("Not connected."))
+        ? (_device.IsConnected ? T("Connected.") : T("Not connected."))
         : _device.IsConnected
-        ? T("Connected. Saving applies the settings right away.")
+        ? T("Connected. Changes apply right away.")
         : T("Not connected. The settings are saved and applied when the device is plugged in.");
 
     public SettingsEditorViewModel Editor { get; private set; }
@@ -134,25 +179,22 @@ public sealed partial class DeviceSettingsViewModel : ViewModelBase
     public bool IsSaving
     {
         get => _isSaving;
-        private set
-        {
-            if (SetProperty(ref _isSaving, value))
-            {
-                OnPropertyChanged(nameof(CanSave));
-            }
-        }
+        private set => SetProperty(ref _isSaving, value);
     }
 
-    public bool CanSave => !IsSaving && _plugin is not null;
-
     /// <summary>Saves and applies; returns true on success. Device I/O runs off the UI thread.</summary>
-    [RelayCommand]
     public async Task<bool> SaveAsync()
     {
         if (Editor.HasErrors)
         {
             StatusIsError = true;
             Status = T("Fix the highlighted values first.");
+            return false;
+        }
+
+        if (IsSaving)
+        {
+            _changedWhileSaving = true;
             return false;
         }
 
@@ -176,6 +218,11 @@ public sealed partial class DeviceSettingsViewModel : ViewModelBase
         finally
         {
             IsSaving = false;
+            if (_changedWhileSaving)
+            {
+                _changedWhileSaving = false;
+                _applyTimer.Start();
+            }
         }
     }
 }

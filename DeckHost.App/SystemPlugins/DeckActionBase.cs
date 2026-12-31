@@ -73,6 +73,28 @@ internal abstract class DeckActionBase(
     /// </summary>
     public virtual bool CanBeWorkflowStep => true;
 
+    /// <summary>Whether these settings make it work alone on a control, although the action can be a step with others.</summary>
+    public virtual bool WorksAloneWith(ActionSettings settings) => false;
+
+    /// <summary>What these settings make of it, for telling two of the same action apart ("Copy" for a Hotkey); its name when they say nothing.</summary>
+    public virtual string NameWith(ActionSettings settings) => T(Name);
+
+    /// <summary>
+    /// What it does on a press and what it does when held, in words, for an action that does two things
+    /// (a Timer: "Start or pause" and "Reset"); null for one that does the same however it is run. The
+    /// list in Setup lets the user choose one of the two for each step, whatever starts the step.
+    /// </summary>
+    public virtual (string OnPress, string OnHold)? TwoThings => null;
+
+    /// <summary>What a step with these settings is called in the list; its name unless the settings make it do something else.</summary>
+    public virtual string StepNameWith(ActionSettings settings) => T(Name);
+
+    /// <summary>The settings the action gets when it is put on a control by itself; a step gets <paramref name="defaults"/>.</summary>
+    public virtual ActionSettings NewControlSettings(ActionSettings defaults) => defaults;
+
+    /// <summary>Whether the editor offers an option of a choice with the other settings as they are, as a step or alone on a control.</summary>
+    public virtual bool OffersOption(string key, string value, ActionSettings settings, bool isStep, string? controlId) => true;
+
     /// <summary>The inputs the action does something with (a Counter takes presses, holds, turns and swipes).</summary>
     protected virtual InputCapabilities ReactsTo => requiredInputs;
 
@@ -222,13 +244,16 @@ internal abstract class DeckActionBase(
     protected virtual string? PaletteIcon => null;
 
     /// <summary>The action's icon for the action list: its icon with default settings.</summary>
-    public string? ListIcon
+    public string? ListIcon => DefaultIcon ?? PaletteIcon;
+
+    /// <summary>The icon it draws on a control, with default settings.</summary>
+    private string? DefaultIcon
     {
         get
         {
             try
             {
-                return Icon(ListContext.Instance) ?? PaletteIcon;
+                return Icon(ListContext.Instance);
             }
             catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or NullReferenceException or KeyNotFoundException)
             {
@@ -267,22 +292,37 @@ internal abstract class DeckActionBase(
     /// user chose the tile (Customize → Background), and without a color or picture of their own.
     /// Not on a touch zone, which stays one surface.
     /// </summary>
-    protected static void DrawTileBackground(IRenderContext context, (uint From, uint To) colors)
+    protected static bool DrawTileBackground(IRenderContext context, (uint From, uint To) colors)
     {
         if (context.IsCompact || context.Width > context.Height * 1.3 || !WantsTile(context))
         {
-            return;
+            return false;
         }
 
         foreach (var suffix in new[] { VariableKeys.AppearanceBackground, VariableKeys.AppearanceImage })
         {
             if (context.Variables.TryGetValue<string>(VariableKeys.For(context.DeviceId, context.ControlId, suffix), out var value) && !string.IsNullOrWhiteSpace(value))
             {
-                return;
+                return false;
             }
         }
 
         FillTile(context, colors);
+        return true;
+    }
+
+    /// <summary>
+    /// Whether a key can have the colored tile behind this action (Setup → How it looks → Background): those drawn as an icon can;
+    /// one that draws its own content says so when it calls <see cref="DrawTileBackground"/> or <see cref="DrawReading"/>.
+    /// </summary>
+    public virtual bool HasTile => DefaultIcon is not null;
+
+    /// <summary>A readout (<see cref="RenderContextExtensions.DrawReading(IRenderContext, string, string, double?, uint, string?)"/>) on the colored tile when the user chose it.</summary>
+    protected static void DrawReading(IRenderContext context, (uint From, uint To) tile, string label, string value, double? fraction, uint barColor, string? icon)
+    {
+        // The level's own color would be lost on a tile of the same color.
+        var onTile = DrawTileBackground(context, tile);
+        context.DrawReading(label, value, fraction, onTile ? 0xFFFFFFFF : barColor, icon);
     }
 
     /// <summary>The tile on a key: the user's colors and corners (Customize → Background → the action's tile) over the action's own.</summary>

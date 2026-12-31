@@ -72,8 +72,9 @@ public sealed class UpdateChecker
     /// <summary>
     /// Finds releases newer than <paramref name="currentVersion"/>. Pre-releases count only with
     /// <paramref name="includePrereleases"/>; drafts and tags that aren't versions never do.
+    /// <paramref name="builtFrom"/> is when the running build's commit was made (see <see cref="Evaluate"/>).
     /// </summary>
-    public async Task<UpdateCheckResult> CheckAsync(string currentVersion, bool includePrereleases, CancellationToken cancellationToken = default)
+    public async Task<UpdateCheckResult> CheckAsync(string currentVersion, bool includePrereleases, DateTimeOffset? builtFrom = null, CancellationToken cancellationToken = default)
     {
         if (!SemanticVersion.TryParse(currentVersion, out var current))
         {
@@ -112,17 +113,23 @@ public sealed class UpdateChecker
             throw new UpdateException(T("GitHub didn't answer in time."), ex);
         }
 
-        return Evaluate(current, ParseReleases(json), includePrereleases);
+        return Evaluate(current, ParseReleases(json), includePrereleases, builtFrom);
     }
 
-    /// <summary>Picks the releases newer than <paramref name="current"/>, newest first.</summary>
-    public static UpdateCheckResult Evaluate(SemanticVersion current, IEnumerable<ReleaseInfo> releases, bool includePrereleases)
+    /// <summary>
+    /// Picks the releases newer than <paramref name="current"/>, newest first. A pre-release build is only offered what was
+    /// published after its commit (<paramref name="builtFrom"/>): "alpha" sorts before "rc", so a build made after
+    /// 0.2.0-rc.1 would otherwise be offered that older one.
+    /// </summary>
+    public static UpdateCheckResult Evaluate(SemanticVersion current, IEnumerable<ReleaseInfo> releases, bool includePrereleases, DateTimeOffset? builtFrom = null)
     {
         var eligible = releases
             .Where(release => includePrereleases || !release.IsPrerelease)
             .OrderByDescending(static release => release.Version)
             .ToList();
-        return new UpdateCheckResult(current, eligible.FirstOrDefault(), [.. eligible.Where(release => release.Version > current)]);
+        return new UpdateCheckResult(current, eligible.FirstOrDefault(), [.. eligible.Where(release => release.Version > current && !IsOlder(release))]);
+
+        bool IsOlder(ReleaseInfo release) => current.IsPrerelease && builtFrom is { } built && release.PublishedAt is { } published && published < built;
     }
 
     /// <summary>

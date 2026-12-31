@@ -77,6 +77,7 @@ sealed class Program
             Simulator.SimulatorApp.StartModel = args.Length > 1 ? args[1] : null;
             return AppBuilder.Configure<Simulator.SimulatorApp>()
                 .UsePlatformDetect()
+                .With(LinuxWindows())
                 .WithInterFont()
                 .LogToTrace()
                 .StartWithClassicDesktopLifetime(args);
@@ -325,9 +326,18 @@ sealed class Program
     }
 
     // Avalonia configuration, don't remove; also used by visual designer.
+    /// <summary>
+    /// On Linux Avalonia only draws a window's frame itself when asked to: DeckHost's header is then the title bar there
+    /// as well (Views/WindowTitleBar). Avalonia still calls it experimental, so a setting brings the desktop's own bar back.
+    /// </summary>
+#pragma warning disable AVALONIA_X11_CSD
+    private static X11PlatformOptions LinuxWindows() => new() { EnableDrawnDecorations = true };
+#pragma warning restore AVALONIA_X11_CSD
+
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            .With(LinuxWindows())
 #if DEBUG
             .WithDeveloperTools()
 #endif

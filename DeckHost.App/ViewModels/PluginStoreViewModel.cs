@@ -34,10 +34,10 @@ public partial class PluginStoreViewModel : ViewModelBase
     public const string AnySystem = "Any system";
 
     /// <summary>Plugins made for this system, and the ones whose systems nobody listed (the default).</summary>
-    public static string WorksHereSystem { get; } = T($"Works on {PluginPlatforms.DisplayName(PluginPlatforms.Current)}");
+    public static string WorksHereSystem => T($"Works on {PluginPlatforms.DisplayName(PluginPlatforms.Current)}");
 
     /// <summary>Only the plugins known to be made for this system.</summary>
-    public static string ListedHereSystem { get; } = T($"Made for {PluginPlatforms.DisplayName(PluginPlatforms.Current)}");
+    public static string ListedHereSystem => T($"Made for {PluginPlatforms.DisplayName(PluginPlatforms.Current)}");
 
     private static readonly HttpClient Http = PluginStore.CreateHttpClient();
     private static readonly HttpClient MediaHttp = CreateMediaClient();
@@ -58,7 +58,7 @@ public partial class PluginStoreViewModel : ViewModelBase
     private string _selectedSystem = WorksHereSystem;
     private bool _isLoading;
     private bool _loaded;
-    private string _summary = T("Open this tab to load the catalogs.");
+    private string _summary = string.Empty;
     private string _catalogUrlsText;
 
     private readonly LearnedPlatforms _learned;
@@ -74,7 +74,7 @@ public partial class PluginStoreViewModel : ViewModelBase
 
     /// <summary>
     /// The plugin stores of the ecosystems DeckHost runs plugins from, to browse in the browser:
-    /// a plugin downloaded there installs with Install plugin….
+    /// a plugin downloaded there installs with From a file.
     /// </summary>
     public IReadOnlyList<PluginDocsLink> OtherStores { get; } =
     [
@@ -165,7 +165,7 @@ public partial class PluginStoreViewModel : ViewModelBase
     /// <summary>Icons and READMEs of the listed plugins.</summary>
     internal StoreMedia Media => _media;
 
-    /// <summary>Reports install results to the Plugin Manager's status line.</summary>
+    /// <summary>Reports install results to the Plugins page's status line.</summary>
     public event Action<string, bool>? StatusReported;
 
     /// <summary>The plugins shown: the first <see cref="Shown"/> matches.</summary>
@@ -181,6 +181,9 @@ public partial class PluginStoreViewModel : ViewModelBase
     /// <summary>How long typing has to pause before the list is filtered (zero: at once, for tests).</summary>
     internal TimeSpan SearchDelay { get; set; } = TimeSpan.FromMilliseconds(150);
 
+    /// <summary>What the catalogs say, instead of asking them (for tests).</summary>
+    internal Func<Task<(IReadOnlyList<StoreEntry> Entries, IReadOnlyList<string> Errors)>>? LoadCatalogs { get; set; }
+
     /// <summary>How many plugins match the search and filters.</summary>
     public int MatchCount
     {
@@ -191,6 +194,7 @@ public partial class PluginStoreViewModel : ViewModelBase
             {
                 OnPropertyChanged(nameof(HasMore));
                 OnPropertyChanged(nameof(ShowMoreLabel));
+                OnPropertyChanged(nameof(MatchText));
             }
         }
     }
@@ -259,7 +263,8 @@ public partial class PluginStoreViewModel : ViewModelBase
         get => _selectedCategory;
         set
         {
-            if (SetProperty(ref _selectedCategory, value ?? AllCategories))
+            // The list of choices is being made again: the box has nothing selected for a moment.
+            if (value is not null && SetProperty(ref _selectedCategory, value))
             {
                 ApplyFilter();
             }
@@ -357,7 +362,7 @@ public partial class PluginStoreViewModel : ViewModelBase
         Summary = T("Loading the plugin catalogs…");
         try
         {
-            var (entries, errors) = await Task.Run(() => _store.LoadAsync(CancellationToken.None));
+            var (entries, errors) = await Task.Run(() => LoadCatalogs is null ? _store.LoadAsync(CancellationToken.None) : LoadCatalogs());
             _all.Clear();
             foreach (var entry in entries.OrderBy(static entry => entry.Name, StringComparer.CurrentCultureIgnoreCase))
             {
@@ -445,7 +450,7 @@ public partial class PluginStoreViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Installed plugins that no catalog lists (system plugins, DeckHost packages, files) are added; for the ones a catalog
+    /// Installed plugins that no catalog lists (DeckHost packages, files) are added; for the ones a catalog
     /// lists, what the installed manifest knows (category, icon, systems) and whether it can be uninstalled here.
     /// </summary>
     private void MergeInstalledPlugins()
@@ -468,7 +473,8 @@ public partial class PluginStoreViewModel : ViewModelBase
                 continue;
             }
 
-            if (installed.Kind != PluginKind.Application)
+            // What comes with DeckHost is under Installed; there is nothing to discover about it.
+            if (installed.Kind != PluginKind.Application || installed.IsSystem)
             {
                 continue;
             }
@@ -545,15 +551,29 @@ public partial class PluginStoreViewModel : ViewModelBase
     private void RefreshCategories()
     {
         var categories = _all.Select(static item => item.Category).Distinct(StringComparer.CurrentCultureIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
-        var selected = SelectedCategory;
-        Categories.Clear();
-        Categories.Add(AllCategories);
-        foreach (var category in categories)
+
+        // Changed in place: emptying the list makes the box that shows it lose its choice.
+        for (var index = Categories.Count - 1; index > 0; index--)
         {
-            Categories.Add(category);
+            if (!categories.Contains(Categories[index]))
+            {
+                Categories.RemoveAt(index);
+            }
         }
 
-        _selectedCategory = Categories.Contains(selected) ? selected : AllCategories;
+        for (var index = 0; index < categories.Count; index++)
+        {
+            if (Categories.Count <= index + 1 || Categories[index + 1] != categories[index])
+            {
+                Categories.Insert(index + 1, categories[index]);
+            }
+        }
+
+        if (!Categories.Contains(SelectedCategory))
+        {
+            _selectedCategory = AllCategories;
+        }
+
         OnPropertyChanged(nameof(SelectedCategory));
     }
 
@@ -641,7 +661,6 @@ public partial class StoreItemViewModel : ViewModelBase
     private string? _installedIconPath;
     private Bitmap? _icon;
     private bool _iconRequested;
-    private bool _isExpanded;
     private bool _readmeRequested;
     private bool _isLoadingReadme;
     private StoreReadme? _readme;
@@ -705,29 +724,15 @@ public partial class StoreItemViewModel : ViewModelBase
     /// <summary>Loads images for the README.</summary>
     public Func<string, Task<byte[]?>> ImageLoader => url => _owner.Media.GetImageAsync(url);
 
-    /// <summary>Whether the details (the plugin's README) are shown.</summary>
-    public bool IsExpanded
+    /// <summary>Its page is shown: gets the README, the first time.</summary>
+    public void ShowDetails()
     {
-        get => _isExpanded;
-        set
+        if (!_readmeRequested)
         {
-            if (SetProperty(ref _isExpanded, value))
-            {
-                OnPropertyChanged(nameof(DescriptionLines));
-                OnPropertyChanged(nameof(ExpandText));
-                if (value && !_readmeRequested)
-                {
-                    _readmeRequested = true;
-                    _ = LoadReadmeAsync();
-                }
-            }
+            _readmeRequested = true;
+            _ = LoadReadmeAsync();
         }
     }
-
-    public string ExpandText => IsExpanded ? T("Less ▴") : T("More ▾");
-
-    /// <summary>The description is cut to three lines until the card is expanded.</summary>
-    public int DescriptionLines => IsExpanded ? 0 : 3;
 
     public bool IsLoadingReadme
     {
@@ -772,7 +777,7 @@ public partial class StoreItemViewModel : ViewModelBase
 
     public bool HasPermissions => PermissionsText.Length > 0;
 
-    /// <summary>A paid plugin: Buy opens its page; the file you get is installed with Install plugin….</summary>
+    /// <summary>A paid plugin: Buy opens its page; the file you get is installed with From a file.</summary>
     public bool IsPaid => Entry.PurchaseUrl is not null && Entry.DownloadUrl is null;
 
     public bool CanBuy => IsPaid && !IsInstalled;
@@ -794,13 +799,17 @@ public partial class StoreItemViewModel : ViewModelBase
 
     public string Source => Entry.Source;
 
-    public string SourceColor => Entry.Source switch
-    {
-        PluginStore.OpenActionSource => "#14532D",
-        PluginStore.ElgatoArchiveSource => "#1E3A8A",
-        _ when Entry.Source.StartsWith("Stream Deck", StringComparison.Ordinal) => "#7C2D12",
-        _ => "#4C1D95",
-    };
+    /// <summary>On its card: installed, what it costs, or that it can't run here; nothing when there is nothing to say.</summary>
+    public string CardStatus =>
+        HasProgress ? Progress
+        : IsInstalled ? T("Installed")
+        : RunsHere is false ? T($"Not for {PluginPlatforms.DisplayName(PluginPlatforms.Current)}")
+        : IsPaid ? Entry.Price ?? T("paid")
+        : RunsHere is null ? T("Systems not listed")
+        : string.Empty;
+
+    /// <summary>The card's button when there is nothing to install or buy (any more): opens the plugin's page.</summary>
+    public bool OffersOpen => !CanInstall && !CanBuy;
 
     public bool HasPage => Entry.StorePageUrl is not null;
 
@@ -814,6 +823,8 @@ public partial class StoreItemViewModel : ViewModelBase
             if (SetProperty(ref _isInstalled, value))
             {
                 OnPropertyChanged(nameof(CanInstall));
+                OnPropertyChanged(nameof(OffersOpen));
+                OnPropertyChanged(nameof(CardStatus));
                 OnPropertyChanged(nameof(CanBuy));
                 OnPropertyChanged(nameof(ShowInstall));
                 OnPropertyChanged(nameof(ShowUninstall));
@@ -829,6 +840,8 @@ public partial class StoreItemViewModel : ViewModelBase
             if (SetProperty(ref _isInstalling, value))
             {
                 OnPropertyChanged(nameof(CanInstall));
+                OnPropertyChanged(nameof(OffersOpen));
+                OnPropertyChanged(nameof(CardStatus));
                 OnPropertyChanged(nameof(ShowUninstall));
             }
         }
@@ -843,6 +856,7 @@ public partial class StoreItemViewModel : ViewModelBase
             if (SetProperty(ref _progress, value))
             {
                 OnPropertyChanged(nameof(HasProgress));
+                OnPropertyChanged(nameof(CardStatus));
             }
         }
     }
@@ -860,7 +874,7 @@ public partial class StoreItemViewModel : ViewModelBase
         set
         {
             _learnedPlatforms = value;
-            foreach (var property in (string[])[nameof(Platforms), nameof(RunsHere), nameof(CanInstall), nameof(SystemsText), nameof(SystemsToolTip),
+            foreach (var property in (string[])[nameof(Platforms), nameof(RunsHere), nameof(CanInstall), nameof(OffersOpen), nameof(CardStatus), nameof(SystemsText), nameof(SystemsToolTip),
                          nameof(IsMadeForThisSystem), nameof(IsNotMadeForThisSystem), nameof(HasUnknownSystems), nameof(NotForThisSystemText)])
             {
                 OnPropertyChanged(property);
@@ -945,9 +959,6 @@ public partial class StoreItemViewModel : ViewModelBase
 
     [RelayCommand]
     private Task Install() => _owner.InstallAsync(this);
-
-    [RelayCommand]
-    private void ToggleExpanded() => IsExpanded = !IsExpanded;
 
     private async Task LoadIconAsync()
     {

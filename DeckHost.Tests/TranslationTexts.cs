@@ -183,7 +183,11 @@ internal sealed class TranslationTexts
         foreach (var setting in settings)
         {
             AddPlain(reference, setting.Label, setting.Description, setting.Placeholder);
-            AddPlain(reference, [.. (setting.Options ?? []).Select(static option => option.Label)]);
+            if (setting.Kind != ActionSettingKind.Variable)
+            {
+                // A variable's options are the names of variables, which stay the same in every language.
+                AddPlain(reference, [.. (setting.Options ?? []).Select(static option => option.Label)]);
+            }
         }
     }
 
@@ -272,6 +276,31 @@ internal sealed class TranslationTexts
         }
 
         return text.ToString();
+    }
+
+    /// <summary>Static fields and properties that translate a text when the class is first used, as <c>file:line</c>; a lambda runs later and is fine.</summary>
+    public static IReadOnlyList<string> KeptInStaticFields(string root) =>
+    [
+        .. Files(Path.Combine(root, "DeckHost.App"), "*.cs").Concat(Files(Path.Combine(root, "DeckHost.Core"), "*.cs"))
+            .SelectMany(file => CSharpSyntaxTree.ParseText(File.ReadAllText(file)).GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Where(static call => call.Expression is IdentifierNameSyntax { Identifier.Text: "T" or "Plural" or "Numbered" } && IsRunByAStaticInitializer(call))
+                .Select(call => $"{Relative(root, file)}:{call.GetLocation().GetLineSpan().StartLinePosition.Line + 1}")),
+    ];
+
+    private static bool IsRunByAStaticInitializer(SyntaxNode call)
+    {
+        foreach (var node in call.Ancestors())
+        {
+            switch (node)
+            {
+                case AnonymousFunctionExpressionSyntax or ArrowExpressionClauseSyntax or BaseMethodDeclarationSyntax or AccessorDeclarationSyntax:
+                    return false;
+                case FieldDeclarationSyntax or PropertyDeclarationSyntax:
+                    return ((MemberDeclarationSyntax)node).Modifiers.Any(SyntaxKind.StaticKeyword);
+            }
+        }
+
+        return false;
     }
 
     private static string Escape(string text) =>

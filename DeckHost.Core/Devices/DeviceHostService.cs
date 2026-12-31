@@ -510,7 +510,7 @@ public sealed class DeviceHostService : IDeviceHostService, IDeviceInputSink
             WorkflowTriggers.Up => (InputCapabilities.Release, 0),
             _ => (InputCapabilities.Press, 1),
         };
-        router.Workflows.Fire(profile, binding, trigger, new DeviceInputEvent(deviceId, controlId, eventType, value), _actionHost);
+        router.Workflows.Fire(profile, binding, trigger, new DeviceInputEvent(deviceId, controlId, eventType, value), _actionHost, evenIfOff: true);
         MarkControlDirty(deviceId, controlId);
     });
 

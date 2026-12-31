@@ -23,6 +23,20 @@ public sealed class SettingsBrowserHostTests
         return window;
     }
 
+    [TestCase("http://127.0.0.1:4711/plugins/com.example/auth.html", true)]
+    [TestCase("http://localhost:4711/auth.html", true)]
+    [TestCase("about:blank", true)]
+    [TestCase("https://discord.com/oauth2/authorize", false)]
+    [TestCase(null, false)]
+    public void IsPluginWindow_Address_OnlyThePluginsOwnPagesOpenAsAWindow(string? address, bool expected)
+    {
+        // Act
+        var own = SettingsBrowserHost.IsPluginWindow(address is null ? null : new Uri(address));
+
+        // Assert
+        Assert.That(own, Is.EqualTo(expected));
+    }
+
     [AvaloniaTest]
     public void Source_ComputerWithoutAWebViewRuntime_CreatesNoWebView()
     {

@@ -33,14 +33,18 @@ public sealed class SimulatorWindow : Window
         Background = new SolidColorBrush(Color.Parse("#111318"));
         Icon = LoadIcon();
 
-        var header = new DockPanel { Margin = new Thickness(16, 12), LastChildFill = true };
+        var tools = new DockPanel { LastChildFill = true };
+        var header = new Border { Padding = new Thickness(16, 12), Background = Brushes.Transparent, Child = tools };
+        Views.WindowTitleBar.Merge(this, header, _models);
         var label = new TextBlock { Text = T("Simulate"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
         DockPanel.SetDock(label, Dock.Left);
         DockPanel.SetDock(_models, Dock.Left);
         _status.Margin = new Thickness(16, 0, 0, 0);
-        header.Children.Add(label);
-        header.Children.Add(_models);
-        header.Children.Add(_status);
+        tools.Children.Add(label);
+        tools.Children.Add(_models);
+        tools.Children.Add(_status);
+        label.IsHitTestVisible = false;
+        _status.IsHitTestVisible = false;
 
         var hint = new TextBlock
         {

@@ -17,7 +17,6 @@ namespace DeckHost.App.ViewModels;
 public partial class ControlCustomizationViewModel : ViewModelBase
 {
     private readonly ControlBinding? _original;
-    private int? _dropIndex;
     private readonly ActionItemViewModel? _primaryAction;
     private readonly ActionItemViewModel? _displayContentAction;
     private string _displayText;
@@ -32,7 +31,6 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     private string _activeColor;
     private string _activeDurationText;
     private bool _pulseOnActive;
-    private ActionItemViewModel? _selectedStepAction;
 
     /// <summary>The inputs this control has (used to offer only the triggers it can produce).</summary>
     public DeckHost.Contracts.Enums.InputCapabilities ControlInputs { get; }
@@ -65,9 +63,11 @@ public partial class ControlCustomizationViewModel : ViewModelBase
         _tileFrom = tile?.From ?? string.Empty;
         _tileTo = tile?.To ?? string.Empty;
         _tileCorner = tile?.CornerPercent ?? TileStyle.DefaultCornerPercent;
+        var offersTile = CanHaveTile(control.Control, _primaryAction);
+        BackgroundModes = AllBackgroundModes(offersTile);
         _imageFit = binding?.Model.Appearance.ImageFit ?? ImageFits.Auto;
         _backgroundMode = !string.IsNullOrWhiteSpace(_backgroundColor) ? BackgroundModeColor
-            : binding?.Model.Appearance.ShowTile == true ? BackgroundModeTile
+            : binding?.Model.Appearance.ShowTile == true && offersTile ? BackgroundModeTile
             : BackgroundModeTransparent;
 
         var style = binding?.Model.Appearance.TextStyle;
@@ -80,32 +80,11 @@ public partial class ControlCustomizationViewModel : ViewModelBase
         _horizontal = style?.Horizontal?.ToString() ?? AutomaticAlignment;
         _vertical = style?.Vertical?.ToString() ?? AutomaticAlignment;
 
-        if (binding is not null && !binding.IsMultiAction && binding.PrimaryAction.HasSettings)
+        LoadList(binding, control.Control, availableActions);
+        if (!IsList && binding is not null && binding.PrimaryAction.HasSettings)
         {
-            ActionSettings = new SettingsEditorViewModel(binding.PrimaryAction.SettingDefinitions, binding.Settings, ControlInputs);
-            ActionSettings.Changed += (_, _) => RaiseChanged();
-        }
-
-        IsMultiAction = binding?.IsMultiAction == true;
-        _kind = binding?.Model.ActionKind ?? ProfileActionKind.Single;
-        StepGroupOptions = [.. StepGroups.For(_kind).Select(group => new ActionSettingOption(group, GroupLabel(group)))];
-        if (IsMultiAction)
-        {
-            // The step view models are in the order of the model's steps.
-            foreach (var (step, model) in binding!.Steps.Zip(binding.Model.Steps.OrderBy(static step => step.Order)))
-            {
-                Steps.Add(CreateStep(step.Action, step.Settings, StepGroups.Of(model, _kind), model.DelayMs));
-            }
-
-            AvailableStepActions = [.. availableActions
-                .Where(action => action.CanBeMultiActionStep && action.ShowInPalette && action.FitsControl(control.Control))
-                .OrderBy(static action => action.PluginName)
-                .ThenBy(static action => action.Name)];
-            _selectedStepAction = AvailableStepActions.FirstOrDefault();
-        }
-        else
-        {
-            AvailableStepActions = [];
+            _ownSettings = new SettingsEditorViewModel(binding.PrimaryAction.SettingDefinitions, binding.Settings, ControlInputs);
+            _ownSettings.Changed += (_, _) => RaiseChanged();
         }
 
         var feedback = binding?.LightFeedback;
@@ -131,6 +110,9 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     public string ControlId { get; }
 
+    /// <summary>Which control this is, and the knob or screen that belongs to it (null outside the main window).</summary>
+    public ControlPlaceViewModel? Place { get; init; }
+
     public string DisplayName { get; }
 
     public string ControlType { get; }
@@ -154,10 +136,13 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     public bool HasActionDescription => HasAction && !string.IsNullOrWhiteSpace(_primaryAction?.Description);
 
-    public SettingsEditorViewModel? ActionSettings { get; }
+    private readonly SettingsEditorViewModel? _ownSettings;
+
+    /// <summary>The settings of the one action the control has; null when it has steps.</summary>
+    public SettingsEditorViewModel? ActionSettings => IsList ? IsOneAction ? Steps[0].Settings : null : _ownSettings;
 
     /// <summary>Whether the action has its own settings page (Stream Deck property inspector).</summary>
-    public bool HasSettingsPage => HasAction && !IsMultiAction && _primaryAction?.Action.HasSettingsPage == true;
+    public bool HasSettingsPage => IsList ? IsOneAction && Steps[0].HasSettingsPage : HasAction && _primaryAction?.Action.HasSettingsPage == true;
 
     private Uri? _settingsPageUri;
 
@@ -182,7 +167,10 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     public event EventHandler<MultiActionStepEditorViewModel>? StepSettingsPageRequested;
 
     /// <summary>Above the settings page: which step it belongs to.</summary>
-    public string SettingsPageTitle => _settingsPageStep is { } step ? $"Plugin settings of step {step.Title}" : "Plugin settings";
+    public string SettingsPageTitle => _settingsPageStep is { } step && !IsOneAction ? T($"Plugin settings of {step.Name}") : T("Plugin settings");
+
+    /// <summary>The plugin whose settings page it is.</summary>
+    public string SettingsPagePlugin => (_settingsPageStep?.Action ?? (IsOneAction ? Steps[0].Action : _primaryAction))?.PluginName ?? string.Empty;
 
     /// <summary>Shows a step's settings page; null closes it.</summary>
     public void ShowStepSettingsPage(MultiActionStepEditorViewModel? step, Uri? uri)
@@ -191,6 +179,7 @@ public partial class ControlCustomizationViewModel : ViewModelBase
         _settingsPageStep = step is not null && uri is not null && Steps.Contains(step) ? step : null;
         SettingsPageUri = _settingsPageStep is null ? null : uri;
         OnPropertyChanged(nameof(SettingsPageTitle));
+        OnPropertyChanged(nameof(SettingsPagePlugin));
         foreach (var item in Steps)
         {
             item.IsSettingsPageOpen = ReferenceEquals(item, _settingsPageStep);
@@ -329,85 +318,6 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     public bool HasActionSettings => ActionSettings?.HasFields == true;
 
-    // ---------------------------------------------------------------- multi action
-
-    public bool IsMultiAction { get; }
-
-    public ObservableCollection<MultiActionStepEditorViewModel> Steps { get; } = [];
-
-    public bool HasNoSteps => Steps.Count == 0;
-
-    public IReadOnlyList<ActionItemViewModel> AvailableStepActions { get; }
-
-    public ActionItemViewModel? SelectedStepAction
-    {
-        get => _selectedStepAction;
-        set => SetProperty(ref _selectedStepAction, value);
-    }
-
-    /// <summary>Where a dragged action or step would land (null: no drag over the steps).</summary>
-    public int? DropIndex
-    {
-        get => _dropIndex;
-        set
-        {
-            if (_dropIndex == value)
-            {
-                return;
-            }
-
-            _dropIndex = value;
-            for (var index = 0; index < Steps.Count; index++)
-            {
-                Steps[index].IsDropBefore = value == index;
-            }
-
-            OnPropertyChanged();
-            OnPropertyChanged(nameof(IsDropAtEnd));
-        }
-    }
-
-    public bool IsDropAtEnd => _dropIndex is { } index && index >= Steps.Count;
-
-    /// <summary>Whether <paramref name="action"/> can be a step here.</summary>
-    public bool CanInsertStep(Contracts.Interfaces.IDeckAction action) =>
-        IsMultiAction && AvailableStepActions.Any(item => ReferenceEquals(item.Action, action));
-
-    /// <summary>Adds <paramref name="action"/> as a step at <paramref name="index"/> (dropped from the action list).</summary>
-    public bool InsertStep(Contracts.Interfaces.IDeckAction action, int index)
-    {
-        if (!IsMultiAction || AvailableStepActions.FirstOrDefault(item => ReferenceEquals(item.Action, action)) is not { } item)
-        {
-            return false;
-        }
-
-        // A dropped step joins the set of the step it lands next to.
-        var at = Math.Clamp(index, 0, Steps.Count);
-        var group = (at > 0 ? Steps[at - 1] : Steps.FirstOrDefault())?.Group?.Value ?? StepGroupOptions.FirstOrDefault()?.Value;
-        Steps.Insert(at, CreateStep(item, item.NewStepSettings(), group, 0));
-        OnStepsChanged();
-        return true;
-    }
-
-    /// <summary>Moves the step at <paramref name="from"/> so it lands before the step now at <paramref name="to"/> (dragged).</summary>
-    public void MoveStepTo(int from, int to)
-    {
-        if (from < 0 || from >= Steps.Count)
-        {
-            return;
-        }
-
-        // Dropping below itself counts the gap it leaves.
-        var target = Math.Clamp(to > from ? to - 1 : to, 0, Steps.Count - 1);
-        if (target == from)
-        {
-            return;
-        }
-
-        Steps.Move(from, target);
-        OnStepsChanged();
-    }
-
     /// <summary>Put the control back as it was when the editor opened.</summary>
     public event EventHandler? RevertRequested;
 
@@ -423,15 +333,17 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     public bool IsFolder => FolderId is not null;
 
+    /// <summary>What its keys show and which apps are hidden is set for all of them, in Settings.</summary>
+    public bool IsSoundApp => IsAlone && Steps[0].Action.Id == SystemPlugins.AppVolumeAction.ActionId;
+
     /// <summary>Show the folder in the editor (its keys can then be set up).</summary>
     public event EventHandler<string>? OpenFolderRequested;
 
     /// <summary>A visual workflow: its editor opens as a page.</summary>
-    public bool IsWorkflow => _original?.ActionKind == ProfileActionKind.Workflow;
+    public bool IsWorkflow => _original?.ActionKind == ProfileActionKind.Workflow && !IsList;
 
     /// <summary>Steps or a plain action that can become a workflow doing the same (every action that can be a workflow node).</summary>
-    public bool CanConvertToWorkflow => _original is not null && !IsWorkflow && _primaryAction is { IsDisplayContentAction: false } &&
-                                        (IsMultiAction || _primaryAction.CanBeWorkflowStep);
+    public bool CanConvertToWorkflow => IsList && !IsAlone;
 
     /// <summary>The workflow in a line: what starts it and how many nodes it has.</summary>
     public string WorkflowSummary
@@ -477,39 +389,6 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     [RelayCommand]
     private void Remove() => RemoveRequested?.Invoke(this, EventArgs.Empty);
-
-    [RelayCommand]
-    private void AddStep()
-    {
-        if (SelectedStepAction is null)
-        {
-            return;
-        }
-
-        Steps.Add(CreateStep(SelectedStepAction, SelectedStepAction.NewStepSettings(), StepGroupOptions.FirstOrDefault()?.Value, 0));
-        OnStepsChanged();
-    }
-
-    internal void RemoveStep(MultiActionStepEditorViewModel step)
-    {
-        if (Steps.Remove(step))
-        {
-            OnStepsChanged();
-        }
-    }
-
-    internal void MoveStep(MultiActionStepEditorViewModel step, int offset)
-    {
-        var index = Steps.IndexOf(step);
-        var target = index + offset;
-        if (index < 0 || target < 0 || target >= Steps.Count)
-        {
-            return;
-        }
-
-        Steps.Move(index, target);
-        OnStepsChanged();
-    }
 
     // ---------------------------------------------------------------- appearance
 
@@ -575,13 +454,19 @@ public partial class ControlCustomizationViewModel : ViewModelBase
     public const string BackgroundModeTile = "tile";
     public const string BackgroundModeColor = "color";
 
-    /// <summary>The control's background: transparent (the default; the profile background shows), the action's tile, or a color.</summary>
-    public IReadOnlyList<ActionSettingOption> BackgroundModes { get; } =
+    /// <summary>The control's background: transparent (the default; the profile background shows), a colored tile where it can have one, or a color.</summary>
+    public IReadOnlyList<ActionSettingOption> BackgroundModes { get; }
+
+    internal static IReadOnlyList<ActionSettingOption> AllBackgroundModes(bool withTile) =>
     [
         new(BackgroundModeTransparent, T("Transparent (profile background)")),
-        new(BackgroundModeTile, T("The action's colored tile")),
+        .. withTile ? [new ActionSettingOption(BackgroundModeTile, T("Colored tile"))] : Array.Empty<ActionSettingOption>(),
         new(BackgroundModeColor, T("A color of my own")),
     ];
+
+    /// <summary>A tile is for keys: touch zones and what a knob shows stay one surface, and a plugin's action draws its own key.</summary>
+    internal static bool CanHaveTile(PhysicalControl control, ActionItemViewModel? action) =>
+        action?.HasTile == true && !control.HasLinkedDisplay && control.RenderWidth <= control.RenderHeight * 1.3;
 
     public ActionSettingOption SelectedBackgroundMode
     {
@@ -741,9 +626,9 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     public bool SupportsLight { get; }
 
-    public bool ShowLightEditor => SupportsLight && HasAction;
+    public bool ShowLightEditor => SupportsLight && (HasAction || IsList);
 
-    public bool ShowLightNeedsAction => SupportsLight && !HasAction;
+    public bool ShowLightNeedsAction => SupportsLight && !ShowLightEditor;
 
     public bool LightEnabled
     {
@@ -810,7 +695,11 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     public bool HasLightError => LightError is not null;
 
-    public bool ShowNothingToCustomize => !SupportsAppearance && !HasActionSettings && !IsMultiAction && !IsWorkflow && !SupportsLight;
+    /// <summary>Nothing runs when it's used (a text or picture alone counts as nothing).</summary>
+    public bool IsEmpty => !HasAction && !IsList;
+
+    /// <summary>Neither a display nor a light: there is nothing under "How it looks".</summary>
+    public bool HasNoLooks => !SupportsAppearance && !SupportsLight;
 
     // ---------------------------------------------------------------- result
 
@@ -847,19 +736,15 @@ public partial class ControlCustomizationViewModel : ViewModelBase
             return null;
         }
 
-        var action = ActionSettings is null
+        if (IsList)
+        {
+            return BuildListBinding(_original, appearance);
+        }
+
+        var action = _ownSettings is null
             ? _original.Action
-            : _primaryAction.ToActionReference(ActionSettings.ToSettings());
-
-        IReadOnlyList<MultiActionStep> steps = IsMultiAction
-            ? [.. Steps.Select((step, index) => new MultiActionStep(index, step.Action.ToActionReference(step.ToSettings()))
-            {
-                Group = step.Group?.Value,
-                DelayMs = step.DelayMilliseconds,
-            })]
-            : _original.Steps;
-
-        return _original with { Action = action, Appearance = appearance, Steps = steps };
+            : _primaryAction.ToActionReference(_ownSettings.ToSettings());
+        return _original with { Action = action, Appearance = appearance };
     }
 
     /// <summary>The tile's look; null when nothing differs from the action's own.</summary>
@@ -899,60 +784,6 @@ public partial class ControlCustomizationViewModel : ViewModelBase
         };
     }
 
-    private readonly ProfileActionKind _kind;
-
-    /// <summary>The sets a step can be in: First/Second press (Multi Action Switch), Press/Double press/Hold (Key Logic).</summary>
-    public IReadOnlyList<ActionSettingOption> StepGroupOptions { get; }
-
-    public bool HasStepGroups => StepGroupOptions.Count > 0;
-
-    /// <summary>What the steps card is called for this kind of binding.</summary>
-    public string StepsTitle => _kind switch
-    {
-        ProfileActionKind.MultiActionSwitch => T("STEPS (EACH PRESS RUNS THE NEXT SET)"),
-        ProfileActionKind.KeyLogic => T("STEPS (FOR A PRESS, A DOUBLE PRESS OR HOLDING)"),
-        _ => T("STEPS (RUN IN THIS ORDER)"),
-    };
-
-    private static string GroupLabel(string group) => group switch
-    {
-        StepGroups.First => T("First press"),
-        StepGroups.Second => T("Second press"),
-        StepGroups.Press => T("Press"),
-        StepGroups.DoublePress => T("Double press"),
-        StepGroups.Hold => T("Hold"),
-        _ => group,
-    };
-
-    private MultiActionStepEditorViewModel CreateStep(ActionItemViewModel action, ActionSettings settings, string? group, int delayMs)
-    {
-        var step = new MultiActionStepEditorViewModel(this, action, settings)
-        {
-            Group = StepGroupOptions.FirstOrDefault(option => option.Value == group) ?? StepGroupOptions.FirstOrDefault(),
-            DelayMilliseconds = delayMs,
-        };
-        step.Changed += (_, _) => RaiseChanged();
-        return step;
-    }
-
-    private void OnStepsChanged()
-    {
-        OnPropertyChanged(nameof(HasNoSteps));
-        foreach (var step in Steps)
-        {
-            step.RefreshPosition();
-        }
-
-        if (_settingsPageStep is { } shown && !Steps.Contains(shown))
-        {
-            ShowStepSettingsPage(null, null);
-        }
-
-        OnPropertyChanged(nameof(SettingsPageTitle));
-
-        RaiseChanged();
-    }
-
     private void SetLightField(ref string field, string value, [System.Runtime.CompilerServices.CallerMemberName] string? propertyName = null)
     {
         if (SetProperty(ref field, value, propertyName))
@@ -978,134 +809,4 @@ public partial class ControlCustomizationViewModel : ViewModelBase
 
     [GeneratedRegex("^#?([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")]
     private static partial Regex HexColorWithAlphaRegex();
-}
-
-public partial class MultiActionStepEditorViewModel : ViewModelBase
-{
-    private readonly ControlCustomizationViewModel _owner;
-
-    public MultiActionStepEditorViewModel(ControlCustomizationViewModel owner, ActionItemViewModel action, ActionSettings settings)
-    {
-        _owner = owner;
-        _stored = settings;
-        Action = action;
-        if (action.HasSettings)
-        {
-            Settings = new SettingsEditorViewModel(action.SettingDefinitions, settings, owner.ControlInputs);
-            Settings.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
-        }
-    }
-
-    public event EventHandler? Changed;
-
-    private readonly ActionSettings _stored;
-
-    /// <summary>The step's settings; an action without fields keeps what was stored (a Stream Deck plugin's step name).</summary>
-    public ActionSettings ToSettings() => Settings?.ToSettings() ?? _stored;
-
-    private ActionSettingOption? _group;
-    private int _delayMilliseconds;
-
-    /// <summary>The set the step is in (Multi Action Switch, Key Logic); null for a Multi Action.</summary>
-    public ActionSettingOption? Group
-    {
-        get => _group;
-        set
-        {
-            if (value is not null && SetProperty(ref _group, value))
-            {
-                Changed?.Invoke(this, EventArgs.Empty);
-            }
-        }
-    }
-
-    public IReadOnlyList<ActionSettingOption> GroupOptions => _owner.StepGroupOptions;
-
-    public bool HasGroup => _owner.HasStepGroups;
-
-    /// <summary>How long to wait before this step, in milliseconds.</summary>
-    public int DelayMilliseconds
-    {
-        get => _delayMilliseconds;
-        set
-        {
-            if (SetProperty(ref _delayMilliseconds, Math.Clamp(value, 0, StepGroups.MaxDelayMs)))
-            {
-                OnPropertyChanged(nameof(Delay));
-                Changed?.Invoke(this, EventArgs.Empty);
-            }
-        }
-    }
-
-    /// <summary>The wait for the number box (decimal, as NumericUpDown wants).</summary>
-    public decimal? Delay
-    {
-        get => _delayMilliseconds;
-        set => DelayMilliseconds = (int)Math.Round(value ?? 0);
-    }
-
-    public ActionItemViewModel Action { get; }
-
-    public SettingsEditorViewModel? Settings { get; }
-
-    public bool HasSettings => Settings is not null;
-
-    public string Title => $"{Position}. {Action.Name}";
-
-    public string PluginName => Action.PluginName;
-
-    public int Position => _owner.Steps.IndexOf(this) + 1;
-
-    public bool CanMoveUp => Position > 1;
-
-    public bool CanMoveDown => Position < _owner.Steps.Count;
-
-    /// <summary>Whether the step's action has its own settings page (Stream Deck property inspector).</summary>
-    public bool HasSettingsPage => Action.Action.HasSettingsPage;
-
-    private bool _isSettingsPageOpen;
-
-    /// <summary>The step's settings page is shown below the steps.</summary>
-    public bool IsSettingsPageOpen
-    {
-        get => _isSettingsPageOpen;
-        set
-        {
-            if (SetProperty(ref _isSettingsPageOpen, value))
-            {
-                OnPropertyChanged(nameof(SettingsPageLabel));
-            }
-        }
-    }
-
-    public string SettingsPageLabel => IsSettingsPageOpen ? "Close plugin settings" : "Plugin settings…";
-
-    [RelayCommand]
-    private void ToggleSettingsPage() => _owner.ToggleStepSettingsPage(this);
-
-    private bool _isDropBefore;
-
-    /// <summary>A dragged action or step would land just above this step.</summary>
-    public bool IsDropBefore
-    {
-        get => _isDropBefore;
-        set => SetProperty(ref _isDropBefore, value);
-    }
-
-    public void RefreshPosition()
-    {
-        OnPropertyChanged(nameof(Title));
-        OnPropertyChanged(nameof(Position));
-        OnPropertyChanged(nameof(CanMoveUp));
-        OnPropertyChanged(nameof(CanMoveDown));
-    }
-
-    [RelayCommand]
-    private void Remove() => _owner.RemoveStep(this);
-
-    [RelayCommand]
-    private void MoveUp() => _owner.MoveStep(this, -1);
-
-    [RelayCommand]
-    private void MoveDown() => _owner.MoveStep(this, 1);
 }

@@ -52,5 +52,10 @@ public partial class DeviceSettingsView : UserControl
         }
     }
 
-    private void Close_OnClick(object? sender, RoutedEventArgs e) => Pages.Close(this);
+    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        // A change made just before leaving still counts.
+        (DataContext as DeviceSettingsViewModel)?.ApplyPending();
+        base.OnDetachedFromVisualTree(e);
+    }
 }

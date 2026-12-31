@@ -64,7 +64,7 @@ public static class RenderContextExtensions
         var hasIcon = !string.IsNullOrEmpty(icon);
         if (hasIcon && IsCustomText(context, label))
         {
-            // The user's own text (Customize → Text) goes under the value, in their text style, so
+            // The user's own text (Setup → Text) goes under the value, in their text style, so
             // the key shows icon, value and their text.
             context.DrawIcon(icon!, width / 2d, height * 0.22d, height * 0.22d, TextColorOr(context, 0xFFFFFFFF));
             context.DrawCenteredText(value, width / 2d, height * 0.5d, Math.Max(14f, height * 0.2f), TextColorOr(context, 0xFFFFFFFF));
@@ -151,7 +151,7 @@ public static class RenderContextExtensions
         }
     }
 
-    /// <summary>Whether <paramref name="text"/> is the control's own text from Customize (drawn in the user's text style).</summary>
+    /// <summary>Whether <paramref name="text"/> is the control's own text from Setup (drawn in the user's text style).</summary>
     private static bool IsCustomText(IRenderContext context, string text) =>
         !string.IsNullOrWhiteSpace(text) &&
         context.Variables.TryGetValue<string>(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.AppearanceText), out var own) &&
@@ -180,7 +180,7 @@ public static class RenderContextExtensions
         }
     }
 
-    /// <summary>The binding's text color (Customize → Text style) as ARGB, else <paramref name="fallback"/>.</summary>
+    /// <summary>The binding's text color (Setup → Text style) as ARGB, else <paramref name="fallback"/>.</summary>
     public static uint TextColorOr(this IRenderContext context, uint fallback)
     {
         ArgumentNullException.ThrowIfNull(context);

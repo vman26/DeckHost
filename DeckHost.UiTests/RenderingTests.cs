@@ -283,9 +283,9 @@ public sealed class RenderingTests
         Assert.That(changed, Is.GreaterThan(MinimumLinkPixels), "the link is drawn");
     }
 
-    private const string NodeFillColor = "#111827";
-    private const string CanvasColor = "#0B1120";
-    private const string CanvasDotColor = "#1E293B";
+    private const string NodeFillColor = "#1F2025";
+    private const string CanvasColor = "#131417";
+    private const string CanvasDotColor = "#2D2F36";
     private const int SpacingWindowWidth = 800;
     private const int SpacingWindowHeight = 200;
     private const double FirstNodeX = 20;
@@ -393,8 +393,6 @@ public sealed class RenderingTests
         {
             Geometry = DeviceGeometry.Of(controls, []),
             Screen = new SolidColorBrush(Color.Parse("#112233")),
-            Body = new SolidColorBrush(Color.Parse("#2C313C")),
-            Edge = new SolidColorBrush(Color.Parse("#445566")),
             Width = 600,
             Height = 400,
         };
@@ -416,6 +414,47 @@ public sealed class RenderingTests
 
         Assert.That(colors.Count, Is.GreaterThan(2), "a body, its edge and the screens, not one flat color");
         Assert.That(colors, Does.Not.Contain(Color.Parse(OldBlueBox)), "and not the blue box it used to be");
+    }
+
+    private const int FaceSize = 100;
+
+    private static WriteableBitmap DrawKnob(Color? light, double turned)
+    {
+        var knob = new PhysicalControl("encoder.0", "Knob 1", ControlType.Encoder, new DeckHost.Contracts.Models.Rect(0, 0, FaceSize, FaceSize),
+            InputCapabilities.Press | InputCapabilities.Rotate, OutputCapabilities.None) { Shape = ControlShape.Round, LedIndex = 0 };
+        var window = new Window { Width = FaceSize, Height = FaceSize, Content = new ControlFaceView { Shown = knob, Light = light, Turned = turned } };
+        window.Show();
+        var frame = window.CaptureRenderedFrame()!;
+        window.Close();
+        return frame;
+    }
+
+    [AvaloniaTest]
+    public void Render_KnobWithItsLightOn_HasARingInThatColor()
+    {
+        // Arrange, Act
+        using var frame = DrawKnob(Colors.Lime, turned: 0);
+
+        // Assert
+        var ring = Pixel(frame, 2, FaceSize / 2);
+        Assert.That((ring.G, ring.R), Is.EqualTo(((byte)255, (byte)0)));
+    }
+
+    [AvaloniaTest]
+    public void Render_KnobTurnedAQuarter_HasItsMarkOnTheRight()
+    {
+        // Arrange
+        const int Mark = 26;
+        const byte Bright = 200;
+
+        // Act
+        using var still = DrawKnob(light: null, turned: 0);
+        using var turned = DrawKnob(light: null, turned: 90);
+
+        // Assert
+        Assert.That(Pixel(still, FaceSize / 2, (FaceSize / 2) - Mark).R, Is.GreaterThan(Bright));
+        Assert.That(Pixel(turned, (FaceSize / 2) + Mark, FaceSize / 2).R, Is.GreaterThan(Bright));
+        Assert.That(Pixel(turned, FaceSize / 2, (FaceSize / 2) - Mark).R, Is.LessThan(Bright));
     }
 
     private const string PreviewRed = "#FF0000";

@@ -9,6 +9,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://DeckHost.App/Themes/Colors.axaml" />
+                <ResourceInclude Source="avares://DeckHost.App/Themes/TitleBar.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
@@ -18,7 +19,13 @@
     </Application.DataTemplates>
 
     <Application.Styles>
-        <FluentTheme />
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Dark" Accent="#2F5FE0" RegionColor="#131417" ErrorText="#FCA5A5" />
+                <ColorPaletteResources x:Key="Light" Accent="#2F5FE0" RegionColor="#ECECEF" ErrorText="#B91C1C" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
         <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
+        <StyleInclude Source="avares://DeckHost.App/Themes/Look.axaml" />
     </Application.Styles>
 </Application>

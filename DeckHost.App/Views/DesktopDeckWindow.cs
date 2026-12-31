@@ -22,7 +22,7 @@ namespace DeckHost.App.Views;
 /// A deck on the desktop: a small window, on top of the others if you like, that shows a device's
 /// keys as DeckHost draws them and presses them when you click (the Web Deck by default, so it
 /// works without hardware; any other device can be picked). Clicks go through the host like the
-/// device's own input (<see cref="IDeviceHostService.SimulateInput"/>). Opened from ☰ and the tray,
+/// device's own input (<see cref="IDeviceHostService.SimulateInput"/>). Opened from the header, More and the tray,
 /// where it appears next to the mouse pointer on Windows.
 /// </summary>
 public sealed class DesktopDeckWindow : Window
@@ -34,7 +34,7 @@ public sealed class DesktopDeckWindow : Window
     private readonly IDeviceHostService _host;
     private readonly Canvas _canvas = new();
     private readonly ComboBox _devicePicker = new() { MinWidth = 160 };
-    private readonly CheckBox _onTop = new() { Content = T("On top") };
+    private readonly CheckBox _onTop = new();
     private readonly Dictionary<string, (Image Image, WriteableBitmap? Bitmap)> _images = new(StringComparer.Ordinal);
     private readonly HashSet<string> _held = new(StringComparer.Ordinal);
     private DeviceDefinition? _device;
@@ -48,10 +48,12 @@ public sealed class DesktopDeckWindow : Window
     public DesktopDeckWindow(IDeviceHostService host)
     {
         _host = host;
-        Title = T("DeckHost deck");
+        SetTexts();
         Width = 420;
         Height = 260;
         MinWidth = 160;
+        CanMinimize = false;
+        CanMaximize = false;
         MinHeight = 120;
         Background = Brush("C.0B1220") ?? Brushes.Black;
         var settings = AppSettings.Load();
@@ -62,7 +64,6 @@ public sealed class DesktopDeckWindow : Window
             Topmost = _onTop.IsChecked == true;
             AppSettings.Save(AppSettings.Load() with { DesktopDeckOnTop = Topmost });
         };
-        Avalonia.Automation.AutomationProperties.SetName(_devicePicker, T("Device"));
         _devicePicker.SelectionChanged += (_, _) =>
         {
             if (!_filling && _devicePicker.SelectedItem is DeviceChoice choice && choice.Id != _device?.Id)
@@ -72,10 +73,12 @@ public sealed class DesktopDeckWindow : Window
             }
         };
 
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(8, 6), Children = { _devicePicker, _onTop } };
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _devicePicker, _onTop } };
+        var header = new Border { Padding = new Thickness(8, 6), Background = Brush("C.16181E") ?? Brushes.Transparent, Child = bar };
+        WindowTitleBar.Merge(this, header, _devicePicker, _onTop);
         var root = new DockPanel();
-        DockPanel.SetDock(bar, Dock.Top);
-        root.Children.Add(bar);
+        DockPanel.SetDock(header, Dock.Top);
+        root.Children.Add(header);
         root.Children.Add(new Viewbox { Stretch = Stretch.Uniform, Margin = new Thickness(8), Child = _canvas });
         Content = root;
 
@@ -95,6 +98,16 @@ public sealed class DesktopDeckWindow : Window
         };
         FillPicker(settings.DesktopDeckDevice ?? DefaultDeviceId);
     }
+
+    private void SetTexts()
+    {
+        Title = T("DeckHost deck");
+        _onTop.Content = T("On top");
+        Avalonia.Automation.AutomationProperties.SetName(_devicePicker, T("Device"));
+    }
+
+    /// <summary>Another language was picked: the open deck says its few texts in that one.</summary>
+    public static void FollowLanguage() => s_open?.SetTexts();
 
     /// <summary>Opens the desktop deck (or brings it forward), next to the mouse pointer where the system tells where it is.</summary>
     public static void ShowDeck(IDeviceHostService host)
@@ -171,12 +184,12 @@ public sealed class DesktopDeckWindow : Window
                 {
                     Width = control.Bounds.Width,
                     Height = control.Bounds.Height,
-                    CornerRadius = new CornerRadius(control.Shape == ControlShape.Round ? control.Bounds.Width / 2 : 8),
+                    CornerRadius = new CornerRadius(ControlFaceView.IsRound(control) ? control.Bounds.Width / 2 : DeviceLook.KeyRadius(control.Bounds.Width, control.Bounds.Height)),
                     ClipToBounds = true,
-                    Background = Brush("C.1E222B") ?? Brushes.DimGray,
+                    Background = DeviceLook.EmptyKey,
                     Child = image,
                 }
-                : new Ellipse { Width = control.Bounds.Width, Height = control.Bounds.Height, Fill = Brush("C.334155") ?? Brushes.Gray };
+                : new ControlFaceView { Width = control.Bounds.Width, Height = control.Bounds.Height, Shown = control };
             face.Cursor = new Cursor(StandardCursorType.Hand);
             ToolTip.SetTip(face, control.DisplayName);
             Avalonia.Automation.AutomationProperties.SetName(face, control.DisplayName);

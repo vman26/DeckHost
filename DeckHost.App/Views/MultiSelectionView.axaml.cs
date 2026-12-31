@@ -2,7 +2,7 @@ using Avalonia.Controls;
 
 namespace DeckHost.App.Views;
 
-/// <summary>The editor below the device while several controls are selected (<see cref="ViewModels.MultiSelectionViewModel"/>).</summary>
+/// <summary>The editor on the right while several controls are selected (<see cref="ViewModels.MultiSelectionViewModel"/>).</summary>
 public partial class MultiSelectionView : UserControl
 {
     /// <summary>Below this width the cards go in one column.</summary>

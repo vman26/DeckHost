@@ -6,21 +6,9 @@
 		x:DataType="vm:SupportViewModel">
 
 	<UserControl.Styles>
-		<Style Selector="TextBlock.hint">
-			<Setter Property="FontSize" Value="12" />
-			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
-			<Setter Property="TextWrapping" Value="Wrap" />
-		</Style>
 		<Style Selector="TextBlock.title">
 			<Setter Property="FontWeight" Value="SemiBold" />
 			<Setter Property="Foreground" Value="{DynamicResource C.E2E8F0}" />
-		</Style>
-		<Style Selector="Border.card">
-			<Setter Property="Background" Value="{DynamicResource C.0F172A}" />
-			<Setter Property="BorderBrush" Value="{DynamicResource C.1E293B}" />
-			<Setter Property="BorderThickness" Value="1" />
-			<Setter Property="CornerRadius" Value="12" />
-			<Setter Property="Padding" Value="14" />
 		</Style>
 	</UserControl.Styles>
 
@@ -59,7 +47,7 @@
 					<ItemsControl ItemsSource="{Binding DeviceDiagnostics}">
 						<ItemsControl.ItemTemplate>
 							<DataTemplate>
-								<SelectableTextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" Margin="0,2" />
+								<SelectableTextBlock Text="{Binding}" FontSize="13" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" Margin="0,2" />
 							</DataTemplate>
 						</ItemsControl.ItemTemplate>
 					</ItemsControl>
@@ -97,7 +85,7 @@
 									<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
 										<StackPanel Spacing="2">
 											<TextBlock Text="{Binding When}" Foreground="{DynamicResource C.E2E8F0}" />
-											<TextBlock Text="{Binding Headline}" FontSize="11" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap" />
+											<TextBlock Text="{Binding Headline}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" TextWrapping="Wrap" />
 										</StackPanel>
 										<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
 											<Button Content="Open" Command="{Binding OpenCommand}" />
@@ -115,7 +103,7 @@
 				<StackPanel Spacing="4">
 					<TextBlock Classes="title" Text="This DeckHost" />
 					<SelectableTextBlock Text="{Binding Version}" Foreground="{DynamicResource C.CBD5E1}" />
-					<SelectableTextBlock Text="{Binding SystemDescription}" Foreground="{DynamicResource C.94A3B8}" FontSize="12" TextWrapping="Wrap" />
+					<SelectableTextBlock Text="{Binding SystemDescription}" Foreground="{DynamicResource C.94A3B8}" FontSize="13" TextWrapping="Wrap" />
 				</StackPanel>
 			</Border>
 

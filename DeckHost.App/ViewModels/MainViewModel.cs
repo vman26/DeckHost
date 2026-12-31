@@ -219,7 +219,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
                 OnPropertyChanged(nameof(SelectedProfileName));
                 OnPropertyChanged(nameof(SelectedProfileSummary));
                 OnPropertyChanged(nameof(SelectedRootProfile));
-                RefreshPageTabs();
+                RefreshPages();
                 ApplyProfileBindings();
                 if (!_suppressHostSync)
                 {
@@ -332,37 +332,39 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
     }
 
-    /// <summary>The page buttons under the device: one per page of the profile.</summary>
-    public ObservableCollection<PageTabViewModel> PageTabs { get; } = [];
-
     public bool IsInFolder => SelectedProfile?.IsFolder == true;
 
-    /// <summary>Where the open folder is: "Page 2 › Tools › Audio".</summary>
-    public string FolderTrail
+    /// <summary>What the layout on the canvas is in, before its own name: "Streaming › Main › " for a folder on the page Main.</summary>
+    public string ShownLayoutPath
     {
         get
         {
-            if (SelectedProfile is not { IsFolder: true } folder)
+            if (SelectedProfile is not { } shown)
             {
                 return string.Empty;
             }
 
             var names = new List<string>();
-            for (ProfileItemViewModel? current = folder; current is not null && names.Count < 32; current = current.IsFolder ? current.ParentLayout : null)
+            for (var current = shown.IsFolder ? shown.ParentLayout : null; current is not null && names.Count < 32; current = current.IsFolder ? current.ParentLayout : null)
             {
-                names.Insert(0, current.IsFolder ? current.Name : PageName(current));
+                names.Insert(0, current.IsFolder ? current.Name : current.PageTitle);
             }
 
-            return string.Join("  ›  ", names);
+            names.Insert(0, shown.RootProfile.Name);
+            return string.Concat(names.Select(static name => name + "  ›  "));
         }
     }
 
-    /// <summary>Adds a page to the profile and shows it.</summary>
-    public void AddPage()
+    /// <summary>The name of the page or folder on the canvas.</summary>
+    public string ShownLayoutName => SelectedProfile is not { } shown ? string.Empty : shown.IsFolder ? shown.Name : shown.PageTitle;
+
+    /// <summary>Adds a page to a profile (the shown one when not given) and shows it.</summary>
+    /// <returns>The new page; null when there is no profile.</returns>
+    public ProfileItemViewModel? AddPage(ProfileItemViewModel? profile = null)
     {
-        if (SelectedProfile?.RootProfile is not { } root)
+        if ((profile ?? SelectedProfile)?.RootProfile is not { } root)
         {
-            return;
+            return null;
         }
 
         var number = root.PageLayouts.Count + 1;
@@ -375,6 +377,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         root.Layouts.Add(page);
         SelectedProfile = page;
         StatusMessage = T($"Added page {number}. Put a Pages action on a key (or swipe the touch strip) to flip between pages on the device.");
+        return page;
     }
 
     /// <summary>Removes a page (not the first) with its folders.</summary>
@@ -386,19 +389,23 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
 
         var root = page.RootProfile;
-        var number = root.PageLayouts.ToList().IndexOf(page) + 1;
-        RemoveLayoutTree(page);
+        var number = page.PageNumber;
+        var title = page.PageTitle;
+        var order = root.Layouts.ToList();
+        var removed = RemoveLayoutTree(page);
+        Push(new UndoStep([], T($"deleting {title}"), UndoClock()) { Removed = removed, Order = order });
         if (SelectedProfile is null || !root.AllLayouts.Contains(SelectedProfile))
         {
             SelectedProfile = root.PageLayouts[Math.Clamp(number - 2, 0, root.PageLayouts.Count - 1)];
         }
         else
         {
-            RefreshPageTabs();
+            RefreshPages();
             SyncProfilesToHost();
         }
 
         StatusMessage = T($"Removed page {number}.");
+        OfferUndo(T($"{title} deleted"));
     }
 
     /// <summary>Leaves the open folder in the editor (and on the device).</summary>
@@ -419,29 +426,13 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
     }
 
-    private static string PageName(ProfileItemViewModel layout) =>
-        layout.IsRoot ? T("Page 1") : T($"Page {layout.RootProfile.PageLayouts.ToList().IndexOf(layout) + 1}");
-
-    private void RefreshPageTabs()
+    /// <summary>The pages and folders of the shown profile changed, or their names or places: the list and the title above the device read them again.</summary>
+    private void RefreshPages()
     {
-        PageTabs.Clear();
-        if (SelectedProfile is { } current)
-        {
-            var currentPage = current.PageLayout;
-            var number = 1;
-            foreach (var page in current.RootProfile.PageLayouts)
-            {
-                PageTabs.Add(new PageTabViewModel(this, page, number++, page == currentPage));
-            }
-        }
-
         OnPropertyChanged(nameof(IsInFolder));
-        OnPropertyChanged(nameof(FolderTrail));
-        OnPropertyChanged(nameof(HasPages));
+        OnPropertyChanged(nameof(ShownLayoutPath));
+        OnPropertyChanged(nameof(ShownLayoutName));
     }
-
-    /// <summary>A layout is shown: the page bar shows its pages (always at least page 1) and +.</summary>
-    public bool HasPages => PageTabs.Count > 0;
 
     private static string NewLayoutId(ProfileItemViewModel root, string kind) => $"{root.Id}.{kind}.{Guid.NewGuid():N}"[..Math.Min(80, root.Id.Length + kind.Length + 34)];
 
@@ -591,7 +582,11 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     public bool CanDropAction(IDeckAction action, PhysicalControl targetControl) =>
         TryGetActionItem(action, out var actionItem) && actionItem.FitsControl(targetControl);
 
-    public void AssignActionToControl(PhysicalControl control, IDeckAction action)
+    /// <summary>
+    /// Puts an action on a control in place of what it did. A workflow made in the workflow editor gets
+    /// it as its last step instead, unless <paramref name="replaceWorkflow"/>.
+    /// </summary>
+    public void AssignActionToControl(PhysicalControl control, IDeckAction action, bool replaceWorkflow = false)
     {
         if (SelectedProfile is null ||
             !_controlsById.ContainsKey(control.Id) ||
@@ -621,16 +616,16 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             }
 
             // What the control did keeps working: its action or steps become the first nodes.
-            var workflow = existing is null || existing.IsDisplayContentOnly ? WorkflowConverter.Starter() : WorkflowOf(existing, control);
+            var workflow = existing is null || existing.IsDisplayContentOnly || existing.WorksAlone ? WorkflowConverter.Starter() : WorkflowOf(existing, control);
             updated = new ControlBinding(control.Id, ProfileActionKind.Workflow, actionItem.ToActionReference(), appearance, []) { Workflow = workflow };
             ApplyBinding(control.Id, updated);
-            StatusMessage = existing is null || existing.IsDisplayContentOnly
+            StatusMessage = existing is null || existing.IsDisplayContentOnly || existing.WorksAlone
                 ? T($"Made a workflow on {Numbered(control.DisplayName)}.")
                 : T($"Turned {Numbered(control.DisplayName)} into a workflow that does what it did before.");
             OpenWorkflowEditor(control.Id);
             return;
         }
-        else if (existing?.IsWorkflow == true && !actionItem.IsMultiActionScaffold)
+        else if (existing is { IsWorkflow: true, IsKeyList: false } && !replaceWorkflow && !actionItem.IsMultiActionScaffold)
         {
             if (!actionItem.CanBeWorkflowStep)
             {
@@ -650,23 +645,17 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             IReadOnlyList<MultiActionStep> steps = existing switch
             {
                 { IsMultiAction: true } => existing.Model.Steps,
-                { PrimaryAction.CanBeMultiActionStep: true } => [new MultiActionStep(0, existing.Model.Action) { Group = StepGroups.For(kind).FirstOrDefault() }],
+                { PrimaryAction.CanBeMultiActionStep: true } when !existing.WorksAlone => [new MultiActionStep(0, existing.Model.Action) { Group = StepGroups.For(kind).FirstOrDefault() }],
                 _ => [],
             };
 
             updated = new ControlBinding(control.Id, kind, actionItem.ToActionReference(), appearance, steps);
             StatusMessage = existing is null
-                ? T($"Created a Multi Action on {Numbered(control.DisplayName)}. Drop actions on it, or into its steps below.")
+                ? T($"Created a Multi Action on {Numbered(control.DisplayName)}. Drop more actions on it, or set up its steps on the right.")
                 : T($"Converted {Numbered(control.DisplayName)} into a Multi Action.");
         }
-        else if (existing?.IsMultiAction == true)
+        else if (existing is { IsMultiAction: true, Steps.Count: 0 } && actionItem.CanBeMultiActionStep)
         {
-            if (!actionItem.CanBeMultiActionStep)
-            {
-                StatusMessage = T($"{actionItem.Name} cannot be a Multi Action step.");
-                return;
-            }
-
             var step = new MultiActionStep(existing.Model.Steps.Count, actionItem.ToActionReference(actionItem.NewStepSettings()))
             {
                 Group = StepGroups.For(existing.Model.ActionKind).FirstOrDefault(),
@@ -677,13 +666,13 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         else if (actionItem.PluginId == EditorActionIds.BuiltInPluginId && actionItem.Id == SystemPlugins.FolderAction.ActionId)
         {
             updated = new ControlBinding(control.Id, ProfileActionKind.Single, CreateFolderFor(actionItem, control), appearance, []);
-            StatusMessage = T($"Made a folder on {Numbered(control.DisplayName)}. Double-click it (or Open folder below) to fill it; its first key goes back.");
+            StatusMessage = T($"Made a folder on {Numbered(control.DisplayName)}. Press Open folder on the right to fill it; its first key goes back.");
         }
         else
         {
-            updated = new ControlBinding(control.Id, ProfileActionKind.Single, actionItem.ToActionReference(actionItem.DefaultSettings), appearance, []);
+            updated = new ControlBinding(control.Id, ProfileActionKind.Single, actionItem.ToActionReference(actionItem.NewControlSettings), appearance, []);
             StatusMessage = actionItem.HasSettings
-                ? T($"Assigned {actionItem.Name} to {Numbered(control.DisplayName)}. Set it up below.")
+                ? T($"Assigned {actionItem.Name} to {Numbered(control.DisplayName)}. Set it up on the right.")
                 : T($"Assigned {actionItem.Name} to {Numbered(control.DisplayName)}.");
         }
 
@@ -702,6 +691,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         ApplyBinding(control.Id, null);
         RemoveFolderIfUnused(folderId);
         StatusMessage = T($"Removed the mapping from {Numbered(control.DisplayName)}.");
+        OfferUndo(T($"{Numbered(control.DisplayName)} cleared"));
     }
 
     public void RemoveAssignment(string controlId)
@@ -722,7 +712,13 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// target is taken the two swap places; with <paramref name="copy"/> the source keeps its binding.
     /// </summary>
     public void MoveBinding(string sourceControlId, string targetControlId, bool copy) =>
-        Grouped(copy ? T("the copy") : T("the move"), () => MoveBindingCore(sourceControlId, targetControlId, copy));
+        Grouped(DescribeMove(sourceControlId, targetControlId, copy), () => MoveBindingCore(sourceControlId, targetControlId, copy));
+
+    private string DescribeMove(string sourceControlId, string targetControlId, bool copy)
+    {
+        var what = SelectedProfile?.GetBinding(sourceControlId)?.Called ?? NameOfControl(sourceControlId);
+        return copy ? T($"copying {what} to {NameOfControl(targetControlId)}") : T($"moving {what} to {NameOfControl(targetControlId)}");
+    }
 
     private void MoveBindingCore(string sourceControlId, string targetControlId, bool copy)
     {
@@ -828,7 +824,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     private Views.DeviceGeometry _canvasGeometry = Views.DeviceGeometry.Empty;
 
     /// <summary>
-    /// The editor below the device for the selected control (what the Customize window was). Edits
+    /// The editor on the right for the selected control (what the Customize window was). Edits
     /// apply right away; Revert puts back the binding the control had when it was selected.
     /// </summary>
     public ControlCustomizationViewModel? Editor
@@ -839,6 +835,10 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             if (SetProperty(ref _editor, value))
             {
                 OnPropertyChanged(nameof(HasEditor));
+                OnPropertyChanged(nameof(ShowsProfile));
+                OnPropertyChanged(nameof(ShowsPage));
+                PickRow = null;
+                UpdateDropPlaces();
             }
         }
     }
@@ -855,7 +855,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     internal static bool IsEmptyDeck(IReadOnlyCollection<ControlItemViewModel> controls) =>
         controls.Count > 0 && controls.All(static control => control.AssignedBinding is null && !control.IsUnavailable);
 
-    /// <summary>☰ → Device simulator is offered (DeckHost settings → Developer → Device simulator).</summary>
+    /// <summary>More → Device simulator is offered (DeckHost settings → Developer → Device simulator).</summary>
     public bool ShowDeviceSimulator
     {
         get => _showDeviceSimulator;
@@ -975,6 +975,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             old.OpenWorkflowRequested -= OnEditorOpenWorkflow;
             old.ConvertToWorkflowRequested -= OnEditorConvertToWorkflow;
             old.StepSettingsPageRequested -= OnEditorStepSettingsPage;
+            old.ActionRequested -= OnEditorActionRequested;
         }
 
         if (SelectedControl is null || SelectedProfile is null || HasMultiSelection)
@@ -993,6 +994,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         editor.OpenWorkflowRequested += OnEditorOpenWorkflow;
         editor.ConvertToWorkflowRequested += OnEditorConvertToWorkflow;
         editor.StepSettingsPageRequested += OnEditorStepSettingsPage;
+        editor.ActionRequested += OnEditorActionRequested;
         Editor = editor;
         if (editor.HasSettingsPage && SelectedDevice is { } device)
         {
@@ -1119,9 +1121,14 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     public WorkflowEditorViewModel? CreateWorkflowEditor(string controlId)
     {
-        if (SelectedProfile is not { } layout || SelectedDevice is not { } device ||
-            !_controlsById.TryGetValue(controlId, out var controlItem) ||
-            layout.GetBinding(controlId) is not { IsWorkflow: true } binding)
+        return SelectedProfile is { } layout ? CreateWorkflowEditor(layout, controlId) : null;
+    }
+
+    /// <summary>The same for a layout that isn't shown, also of another device; the deck keeps showing what it shows.</summary>
+    private WorkflowEditorViewModel? CreateWorkflowEditor(ProfileItemViewModel layout, string controlId)
+    {
+        if (DeviceOf(layout) is not { } device || device.FindControl(controlId) is not { } control ||
+            layout.GetModel(controlId) is not { ActionKind: ProfileActionKind.Workflow } binding)
         {
             return null;
         }
@@ -1130,19 +1137,21 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         return Configure(new WorkflowEditorViewModel(
             device.Id,
             layoutId,
-            controlItem.Control,
-            controlItem.DisplayName,
-            binding.Model.Workflow ?? WorkflowConverter.Starter(),
+            control,
+            control.DisplayName,
+            binding.Workflow ?? WorkflowConverter.Starter(),
             _actionsByKey.Values,
             workflow => ApplyWorkflow(layoutId, controlId, workflow),
-            _deviceHostService), controlId);
+            _deviceHostService), control);
     }
+
+    private DeviceDefinition? DeviceOf(ProfileItemViewModel layout) => _deviceHostService.Devices.FirstOrDefault(device => SameId(device.Id, layout.DeviceId));
 
     private readonly WorkflowBreakpoints _workflowBreakpoints;
     private readonly Platform.SystemDataPublisher _systemData;
 
     /// <summary>Gives an editor what it needs from the app: the shared workflows, opening one, and the shared breakpoints.</summary>
-    private WorkflowEditorViewModel Configure(WorkflowEditorViewModel editor, string fromControlId)
+    private WorkflowEditorViewModel Configure(WorkflowEditorViewModel editor, PhysicalControl from)
     {
         editor.Breakpoints = _workflowBreakpoints;
         editor.SharedSource = () => _sharedWorkflows;
@@ -1151,7 +1160,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         editor.CallersOf = CallersOf;
         editor.OpenShared = id =>
         {
-            if (CreateSharedWorkflowEditor(id, fromControlId) is { } shared)
+            if (CreateSharedWorkflowEditor(id, editor.DeviceId, from) is { } shared)
             {
                 WorkflowEditorRequested?.Invoke(shared);
             }
@@ -1232,48 +1241,37 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     }
 
     /// <summary>Opens a shared workflow in the editor (on the control the editor was opened from, whose inputs it offers).</summary>
-    public WorkflowEditorViewModel? CreateSharedWorkflowEditor(string id, string fromControlId)
+    public WorkflowEditorViewModel? CreateSharedWorkflowEditor(string id, string fromControlId) =>
+        SelectedDevice is { } device && _controlsById.TryGetValue(fromControlId, out var from) ? CreateSharedWorkflowEditor(id, device.Id, from.Control) : null;
+
+    private WorkflowEditorViewModel? CreateSharedWorkflowEditor(string id, string deviceId, PhysicalControl from)
     {
-        if (_sharedWorkflows.FirstOrDefault(workflow => workflow.Id == id) is not { } shared ||
-            SelectedDevice is not { } device || !_controlsById.TryGetValue(fromControlId, out var controlItem))
+        if (_sharedWorkflows.FirstOrDefault(workflow => workflow.Id == id) is not { } shared)
         {
             return null;
         }
 
         return Configure(new WorkflowEditorViewModel(
-            device.Id,
+            deviceId,
             SelectedProfile?.Id ?? string.Empty,
-            controlItem.Control,
-            controlItem.DisplayName,
+            from,
+            from.DisplayName,
             shared,
             _actionsByKey.Values,
             edited => SaveSharedWorkflow(edited with { Id = id }).Problem is null,
-            _deviceHostService), fromControlId);
+            _deviceHostService), from);
     }
 
     /// <summary>Stores an edited workflow on its control (also when another layout is shown meanwhile).</summary>
     public bool ApplyWorkflow(string layoutId, string controlId, Workflow workflow)
     {
-        if (AllLayouts.FirstOrDefault(candidate => candidate.Id == layoutId) is not { } layout ||
-            layout.GetBinding(controlId) is not { IsWorkflow: true } binding)
+        if (EveryLayout.FirstOrDefault(candidate => candidate.Id == layoutId) is not { } layout ||
+            layout.GetModel(controlId) is not { ActionKind: ProfileActionKind.Workflow } binding)
         {
             return false;
         }
 
-        var model = binding.Model with { Workflow = workflow };
-        if (ReferenceEquals(layout, SelectedProfile))
-        {
-            ApplyBinding(controlId, model);
-            return true;
-        }
-
-        RecordBindingChange(layout, controlId, model);
-        if (Resolve(model) is { } resolved)
-        {
-            layout.SetBinding(resolved);
-        }
-
-        SyncProfilesToHost();
+        ChangeOn(layout, controlId, binding with { Workflow = workflow });
         return true;
     }
 
@@ -1298,7 +1296,10 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         var linkedDisplayName = controlItem.Control.DisplayControlId is { } displayId && _controlsById.TryGetValue(displayId, out var display)
             ? display.DisplayName
             : null;
-        return new ControlCustomizationViewModel(controlItem, SelectedProfile?.GetBinding(controlId), _actionsByKey.Values, displayContent, linkedDisplayName);
+        return new ControlCustomizationViewModel(controlItem, SelectedProfile?.GetBinding(controlId), _actionsByKey.Values, displayContent, linkedDisplayName)
+        {
+            Place = new ControlPlaceViewModel(this, controlItem),
+        };
     }
 
     public void SelectControl(PhysicalControl control)
@@ -1515,6 +1516,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         var profile = new ProfileItemViewModel($"profile.{Guid.NewGuid():N}"[..20], UniqueProfileName(name), SelectedDevice!.Id, source?.AutoSwitchApps, source?.Background, source?.OverridesBackground)
         {
             SoundAppLook = source?.SoundAppLook,
+            PageName = source?.PageName,
         };
         if (copyFrom is not null && source is not null)
         {
@@ -1530,8 +1532,10 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             {
                 var copy = new ProfileItemViewModel(ids[layout.Id], layout.Name, profile.DeviceId, null, layout.ToModel().Background, layout.OverridesBackground)
                 {
+                    SoundAppLook = layout.SoundAppLook,
                     ParentId = layout.ParentId is { } parent && ids.TryGetValue(parent, out var newParent) ? newParent : profile.Id,
                     Kind = layout.Kind,
+                    PageName = layout.PageName,
                     Owner = profile,
                 };
                 CopyLayout(layout, copy, ids);
@@ -1577,13 +1581,15 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             _manualProfileId = null;
         }
 
-        if (SelectedProfile == profile)
+        if (SelectedProfile?.RootProfile == profile)
         {
             SelectedProfile = Profiles[index == 0 ? 1 : index - 1];
         }
 
         Profiles.Remove(profile);
+        Push(new UndoStep([], T($"deleting {profile.Name}"), UndoClock()) { RemovedProfile = profile, ProfileIndex = index });
         NotifyProfilesEdited();
+        OfferUndo(T($"{profile.Name} deleted"));
         StatusMessage = T($"Deleted profile {profile.Name}.");
         return true;
     }
@@ -1736,6 +1742,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
                 SoundAppLook = layout.SoundAppLook,
                 ParentId = layout.IsRoot ? null : layout.ParentId,
                 Kind = layout.IsRoot ? null : layout.Kind,
+                PageName = layout.PageName,
                 Owner = layout.IsRoot ? null : copy,
             };
             foreach (var binding in layout.Bindings)
@@ -1762,7 +1769,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
 
         NotifyProfilesEdited();
-        return StatusMessage = T($"Copied {root.Name} to {DeviceChoiceViewModel.LabelOf(target)} as {name}: {mapped.Summary}. Pick that device in the header to see it.");
+        return StatusMessage = T($"Copied {root.Name} to {DeviceChoiceViewModel.LabelOf(target)} as {name}: {mapped.Summary}. Pick that device at the top left to see it.");
     }
 
     /// <summary>Saves a backup of all profiles now (also done once a day automatically).</summary>
@@ -1781,7 +1788,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         BackUpProfiles();
         LoadProfiles(document);
         ApplyProfileBindings();
-        RefreshPageTabs();
+        RefreshPages();
         OnPropertyChanged(nameof(SelectedRootProfile));
         SyncProfilesToHost();
         StatusMessage = T($"Restored the profiles from {Path.GetFileNameWithoutExtension(path)}.");
@@ -1798,6 +1805,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
                 SoundAppLook = layout.SoundAppLook,
                 ParentId = layout.IsRoot ? null : layout.ParentId,
                 Kind = layout.IsRoot ? null : layout.Kind,
+                PageName = layout.PageName,
                 Owner = layout.IsRoot ? null : root,
             };
             foreach (var binding in layout.Bindings)
@@ -1907,7 +1915,13 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         _deviceHostService.SetApplicationPlugins(_pluginCatalog.EnabledApplicationPlugins);
         RebuildActions();
         _storeLookups.Clear();
+        ResolveBindingsAgain();
+        ApplyProfileBindings();
+        SyncProfilesToHost();
+    }
 
+    private void ResolveBindingsAgain()
+    {
         // Bindings to a disabled plugin become "unavailable" (kept); re-enabled ones come back.
         foreach (var profile in EveryLayout.ToList())
         {
@@ -1923,9 +1937,30 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Another language was picked: the names of actions, controls and devices are made again in it. The selection, undo
+    /// and what was cut stay. The devices are drawn again too, for actions that write words on their key.
+    /// </summary>
+    public void FollowLanguage()
+    {
+        var selected = SelectedControls.Select(static item => item.Id).ToHashSet(StringComparer.Ordinal);
+        var primary = SelectedControl?.Id;
+        RebuildActions();
+        ResolveBindingsAgain();
+        if (SelectedDevice is { } device)
+        {
+            UseDevice(device);
+        }
 
         ApplyProfileBindings();
-        SyncProfilesToHost();
+        SetSelection([.. ControlItems.Where(item => selected.Contains(item.Id))], primary is null ? null : _controlsById.GetValueOrDefault(primary));
+        RefreshDeviceList();
+        ConnectionStatus = T("Not Started");
+        ConnectionDetail = T("The runtime host has not started yet.");
+        RefreshConnectionStatus();
+        _deviceHostService.RedrawDevices();
     }
 
     private void RebuildActions()
@@ -1969,6 +2004,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
                     SoundAppLook = profile.SoundAppLook,
                     ParentId = profile.ParentId,
                     Kind = profile.Kind,
+                    PageName = profile.PageName,
                 };
                 foreach (var binding in profile.Bindings)
                 {
@@ -2061,6 +2097,8 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         ShareSoundAppLooks();
         _deviceHostService.SetProfiles(hostModels);
         WantBackgroundVariables(hostModels);
+        LayoutsChanged?.Invoke();
+        ReadyMade.Refresh();
         if (SelectedProfile is not null)
         {
             _deviceHostService.SetActiveProfile(SelectedProfile.Id);
@@ -2114,6 +2152,12 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     /// <summary>Links a binding to the loaded actions; null when its plugin (or a step's) isn't enabled.</summary>
     private ControlBindingViewModel? Resolve(ControlBinding binding)
     {
+        binding = SystemPlugins.OldSoundApp.Upgrade(binding, Platform.SoundAppOptionsStore.Shared.Current.Step);
+        if (_actionsByKey.TryGetValue(EditorActionIds.Key(EditorActionIds.BuiltInPluginId, SystemPlugins.WorkflowAction.ActionId), out var workflow))
+        {
+            binding = SystemPlugins.OldHoldToClose.Upgrade(binding, workflow.ToActionReference());
+        }
+
         if (!_actionsByKey.TryGetValue(EditorActionIds.Key(binding.Action.PluginId, binding.Action.ActionId), out var primary))
         {
             return null;
@@ -2145,7 +2189,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     {
         // Pages and folders look like their profile unless they have a background of their own.
         var model = profile.ToModel();
-        var inherited = profile.IsRoot ? null : profile.RootProfile.ToModel().Background;
+        var inherited = profile.IsRoot || !profile.RootProfile.OverridesBackground ? null : profile.RootProfile.ToModel().Background;
         var effective = DeckHost.App.Profiles.ProfileBackgrounds.Effective(model.Background, inherited, DefaultBackground, model.OverridesBackground ?? true);
         return ReferenceEquals(effective, model.Background) ? model : model with { Background = effective };
     }
@@ -2159,10 +2203,11 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         ?? (SelectedDevice is { } selected && SameId(selected.Id, deviceId) ? selected : null);
 
     /// <summary>Starts publishing the system values (CPU, memory) the backgrounds follow: the profiles' and the default's (the Studio previews it).</summary>
-    private void WantBackgroundVariables(IEnumerable<DeviceProfile> hostModels) =>
+    private void WantBackgroundVariables(IReadOnlyCollection<DeviceProfile> hostModels) =>
         _systemData.Want(hostModels.SelectMany(static profile => Core.Rendering.BackgroundLayers.BoundVariables(profile.Background))
             .Concat(Core.Rendering.BackgroundLayers.BoundVariables(DefaultBackground))
-            .Concat(Core.Rendering.BackgroundLayers.BoundVariables(_lockBackground)));
+            .Concat(Core.Rendering.BackgroundLayers.BoundVariables(_lockBackground))
+            .Concat(hostModels.SelectMany(static profile => profile.Bindings).SelectMany(static binding => binding.StepActions.Prepend(binding.Action)).Select(SystemPlugins.ShowVariableAction.VariableOf).OfType<string>()));
 
     private ProfileBackground? _lockBackground;
 
@@ -2176,16 +2221,16 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
     }
 
-    /// <summary>The Variables page is shown (or closed): CPU and memory are published for it.</summary>
+    /// <summary>The Automations page is shown (or closed): CPU and memory are published for it.</summary>
     public void WantSystemValues(bool shown) => _systemData.WantWhileShown(shown);
 
-    /// <summary>Tells the Sound App action which layouts have a look of their own: a profile's, on its pages and folders too.</summary>
+    /// <summary>Tells App Volume which layouts have a look of their own: a page's or folder's, else its profile's.</summary>
     private void ShareSoundAppLooks()
     {
         var looks = new Dictionary<string, SoundAppParts>(StringComparer.Ordinal);
         foreach (var layout in EveryLayout)
         {
-            if (layout.RootProfile.SoundAppLook is { } look)
+            if ((layout.SoundAppLook ?? layout.RootProfile.SoundAppLook) is { } look)
             {
                 looks[layout.Id] = look;
             }
@@ -2206,6 +2251,8 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         ShareSoundAppLooks();
         _deviceHostService.SetProfiles(hostModels);
         WantBackgroundVariables(hostModels);
+        LayoutsChanged?.Invoke();
+        ReadyMade.Refresh();
 
         if (SelectedProfile is not null)
         {
@@ -2358,6 +2405,9 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         RefreshConnectionStatus();
     }
 
+    /// <summary>The devices in the list, plugged in or not; <see cref="DeviceChoices"/> says when it changes.</summary>
+    internal IReadOnlyList<DeviceDefinition> ListedDevices => [.. _deviceHostService.Devices];
+
     private void RefreshDeviceList()
     {
         var devices = _deviceHostService.Devices.ToList();
@@ -2447,6 +2497,9 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
     // ---------------------------------------------------------------- editor helpers
 
+    /// <summary>Every action that can be picked from the list, whatever its search and filter.</summary>
+    internal IEnumerable<ActionItemViewModel> ListedActions => _actionsByKey.Values.Where(static action => action.ShowInPalette);
+
     private void RefreshActionGroups()
     {
         // Actions that don't fit the selected control are dimmed. The filter hides them, and
@@ -2475,6 +2528,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
         ActionGroups.Clear();
         var searching = !string.IsNullOrWhiteSpace(SearchText);
+        ReadyMade.Refresh();
         foreach (var group in filteredActions.GroupBy(static action => new { action.PluginId, action.PluginName }))
         {
             // Collapsed like the Stream Deck app, unless opened before; a search opens every match.
@@ -2508,6 +2562,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         SyncSelectedAppearanceEditors();
         RaiseSelectedAssignmentChanged();
         RebuildEditor();
+        ReadyMade.Refresh();
         OnPropertyChanged(nameof(CurrentPageName));
         OnPropertyChanged(nameof(SelectedProfileSummary));
         OnPropertyChanged(nameof(CanvasBackground));
@@ -2515,7 +2570,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         {
             null => T("No profile selected."),
             { IsFolder: true } folder => T($"Editing the folder {folder.Name} of {folder.RootProfile.Name}."),
-            { IsRoot: false } page => T($"Editing {InSentence(PageName(page))} of {page.RootProfile.Name}."),
+            { IsRoot: false } page => T($"Editing {InSentence(page.PageTitle)} of {page.RootProfile.Name}."),
             { } profile => T($"Editing profile {profile.Name}."),
         };
     }
@@ -2601,7 +2656,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         ApplyBinding(SelectedControl.Id, existing.Model with { Appearance = appearance });
     }
 
-    /// <summary>The actions the welcome tour's media starter puts on empty keys, in reading order.</summary>
+    /// <summary>The actions the welcome guide's media starter puts on empty keys, in reading order.</summary>
     internal static readonly string[] StarterKeyActions = [.. StarterLayouts.MediaStarter.Keys.Select(static action => action.ActionKey)];
 
     /// <summary>
@@ -2620,7 +2675,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         ArgumentNullException.ThrowIfNull(starter);
         SwitchToDeviceForStarter(device);
         var filled = 0;
-        Grouped(T("the starter layout"), () => filled = ApplyStarterLayoutCore(starter));
+        Grouped(T($"filling the empty controls with {starter.Name}"), () => filled = ApplyStarterLayoutCore(starter));
         return filled;
     }
 
@@ -2657,10 +2712,48 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
             controls = device.Controls;
         }
 
-        return [.. PlanStarter(starter, controls, layout).Select(placement => new StarterPreviewItem(
-            placement.Control.Id,
-            placement.Control.DisplayName,
-            placement.Action.Label ?? (_actionsByKey.TryGetValue(placement.Action.ActionKey, out var item) ? item.Name : placement.Action.ActionKey)))];
+        return PreviewOf(PlanStarter(starter, controls, layout, HasMorePages(layout)));
+    }
+
+    /// <summary>What a starter would put on a new, empty page of the edited device.</summary>
+    internal IReadOnlyList<StarterPreviewItem> PreviewStarterOnNewPage(StarterLayout starter) =>
+        PreviewOf(PlanStarter(starter, [.. ControlItems.Select(static item => item.Control)], layout: null, amongPages: true));
+
+    private IReadOnlyList<StarterPreviewItem> PreviewOf(IEnumerable<StarterPlacement> placements) =>
+        [.. placements.Select(placement =>
+        {
+            var item = _actionsByKey.GetValueOrDefault(placement.Action.ActionKey);
+            return new StarterPreviewItem(
+                placement.Control.Id,
+                placement.Control.DisplayName,
+                placement.Action.Label ?? item?.Name ?? placement.Action.ActionKey,
+                item?.Icon);
+        })];
+
+    /// <summary>The ready-made setups on top of the action list.</summary>
+    public ReadyMadeViewModel ReadyMade => field ??= new ReadyMadeViewModel(this);
+
+    /// <summary>
+    /// Puts a ready-made setup on the empty controls of the shown page, with an offer to undo it, or on a new
+    /// page with its name.
+    /// </summary>
+    internal void PutReadyMade(StarterLayout starter, bool onNewPage)
+    {
+        if (onNewPage)
+        {
+            if (AddPage() is { } page)
+            {
+                RenameLayout(page, starter.Name, isPage: true);
+                ApplyStarterLayout(starter);
+            }
+
+            return;
+        }
+
+        if (ApplyStarterLayout(starter) > 0)
+        {
+            OfferUndo(T($"{starter.Name} is on your empty controls"));
+        }
     }
 
     /// <summary>Whether an action plugin is loaded (its actions are in the list).</summary>
@@ -2671,12 +2764,18 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     public bool HasBindingsFor(string deviceId) =>
         EveryLayout.Any(layout => SameId(layout.DeviceId, deviceId) && layout.BindingCount + layout.UnresolvedBindingCount > 0);
 
-    private IReadOnlyList<StarterPlacement> PlanStarter(StarterLayout starter, IReadOnlyList<PhysicalControl> controls, ProfileItemViewModel? layout) =>
-        StarterLayouts.Plan(
-            starter,
+    private static bool HasMorePages(ProfileItemViewModel? layout) => layout?.RootProfile.PageLayouts.Count > 1;
+
+    /// <param name="layout">The layout it goes on; null for a new one.</param>
+    /// <param name="amongPages">The profile has (or gets) more pages, so an unset swipe turns to the next one: the starter leaves it alone.</param>
+    private IReadOnlyList<StarterPlacement> PlanStarter(StarterLayout starter, IReadOnlyList<PhysicalControl> controls, ProfileItemViewModel? layout, bool amongPages)
+    {
+        return StarterLayouts.Plan(
+            starter.Without(layout?.ToModel().Bindings.Select(static binding => binding.Action) ?? []) with { Swipe = amongPages ? null : starter.Swipe },
             controls,
             controlId => layout?.GetModel(controlId) is not null,
             (action, control) => _actionsByKey.TryGetValue(action.ActionKey, out var item) && item.FitsControl(control));
+    }
 
     private int ApplyStarterLayoutCore(StarterLayout starter)
     {
@@ -2686,7 +2785,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
         }
 
         var filled = 0;
-        foreach (var placement in PlanStarter(starter, [.. ControlItems.Select(static item => item.Control)], SelectedProfile))
+        foreach (var placement in PlanStarter(starter, [.. ControlItems.Select(static item => item.Control)], SelectedProfile, HasMorePages(SelectedProfile)))
         {
             if (!_actionsByKey.TryGetValue(placement.Action.ActionKey, out var action))
             {
@@ -2720,7 +2819,6 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
     }
 }
 
-/// <summary>A page button under the device.</summary>
 /// <summary>A device in the header's device picker.</summary>
 public sealed class DeviceChoiceViewModel(DeviceDefinition device)
 {
@@ -2733,19 +2831,4 @@ public sealed class DeviceChoiceViewModel(DeviceDefinition device)
         : T($"{device.Name} (offline)");
 
     public override string ToString() => Label;
-}
-
-public sealed class PageTabViewModel(MainViewModel owner, ProfileItemViewModel page, int number, bool isCurrent)
-{
-    public ProfileItemViewModel Page { get; } = page;
-
-    public int Number { get; } = number;
-
-    public bool IsCurrent { get; } = isCurrent;
-
-    public bool CanDelete => !Page.IsRoot;
-
-    public CommunityToolkit.Mvvm.Input.RelayCommand SelectCommand { get; } = new(() => owner.SelectedProfile = page);
-
-    public CommunityToolkit.Mvvm.Input.RelayCommand DeleteCommand { get; } = new(() => owner.DeletePage(page));
 }

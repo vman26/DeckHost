@@ -2,9 +2,9 @@
 
 Say what you want, and DeckHost sets it up: "Put media controls on the empty keys", "Make a page with a clock, a timer and a counter", "What does key 5 do?". You stay in DeckHost and see each change on the device picture as it happens.
 
-![The Ask DeckHost panel next to the device: a question, the changes it made, the answer and an Undo button](images/ask-deckhost.png)
+![The Ask DeckHost panel next to the device: a question, the change it made and the answer](images/ask-deckhost.png)
 
-Click the chat button at the top right of the window. The panel takes the place of the action list; click it again to get the list back.
+Click **Ask** at the top of the panel on the right.
 
 ## Choose which AI answers
 
@@ -27,7 +27,7 @@ Your questions go to the service you choose, and nowhere else.
 
 ### With a plan instead of a key
 
-AI companies keep an API key and a plan such as ChatGPT Plus or Claude Pro apart, and a plan works in their own apps. So you ask there, and your deck changes in DeckHost. Under **No API key, but a plan such as ChatGPT or Claude?**, choose the app and click **Connect**. DeckHost turns on its [local API](api.md), lets that app use your deck and change keys, does what it can in the app itself, and shows the steps that are left. As soon as the app has connected, the panel says **It works**. The same is in DeckHost settings → **Local API and AI**.
+AI companies keep an API key and a plan such as ChatGPT Plus or Claude Pro apart, and a plan works in their own apps. So you ask there, and your deck changes in DeckHost. Under **No API key, but a plan such as ChatGPT or Claude?**, choose the app and click **Connect**. DeckHost turns on its [local API](api.md), lets that app use your deck and change keys, does what it can in the app itself, and shows the steps that are left. As soon as the app has connected, the panel says **It works**. The same is in Settings → **Local API and AI**.
 
 | In the list | What DeckHost does | What you do |
 |---|---|---|
@@ -55,13 +55,13 @@ Claude Desktop takes DeckHost as an extension, which only you can install. You n
 
 Don't double-click the extension or drop it on Claude's window: some versions of Claude for Windows then attach it to a chat instead of installing it. If you find **Extensions** in neither place, your organization may have turned them off. If you removed the extension from Claude and want it back, click **Set up again**.
 
-The list of changes and the **Undo** button below are only in the panel; Ctrl+Z in DeckHost works for both. To take the access back, remove the app in DeckHost settings → **Local API and AI**. Other AI apps work too, see [Other AI apps](api.md#other-ai-apps).
+The list of changes and the **Undo** button below are only in the panel; Ctrl+Z in DeckHost works for both. To take the access back, remove the app in Settings → **Local API and AI**. Other AI apps work too, see [Other AI apps](api.md#other-ai-apps).
 
 ## What it may do
 
 It can look at your layouts, put actions, texts, icons, colors and workflows on controls, change part of a workflow, move, copy, swap or clear controls, and make, rename, reorder, copy or delete profiles and pages. It can also tell what a key would do without running it, and find what uses a variable before removing it.
 
-- **Every change is listed** above the answer, and **Undo** under the answer takes them all back. Something you changed yourself in the meantime stays as you made it. Ctrl+Z works for changes to controls too. A deleted profile, page or folder comes back from the backup that DeckHost makes first (**Profiles** → backups).
+- **Every change is listed** above the answer, and **Undo** under the answer takes them all back. Something you changed yourself in the meantime stays as you made it. Ctrl+Z works for changes to controls too. A deleted profile, page or folder comes back from the backup that DeckHost makes first (**More → Default background and backups**).
 - **It asks you first** before it presses a key for real, sets or deletes a variable, deletes a profile, page or folder, restores a backup, undoes a change, or puts something on a control that runs a program, opens a file or address, types, or starts by itself. You see exactly what would run.
 - **Stop** ends an answer half way. What it already changed stays, with the Undo button.
 

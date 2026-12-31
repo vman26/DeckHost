@@ -156,7 +156,7 @@ public sealed class StreamDeckImportPreviewTests
         page.Profiles.ImportPreview!.CancelCommand.Execute(null);
 
         // Assert
-        Assert.That((page.Main.Profiles.Count, page.Profiles.HasImportPreview, page.Profiles.ShowsDetails), Is.EqualTo((before, false, true)));
+        Assert.That((page.Main.Profiles.Count, page.Profiles.HasImportPreview), Is.EqualTo((before, false)));
     }
 
     [AvaloniaTest]
@@ -164,6 +164,7 @@ public sealed class StreamDeckImportPreviewTests
     {
         // Arrange
         await using var page = await OpenPage();
+        page.Profiles.Section = ProfileManagerViewModel.ManagerSection.Import;
         page.Profiles.Import(page.File);
         var window = new Window { Width = 1100, Height = 800, Content = new ProfileManagerView { DataContext = page.Profiles } };
 

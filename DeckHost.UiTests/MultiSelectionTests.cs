@@ -618,6 +618,61 @@ public sealed class MultiSelectionTests
         window.Close();
     }
 
+    [AvaloniaTest]
+    public async Task MainWindow_ControlHeldOverNewPage_SaysWhatADropDoes()
+    {
+        // Arrange
+        await using var editor = await OpenEditor("key.0", "key.1");
+        var window = Show(editor.Main);
+        var row = editor.Main.ProfileTree.Rows.First(static row => row.IsNewPage);
+
+        // Act
+        Drag(window, NewPageRow(window), editor.FirstPage, RawDragEventType.DragEnter, RawDragEventType.DragOver);
+
+        // Assert
+        Assert.That((row.IsDropTarget, row.Name), Is.EqualTo((true, "To a new page")));
+        window.Close();
+    }
+
+    [AvaloniaTest]
+    public async Task MainWindow_ControlsDroppedOnNewPage_MovesThemToAPageMadeForThem()
+    {
+        // Arrange
+        await using var editor = await OpenEditor("key.0", "key.1");
+        var main = editor.Main;
+        var window = Show(main);
+        var pages = editor.FirstPage.PageLayouts.Count;
+
+        // Act
+        Drag(window, NewPageRow(window), editor.FirstPage, RawDragEventType.DragEnter, RawDragEventType.DragOver, RawDragEventType.Drop);
+
+        // Assert
+        var made = editor.FirstPage.PageLayouts[^1];
+        Assert.That((editor.FirstPage.PageLayouts.Count, main.SelectedProfile), Is.EqualTo((pages + 1, made)));
+        Assert.That(Texts(made, "key.0", "key.1"), Is.EqualTo(new[] { "key.0", "key.1" }));
+        Assert.That(Texts(editor.FirstPage, "key.0", "key.1"), Is.EqualTo(new string?[] { null, null }));
+        Assert.That(main.ProfileTree.Rows.First(static row => row.IsNewPage).IsDropTarget, Is.False);
+        window.Close();
+    }
+
+    private static Border NewPageRow(Window window) =>
+        window.GetVisualDescendants().OfType<Border>().First(static border => border.Tag is "TreeRow" && border.DataContext is ProfileTreeRowViewModel { IsNewPage: true });
+
+    /// <summary>Drags key.0 and key.1 of a page over a part of the window.</summary>
+    private static void Drag(Window window, Control onto, ProfileItemViewModel from, params RawDragEventType[] steps)
+    {
+        var data = new DataTransfer();
+        data.Add(DataTransferItem.Create(DragFormats.Control, "key.0"));
+        data.Add(DataTransferItem.Create(DragFormats.Controls, new[] { "key.0", "key.1" }));
+        data.Add(DataTransferItem.Create(DragFormats.Layout, from.Id));
+        data.Add(DataTransferItem.Create(DragFormats.Action, from.GetBinding("key.0")!.PrimaryAction.Action));
+        var target = Center(window, onto);
+        foreach (var step in steps)
+        {
+            window.DragDrop(target, step, data, DragDropEffects.Move | DragDropEffects.Copy);
+        }
+    }
+
     private static MainWindow Show(MainViewModel main)
     {
         var window = new MainWindow { DataContext = main };

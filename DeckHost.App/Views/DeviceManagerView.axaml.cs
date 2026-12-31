@@ -15,7 +15,11 @@ public partial class DeviceManagerView : UserControl
 
     private void DeviceSettings_OnClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is Control { DataContext: DeviceRowViewModel row }
+        if (TopLevel.GetTopLevel(this) is MainWindow main && sender is Control { DataContext: DeviceRowViewModel shown })
+        {
+            main.OpenAppSettings(SettingsPage.Device(shown.Id));
+        }
+        else if (sender is Control { DataContext: DeviceRowViewModel row }
             && DataContext is DeviceManagerViewModel vm
             && vm.CreateDeviceSettings(row) is { } settings)
         {

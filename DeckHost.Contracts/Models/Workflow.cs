@@ -29,6 +29,19 @@ public sealed record Workflow
     [JsonPropertyName("whileRunning")]
     public string WhileRunning { get; init; } = WorkflowConcurrency.Parallel;
 
+    /// <summary>
+    /// Made by the list in Setup (press, press twice, hold, take turns), which shows it as that list
+    /// again. A workflow with more in it than the list knows is shown as a workflow whatever this says.
+    /// </summary>
+    [JsonPropertyName("keyList")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsKeyList { get; init; }
+
+    /// <summary>Turned off on the Automations page: nothing starts it, and it keeps its nodes. (A shared workflow has no switch: what calls it has one.)</summary>
+    [JsonPropertyName("off")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsOff { get; init; }
+
     public WorkflowNode? Find(string nodeId) => Nodes.FirstOrDefault(node => node.Id == nodeId);
 
     /// <summary>The links leaving a node's output port, in the order they were made.</summary>
@@ -71,6 +84,8 @@ public sealed record Workflow
     public bool Equals(Workflow? other) =>
         other is not null &&
         WhileRunning == other.WhileRunning &&
+        IsKeyList == other.IsKeyList &&
+        IsOff == other.IsOff &&
         Name == other.Name &&
         Nodes.SequenceEqual(other.Nodes) &&
         Links.SequenceEqual(other.Links);

@@ -89,6 +89,9 @@ public class ActionItemViewModel : ViewModelBase
     public IReadOnlyList<Core.Workflows.WorkflowEntry> WorkflowEntries(ActionSettings settings, InputCapabilities controlInputs) =>
         Action is SystemPlugins.DeckActionBase own ? own.WorkflowEntries(settings, controlInputs) : [new(WorkflowTriggers.Down)];
 
+    /// <summary>Whether a key can have the colored tile behind the action; a plugin's action draws its own key.</summary>
+    public bool HasTile => Action is SystemPlugins.DeckActionBase { HasTile: true };
+
     public string Summary => Description ?? $"{InputsLabel} / {OutputsLabel}";
 
     private bool _isCompatible = true;
@@ -196,7 +199,7 @@ public class ActionItemViewModel : ViewModelBase
     /// <summary>The icon in the action list and on the drag ghost (made when first shown).</summary>
     public ListIcon Icon => _icon ??= ListIcon.From(
         SafeListIcon(Action),
-        Action is DeckActionBase deckHostAction ? deckHostAction.ListIconColor : 0xFFE2E8F0,
+        Action is DeckActionBase deckHostAction ? deckHostAction.ListIconColor : ListIcon.Neutral,
         Contracts.Icons.Apps);
 
     private static string? SafeListIcon(IDeckAction action)
@@ -214,6 +217,21 @@ public class ActionItemViewModel : ViewModelBase
     public ActionSettings DefaultSettings => new(SettingDefinitions
         .Where(static definition => !string.IsNullOrEmpty(definition.DefaultValue))
         .Select(static definition => new KeyValuePair<string, string>(definition.Key, definition.DefaultValue)));
+
+    /// <summary>The settings of the action when it is put on a control by itself.</summary>
+    public ActionSettings NewControlSettings => Action is SystemPlugins.DeckActionBase own ? own.NewControlSettings(DefaultSettings) : DefaultSettings;
+
+    /// <summary>Whether these settings make it work alone on a control (App Volume that fills itself).</summary>
+    public bool WorksAloneWith(ActionSettings settings) => Action is SystemPlugins.DeckActionBase own && own.WorksAloneWith(settings);
+
+    /// <summary>What it does on a press and when held, for an action that does two things (<see cref="SystemPlugins.DeckActionBase.TwoThings"/>).</summary>
+    public (string OnPress, string OnHold)? TwoThings => (Action as SystemPlugins.DeckActionBase)?.TwoThings;
+
+    /// <summary>What a step with these settings is called.</summary>
+    public string StepNameWith(ActionSettings settings) => Action is SystemPlugins.DeckActionBase own ? own.StepNameWith(settings) : Name;
+
+    /// <summary>What these settings make of it ("Copy" for a Hotkey), else its name.</summary>
+    public string NameWith(ActionSettings settings) => Action is SystemPlugins.DeckActionBase own ? own.NameWith(settings) : Name;
 
     /// <summary>
     /// The settings of a new step with this action: an action with its own settings page gets a step name, so the same

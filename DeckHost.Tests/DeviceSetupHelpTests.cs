@@ -2,7 +2,7 @@ using DeckHost.App.Platform;
 
 namespace DeckHost.Tests;
 
-/// <summary>The welcome tour's help when no device shows up: the udev rule on Linux, a vendor app holding the device elsewhere.</summary>
+/// <summary>The welcome guide's help when no device shows up: the udev rule on Linux, a vendor app holding the device elsewhere.</summary>
 public sealed class DeviceSetupHelpTests
 {
     private const string AppImageFile = "/home/someone/Apps/DeckHost-1.0.0-linux-x86_64.AppImage";

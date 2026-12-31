@@ -31,16 +31,24 @@ public partial class ColorField : UserControl
     public static readonly StyledProperty<bool> AllowOpacityProperty =
         AvaloniaProperty.Register<ColorField, bool>(nameof(AllowOpacity));
 
-    private readonly ColorPickerPanel _panel = new();
+    /// <summary>The picker, made when it is first opened: a page has many of these fields, and the picker is most of their cost.</summary>
+    private ColorPickerPanel? _panel;
+
+    /// <summary>Narrower than this, the opacity slider needs the room of the Transparent button (0 % and the picker do the same).</summary>
+    private const double RoomForTransparent = 300;
 
     private bool _syncing;
 
     /// <summary>The text <see cref="Sync"/> last put in the box (the value, or the default while unset).</summary>
     private string? _syncedText;
 
+    /// <summary>The color of the swatch.</summary>
+    private Color _shown = Colors.White;
+
     public ColorField()
     {
         InitializeComponent();
+        SizeChanged += (_, e) => TransparentButton.IsVisible = e.NewSize.Width >= RoomForTransparent;
 
         // TextChanged and ColorChanged can arrive after Sync has returned, so _syncing alone doesn't
         // tell them apart from the user. Without the comparison with what Sync showed, opening a
@@ -52,10 +60,9 @@ public partial class ColorField : UserControl
                 Hex = HexBox.Text;
             }
         };
-        _panel.ColorPicked += (_, color) =>
-            // The picker's opacity only counts where the field allows it.
-            Hex = Format(AllowOpacity ? color : new Color(255, color.R, color.G, color.B));
-        SwatchButton.Flyout = new Flyout { Content = _panel, Placement = PlacementMode.BottomEdgeAlignedLeft };
+        var flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        flyout.Opening += (_, _) => flyout.Content ??= MakePanel();
+        SwatchButton.Flyout = flyout;
         ClearButton.Click += (_, _) => Hex = string.Empty;
         OpacitySlider.ValueChanged += (_, e) =>
         {
@@ -127,9 +134,9 @@ public partial class ColorField : UserControl
 
             if (TryParse(shown, out var color))
             {
-                _panel.ShowAlpha = AllowOpacity;
-                _panel.SetColor(isDefault ? new Color(255, color.R, color.G, color.B) : color);
-                Swatch.Background = new SolidColorBrush(isDefault ? new Color(255, color.R, color.G, color.B) : color);
+                _shown = isDefault ? new Color(255, color.R, color.G, color.B) : color;
+                Swatch.Background = new SolidColorBrush(_shown);
+                ShowInPanel();
             }
 
             OpacityRow.IsVisible = AllowOpacity;
@@ -140,6 +147,25 @@ public partial class ColorField : UserControl
         finally
         {
             _syncing = false;
+        }
+    }
+
+    private ColorPickerPanel MakePanel()
+    {
+        _panel = new ColorPickerPanel();
+        ShowInPanel();
+        _panel.ColorPicked += (_, color) =>
+            // The picker's opacity only counts where the field allows it.
+            Hex = Format(AllowOpacity ? color : new Color(255, color.R, color.G, color.B));
+        return _panel;
+    }
+
+    private void ShowInPanel()
+    {
+        if (_panel is { } panel)
+        {
+            panel.ShowAlpha = AllowOpacity;
+            panel.SetColor(_shown);
         }
     }
 

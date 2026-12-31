@@ -48,9 +48,9 @@ public static class WorkflowEvents
         return part.Length > 0 && !string.IsNullOrEmpty(app) && app.Contains(part, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>The trigger nodes of a workflow that start on <paramref name="trigger"/>.</summary>
+    /// <summary>The trigger nodes of a workflow that start on <paramref name="trigger"/>; none while it is turned off.</summary>
     public static IEnumerable<WorkflowNode> TriggerNodes(Workflow? workflow, string trigger) =>
-        (workflow?.Nodes ?? []).Where(node => node.Kind == WorkflowNodeKinds.Trigger &&
+        (workflow is null or { IsOff: true } ? [] : workflow.Nodes).Where(node => node.Kind == WorkflowNodeKinds.Trigger &&
                                              node.EffectiveSettings.Get(WorkflowKeys.On, WorkflowTriggers.Down) == trigger);
 
     /// <summary>Whether a hotkey, webhook or device trigger node works now, given whether its layout is shown.</summary>

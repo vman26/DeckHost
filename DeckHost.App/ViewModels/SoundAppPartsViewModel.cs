@@ -8,7 +8,7 @@ using System;
 namespace DeckHost.App.ViewModels;
 
 /// <summary>
-/// What a Sound App key shows, with a preview: for every key (DeckHost settings) or for one profile
+/// What a key with a sound app shows, with a preview: for every key (DeckHost settings) or for one profile
 /// (Profiles). It keeps nothing itself; <paramref name="read"/> and <paramref name="write"/> do.
 /// </summary>
 public sealed class SoundAppPartsViewModel(Func<SoundAppParts> read, Action<SoundAppParts> write) : ViewModelBase

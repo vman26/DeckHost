@@ -1,0 +1,25 @@
+<UserControl
+		xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DeckHost.App.ViewModels"
+		xmlns:local="using:DeckHost.App.Views"
+		x:Class="DeckHost.App.Views.LayoutBackgroundEditor"
+		x:DataType="vm:ProfileManagerViewModel">
+
+	<!-- The own background of a profile, page or folder: its color, picture and layers. -->
+	<StackPanel Spacing="10">
+		<TextBlock Classes="label" Text="Color" />
+		<local:ColorField Hex="{Binding EditingBackgroundColor, Mode=TwoWay}" DefaultHex="#0B1220" Placeholder="DeckHost dark blue" />
+		<TextBlock Classes="error" Text="{Binding BackgroundColorError}" IsVisible="{Binding HasBackgroundColorError}" />
+		<TextBlock Classes="label" Text="Picture (PNG, JPG, SVG or animated GIF)" />
+		<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+			<TextBox Text="{Binding EditingBackgroundImage, Mode=TwoWay}" PlaceholderText="Optional image file" />
+			<Button Grid.Column="1" Content="Browse…" Click="BrowseBackground_OnClick" />
+			<Button Grid.Column="2" Content="Clear" Command="{Binding ClearBackgroundCommand}" />
+		</Grid>
+		<TextBlock Classes="hint" Text="A picture runs behind all keys and screens together, so each shows its own part." />
+		<Expander Header="Layers and effects" HorizontalAlignment="Stretch">
+			<local:BackgroundLayersEditor DataContext="{Binding ProfileLayers}" />
+		</Expander>
+	</StackPanel>
+</UserControl>

@@ -13,66 +13,41 @@ using System.Linq;
 namespace DeckHost.App.SystemPlugins;
 
 internal sealed class LaunchAppAction() : DeckActionBase(
-    "system.launch",
+    LaunchAppAction.ActionId,
     "Launch App",
     InputCapabilities.Press,
     OutputCapabilities.None,
-    "Starts a program, script or shortcut.")
+    "Starts a program, script or shortcut, or closes an app.")
 {
-    private const string PathKey = "path";
+    internal const string ActionId = "system.launch";
+    internal const string PathKey = "path";
     private const string ArgumentsKey = "arguments";
     private const string WorkingDirectoryKey = "workingDirectory";
     private const string ShowRunningKey = "showRunning";
-    private const string HoldToCloseKey = "holdToClose";
+    internal const string DoesKey = "does";
+    internal const string Starts = "start";
+    internal const string Closes = "close";
     private const uint RunningDotColor = 0xFF22C55E;
-
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> _pressed = new(StringComparer.Ordinal);
 
     protected override IReadOnlyList<ActionSettingDefinition> OwnSettings { get; } =
     [
+        new(DoesKey, "What it does", ActionSettingKind.Choice, Starts, Options: [new(Starts, "Start the app"), new(Closes, "Close the app")]),
         new(PathKey, "Program", ActionSettingKind.FilePath, Placeholder: @"C:\Program Files\App\app.exe", Description: "An .exe, a shortcut (.lnk) or any file Windows can open."),
-        new(ArgumentsKey, "Arguments", Placeholder: "Optional"),
-        new(WorkingDirectoryKey, "Start in", Placeholder: "Optional folder"),
+        new(ArgumentsKey, "Arguments", Placeholder: "Optional") { ShowWhen = new(DoesKey, Starts) },
+        new(WorkingDirectoryKey, "Start in", Placeholder: "Optional folder") { ShowWhen = new(DoesKey, Starts) },
         new(ShowRunningKey, "Show a green dot while it runs", ActionSettingKind.Toggle, "true"),
-        new(HoldToCloseKey, "Hold the key to close it", ActionSettingKind.Toggle, "false", "A short press then starts it when you let go; holding asks the app to close."),
     ];
 
+    internal static string ProgramName(string path) => Path.GetFileNameWithoutExtension(path.Trim());
+
+    /// <summary>"Close Spotify" for the one that closes.</summary>
+    public override string NameWith(ActionSettings settings) => settings.Get(DoesKey) == Closes ? StepNameWith(settings) : base.NameWith(settings);
+
+    public override string StepNameWith(ActionSettings settings) => settings.Get(DoesKey) != Closes
+        ? base.StepNameWith(settings)
+        : settings.Get(PathKey) is { Length: > 0 } path ? T($"Close {ProgramName(path)}") : T("Close the app");
+
     public override TimeSpan? RefreshInterval => TimeSpan.FromSeconds(2);
-
-    private static string StateKey(ActionContext context) => $"{context.DeviceId}|{context.ControlId}";
-
-    /// <summary>With "Hold to close": a press waits; a hold closes the app, a release before it starts it.</summary>
-    protected override bool HandleInput(ActionContext context)
-    {
-        if (!context.Settings.GetBool(HoldToCloseKey) || context.Settings.Get(TriggerKey, "press") != "press")
-        {
-            return false;
-        }
-
-        switch (context.EventType)
-        {
-            case InputCapabilities.Press:
-                _pressed[StateKey(context)] = true;
-                return true;
-            case InputCapabilities.LongPress:
-                if (_pressed.TryRemove(StateKey(context), out _))
-                {
-                    var name = RunningApps.ProcessName(context.Settings.Get(PathKey));
-                    RunInBackground(context, () => RunningApps.Close(name));
-                }
-
-                return true;
-            case InputCapabilities.Release:
-                if (_pressed.TryRemove(StateKey(context), out _))
-                {
-                    RunNow(context);
-                }
-
-                return true;
-            default:
-                return false;
-        }
-    }
 
     public override void Render(IRenderContext context)
     {
@@ -91,12 +66,18 @@ internal sealed class LaunchAppAction() : DeckActionBase(
         var path = context.Settings.Get(PathKey);
         var arguments = context.Settings.Get(ArgumentsKey);
         var workingDirectory = context.Settings.Get(WorkingDirectoryKey);
+        if (context.Settings.Get(DoesKey) == Closes)
+        {
+            var name = RunningApps.ProcessName(path);
+            RunInBackground(context, () => RunningApps.Close(name));
+            return;
+        }
 
         RunInBackground(context, () =>
         {
             if (string.IsNullOrWhiteSpace(path))
             {
-                throw new InvalidOperationException(T("Choose a program in Customize."));
+                throw new InvalidOperationException(T("Choose a program under Setup."));
             }
 
             var startInfo = new ProcessStartInfo(path, arguments) { UseShellExecute = true };
@@ -151,7 +132,7 @@ internal sealed class OpenUrlAction() : DeckActionBase(
         {
             if (string.IsNullOrWhiteSpace(target))
             {
-                throw new InvalidOperationException(T("Enter an address in Customize."));
+                throw new InvalidOperationException(T("Enter an address under Setup."));
             }
 
             // Only web/mail links and existing files or folders: no arbitrary command lines.
@@ -225,6 +206,10 @@ internal sealed class HotkeyAction() : DeckActionBase(
 
     protected override string Title(IRenderContext context) =>
         HotkeyPresets.Find(context.Settings.Get(PresetKey, Custom)) is { } preset ? preset.Label : context.Settings.Get(KeysKey, Name);
+
+    public override string NameWith(ActionSettings settings) =>
+        HotkeyPresets.Find(settings.Get(PresetKey, Custom)) is { } preset ? T(preset.Label)
+        : settings.Get(KeysKey) is { Length: > 0 } keys ? keys : base.NameWith(settings);
 
     protected override string? Subtitle(IRenderContext context) => null;
 
@@ -312,10 +297,14 @@ internal sealed class SystemInfoAction() : DeckActionBase(
 
     public override TimeSpan? RefreshInterval => TimeSpan.FromSeconds(1);
 
+    public override bool HasTile => true;
+
+    protected override (uint From, uint To) TileColors => Palette.Tools;
+
     public override void Render(IRenderContext context)
     {
         var (label, value, fraction) = Read(context.Settings);
-        context.DrawReading(ResolveDisplayText(context, label), value, fraction,
+        DrawReading(context, TileColors, ResolveDisplayText(context, label), value, fraction,
             fraction >= 0.9 ? BarCritical : fraction >= 0.75 ? BarWarning : BarNormal, ResolveIcon(context, Icons.Chip));
     }
 

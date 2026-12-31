@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using DeckHost.App.Platform;
 
@@ -17,6 +18,15 @@ public sealed class SettingsBrowserHost : ContentControl
 {
     public static readonly StyledProperty<Uri?> SourceProperty = AvaloniaProperty.Register<SettingsBrowserHost, Uri?>(nameof(Source));
 
+    public static readonly StyledProperty<string?> PluginNameProperty = AvaloniaProperty.Register<SettingsBrowserHost, string?>(nameof(PluginName));
+
+    public static readonly StyledProperty<System.Windows.Input.ICommand?> OpenInBrowserProperty =
+        AvaloniaProperty.Register<SettingsBrowserHost, System.Windows.Input.ICommand?>(nameof(OpenInBrowser));
+
+    /// <summary>A page that isn't there after this long says so and offers the browser.</summary>
+    private static readonly TimeSpan SlowAfter = TimeSpan.FromSeconds(10);
+
+    private PageLoading? _loading;
     private NativeWebView? _browser;
     private bool _browserStarted;
     private bool _attached;
@@ -27,6 +37,39 @@ public sealed class SettingsBrowserHost : ContentControl
         set => SetValue(SourceProperty, value);
     }
 
+    /// <summary>Whose settings are loading.</summary>
+    public string? PluginName
+    {
+        get => GetValue(PluginNameProperty);
+        set => SetValue(PluginNameProperty, value);
+    }
+
+    /// <summary>What the button does that is offered when loading takes long.</summary>
+    public System.Windows.Input.ICommand? OpenInBrowser
+    {
+        get => GetValue(OpenInBrowserProperty);
+        set => SetValue(OpenInBrowserProperty, value);
+    }
+
+    /// <summary>The plugin's name and a moving bar while its page loads (tests).</summary>
+    internal PageLoading? Loading => _loading;
+
+    /// <summary>Something of the window is shown over the page: a web view would be on top of it, so it hides.</summary>
+    public bool IsCovered
+    {
+        get => _covered;
+        set
+        {
+            _covered = value;
+            if (_browser is { } browser)
+            {
+                browser.IsVisible = !value;
+            }
+        }
+    }
+
+    private bool _covered;
+
     /// <summary>The control currently shown, null when there is no page or the fallback message is shown (tests).</summary>
     internal NativeWebView? Browser => _browser;
 
@@ -34,6 +77,7 @@ public sealed class SettingsBrowserHost : ContentControl
     {
         base.OnAttachedToVisualTree(e);
         _attached = true;
+        _covered = TopLevel.GetTopLevel(this) is MainWindow { SettingsPagesCovered: true };
         WebViewSupport.Failed += OnWebViewFailed;
         Refresh();
     }
@@ -116,10 +160,31 @@ public sealed class SettingsBrowserHost : ContentControl
         if (_browser is null)
         {
             _browser = CreateBrowser();
-            Content = _browser;
+            _loading = new PageLoading(_browser);
+            Content = _loading;
         }
 
+        StartLoading();
         _browser.Source = source;
+    }
+
+    /// <summary>Until the page is there, its place says whose settings are coming.</summary>
+    private void StartLoading()
+    {
+        if (_loading is not { } loading)
+        {
+            return;
+        }
+
+        var name = string.IsNullOrWhiteSpace(PluginName) ? T("The plugin") : PluginName;
+        loading.Start(name, OpenInBrowser);
+        Avalonia.Threading.DispatcherTimer.RunOnce(() =>
+        {
+            if (loading == _loading)
+            {
+                loading.TakesLong();
+            }
+        }, SlowAfter);
     }
 
     /// <summary>Takes the web view out of the window (a half-started one is aborted by its host, quietly) before the page goes away.</summary>
@@ -133,6 +198,8 @@ public sealed class SettingsBrowserHost : ContentControl
 
         var browser = _browser;
         _browser = null;
+        _loading?.Children.Clear();
+        _loading = null;
         Content = null;
         browser.Source = null;
     }
@@ -149,12 +216,12 @@ public sealed class SettingsBrowserHost : ContentControl
         panel.Children.Add(new TextBlock
         {
             TextWrapping = TextWrapping.Wrap,
-            Foreground = new SolidColorBrush(Color.Parse("#FCA5A5")),
+            [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("C.FCA5A5"),
             Text = T($"{text} Use Open in browser above; changes there are saved straight to the plugin."),
         });
         if (!string.IsNullOrEmpty(details))
         {
-            panel.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = new SolidColorBrush(Color.Parse("#94A3B8")), Text = details });
+            panel.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12, [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("C.94A3B8"), Text = details });
         }
 
         if (!SafeMode.IsOn)
@@ -173,9 +240,16 @@ public sealed class SettingsBrowserHost : ContentControl
         Content = panel;
     }
 
+    /// <summary>
+    /// A window the plugin's own settings page opens (to sign in, or a larger editor), not a website: it reports back to the page
+    /// that opened it, which a tab in the browser can't.
+    /// </summary>
+    internal static bool IsPluginWindow(Uri? address) =>
+        address is not null && (address.IsLoopback || address.Scheme == "about");
+
     private NativeWebView CreateBrowser()
     {
-        var browser = new NativeWebView();
+        var browser = new NativeWebView { IsVisible = !_covered };
         _browserStarted = false;
         browser.EnvironmentRequested += (_, e) =>
         {
@@ -194,11 +268,24 @@ public sealed class SettingsBrowserHost : ContentControl
         };
         browser.NewWindowRequested += (_, e) =>
         {
-            // Links that open a window go to the browser.
+            if (OperatingSystem.IsWindows() && IsPluginWindow(e.Request))
+            {
+                // Not handled: WebView2 opens a window of its own that can still talk to the settings page.
+                return;
+            }
+
+            // Links to websites go to the browser.
             e.Handled = true;
             if (e.Request is { Scheme: "http" or "https" } uri)
             {
                 Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+            }
+        };
+        browser.NavigationCompleted += (_, _) =>
+        {
+            if (browser == _browser)
+            {
+                _loading?.Done();
             }
         };
         browser.AdapterCreated += (_, _) =>

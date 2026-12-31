@@ -39,7 +39,7 @@ public sealed record ActionSettingOption(string Value, string Label)
 
 /// <summary>
 /// Describes one setting an action needs (an app to launch, a scene name, ...). The editor in
-/// the Customize window is generated from these definitions.
+/// the Setup panel is generated from these definitions.
 /// </summary>
 public sealed record ActionSettingDefinition(
     string Key,

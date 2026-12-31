@@ -17,7 +17,7 @@ using System.Threading;
 namespace DeckHost.App.SystemPlugins;
 
 /// <summary>
-/// A countdown or a stopwatch on a key: press to start or pause, hold to reset. A countdown can
+/// A countdown or a stopwatch on a key: on its own a press starts or pauses it and holding resets it. A countdown can
 /// play a sound when it reaches zero.
 /// </summary>
 internal sealed class TimerAction() : DeckActionBase(
@@ -25,7 +25,7 @@ internal sealed class TimerAction() : DeckActionBase(
     "Timer",
     InputCapabilities.Press | InputCapabilities.LongPress,
     OutputCapabilities.Text,
-    "A countdown or a stopwatch: press to start or pause, hold to reset.")
+    "A countdown or a stopwatch on a key, to start, pause and reset.")
 {
     private const string ModeKey = "mode";
     private const string Countdown = "countdown";
@@ -49,6 +49,8 @@ internal sealed class TimerAction() : DeckActionBase(
     ];
 
     public override bool CanBeMultiActionStep => false;
+
+    public override (string OnPress, string OnHold)? TwoThings => (T("Start or pause"), T("Reset"));
 
     public override TimeSpan? RefreshInterval => TimeSpan.FromMilliseconds(500);
 
@@ -109,6 +111,10 @@ internal sealed class TimerAction() : DeckActionBase(
         }
     }
 
+    public override bool HasTile => true;
+
+    protected override (uint From, uint To) TileColors => Palette.Clock;
+
     public override void Render(IRenderContext context)
     {
         var now = Environment.TickCount64;
@@ -151,7 +157,7 @@ internal sealed class TimerAction() : DeckActionBase(
         }
 
         var label = ResolveDisplayText(context, running ? (countdown ? T("Running") : T("Stopwatch")) : elapsed > TimeSpan.Zero ? T("Paused") : countdown ? T("Timer") : T("Stopwatch"));
-        context.DrawReading(label, value, fraction, color, ResolveIcon(context, Icons.Stopwatch));
+        DrawReading(context, TileColors, label, value, fraction, color, ResolveIcon(context, Icons.Stopwatch));
     }
 
     /// <summary>"4:59", "1:02:03"; a countdown rounds up so it shows 0:00 only at the end.</summary>
@@ -243,7 +249,7 @@ internal sealed class RunCommandAction() : DeckActionBase(
             {
                 if (program.Length == 0)
                 {
-                    throw new InvalidOperationException(T("Choose a program in Customize."));
+                    throw new InvalidOperationException(T("Choose a program under Setup."));
                 }
 
                 var (exitCode, output) = Execute(program, arguments, folder, timeout);

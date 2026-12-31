@@ -5,19 +5,10 @@
 			 x:Class="DeckHost.App.Views.LightStyleEditor"
 			 x:DataType="vm:LightStyleEditorViewModel">
 	<UserControl.Styles>
-		<Style Selector="TextBlock.label">
-			<Setter Property="FontWeight" Value="SemiBold" />
-			<Setter Property="Foreground" Value="{DynamicResource C.E2E8F0}" />
-		</Style>
 		<Style Selector="TextBlock.value">
 			<Setter Property="Foreground" Value="{DynamicResource C.E2E8F0}" />
 			<Setter Property="VerticalAlignment" Value="Center" />
 			<Setter Property="HorizontalAlignment" Value="Right" />
-		</Style>
-		<Style Selector="TextBlock.hint">
-			<Setter Property="FontSize" Value="12" />
-			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
-			<Setter Property="TextWrapping" Value="Wrap" />
 		</Style>
 	</UserControl.Styles>
 

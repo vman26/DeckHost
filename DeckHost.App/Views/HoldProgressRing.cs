@@ -7,7 +7,7 @@ namespace DeckHost.App.Views;
 
 /// <summary>
 /// A rounded border that fills clockwise from the top center as <see cref="Progress"/> goes from 0
-/// to 1: shown around a page button, Folder key, Back button or + while a drag rests on it.
+/// to 1: shown around a page in the list, New page, a Folder key or the Back button while a drag rests on it.
 /// </summary>
 public sealed class HoldProgressRing : Control
 {

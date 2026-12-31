@@ -62,7 +62,7 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `static void DrawReading(IRenderContext context, string label, string value, double? fraction, uint barColor, string icon)` | `DrawReading` with an icon (`Icons`). On a touch zone it is laid out like a Stream Deck + dial: the label small at the top left, the icon on the left, the value on the right with a thin bar under it. |
 | `static void DrawTile(IRenderContext context, string icon, uint fromArgb, uint toArgb, string caption = null)` | Draws an action as an icon. On a key: a rounded tile with a diagonal gradient from `fromArgb` to `toArgb` and the icon in white, the `caption` (if any) small at the bottom in the binding's text style. With both colors 0 there is no tile (the control's own background shows). On a touch zone the strip stays one surface: no tile, the caption at the top left and the icon in the middle. In a strip (`IsCompact`) the icon and the caption on one line. |
 | `static void DrawTile(IRenderContext context, string icon, uint fromArgb, uint toArgb, string caption, uint? iconArgb)` | `DrawTile` with the icon's color: without a tile (both colors 0) a colored icon reads better than a white one. |
-| `static uint TextColorOr(IRenderContext context, uint fallback)` | The binding's text color (Customize → Text style) as ARGB, else `fallback`. |
+| `static uint TextColorOr(IRenderContext context, uint fallback)` | The binding's text color (Setup → Text style) as ARGB, else `fallback`. |
 
 ### VariableKeys
 
@@ -186,7 +186,7 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | Member | |
 |---|---|
 | `bool CanBeMultiActionStep` | Whether the action can be a step of a Multi Action. |
-| `string Description` | One line shown in the action list and the Customize window. |
+| `string Description` | One line shown in the action list and the Setup panel. |
 | `bool HasSettingsPage` | Whether the action has its own settings page (for example a Stream Deck property inspector). |
 | `string Id` |  |
 | `string ListIcon` | The action's icon in DeckHost's action list (and while it's dragged): SVG path data on the 24×24 grid (see `Icons`) or the absolute path of an image file. Null: a generic icon. |
@@ -309,7 +309,7 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `bool IsCompact` | True when the action only has a low, wide strip to draw in (a knob's status line under the action of the touch zone it shares): draw one short line instead of the full layout. |
 | `string ProfileId` | The profile being drawn. |
 | `ActionSettings Settings` | The settings of the action being drawn. |
-| `TextStyle TextStyle` | The binding's text style (Customize → Text style), so an action can draw more than the label in it: DeckHost's actions draw their icon in its color. Null when none is set. |
+| `TextStyle TextStyle` | The binding's text style (Setup → Text style), so an action can draw more than the label in it: DeckHost's actions draw their icon in its color. Null when none is set. |
 | `IVariableStore Variables` |  |
 | `int Width` |  |
 | `void Clear(uint argbColor)` |  |
@@ -319,7 +319,7 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `void DrawIcon(string svgPathData, double centerX, double centerY, double size, uint argbColor = 0xFFFFFFFF)` | Draws an icon: SVG path data on a 24×24 grid (see `Icons`), filled with the even-odd rule, centered on the point and scaled to `size` pixels. An absolute file path (an icon from the library) draws that image fitted into the same square; a single-color SVG (one that uses `currentColor`) takes `argbColor`. (Default members: plugins built against earlier versions keep loading.) |
 | `void DrawImage(byte[] rgbaPixels, int width, int height)` | Draws a raw RGBA8888 buffer, scaled to fill the control. |
 | `bool DrawImageFile(string path)` | Draws an image file scaled to cover the control. Returns false when the file can't be decoded. |
-| `void DrawLabel(string text, TextVerticalAlignment defaultVertical = TextVerticalAlignment.Middle, float? defaultSize = null, uint defaultColor = 0xFFFFFFFF)` | Draws the control's label (multi-line, wrapped to the control's width) using the user's text style from Customize: color, font, size, bold/italic and alignment. Values the user didn't set fall back to the arguments, which describe how the action would draw it by default. |
+| `void DrawLabel(string text, TextVerticalAlignment defaultVertical = TextVerticalAlignment.Middle, float? defaultSize = null, uint defaultColor = 0xFFFFFFFF)` | Draws the control's label (multi-line, wrapped to the control's width) using the user's text style from Setup: color, font, size, bold/italic and alignment. Values the user didn't set fall back to the arguments, which describe how the action would draw it by default. |
 | `void DrawRightAlignedText(string text, double right, double baselineY, float size, uint argbColor = 0xFFFFFFFF)` | Draws text with its right edge at `right` (`baselineY` is the baseline). |
 | `void DrawText(string text, double x, double y, float size, uint argbColor = 0xFFFFFFFF)` | Draws text at a position the action chooses, in the user's font, bold and italic (the size, color and place are the action's; use `DrawLabel` for the control's label). |
 | `void FillGradientRect(double x, double y, double width, double height, double radius, uint fromArgb, uint toArgb)` | A rounded rectangle with a diagonal gradient, top left to bottom right. |
@@ -382,11 +382,11 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 
 ### ActionSettingDefinition
 
-*record* — Describes one setting an action needs (an app to launch, a scene name,...). The editor in the Customize window is generated from these definitions.
+*record* — Describes one setting an action needs (an app to launch, a scene name,...). The editor in the Setup panel is generated from these definitions.
 
 | Member | |
 |---|---|
-| `ActionSettingDefinition(string Key, string Label, ActionSettingKind Kind = ActionSettingKind.Text, string DefaultValue = "", string Description = null, IReadOnlyList<ActionSettingOption> Options = null, string Placeholder = null)` | Describes one setting an action needs (an app to launch, a scene name,...). The editor in the Customize window is generated from these definitions. |
+| `ActionSettingDefinition(string Key, string Label, ActionSettingKind Kind = ActionSettingKind.Text, string DefaultValue = "", string Description = null, IReadOnlyList<ActionSettingOption> Options = null, string Placeholder = null)` | Describes one setting an action needs (an app to launch, a scene name,...). The editor in the Setup panel is generated from these definitions. |
 | `string DefaultValue { get; init; }` |  |
 | `string Description { get; init; }` |  |
 | `IReadOnlyDictionary<string, string> InputDefaults { get; init; }` | For a `PerInput` setting: defaults that differ per input, by `ControlInputs` id (e.g. turning left: previous, turning right: next). An input without one uses the binding's plain value, then `DefaultValue`. |
@@ -691,8 +691,9 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 | `string Kind { get; init; }` | What this layout is: null for a profile, `Page` or `Folder`. |
 | `string Name { get; init; }` |  |
 | `bool? OverridesBackground { get; init; }` | Whether this layout uses `Background` instead of the default background for all profiles. Null (files from before the checkbox) means yes when it has a background. Off keeps the background stored but unused, so turning it on again brings it back. |
+| `string PageName { get; init; }` | The name the user gave this page; null for a page that is only called by its number. On a profile it names its first page (`Name` is the profile's name). |
 | `string ParentId { get; init; }` | For a page or folder: the layout it belongs to. A page belongs to its profile; a folder to the page (or folder) whose key opens it. Null for a profile (its own first page). |
-| `SoundAppParts SoundAppLook { get; init; }` | What Sound App keys show on this profile and its pages and folders; null for what DeckHost's settings say. Only read on a profile itself, not on a page or folder. |
+| `SoundAppParts SoundAppLook { get; init; }` | What keys with sound apps show on this profile, and on its pages and folders without a look of their own; null for the profile's look (on a page or folder) or what DeckHost's settings say. |
 
 ### DeviceSide
 
@@ -982,11 +983,11 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 
 ### SoundAppParts
 
-*record* — What a Sound App key shows of its app, each part on or off by itself.
+*record* — What a key with a sound app shows of its app, each part on or off by itself.
 
 | Member | |
 |---|---|
-| `SoundAppParts(bool Icon = true, bool Name = false, bool Bar = true, bool Border = false, bool Percentage = true, bool PercentageOnIcon = false)` | What a Sound App key shows of its app, each part on or off by itself. |
+| `SoundAppParts(bool Icon = true, bool Name = false, bool Bar = true, bool Border = false, bool Percentage = true, bool PercentageOnIcon = false)` | What a key with a sound app shows of its app, each part on or off by itself. |
 | `bool Bar { get; init; }` | The volume as a bar at the bottom. |
 | `bool Border { get; init; }` | The volume as a border that fills clockwise around the key. |
 | `bool Icon { get; init; }` | The app's icon, as large as the other parts allow. |
@@ -1065,6 +1066,8 @@ Everything in `DeckHost.Contracts` (MIT), the library plugins are built against.
 |---|---|
 | `Workflow()` | Creates it with the positional properties. |
 | `string Id { get; init; }` | For a shared workflow (one that Call nodes run): the id they refer to. Null for a control's own workflow. |
+| `bool IsKeyList { get; init; }` | Made by the list in Setup (press, press twice, hold, take turns), which shows it as that list again. A workflow with more in it than the list knows is shown as a workflow whatever this says. |
+| `bool IsOff { get; init; }` | Turned off on the Automations page: nothing starts it, and it keeps its nodes. (A shared workflow has no switch: what calls it has one.) |
 | `IReadOnlyList<WorkflowLink> Links { get; init; }` |  |
 | `string Name { get; init; }` | A name the user gave the workflow (shown in the editor; also the file name when it's shared). |
 | `IReadOnlyList<WorkflowNode> Nodes { get; init; }` |  |

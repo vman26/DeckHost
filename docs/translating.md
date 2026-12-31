@@ -3,7 +3,7 @@
 DeckHost comes in English, Dutch, German and French. You can improve those or add your own language. You don't
 need to program or build anything: a language is one text file, and DeckHost shows it as soon as you put it in a folder.
 
-The language is under **☰ → DeckHost settings → Look → Language**. DeckHost follows your system unless you pick one; a new choice shows after a restart.
+The language is under **Settings → Look and language → Language**. DeckHost follows your system unless you pick one; a new choice shows right away, and your deck and plugins keep running.
 
 ## Add or improve a language
 
@@ -15,8 +15,9 @@ The language is under **☰ → DeckHost settings → Look → Language**. DeckH
 2. **Translate.** [Poedit](https://poedit.net) is free and shows each English text with a box for yours. A new
    language's header needs its code after `Language:` and its plural rule after `Plural-Forms:`; Poedit fills in both
    when you choose **Create New Translation** and open `deckhost.pot`. Any text editor works too.
-3. **Try it.** Put the file in DeckHost's `languages` folder (create it if it isn't there) and restart DeckHost. Then
-   pick the language in the settings. Your file is used instead of the one that comes with DeckHost.
+3. **Try it.** Put the file in DeckHost's `languages` folder (create it if it isn't there). Then open the settings and
+   pick the language. Your file is used instead of the one that comes with DeckHost. After you change the file, pick
+   another language and then yours again.
 
     | System | Folder |
     | --- | --- |

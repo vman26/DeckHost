@@ -9,8 +9,8 @@ using System.Threading;
 
 namespace DeckHost.App.Platform;
 
-/// <summary>How every Sound App key behaves (DeckHost settings → Sound apps).</summary>
-/// <param name="ControlsOnNearbyKeys">Picking an app turns the Sound App keys next to it into volume down, mute and up.</param>
+/// <summary>How every key with a sound app behaves (DeckHost settings → Sound apps).</summary>
+/// <param name="ControlsOnNearbyKeys">Picking an app turns the keys with sound apps next to it into volume down, mute and up.</param>
 /// <param name="LetGoSeconds">A picked app is let go after this long without input; 0 keeps it until it's tapped again.</param>
 /// <param name="Step">Volume percent per press or per click of a knob.</param>
 /// <param name="Hidden">Process names of the apps that never take a key by themselves.</param>

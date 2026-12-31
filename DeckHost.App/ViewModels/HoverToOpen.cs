@@ -3,7 +3,7 @@ using System;
 namespace DeckHost.App.ViewModels;
 
 /// <summary>
-/// "Hover to open" while dragging: resting on a page button, a Folder key, the Back button or + for
+/// "Hover to open" while dragging: resting on a page in the list, New page, a Folder key or the Back button for
 /// <see cref="Delay"/> opens it (or adds a page), so the dragged control can be dropped on the key
 /// you want there. Moving to another target starts over; a target opens once until the pointer leaves it.
 /// Pure: the window feeds it the target under the pointer and the time.

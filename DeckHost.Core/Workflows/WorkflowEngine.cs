@@ -121,14 +121,15 @@ public sealed class WorkflowEngine
     /// <paramref name="trigger"/>, as the workflow's <see cref="Workflow.WhileRunning"/> allows.
     /// </summary>
     /// <param name="accept">Narrows which of those trigger nodes start (an event trigger that also checks its settings).</param>
+    /// <param name="evenIfOff">Also start a workflow that is turned off (the editor's Run).</param>
     /// <returns>Whether anything started or was stopped.</returns>
-    public bool Fire(DeviceProfile profile, ControlBinding binding, string trigger, DeviceInputEvent input, IActionHost host, Func<WorkflowNode, bool>? accept = null)
+    public bool Fire(DeviceProfile profile, ControlBinding binding, string trigger, DeviceInputEvent input, IActionHost host, Func<WorkflowNode, bool>? accept = null, bool evenIfOff = false)
     {
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(binding);
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(host);
-        if (binding.Workflow is not { } workflow)
+        if (binding.Workflow is not { } workflow || (workflow.IsOff && !evenIfOff))
         {
             return false;
         }

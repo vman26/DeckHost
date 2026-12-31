@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:vm="using:DeckHost.App.ViewModels"
+			 x:Class="DeckHost.App.Views.ActionIconView"
+			 x:DataType="vm:ListIcon"
+			 Width="28" Height="28" IsHitTestVisible="False">
+	<!-- An action's icon as in the action list. -->
+	<Border CornerRadius="7" Background="{DynamicResource C.1E293B}" Padding="4">
+		<Panel>
+			<Viewbox IsVisible="{Binding HasGeometry}"><Canvas Width="24" Height="24"><Path Data="{Binding Geometry}" Fill="{Binding Brush}" /></Canvas></Viewbox>
+			<Image Source="{Binding Image}" IsVisible="{Binding HasImage}" Stretch="Uniform" />
+		</Panel>
+	</Border>
+</UserControl>

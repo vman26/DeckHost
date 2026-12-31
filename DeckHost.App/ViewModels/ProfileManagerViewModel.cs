@@ -20,15 +20,16 @@ public partial class ProfileManagerViewModel : ViewModelBase
     private ProfileItemViewModel? _editingProfile;
     private string _newAppName = string.Empty;
     private string? _selectedRunningApp;
-    private bool _confirmingDelete;
 
     /// <param name="missingPlugins">What a Stream Deck import lacks; one with the app's plugin catalog (if any) when null.</param>
-    public ProfileManagerViewModel(MainViewModel main, Core.State.VariableStore? variables = null, MissingPluginsViewModel? missingPlugins = null)
+    /// <param name="forPage">Follows the page or folder on the canvas instead of its profile (ProfileManagerViewModel.Page.cs).</param>
+    public ProfileManagerViewModel(MainViewModel main, Core.State.VariableStore? variables = null, MissingPluginsViewModel? missingPlugins = null, bool forPage = false)
     {
         _main = main;
+        _forPage = forPage;
         MissingPlugins = missingPlugins ?? new MissingPluginsViewModel(TryResolveCatalog());
         _main.PropertyChanged += OnMainPropertyChanged;
-        _editingProfile = main.SelectedRootProfile ?? main.Profiles.FirstOrDefault();
+        _editingProfile = Shown ?? main.Profiles.FirstOrDefault();
         ProfileLayers = new BackgroundLayersViewModel(_editingProfile?.BackgroundLayers, layers =>
         {
             if (EditingProfile is { } profile)
@@ -42,7 +43,11 @@ public partial class ProfileManagerViewModel : ViewModelBase
             () => EditingProfile is { } profile ? _main.DeviceOf(profile.DeviceId) : _main.SelectedDevice,
             () => EditingProfile is { } profile ? _main.EffectiveBackground(profile) : null);
         DefaultPreview = new BackgroundPreviewViewModel(variables, () => _main.SelectedDevice, () => _main.DefaultBackground);
-        RefreshRunningApps();
+        RefreshPage();
+        if (!forPage)
+        {
+            RefreshRunningApps();
+        }
     }
 
     /// <summary>The edited profile's background on its device, as the device shows it.</summary>
@@ -68,8 +73,9 @@ public partial class ProfileManagerViewModel : ViewModelBase
         {
             if (SetProperty(ref _editingProfile, value))
             {
-                ConfirmingDelete = false;
                 OnPropertyChanged(nameof(EditingName));
+                OnPropertyChanged(nameof(ProfileSummary));
+                OnPropertyChanged(nameof(UsesDefaultBackground));
                 OnPropertyChanged(nameof(EditingBackgroundColor));
                 OnPropertyChanged(nameof(EditingBackgroundImage));
                 OnPropertyChanged(nameof(EditingOverridesBackground));
@@ -80,21 +86,37 @@ public partial class ProfileManagerViewModel : ViewModelBase
                 OnPropertyChanged(nameof(BackgroundColorError));
                 OnPropertyChanged(nameof(HasBackgroundColorError));
                 OnPropertyChanged(nameof(HasEditingProfile));
-                OnPropertyChanged(nameof(ShowsDetails));
-                OnPropertyChanged(nameof(IsEditingActiveProfile));
                 OnPropertyChanged(nameof(CanDelete));
+                RefreshPage();
             }
         }
     }
 
     public bool HasEditingProfile => EditingProfile is not null;
 
-    /// <summary>The parts of the Profile Manager: the profiles, the default background for all of them, and the backups.</summary>
+    /// <summary>What there is to the profile, under its name.</summary>
+    public string ProfileSummary
+    {
+        get
+        {
+            if (EditingProfile is not { } profile)
+            {
+                return string.Empty;
+            }
+
+            var pages = profile.PageLayouts.Count;
+            var folders = profile.Layouts.Count(static layout => layout.IsFolder);
+            var text = Plural(pages, $"Profile with {pages} page", $"Profile with {pages} pages");
+            return folders == 0 ? text : text + Plural(folders, $" and {folders} folder", $" and {folders} folders");
+        }
+    }
+
+    /// <summary>What the page for importing and for all profiles shows; a profile's own settings are in Setup.</summary>
     public enum ManagerSection
     {
-        Profiles,
         DefaultBackground,
         Backups,
+        Import,
     }
 
     private ManagerSection _section;
@@ -106,7 +128,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
         {
             if (SetProperty(ref _section, value))
             {
-                OnPropertyChanged(nameof(IsProfilesSection));
+                OnPropertyChanged(nameof(IsImportSection));
                 OnPropertyChanged(nameof(IsDefaultSection));
                 OnPropertyChanged(nameof(IsBackupsSection));
                 if (value == ManagerSection.Backups)
@@ -119,20 +141,11 @@ public partial class ProfileManagerViewModel : ViewModelBase
         }
     }
 
-    public bool IsProfilesSection => _section == ManagerSection.Profiles;
+    public bool IsImportSection => _section == ManagerSection.Import;
 
     public bool IsDefaultSection => _section == ManagerSection.DefaultBackground;
 
     public bool IsBackupsSection => _section == ManagerSection.Backups;
-
-    [RelayCommand]
-    private void ShowProfiles() => Section = ManagerSection.Profiles;
-
-    [RelayCommand]
-    private void ShowDefaultBackground() => Section = ManagerSection.DefaultBackground;
-
-    [RelayCommand]
-    private void ShowBackups() => Section = ManagerSection.Backups;
 
     /// <summary>Whether the edited profile uses a background of its own instead of the default. Off keeps what was set, unused.</summary>
     public bool EditingOverridesBackground
@@ -147,12 +160,27 @@ public partial class ProfileManagerViewModel : ViewModelBase
 
             EditingProfile.OverridesBackground = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(UsesDefaultBackground));
+            OnPropertyChanged(nameof(ShowsOwnBackground));
             _main.NotifyProfilesEdited();
             ProfilePreview.Invalidate();
         }
     }
 
-    /// <summary>Whether Sound App keys have a look of their own on the edited profile. On starts with the look from DeckHost's settings.</summary>
+    /// <summary>The other choice next to <see cref="EditingOverridesBackground"/>.</summary>
+    public bool UsesDefaultBackground
+    {
+        get => !EditingOverridesBackground;
+        set
+        {
+            if (value)
+            {
+                EditingOverridesBackground = false;
+            }
+        }
+    }
+
+    /// <summary>Whether keys with sound apps have a look of their own on the edited profile. On starts with the look from DeckHost's settings.</summary>
     public bool EditingOwnSoundLook
     {
         get => EditingProfile?.SoundAppLook is not null;
@@ -163,18 +191,19 @@ public partial class ProfileManagerViewModel : ViewModelBase
                 return;
             }
 
-            SetSoundLook(value ? SoundAppOptionsStore.Shared.Current.Shown : null);
+            SetSoundLook(value ? InheritedSoundLook : null);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(UsesProfileSoundLook));
             SoundParts.Refresh();
         }
     }
 
-    /// <summary>What Sound App keys show on the edited profile.</summary>
+    /// <summary>What keys with sound apps show on the edited profile.</summary>
     public SoundAppPartsViewModel SoundParts => field ??= new(
-        () => EditingProfile?.SoundAppLook ?? SoundAppOptionsStore.Shared.Current.Shown,
+        () => EditingProfile?.SoundAppLook ?? InheritedSoundLook,
         SetSoundLook);
 
-    /// <summary>macOS has no volume per app, so no Sound App keys.</summary>
+    /// <summary>macOS has no volume per app, so no keys with sound apps.</summary>
     public bool HasSoundApps => AppVolume.IsSupported;
 
     private void SetSoundLook(SoundAppParts? look)
@@ -188,9 +217,15 @@ public partial class ProfileManagerViewModel : ViewModelBase
 
     public string EditingName
     {
-        get => EditingProfile?.Name ?? string.Empty;
+        get => _forPage ? PageName : EditingProfile?.Name ?? string.Empty;
         set
         {
+            if (_forPage)
+            {
+                RenamePage(value);
+                return;
+            }
+
             if (EditingProfile is null || string.IsNullOrWhiteSpace(value) || value.Trim() == EditingProfile.Name)
             {
                 return;
@@ -301,23 +336,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
         EditingBackgroundImage = string.Empty;
     }
 
-    public bool IsEditingActiveProfile => EditingProfile is not null && EditingProfile == _main.SelectedRootProfile;
-
     public bool CanDelete => EditingProfile is not null && Profiles.Count > 1;
-
-    public bool ConfirmingDelete
-    {
-        get => _confirmingDelete;
-        private set
-        {
-            if (SetProperty(ref _confirmingDelete, value))
-            {
-                OnPropertyChanged(nameof(DeleteButtonText));
-            }
-        }
-    }
-
-    public string DeleteButtonText => ConfirmingDelete ? T("Click again to delete") : T("Delete");
 
     public bool AutoSwitchEnabled
     {
@@ -422,7 +441,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
 
     private StreamDeckImportPreviewViewModel? _importPreview;
 
-    /// <summary>The Stream Deck profile waiting for Import or Cancel; shown instead of the profile's details.</summary>
+    /// <summary>The Stream Deck profile waiting for Import or Cancel.</summary>
     public StreamDeckImportPreviewViewModel? ImportPreview
     {
         get => _importPreview;
@@ -431,18 +450,23 @@ public partial class ProfileManagerViewModel : ViewModelBase
             if (SetProperty(ref _importPreview, value))
             {
                 OnPropertyChanged(nameof(HasImportPreview));
-                OnPropertyChanged(nameof(ShowsDetails));
             }
         }
     }
 
     public bool HasImportPreview => ImportPreview is not null;
 
-    public bool ShowsDetails => HasEditingProfile && !HasImportPreview;
+    /// <summary>The last import worked; its profile is the one being edited.</summary>
+    public bool HasImported
+    {
+        get;
+        private set => SetProperty(ref field, value);
+    }
 
     /// <summary>Imports a DeckHost profile file; a Stream Deck one is shown first (<see cref="ImportPreview"/>).</summary>
     public void Import(string path)
     {
+        HasImported = false;
         if (!path.EndsWith(DeckHost.App.Profiles.StreamDeckProfileImporter.Extension, StringComparison.OrdinalIgnoreCase))
         {
             ImportNow(path);
@@ -472,6 +496,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
         try
         {
             Message = _main.ImportProfile(path);
+            HasImported = true;
             EditingProfile = _main.SelectedRootProfile;
             var missing = DeckHost.App.Profiles.StreamDeckProfileImporter.FindMissingPlugins(_main.LastImportUnavailableActions, MissingPlugins.InstalledPluginIds);
             _ = MissingPlugins.ShowAsync(missing);
@@ -502,14 +527,11 @@ public partial class ProfileManagerViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void NewProfile() => EditingProfile = _main.CreateProfile(T("New Profile"));
-
-    [RelayCommand]
     private void DuplicateProfile()
     {
         if (EditingProfile is not null)
         {
-            EditingProfile = _main.CreateProfile(T($"{EditingProfile.Name} copy"), EditingProfile);
+            _main.SelectedProfile = _main.CreateProfile(T($"{EditingProfile.Name} copy"), EditingProfile);
         }
     }
 
@@ -535,54 +557,13 @@ public partial class ProfileManagerViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Deletes the profile at once; the message in the window offers Undo.</summary>
     [RelayCommand]
     private void DeleteProfile()
     {
-        if (EditingProfile is null || !CanDelete)
+        if (EditingProfile is not null && CanDelete)
         {
-            return;
-        }
-
-        // Deleting throws away the profile's mappings, so it takes a second click.
-        if (!ConfirmingDelete)
-        {
-            ConfirmingDelete = true;
-            return;
-        }
-
-        var index = Profiles.IndexOf(EditingProfile);
-        if (_main.DeleteProfile(EditingProfile))
-        {
-            EditingProfile = Profiles[Math.Clamp(index, 0, Profiles.Count - 1)];
-        }
-
-        OnPropertyChanged(nameof(CanDelete));
-    }
-
-    [RelayCommand]
-    private void MoveUp()
-    {
-        if (EditingProfile is not null)
-        {
-            _main.MoveProfile(EditingProfile, -1);
-        }
-    }
-
-    [RelayCommand]
-    private void MoveDown()
-    {
-        if (EditingProfile is not null)
-        {
-            _main.MoveProfile(EditingProfile, 1);
-        }
-    }
-
-    [RelayCommand]
-    private void UseNow()
-    {
-        if (EditingProfile is not null)
-        {
-            _main.SelectedProfile = EditingProfile;
+            _main.DeleteProfile(EditingProfile);
         }
     }
 
@@ -644,7 +625,14 @@ public partial class ProfileManagerViewModel : ViewModelBase
                 OnPropertyChanged(nameof(AutoSwitchEnabled));
                 break;
             case nameof(MainViewModel.SelectedProfile):
-                OnPropertyChanged(nameof(IsEditingActiveProfile));
+                EditingProfile = Shown;
+                OnPropertyChanged(nameof(ProfileSummary));
+                OnPropertyChanged(nameof(CanDelete));
+                break;
+            case nameof(MainViewModel.ShownLayoutPath):
+            case nameof(MainViewModel.SelectedRootProfile):
+                OnPropertyChanged(nameof(ProfileSummary));
+                RefreshPage();
                 break;
             case nameof(MainViewModel.CanvasBackground):
             case nameof(MainViewModel.SelectedDevice):
@@ -663,7 +651,7 @@ public partial class ProfileManagerViewModel : ViewModelBase
     }
 }
 
-/// <summary>One backup in the Profiles page.</summary>
+/// <summary>One backup of all profiles.</summary>
 public sealed class BackupItemViewModel(ProfileManagerViewModel owner, string path, string label)
 {
     public string Label { get; } = label;

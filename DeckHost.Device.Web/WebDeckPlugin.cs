@@ -360,7 +360,7 @@ public sealed class WebDeckPlugin : IDevicePlugin, IDeviceOutput, IConfigurableD
             {
                 client = await listener.AcceptTcpClientAsync(stopping).ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or SocketException)
+            catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException or SocketException)
             {
                 return;
             }

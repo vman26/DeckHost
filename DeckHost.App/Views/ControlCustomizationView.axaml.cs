@@ -1,11 +1,13 @@
 using System;
-using System.IO;
 using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using DeckHost.App.Platform;
 using DeckHost.App.ViewModels;
 
@@ -14,6 +16,7 @@ namespace DeckHost.App.Views;
 public partial class ControlCustomizationView : UserControl
 {
     private HotkeySettingField? _recordingField;
+    private bool _showsLooks;
 
     public ControlCustomizationView()
     {
@@ -23,36 +26,75 @@ public partial class ControlCustomizationView : UserControl
         AddHandler(KeyDownEvent, OnRecorderKeyDown, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, OnRecorderKeyUp, RoutingStrategies.Tunnel);
 
-        // Two columns when there is room, else one.
-        Columns.SizeChanged += (_, e) => Arrange(e.NewSize.Width);
-
-        StepsDropZone.AddHandler(DragDrop.DragOverEvent, Steps_OnDragOver);
-        StepsDropZone.AddHandler(DragDrop.DragLeaveEvent, Steps_OnDragLeave);
-        StepsDropZone.AddHandler(DragDrop.DropEvent, Steps_OnDrop);
+        RowsList.AddHandler(DragDrop.DragOverEvent, Steps_OnDragOver);
+        RowsList.AddHandler(DragDrop.DragLeaveEvent, Steps_OnDragLeave);
+        RowsList.AddHandler(DragDrop.DropEvent, Steps_OnDrop);
     }
 
-    /// <summary>Below this width the cards go in one column.</summary>
-    private const double TwoColumnWidth = 820;
+    /// <summary>Raised when the user picks the other tab, so the next control opens on it.</summary>
+    public event EventHandler? TabChanged;
 
-    private bool? _twoColumns;
-
-    private void Arrange(double width)
+    /// <summary>"How it looks" is shown instead of "What it does".</summary>
+    public bool ShowsLooks
     {
-        var two = width >= TwoColumnWidth;
-        if (_twoColumns == two)
+        get => _showsLooks;
+        set => (value ? LooksTab : DoesTab).IsChecked = true;
+    }
+
+    private void Tab_OnChanged(object? sender, RoutedEventArgs e)
+    {
+        // Each change comes from both buttons, and once before the page itself is made.
+        if (sender is not RadioButton { IsChecked: true } || LooksScroll is null)
         {
             return;
         }
 
-        _twoColumns = two;
-        Columns.ColumnDefinitions = new ColumnDefinitions(two ? "*,*" : "*");
-        Columns.RowDefinitions = new RowDefinitions(two ? "Auto" : "Auto,Auto");
-        Grid.SetColumn(SecondaryColumn, two ? 1 : 0);
-        Grid.SetRow(SecondaryColumn, two ? 0 : 1);
-        SecondaryColumn.Margin = two ? default : new Avalonia.Thickness(0, 14, 0, 0);
+        // The other button is unchecked only after this one was checked.
+        _showsLooks = sender == LooksTab;
+        if (_showsLooks)
+        {
+            LooksHost.Content ??= new ControlLooksView();
+        }
+
+        LooksScroll.IsVisible = _showsLooks;
+        DoesScroll.IsVisible = !_showsLooks;
+        TabChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    private void ChooseAction_OnClick(object? sender, RoutedEventArgs e) => (TopLevel.GetTopLevel(this) as MainWindow)?.OpenSearch();
+
+    private void Suggestion_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: ActionItemViewModel action })
+        {
+            (TopLevel.GetTopLevel(this) as MainWindow)?.PutOnSelected(action);
+        }
+    }
+
+    private void SoundApps_OnClick(object? sender, RoutedEventArgs e) => (TopLevel.GetTopLevel(this) as MainWindow)?.OpenAppSettings(SettingsPage.Sound);
+
+    private void Wider_OnClick(object? sender, RoutedEventArgs e) => (TopLevel.GetTopLevel(this) as MainWindow)?.ToggleWidePanel();
+
     // ---------------------------------------------------------------- Multi Action steps: drag and drop
+
+    // The box of a delay that was just set takes the focus, with its number selected to type over.
+    private void SetDelay_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: MultiActionStepEditorViewModel step })
+        {
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                var box = RowsList.GetVisualDescendants().OfType<NumericUpDown>().FirstOrDefault(box => box.Name == "DelayBox" && box.DataContext == step);
+                if (box?.GetVisualDescendants().OfType<TextBox>().FirstOrDefault() is { } text)
+                {
+                    text.Focus();
+                    text.SelectAll();
+                }
+            }, Avalonia.Threading.DispatcherPriority.Loaded);
+        }
+    }
+
+    private void Delay_OnLostFocus(object? sender, RoutedEventArgs e) => ((sender as Control)?.DataContext as MultiActionStepEditorViewModel)?.EndDelay();
 
     private async void StepHandle_OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
@@ -74,27 +116,22 @@ public partial class ControlCustomizationView : UserControl
         finally
         {
             DragGhost.Hide(this);
-            vm.DropIndex = null;
+            ShowDrop(vm, null);
         }
     }
 
     private void Steps_OnDragOver(object? sender, DragEventArgs e)
     {
-        if (DataContext is not ControlCustomizationViewModel vm)
+        // An action from the list has places of its own to drop it on (the main window).
+        if (DataContext is not ControlCustomizationViewModel vm || e.DataTransfer.TryGetValue(DragFormats.Step) is null)
         {
             return;
         }
 
-        var isStep = e.DataTransfer.TryGetValue(DragFormats.Step) is not null;
-        var action = e.DataTransfer.TryGetValue(DragFormats.Action);
-        if (!isStep && (action is null || e.DataTransfer.TryGetValue(DragFormats.Control) is not null || !vm.CanInsertStep(action)))
-        {
-            return; // Not for the steps: the main window decides.
-        }
-
         e.Handled = true;
-        e.DragEffects = isStep ? DragDropEffects.Move : DragDropEffects.Copy;
-        vm.DropIndex = DropIndexAt(e);
+        var place = DropPlaceAt(e);
+        e.DragEffects = place is null ? DragDropEffects.None : DragDropEffects.Move;
+        ShowDrop(vm, place);
         DragGhost.Move(this, e);
     }
 
@@ -102,47 +139,47 @@ public partial class ControlCustomizationView : UserControl
     {
         if (DataContext is ControlCustomizationViewModel vm)
         {
-            vm.DropIndex = null;
+            ShowDrop(vm, null);
         }
     }
 
     private void Steps_OnDrop(object? sender, DragEventArgs e)
     {
-        if (DataContext is not ControlCustomizationViewModel vm)
+        if (DataContext is not ControlCustomizationViewModel vm ||
+            e.DataTransfer.TryGetValue(DragFormats.Step) is not { } from ||
+            !int.TryParse(from, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var index) || index >= vm.Steps.Count)
         {
             return;
         }
 
-        var index = DropIndexAt(e);
-        vm.DropIndex = null;
-        if (e.DataTransfer.TryGetValue(DragFormats.Step) is { } from &&
-            int.TryParse(from, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var fromIndex))
+        e.Handled = true;
+        ShowDrop(vm, null);
+        if (DropPlaceAt(e) is { } place)
         {
-            e.Handled = true;
-            vm.MoveStepTo(fromIndex, index);
-        }
-        else if (e.DataTransfer.TryGetValue(DragFormats.Control) is null &&
-                 e.DataTransfer.TryGetValue(DragFormats.Action) is { } action && vm.CanInsertStep(action))
-        {
-            e.Handled = true;
-            vm.InsertStep(action, index);
+            vm.MoveToRow(vm.Steps[index], place.Row.Id, place.Index);
         }
     }
 
-    /// <summary>The step the pointer is above (by the middle of each step), or the end.</summary>
-    private int DropIndexAt(DragEventArgs e)
+    private static void ShowDrop(ControlCustomizationViewModel vm, (KeyRowViewModel Row, int Index)? place)
     {
-        var count = StepsList.ItemCount;
-        for (var index = 0; index < count; index++)
+        foreach (var row in vm.Rows)
         {
-            if (StepsList.ContainerFromIndex(index) is { } container &&
-                e.GetPosition(container).Y < container.Bounds.Height / 2)
-            {
-                return index;
-            }
+            row.DropIndex = place?.Row == row ? place?.Index : null;
+        }
+    }
+
+    /// <summary>The row under the pointer, and the step in it that the pointer is above (by the middle of each step) or the end.</summary>
+    private static (KeyRowViewModel Row, int Index)? DropPlaceAt(DragEventArgs e)
+    {
+        var card = (e.Source as Avalonia.Visual)?.GetSelfAndVisualAncestors().OfType<Border>().FirstOrDefault(static border => border.Tag is "KeyRow");
+        if (card?.DataContext is not KeyRowViewModel row)
+        {
+            return null;
         }
 
-        return count;
+        var steps = card.GetVisualDescendants().OfType<StackPanel>().Where(static panel => panel.Tag is "KeyStep").ToList();
+        var index = steps.FindIndex(step => e.GetPosition(step).Y < step.Bounds.Height / 2);
+        return (row, index < 0 ? row.Steps.Count : index);
     }
 
     private void HotkeyRecord_OnIsCheckedChanged(object? sender, RoutedEventArgs e)
@@ -239,49 +276,6 @@ public partial class ControlCustomizationView : UserControl
         }
     }
 
-    private async void ChooseIcon_OnClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not ControlCustomizationViewModel viewModel ||
-            CommunityToolkit.Mvvm.DependencyInjection.Ioc.Default.GetService(typeof(DeckHost.Core.Icons.IconLibrary)) is not DeckHost.Core.Icons.IconLibrary library)
-        {
-            return;
-        }
-
-        var iconify = CommunityToolkit.Mvvm.DependencyInjection.Ioc.Default.GetService(typeof(DeckHost.Core.Icons.IconifyClient)) as DeckHost.Core.Icons.IconifyClient;
-        var picker = new IconPickerWindow { DataContext = new IconPickerViewModel(library, iconify) };
-        if (TopLevel.GetTopLevel(this) is not Window owner)
-        {
-            return;
-        }
-
-        if (await picker.ShowDialog<IconChoice?>(owner) is { } choice)
-        {
-            if (choice.AsPicture)
-            {
-                viewModel.ImagePath = choice.Path;
-            }
-            else
-            {
-                viewModel.IconPath = choice.Path;
-            }
-        }
-    }
-
-    private async void BrowseImage_OnClick(object? sender, RoutedEventArgs e)
-    {
-        var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = T("Select control image"),
-            AllowMultiple = false,
-            FileTypeFilter = [FilePickerFileTypes.ImageAll],
-        });
-
-        if (DataContext is ControlCustomizationViewModel vm && files.Count > 0)
-        {
-            vm.ImagePath = files[0].TryGetLocalPath() ?? files[0].Name;
-        }
-    }
-
     private async void BrowseSettingFile_OnClick(object? sender, RoutedEventArgs e)
     {
         if (sender is not Control { DataContext: FilePathSettingField field })
@@ -305,20 +299,4 @@ public partial class ControlCustomizationView : UserControl
             field.Value = path;
         }
     }
-
-    private void FontBox_OnGotFocus(object? sender, RoutedEventArgs e) => FontBox.IsDropDownOpen = true;
-
-    /// <summary>Opens the whole font list (scroll), while typing in the box still filters it.</summary>
-    private void FontList_OnClick(object? sender, RoutedEventArgs e)
-    {
-        if (FontBox.IsDropDownOpen)
-        {
-            FontBox.IsDropDownOpen = false;
-            return;
-        }
-
-        FontBox.Focus();
-        FontBox.IsDropDownOpen = true;
-    }
-
 }

@@ -24,6 +24,22 @@
     <AssemblyMetadata Include="UpdateRepository" Value="$(DeckHostUpdateRepository)" />
   </ItemGroup>
 
+  <!-- When the commit was made: a pre-release build isn't offered releases that are older than it (UpdateChecker). -->
+  <Target Name="ReadCommitDate" BeforeTargets="GetAssemblyAttributes" Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <!-- On Windows Exec runs a batch file, where a percent sign is written twice: with one, git printed "cI" instead of the date. -->
+      <DeckHostCommitDateFormat>%25cI</DeckHostCommitDateFormat>
+      <DeckHostCommitDateFormat Condition="$([MSBuild]::IsOSPlatform('Windows'))">%25%25cI</DeckHostCommitDateFormat>
+    </PropertyGroup>
+    <Exec Command="git log -1 --format=$(DeckHostCommitDateFormat)" WorkingDirectory="$(MSBuildThisFileDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low" StandardErrorImportance="low" ContinueOnError="true" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="DeckHostCommitDate" />
+      <Output TaskParameter="ExitCode" PropertyName="DeckHostCommitDateExitCode" />
+    </Exec>
+    <ItemGroup Condition="'$(DeckHostCommitDateExitCode)' == '0'">
+      <AssemblyMetadata Include="CommitDate" Value="$(DeckHostCommitDate)" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
     <!-- What's new after an update (ViewModels/WhatsNewViewModel) reads the version's section. -->

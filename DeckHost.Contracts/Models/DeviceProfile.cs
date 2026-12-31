@@ -25,6 +25,13 @@ namespace DeckHost.Contracts.Models
         public string? Kind { get; init; }
 
         /// <summary>
+        /// The name the user gave this page; null for a page that is only called by its number. On a profile it
+        /// names its first page (<see cref="Name"/> is the profile's name).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("pageName")]
+        public string? PageName { get; init; }
+
+        /// <summary>
         /// Whether this layout uses <see cref="Background"/> instead of the default background for all profiles. Null (files from before
         /// the checkbox) means yes when it has a background. Off keeps the background stored but unused, so turning it on again brings it back.
         /// </summary>
@@ -32,8 +39,8 @@ namespace DeckHost.Contracts.Models
         public bool? OverridesBackground { get; init; }
 
         /// <summary>
-        /// What Sound App keys show on this profile and its pages and folders; null for what DeckHost's settings say.
-        /// Only read on a profile itself, not on a page or folder.
+        /// What keys with sound apps show on this profile, and on its pages and folders without a look of their own; null for the
+        /// profile's look (on a page or folder) or what DeckHost's settings say.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("soundAppLook")]
         public SoundAppParts? SoundAppLook { get; init; }

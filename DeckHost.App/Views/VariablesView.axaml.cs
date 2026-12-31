@@ -4,7 +4,7 @@ using DeckHost.App.ViewModels;
 
 namespace DeckHost.App.Views;
 
-/// <summary>The Variables page; its list follows the variables while it is shown.</summary>
+/// <summary>The variables on the Automations page; the list follows the variables while it is shown.</summary>
 public partial class VariablesView : UserControl
 {
     public VariablesView()

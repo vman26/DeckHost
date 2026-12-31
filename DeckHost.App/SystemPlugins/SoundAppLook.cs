@@ -9,14 +9,14 @@ using System.Text;
 
 namespace DeckHost.App.SystemPlugins;
 
-/// <summary>What a Sound App key shows of its app (<see cref="SoundAppLook.Draw"/>).</summary>
+/// <summary>What a key with a sound app shows of its app (<see cref="SoundAppLook.Draw"/>).</summary>
 /// <param name="Icon">The app's icon, null when it has none.</param>
 /// <param name="Level">0 to 1; null while the app has no sound.</param>
 /// <param name="IsOwnText">The name is the control's own text, which stays one line: the host adds that text itself when it isn't drawn whole.</param>
 internal sealed record SoundAppPicture(string Name, string? Icon, double? Level, bool Muted = false, bool Picked = false, bool IsOwnText = false);
 
 /// <summary>
-/// Draws an app on a Sound App key from the parts the user turned on (<see cref="SoundAppParts"/>):
+/// Draws an app on a key with a sound app from the parts the user turned on (<see cref="SoundAppParts"/>):
 /// its icon, name, a volume bar, a border that fills clockwise around the key, and the percentage.
 /// The icon, or else the name, takes all the room the other parts leave.
 /// </summary>

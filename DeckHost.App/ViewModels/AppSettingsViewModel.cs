@@ -18,7 +18,6 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     private bool _closeToTray;
     private bool _showDebugPanel;
     private bool _deviceSimulator;
-    private bool _languageNeedsRestart;
     private string _status = string.Empty;
 
     private readonly SoundAppOptionsStore _soundApps;
@@ -85,7 +84,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     /// <summary>Raised after a change, so the app can update its tray and close behavior.</summary>
     public static event Action<AppSettingsData>? Changed;
 
-    /// <summary>Saves settings changed elsewhere (the welcome tour) and tells the app, as a change here would.</summary>
+    /// <summary>Saves settings changed elsewhere (the welcome guide) and tells the app, as a change here would.</summary>
     internal static void SaveAndAnnounce(AppSettingsData settings)
     {
         AppSettings.Save(settings);
@@ -164,7 +163,33 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     public IReadOnlyList<Localization.LanguageChoice> AvailableLanguages { get; } =
         [new(Localization.Languages.System, T("Same as the system")), .. Localization.Languages.All()];
 
-    /// <summary>The language DeckHost is shown in, from the next start on.</summary>
+    /// <summary>Windows keep the system's title bar instead of DeckHost's own header being it (<see cref="Views.WindowTitleBar"/>).</summary>
+    /// <summary>The profile list follows the page or folder on the canvas.</summary>
+    public bool FollowInProfileList
+    {
+        get => AppSettings.Load().FollowInProfileList;
+        set
+        {
+            var settings = AppSettings.Load() with { FollowInProfileList = value };
+            AppSettings.Save(settings);
+            Changed?.Invoke(settings);
+            OnPropertyChanged();
+        }
+    }
+
+    public bool SystemTitleBar
+    {
+        get => AppSettings.Load().SystemTitleBar;
+        set
+        {
+            var settings = AppSettings.Load() with { SystemTitleBar = value };
+            AppSettings.Save(settings);
+            Changed?.Invoke(settings);
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>The language DeckHost is shown in; another one shows at once (<see cref="LanguageChanged"/>).</summary>
     public Localization.LanguageChoice Language
     {
         get
@@ -182,22 +207,12 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
 
             AppSettings.Save(AppSettings.Load() with { Language = value.Code });
             OnPropertyChanged();
-            LanguageNeedsRestart = true;
+            LanguageChanged?.Invoke();
         }
     }
 
-    /// <summary>Another language was chosen: texts are made once, so it shows after a restart.</summary>
-    public bool LanguageNeedsRestart
-    {
-        get => _languageNeedsRestart;
-        private set => SetProperty(ref _languageNeedsRestart, value);
-    }
-
-    /// <summary>Raised by <b>Restart now</b>: the app closes the normal way and starts again.</summary>
-    public static event Action? RestartRequested;
-
-    [RelayCommand]
-    private static void RestartForLanguage() => RestartRequested?.Invoke();
+    /// <summary>Another language was picked and saved: the app makes its window again in that language.</summary>
+    public static event Action? LanguageChanged;
 
     /// <summary>How to translate DeckHost, for someone whose language is missing or incomplete.</summary>
     [RelayCommand]
@@ -408,7 +423,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Seconds a dragged control rests on a page button, Folder key, Back or + before it opens
+    /// Seconds a dragged control rests on a page in the list, New page, a Folder key or Back before it opens
     /// (<see cref="HoverToOpen"/>; used from the next drag).
     /// </summary>
     public double HoverOpenSeconds
@@ -435,7 +450,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
 
     public double HoverOpenMaximum => HoverToOpen.MaximumDelay.TotalSeconds;
 
-    /// <summary>Developer option: the device simulator (☰ → Device simulator; DeckHost listens for simulator windows).</summary>
+    /// <summary>Developer option: the device simulator (More → Device simulator; DeckHost listens for simulator windows).</summary>
     public bool DeviceSimulator
     {
         get => _deviceSimulator;
@@ -465,7 +480,7 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
 
     public bool HasSoundApps => AppVolume.IsSupported;
 
-    /// <summary>Picking an app turns the Sound App keys next to it into volume keys.</summary>
+    /// <summary>Picking an app turns the keys with sound apps next to it into volume keys.</summary>
     public bool SoundControlsOnNearbyKeys
     {
         get => _soundApps.Current.ControlsOnNearbyKeys;
@@ -591,5 +606,5 @@ public sealed partial class AppSettingsViewModel : ViewModelBase
     }
 }
 
-/// <summary>An app hidden from the Sound App keys: the process name it is kept by and what to show.</summary>
+/// <summary>An app hidden from the keys with sound apps: the process name it is kept by and what to show.</summary>
 public sealed record HiddenSoundApp(string Id, string Name);

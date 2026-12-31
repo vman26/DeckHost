@@ -56,6 +56,14 @@ public sealed partial class PluginUpdatesViewModel : ViewModelBase
 
     public string UpdateAllLabel => Plural(Available.Count, $"Update {Available.Count} plugin", $"Update {Available.Count} plugins");
 
+    /// <summary>"2 updates are ready: Discord and Philips Hue", above the installed plugins.</summary>
+    public string ReadyText => Plural(Available.Count, $"{Available.Count} update is ready: {Names}", $"{Available.Count} updates are ready: {Names}");
+
+    /// <summary>"2 updates", next to Plugins in the list on the left.</summary>
+    public string Badge => Plural(Available.Count, $"{Available.Count} update", $"{Available.Count} updates");
+
+    private string Names => string.Join(", ", Available.Take(4).Select(static update => update.Name)) + (Available.Count > 4 ? ", …" : string.Empty);
+
     /// <summary>Raised on the UI thread when <see cref="Available"/> changed.</summary>
     public event EventHandler? Changed;
 
@@ -111,6 +119,15 @@ public sealed partial class PluginUpdatesViewModel : ViewModelBase
     public PluginUpdate? For(string pluginId) =>
         Available.FirstOrDefault(update => string.Equals(update.Id, pluginId, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>Another language was picked: what the last check said in the old one goes away.</summary>
+    public void FollowLanguage()
+    {
+        if (!IsBusy)
+        {
+            Status = string.Empty;
+        }
+    }
+
     /// <summary>Checks a minute after start, then every <see cref="CheckInterval"/>; installs when switched on.</summary>
     public void StartAutomaticChecks()
     {
@@ -155,12 +172,8 @@ public sealed partial class PluginUpdatesViewModel : ViewModelBase
             Replace(updates);
             if (manual || updates.Count > 0)
             {
-                Status = updates.Count switch
-                {
-                    0 => T("Your plugins are up to date."),
-                    1 => T($"An update for {updates[0].Name} is available."),
-                    _ => T($"Updates for {updates.Count} plugins are available."),
-                };
+                // ReadyText already says which ones there are.
+                Status = updates.Count == 0 ? T("Your plugins are up to date.") : string.Empty;
             }
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or InvalidOperationException)
@@ -236,6 +249,8 @@ public sealed partial class PluginUpdatesViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(HasUpdates));
         OnPropertyChanged(nameof(UpdateAllLabel));
+        OnPropertyChanged(nameof(ReadyText));
+        OnPropertyChanged(nameof(Badge));
         Changed?.Invoke(this, EventArgs.Empty);
     }
 }

@@ -4,7 +4,7 @@ using DeckHost.Contracts.Models;
 
 namespace DeckHost.Tests;
 
-/// <summary>The welcome tour's decisions: which devices it lists, which device the starter fills, and what the starter puts where.</summary>
+/// <summary>The welcome guide's decisions: which devices it lists, which device the starter fills, and what the starter puts where.</summary>
 public sealed class WelcomeTourTests
 {
     private const string N4Pro = WelcomeViewModel.AlwaysListedDeviceId;

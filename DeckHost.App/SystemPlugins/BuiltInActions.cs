@@ -1,8 +1,10 @@
+using DeckHost.Core.State;
 using DeckHost.Contracts;
 using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Interfaces;
 using DeckHost.Contracts.Models;
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -14,8 +16,11 @@ internal sealed class MultiActionAction() : DeckActionBase(
     "Multi Action",
     InputCapabilities.None,
     OutputCapabilities.None,
-    "Runs several actions in order. Add steps in Customize, or drop actions onto the control.")
+    "Runs several actions in order. Add steps under Setup, or drop actions onto the control.")
 {
+    /// <summary>Made by the list in Setup, not picked from the actions.</summary>
+    public override bool ShowInPalette => false;
+
     public override bool CanBeMultiActionStep => false;
 
     public override bool CanBeWorkflowStep => false;
@@ -38,6 +43,9 @@ internal sealed class MultiActionSwitchAction() : DeckActionBase(
 {
     private const string FirstTitleKey = "title1";
     private const string SecondTitleKey = "title2";
+
+    /// <summary>Made by the list in Setup, not picked from the actions.</summary>
+    public override bool ShowInPalette => false;
 
     public override bool CanBeMultiActionStep => false;
 
@@ -74,6 +82,9 @@ internal sealed class KeyLogicAction() : DeckActionBase(
     OutputCapabilities.None,
     "Up to three things on one key: one for a press, one for a double press and one for holding it down.")
 {
+    /// <summary>Made by the list in Setup, not picked from the actions.</summary>
+    public override bool ShowInPalette => false;
+
     public override bool CanBeMultiActionStep => false;
 
     public override bool CanBeWorkflowStep => false;
@@ -108,7 +119,7 @@ internal sealed class ShowVariableAction() : DeckActionBase(
     "Show Variable",
     InputCapabilities.None,
     OutputCapabilities.Text,
-    "Shows a workflow variable's value; workflows set it with a Set variable node.")
+    "Shows a variable: one your workflows set, or one of DeckHost's own (CPU, memory, the app in front, its window title).")
 {
     private const string NameKey = "name";
     private const string EmptyKey = "empty";
@@ -117,7 +128,8 @@ internal sealed class ShowVariableAction() : DeckActionBase(
 
     protected override IReadOnlyList<ActionSettingDefinition> OwnSettings { get; } =
     [
-        new(NameKey, "Variable", ActionSettingKind.Variable, Placeholder: "e.g. mode"),
+        // The options are what the list offers besides the user's variables.
+        new(NameKey, "Variable", ActionSettingKind.Variable, Placeholder: "e.g. mode", Options: [.. VariableCatalog.SystemKeys.Select(static key => new ActionSettingOption(key, key))]),
         new(EmptyKey, "Shown while it's empty", Placeholder: "–"),
     ];
 
@@ -126,14 +138,28 @@ internal sealed class ShowVariableAction() : DeckActionBase(
     // Workflows on other controls change it, so look again now and then.
     public override TimeSpan? RefreshInterval => TimeSpan.FromMilliseconds(500);
 
+    public override bool HasTile => true;
+
+    protected override (uint From, uint To) TileColors => Palette.Multi;
+
     public override void Render(IRenderContext context)
     {
         var name = context.Settings.Get(NameKey);
-        var value = name.Length > 0 && context.Variables.TryGetValue<string>(VariableKeys.UserVariable(name), out var stored) && !string.IsNullOrEmpty(stored)
-            ? stored
+        var key = VariableCatalog.KeyOf(name);
+        var value = name.Length > 0 && context.Variables.TryGetValue<string>(key, out var stored) && !string.IsNullOrEmpty(stored)
+            ? Shown(key, stored)
             : context.Settings.Get(EmptyKey, "–");
-        context.DrawReading(ResolveDisplayText(context, name.Length > 0 ? name : Name), value, null, SecondaryTextColor, ResolveIcon(context, Icons.Variable));
+        DrawReading(context, TileColors, ResolveDisplayText(context, VariableCatalog.TitleOf(key) ?? (name.Length > 0 ? name : Name)), value, null, SecondaryTextColor, ResolveIcon(context, Icons.Variable));
     }
+
+    /// <summary>The variables an action's settings show, for DeckHost to publish the ones it measures.</summary>
+    internal static string? VariableOf(ActionReference? action) =>
+        action?.ActionId == "builtin.show-variable" ? VariableCatalog.KeyOf(action.EffectiveSettings.Get(NameKey)) : null;
+
+    private static string Shown(string key, string value) =>
+        VariableCatalog.IsPercent(key) && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var percent)
+            ? (percent / 100).ToString("P0", CultureInfo.CurrentCulture)
+            : value;
 }
 
 /// <summary>
@@ -275,6 +301,8 @@ internal sealed class ClockAction() : DeckActionBase(
 
     public override TimeSpan? RefreshInterval => TimeSpan.FromSeconds(1);
 
+    public override bool HasTile => true;
+
     public override void Render(IRenderContext context)
     {
         var now = DateTime.Now;
@@ -296,7 +324,7 @@ internal sealed class CounterAction() : DeckActionBase(
     "Counter",
     InputCapabilities.None,
     OutputCapabilities.Text,
-    "Counts presses (or knob steps). Long-press a key to reset it to zero.")
+    "Counts presses or the steps of a knob, and can go back to zero.")
 {
     protected override string? PaletteIcon => Icons.Counter;
 
@@ -310,6 +338,8 @@ internal sealed class CounterAction() : DeckActionBase(
     ];
 
     public override bool CanBeMultiActionStep => false;
+
+    public override (string OnPress, string OnHold)? TwoThings => (T("Count"), T("Back to zero"));
 
     protected override InputCapabilities ReactsTo => InputCapabilities.Press | InputCapabilities.LongPress | InputCapabilities.Rotate | InputCapabilities.Swipe;
 
@@ -345,10 +375,14 @@ internal sealed class CounterAction() : DeckActionBase(
         return count;
     }
 
+    public override bool HasTile => true;
+
+    protected override (uint From, uint To) TileColors => Palette.Keys;
+
     public override void Render(IRenderContext context)
     {
         var count = CountOf(context.Variables, context.Settings, context.DeviceId, context.ControlId);
-        context.DrawReading(ResolveDisplayText(context, Name), count.ToString(CultureInfo.CurrentCulture), null, SecondaryTextColor, ResolveIcon(context, Icons.Counter));
+        DrawReading(context, TileColors, ResolveDisplayText(context, Name), count.ToString(CultureInfo.CurrentCulture), null, SecondaryTextColor, ResolveIcon(context, Icons.Counter));
     }
 }
 

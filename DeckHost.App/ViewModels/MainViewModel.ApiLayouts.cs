@@ -62,7 +62,7 @@ public partial class MainViewModel
             _changeLog?.AddOther(() => EveryLayout.Contains(layout) && PositionOf(layout) == position && Done(() => Reposition(layout, positionBefore)));
         }
 
-        RefreshPageTabs();
+        RefreshPages();
         OnPropertyChanged(nameof(SelectedRootProfile));
         NotifyProfilesEdited();
         StatusMessage = $"{ApiActor} changed {layout.Name}.";
@@ -92,6 +92,10 @@ public partial class MainViewModel
         }
 
         layout.Name = name;
+        if (layout.Kind == ProfileKinds.Page)
+        {
+            layout.PageName = name == T($"Page {layout.PageNumber}") ? null : name;
+        }
     }
 
     /// <summary>Changes a binding, on the canvas too when its layout is shown.</summary>
@@ -188,6 +192,7 @@ public partial class MainViewModel
                 SoundAppLook = layout.SoundAppLook,
                 ParentId = isTop && source.IsRoot ? null : layout.ParentId,
                 Kind = layout.Kind,
+                PageName = isTop && !source.IsRoot && !string.IsNullOrWhiteSpace(name) ? wanted : layout.PageName,
                 Owner = source.IsRoot ? isTop ? null : made[0] : root,
             };
             foreach (var binding in layout.Bindings)
@@ -221,7 +226,7 @@ public partial class MainViewModel
             }
         }
 
-        RefreshPageTabs();
+        RefreshPages();
         NotifyProfilesEdited();
         StatusMessage = $"{ApiActor} copied {source.Name} as {top.Name}.";
         var asMade = PrintOf(top);
@@ -250,7 +255,7 @@ public partial class MainViewModel
         var backup = BackUpForApi();
         var described = DescribeLayout(layout, shown: false, withControls: true);
         RemoveForApi(layout);
-        StatusMessage = backup is null ? $"{ApiActor} deleted {layout.Name}." : $"{ApiActor} deleted {layout.Name}. The backup from before is on the Profiles page.";
+        StatusMessage = backup is null ? $"{ApiActor} deleted {layout.Name}." : $"{ApiActor} deleted {layout.Name}. The backup from before is under Settings, Backups.";
         return described;
     });
 
@@ -289,7 +294,7 @@ public partial class MainViewModel
 
         // The history may have steps for controls that are gone.
         ClearUndo();
-        RefreshPageTabs();
+        RefreshPages();
         NotifyProfilesEdited();
     }
 

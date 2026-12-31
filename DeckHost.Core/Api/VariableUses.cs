@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using DeckHost.Contracts;
 using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Models;
+using DeckHost.Core.State;
 using DeckHost.Core.Rendering;
 using DeckHost.Core.Workflows;
 
@@ -96,7 +97,7 @@ internal static partial class VariableUses
                 }
             }
 
-            if (node.Action is { } action && variableSettings(action).Any(key => ValuesOf(action, key).Any(name => isIt(_ => VariableKeys.UserVariable(name)))))
+            if (node.Action is { } action && variableSettings(action).Any(key => ValuesOf(action, key).Any(name => isIt(_ => VariableCatalog.KeyOf(name)))))
             {
                 yield return (node.Id, $"{action.ActionName} has it in its settings", SetsIt(action));
             }
@@ -114,7 +115,7 @@ internal static partial class VariableUses
         : VariableKeys.UserVariable(name);
 
     private static bool Names(ActionReference action, string key, Func<ActionReference, IReadOnlyCollection<string>> variableSettings) =>
-        variableSettings(action).Any(setting => ValuesOf(action, setting).Any(name => Same(VariableKeys.UserVariable(name), key)));
+        variableSettings(action).Any(setting => ValuesOf(action, setting).Any(name => Same(VariableCatalog.KeyOf(name), key)));
 
     /// <summary>A setting's value, and its values per input (<c>key@press</c>).</summary>
     private static IEnumerable<string> ValuesOf(ActionReference action, string key) =>

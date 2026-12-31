@@ -97,7 +97,9 @@ internal static class DryRun
             var described = ApiVariables.Describe(VariableCatalog.Describe(pair.Key, pair.Value));
             return new ApiTestVariable(described.Name, described.Scope, before.GetValueOrDefault(pair.Key, string.Empty), pair.Value);
         }).ToList();
-        var note = !started
+        var note = workflow.IsOff
+            ? "Nothing starts: this workflow is turned off on the Automations page."
+            : !started
             ? $"Nothing starts: it waits for {string.Join(", ", listens.Order(StringComparer.Ordinal))}."
             : "Nothing ran for real. Waits were skipped, every action counted as run, and values that actions would store are not known."
               + (left > 0 ? $" {left} more steps were left out." : string.Empty);

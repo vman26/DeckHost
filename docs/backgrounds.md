@@ -1,6 +1,6 @@
 # Backgrounds
 
-A profile's background is a color, an image, and any number of **layers** drawn over them, bottom to top. The **Default background** (Profile Manager, its own section) is set once and used by every profile. A profile can **use a background of its own**: tick the box under **Background of this profile** and the color, image and layers editor appears; untick it and the profile shows the default again (what you set stays, ready for the next time you tick it). Pages and folders look like their profile.
+A profile's background is a color, an image, and any number of **layers** drawn over them, bottom to top. The **default background** (**Settings → Default background**) is set once and used by every profile. A profile can have its own: click the profile in the list on the left and choose **Its own** under **Background**, and its color, picture, and **Layers and effects** appear. Choose **The default** and the profile shows the default again (what you set stays, ready for the next time). Pages and folders look like their profile; click one in the list and choose **Its own** to give it a background of its own.
 
 The color and image are the bottom of the picture; **Layers** adds more on top:
 
@@ -13,9 +13,9 @@ The color and image are the bottom of the picture; **Layers** adds more on top:
 
 Each layer has an **Opacity** and a **Show** switch (a hidden layer is kept, not drawn), and moves up or down with the arrows. A layer of a kind this version of DeckHost doesn't know (from a newer version) is kept as it is and not drawn.
 
-![The layers of a profile's background on the Profiles page: a gradient and a solid layer that follows the CPU load](images/backgrounds-studio.png)
+![The layers of a profile's background in its settings: a gradient from blue to violet behind every key](images/backgrounds-studio.png)
 
-![An N4 Pro profile with a violet gradient and a red layer that follows the CPU load: the keys, the touch strip and the screen between them show it](images/backgrounds-keys.png)
+![An N4 Pro profile with a gradient from blue to violet, and a red layer over the keys and the touch strip that follows the CPU load](images/backgrounds-keys.png)
 
 ## Layers that follow a variable
 

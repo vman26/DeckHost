@@ -9,7 +9,7 @@
 
 ## Is the device talking to DeckHost?
 
-**☰ → Help and support → Devices** shows, per device, whether it's connected, how many inputs DeckHost received (and when the last one came), how many images it sent and the last error. Press a key and click **Refresh**: if the inputs don't go up, the device isn't reaching DeckHost (another program has it, the Linux device rule is missing, or the cable or hub). The same lines go into a support bundle.
+**More → Help and support → Devices** shows, per device, whether it's connected, how many inputs DeckHost received (and when the last one came), how many images it sent and the last error. Press a key and click **Refresh**: if the inputs don't go up, the device isn't reaching DeckHost (another program has it, the Linux device rule is missing, or the cable or hub). The same lines go into a support bundle.
 
 ## An action doesn't work
 
@@ -43,10 +43,10 @@ installed before stays as it is.
 
 The protection is added by the Marketplace, so the same plugin from somewhere else often works:
 
-1. Look for the plugin in DeckHost's **Store** tab.
+1. Look for the plugin in **Plugins → Discover**.
 2. Else look for the author's own download, on their website or GitHub (the plugin's Marketplace
    page names the author). For a GitHub repository, use **Install from GitHub** in the store; install
-   any other file with **Install plugin…**.
+   any other file with **From a file**.
 3. If there is none, ask the author for a version without Elgato's protection.
 
 ## The Discord plugin keeps asking for access
@@ -147,7 +147,7 @@ detection name and the file, so DeckHost's maintainer can report it as the autho
 
 ## Reporting a problem
 
-**☰ → Help and support**:
+**More → Help and support**:
 
 - **Report a problem** opens a GitHub issue with DeckHost's version, your system and your devices filled in. Describe what happened.
 - **Save support bundle…** makes a zip with the logs of the last days, crash reports, settings and the plugin list (your home folder and user name are replaced). Profiles are only included when you tick the box: actions keep passwords in them. Look inside before you share it.

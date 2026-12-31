@@ -1,13 +1,14 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using System.Linq;
 
 namespace DeckHost.App.Views;
 
 /// <summary>
 /// The device behind the controls on the editor canvas: its body and, in the profile's background
-/// color, the screens the controls sit on (<see cref="DeviceGeometry"/>, as the device simulator
-/// draws it). The controls are drawn on top.
+/// color, the screens the controls sit on (<see cref="DeviceGeometry"/> and <see cref="DeviceLook"/>,
+/// as in the device simulator). The controls are drawn on top.
 /// </summary>
 public sealed class DeviceBodyView : Control
 {
@@ -17,13 +18,7 @@ public sealed class DeviceBodyView : Control
     public static readonly StyledProperty<IBrush?> ScreenProperty =
         AvaloniaProperty.Register<DeviceBodyView, IBrush?>(nameof(Screen));
 
-    public static readonly StyledProperty<IBrush?> BodyProperty =
-        AvaloniaProperty.Register<DeviceBodyView, IBrush?>(nameof(Body));
-
-    public static readonly StyledProperty<IBrush?> EdgeProperty =
-        AvaloniaProperty.Register<DeviceBodyView, IBrush?>(nameof(Edge));
-
-    static DeviceBodyView() => AffectsRender<DeviceBodyView>(GeometryProperty, ScreenProperty, BodyProperty, EdgeProperty);
+    static DeviceBodyView() => AffectsRender<DeviceBodyView>(GeometryProperty, ScreenProperty);
 
     public DeviceGeometry? Geometry
     {
@@ -38,18 +33,6 @@ public sealed class DeviceBodyView : Control
         set => SetValue(ScreenProperty, value);
     }
 
-    public IBrush? Body
-    {
-        get => GetValue(BodyProperty);
-        set => SetValue(BodyProperty, value);
-    }
-
-    public IBrush? Edge
-    {
-        get => GetValue(EdgeProperty);
-        set => SetValue(EdgeProperty, value);
-    }
-
     public override void Render(DrawingContext context)
     {
         if (Geometry is not { Width: > 0 } geometry)
@@ -57,11 +40,9 @@ public sealed class DeviceBodyView : Control
             return;
         }
 
-        var body = geometry.Body;
-        context.DrawRectangle(Body, Edge is null ? null : new Pen(Edge, 2), new Rect(body.X, body.Y, body.Width, body.Height), 18, 18);
-        foreach (var display in geometry.Displays)
-        {
-            context.DrawRectangle(Screen, null, new Rect(display.X, display.Y, display.Width, display.Height), 6, 6);
-        }
+        DeviceLook.DrawBody(context, ToRect(geometry.Body));
+        DeviceLook.DrawScreens(context, geometry.Glass.Select(ToRect), geometry.Displays.Select(ToRect), Screen);
     }
+
+    private static Rect ToRect(Contracts.Models.Rect rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
 }

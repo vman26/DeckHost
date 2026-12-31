@@ -80,7 +80,7 @@ public sealed partial class PluginDocsViewModel : ViewModelBase
 
     public bool HasDescription => Description.Length > 0;
 
-    public ListIcon Icon => ListIcon.From(_entry.IconPath ?? SystemIcon(_entry), 0xFFE2E8F0, Contracts.Icons.Apps);
+    public ListIcon Icon => ListIcon.From(_entry.IconPath ?? SystemIcon(_entry), ListIcon.Neutral, Contracts.Icons.Apps);
 
     public IReadOnlyList<PluginDocsLink> Links { get; }
 

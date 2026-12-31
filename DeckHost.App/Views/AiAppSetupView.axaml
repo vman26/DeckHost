@@ -18,7 +18,7 @@
 		<WrapPanel IsVisible="{Binding HasApp}">
 			<Button Content="{Binding ConnectText}" Classes="accent" Command="{Binding ConnectCommand}" Margin="0,0,12,0" />
 			<Button Content="Set up again" Command="{Binding SetUpAgainCommand}" IsVisible="{Binding CanSetUpAgain}" Margin="0,0,12,0" />
-			<Button Content="{Binding GetAppText}" Click="GetApp_OnClick" IsVisible="{Binding HasAppPage}" Background="Transparent" Foreground="{DynamicResource C.93C5FD}" FontSize="12" />
+			<Button Content="{Binding GetAppText}" Click="GetApp_OnClick" IsVisible="{Binding HasAppPage}" Background="Transparent" Foreground="{DynamicResource C.93C5FD}" FontSize="13" />
 		</WrapPanel>
 		<TextBlock Classes="status" Classes.done="{Binding IsDone}" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" />
 		<ItemsControl ItemsSource="{Binding Steps}" IsVisible="{Binding HasSteps}">
@@ -26,14 +26,14 @@
 				<DataTemplate x:DataType="assistant:SetupStep">
 					<DockPanel Margin="0,2,0,8">
 						<Border DockPanel.Dock="Left" Margin="0,0,10,0" Width="22" Height="22" CornerRadius="11" Background="{DynamicResource C.334155}" VerticalAlignment="Top" IsVisible="{Binding HasNumber}">
-							<TextBlock Text="{Binding Number}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource C.F8FAFC}" />
+							<TextBlock Text="{Binding Number}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource C.F8FAFC}" />
 						</Border>
 						<StackPanel Spacing="6">
 							<TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,2,0,0" Foreground="{DynamicResource C.E2E8F0}" />
 							<Border IsVisible="{Binding ShowsCopy}" Background="{DynamicResource C.0F172A}" CornerRadius="6" Padding="10,8">
-								<SelectableTextBlock Text="{Binding Copy}" FontFamily="Consolas, Menlo, monospace" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource C.CBD5E1}" />
+								<SelectableTextBlock Text="{Binding Copy}" FontFamily="Consolas, Menlo, monospace" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource C.CBD5E1}" />
 							</Border>
-							<Button Content="{Binding CopyText}" Click="Copy_OnClick" IsVisible="{Binding HasCopy}" FontSize="12" />
+							<Button Content="{Binding CopyText}" Click="Copy_OnClick" IsVisible="{Binding HasCopy}" FontSize="13" />
 						</StackPanel>
 					</DockPanel>
 				</DataTemplate>
@@ -41,7 +41,7 @@
 		</ItemsControl>
 		<StackPanel IsVisible="{Binding IsWaiting}" Spacing="6">
 			<ProgressBar IsIndeterminate="{Binding IsWaiting}" Height="3" />
-			<TextBlock Text="Waiting for the app. This page says so as soon as it has connected." FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource C.94A3B8}" />
+			<TextBlock Text="Waiting for the app. This page says so as soon as it has connected." FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource C.94A3B8}" />
 		</StackPanel>
 	</StackPanel>
 </UserControl>

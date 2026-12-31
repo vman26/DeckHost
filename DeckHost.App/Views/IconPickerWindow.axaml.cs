@@ -13,6 +13,7 @@ public partial class IconPickerWindow : Window
     public IconPickerWindow()
     {
         InitializeComponent();
+        WindowTitleBar.Merge(this, Header, [.. HeaderTools.Children]);
         DataContextChanged += (_, _) =>
         {
             if (DataContext is IconPickerViewModel viewModel)

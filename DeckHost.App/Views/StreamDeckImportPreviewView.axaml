@@ -7,11 +7,6 @@
 		x:DataType="vm:StreamDeckImportPreviewViewModel">
 
 	<UserControl.Styles>
-		<Style Selector="TextBlock.hint">
-			<Setter Property="FontSize" Value="12" />
-			<Setter Property="Foreground" Value="{DynamicResource C.94A3B8}" />
-			<Setter Property="TextWrapping" Value="Wrap" />
-		</Style>
 		<Style Selector="Border.tile">
 			<Setter Property="Background" Value="{DynamicResource C.1E293B}" />
 			<Setter Property="BorderBrush" Value="{DynamicResource C.334155}" />
@@ -40,13 +35,13 @@
 				<ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
 			</ListBox.ItemsPanel>
 			<ListBox.ItemTemplate>
-				<DataTemplate x:DataType="vm:StreamDeckPreviewLayout"><TextBlock Text="{Binding Name}" FontSize="12" /></DataTemplate>
+				<DataTemplate x:DataType="vm:StreamDeckPreviewLayout"><TextBlock Text="{Binding Name}" FontSize="13" /></DataTemplate>
 			</ListBox.ItemTemplate>
 		</ListBox>
 
-		<Viewbox Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="300" HorizontalAlignment="Left">
+		<Viewbox ClipToBounds="False" Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="300" HorizontalAlignment="Left">
 			<Panel Width="{Binding Geometry.Width}" Height="{Binding Geometry.Height}">
-				<local:DeviceBodyView Geometry="{Binding Geometry}" Screen="#000000" Body="{DynamicResource C.1B1E25}" Edge="{DynamicResource C.2C313C}" />
+				<local:DeviceBodyView Geometry="{Binding Geometry}" Screen="#000000" />
 				<ItemsControl ItemsSource="{Binding SelectedLayout.Tiles}">
 					<ItemsControl.ItemsPanel>
 						<ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
@@ -64,7 +59,7 @@
 									ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
 								<Panel>
 									<Image Source="{Binding Picture}" IsVisible="{Binding HasPicture}" Stretch="UniformToFill" />
-									<TextBlock Text="{Binding Text}" IsVisible="{Binding HasText}" FontSize="12" FontWeight="SemiBold" Margin="4"
+									<TextBlock Text="{Binding Text}" IsVisible="{Binding HasText}" FontSize="13" FontWeight="SemiBold" Margin="4"
 											   Foreground="{DynamicResource C.F8FAFC}" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
 											   VerticalAlignment="Center" />
 								</Panel>

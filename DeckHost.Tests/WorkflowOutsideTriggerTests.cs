@@ -2,6 +2,7 @@ using DeckHost.App.Platform;
 using DeckHost.Contracts;
 using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Models;
+using DeckHost.Core.Models;
 using DeckHost.Core.Devices;
 using DeckHost.Core.State;
 
@@ -112,6 +113,57 @@ public sealed class WorkflowOutsideTriggerTests : IAsyncDisposable
         Assert.That(result, Is.EqualTo((1, 1)));
         Assert.That(_runs, Is.EqualTo(1));
         Assert.That(_host.Variables().Single(static info => info.Key == VariableKeys.UserVariable(StoreVariable)).Value, Is.EqualTo(Payload));
+    }
+
+    private static DeviceProfile Off(DeviceProfile profile) =>
+        profile with { Bindings = [.. profile.Bindings.Select(static binding => binding with { Workflow = binding.Workflow! with { IsOff = true } })] };
+
+    [Test]
+    public async Task FireWebhookAsync_TheWorkflowIsOff_StartsNothing()
+    {
+        // Arrange
+        await Start(Off(Profile(HiddenProfile, WorkflowTriggers.Webhook, (WorkflowKeys.Hook, HookName))));
+
+        // Act
+        var result = await _host.FireWebhookAsync(HookName, Payload);
+        await _host.WhenIdleAsync();
+
+        // Assert
+        Assert.That((result, _runs), Is.EqualTo(((0, 0), 0)));
+    }
+
+    [Test]
+    public async Task WorkflowHotkeys_TheWorkflowIsOff_AreNotRegistered()
+    {
+        // Act
+        await Start(Off(Profile(HiddenProfile, WorkflowTriggers.Hotkey, (WorkflowKeys.Hotkey, HotkeyText))));
+
+        // Assert
+        Assert.That(_host.WorkflowHotkeys, Is.Empty);
+    }
+
+    [TestCase(false, 0)]
+    [TestCase(true, 1)]
+    public async Task Press_TheWorkflowIsOff_OnlyTheEditorsRunStartsIt(bool fromEditor, int expected)
+    {
+        // Arrange
+        await Start(Off(Profile(HiddenProfile, WorkflowTriggers.Down)));
+        _host.SetActiveProfile(HiddenProfile);
+
+        // Act
+        if (fromEditor)
+        {
+            _host.RunWorkflowTrigger(Device, "key.0", WorkflowTriggers.Down);
+        }
+        else
+        {
+            _host.SimulateInput(new DeviceInputEvent(Device, "key.0", InputCapabilities.Press, 1));
+        }
+
+        await _host.WhenIdleAsync();
+
+        // Assert
+        Assert.That(_runs, Is.EqualTo(expected));
     }
 
     [Test]

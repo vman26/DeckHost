@@ -11,7 +11,7 @@ namespace DeckHost.Core.Localization;
 /// The English text is the key in the translation files; without a translation it shows as written.
 /// Texts in the views (<c>.axaml</c>) need nothing: <c>ViewTexts</c> translates them.
 /// </summary>
-/// <remarks>The language is chosen once, at start: texts are read at any time, also into static lists.</remarks>
+/// <remarks>The language can change while DeckHost runs: the window is made again then. What outlives a window makes its texts when they are read, or keeps them in a <see cref="PerLanguage{T}"/>.</remarks>
 public static class Translator
 {
     /// <summary>The language in use, or null for English.</summary>

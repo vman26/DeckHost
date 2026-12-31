@@ -24,7 +24,7 @@ public interface IRenderContext
     bool IsCompact => false;
 
     /// <summary>
-    /// The binding's text style (Customize → Text style), so an action can draw more than the label
+    /// The binding's text style (Setup → Text style), so an action can draw more than the label
     /// in it: DeckHost's actions draw their icon in its color. Null when none is set.
     /// </summary>
     Models.TextStyle? TextStyle => null;
@@ -34,7 +34,7 @@ public interface IRenderContext
 
     /// <summary>
     /// Draws the control's label (multi-line, wrapped to the control's width) using the user's text
-    /// style from Customize: color, font, size, bold/italic and alignment. Values the user didn't
+    /// style from Setup: color, font, size, bold/italic and alignment. Values the user didn't
     /// set fall back to the arguments, which describe how the action would draw it by default.
     /// </summary>
     void DrawLabel(

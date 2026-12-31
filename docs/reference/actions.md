@@ -1,6 +1,6 @@
 # Built-in actions
 
-The actions that come with DeckHost, by plugin, with their settings. Plugins add more (**Plugins → Store**).
+The actions that come with DeckHost, by plugin, with their settings. Plugins add more (**Plugins → Discover**).
 
 *Generated from the code (`ReferenceDocsTests`); don't edit by hand.*
 
@@ -28,7 +28,7 @@ Goes on: keys, knobs. Redraws every 1 s. Not available as a Multi Action step.
 
 ### Counter
 
-Counts presses (or knob steps). Long-press a key to reset it to zero.
+Counts presses or the steps of a knob, and can go back to zero.
 
 Goes on: keys, knobs. Not available as a Multi Action step.
 
@@ -39,7 +39,7 @@ Goes on: keys, knobs. Not available as a Multi Action step.
 
 ### Folder
 
-A key that opens a layout of its own, with a Back key to return. Double-click it (or use Open folder below) to fill it.
+A key that opens a layout of its own, with a Back key to return. Double-click it, or press Open folder on the right, to fill it.
 
 Goes on: keys, knobs. Not available as a Multi Action step.
 
@@ -54,32 +54,9 @@ Shows which control and SDK id this is, to check the key layout.
 
 Goes on: keys, knobs. Not available as a Multi Action step.
 
-### Key Logic
-
-Up to three things on one key: one for a press, one for a double press and one for holding it down.
-
-Goes on: keys, knobs. Not available as a Multi Action step.
-
-### Multi Action
-
-Runs several actions in order. Add steps in Customize, or drop actions onto the control.
-
-Goes on: keys, knobs. Not available as a Multi Action step.
-
-### Multi Action Switch
-
-Two sets of actions: the first press runs the first set, the next press the second, and so on. For toggles such as mute and unmute.
-
-Goes on: keys, knobs. Not available as a Multi Action step.
-
-| Setting | Kind | |
-|---|---|---|
-| Title before the first press | text |  |
-| Title before the second press | text |  |
-
 ### Pages
 
-Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with + under the device.
+Shows another page of this profile: the next, the previous or a specific one. On a knob, turning flips through the pages. Add pages with New page in the list on the left.
 
 Goes on: keys, knobs.
 
@@ -90,13 +67,13 @@ Goes on: keys, knobs.
 
 ### Show Variable
 
-Shows a workflow variable's value; workflows set it with a Set variable node.
+Shows a variable: one your workflows set, or one of DeckHost's own (CPU, memory, the app in front, its window title).
 
 Goes on: keys, knobs. Redraws every 500 ms. Not available as a Multi Action step.
 
 | Setting | Kind | |
 |---|---|---|
-| Variable | variable |  |
+| Variable | variable | Options: system.cpu, system.memory, system.foregroundApp, system.foregroundTitle. |
 | Shown while it's empty | text |  |
 
 ### Switch Profile
@@ -112,7 +89,7 @@ Goes on: keys, knobs.
 
 ### Timer
 
-A countdown or a stopwatch: press to start or pause, hold to reset.
+A countdown or a stopwatch on a key, to start, pause and reset.
 
 Goes on: keys. Redraws every 500 ms. Not available as a Multi Action step.
 
@@ -133,15 +110,15 @@ Goes on: keys, knobs. Not available as a Multi Action step.
 
 ### App Volume
 
-Changes the volume of one app, the app in front or the app picked on a Sound App key: turn a knob, or press a key to mute it, turn it up or down, or set a level. Windows and Linux; macOS has no volume per app.
+Shows an app that has sound and changes its volume: any open app, one app, the app in front or the app you picked last. On a knob, turn for the volume and press to mute. Windows and Linux; macOS has no volume per app.
 
 Goes on: keys, knobs. Redraws every 1 s.
 
 | Setting | Kind | |
 |---|---|---|
-| Change the volume of | choice | Options: One app, The app in front, The app picked on a Sound App key. Default: One app. |
+| Which app | choice | Put a key that fills itself in several places. Tap an app and the keys next to it become volume down, mute and up; hold it to hide the app. Options: Any app with sound (fills itself), One app, The app in front, The app you picked last. Default: One app. |
 | App | app | Pick an app that is open, or type its name. |
-| Press | choice | Options: Mutes or unmutes, Turns it up, Turns it down, Sets a level. Default: Mutes or unmutes. |
+| Press | choice | Options: Mutes or unmutes, Turns it up, Turns it down, Sets a level, Shows volume keys next to it. Default: Mutes or unmutes. |
 | Step | number 1–25 % | How much one click of a knob, or one press that turns it up or down, changes. Default: 5. |
 | Level | number 0–100 % | Default: 50. |
 
@@ -208,16 +185,6 @@ Goes on: keys, knobs.
 | Setting | Kind | |
 |---|---|---|
 | Run when | choice | Which input on this control runs the action. Options: Pressed, Released, Held down (long press), Turned left, Turned right, Swiped left, Swiped right. Default: Pressed. |
-
-### Sound App
-
-Fills itself with an open app that has sound; put it on several keys. The master volume and, on Windows, its alert sounds get a key too. Tap an app to pick it and the keys next to it become volume down, mute and up; tap it again to let go. Hold it to hide the app. On a knob, turn for the volume and press to mute. More in DeckHost settings → Sound apps. Windows and Linux.
-
-Goes on: keys, knobs. Redraws every 1 s. Not available as a Multi Action step.
-
-| Setting | Kind | |
-|---|---|---|
-| Always this app | app | Empty: the next app that has no place yet. With an app it stays here, also while that app is closed. |
 
 ### Stop
 
@@ -291,18 +258,18 @@ Goes on: keys, knobs.
 
 ### Launch App
 
-Starts a program, script or shortcut.
+Starts a program, script or shortcut, or closes an app.
 
 Goes on: keys, knobs. Redraws every 2 s.
 
 | Setting | Kind | |
 |---|---|---|
 | Run when | choice | Which input on this control runs the action. Options: Pressed, Released, Held down (long press), Turned left, Turned right, Swiped left, Swiped right. Default: Pressed. |
+| What it does | choice | Options: Start the app, Close the app. Default: Start the app. |
 | Program | file | An.exe, a shortcut (.lnk) or any file Windows can open. |
 | Arguments | text |  |
 | Start in | text |  |
 | Show a green dot while it runs | toggle | Default: true. |
-| Hold the key to close it | toggle | A short press then starts it when you let go; holding asks the app to close. Default: false. |
 
 ### Lock Computer
 

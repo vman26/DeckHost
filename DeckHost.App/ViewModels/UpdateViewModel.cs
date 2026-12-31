@@ -62,7 +62,19 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
         _installAutomatically = settings.InstallUpdatesAutomatically;
         _includePrereleases = settings.IncludePrereleases ?? current?.IsPrerelease ?? false;
         _skippedVersion = settings.SkippedVersion;
-        _status = settings.LastUpdateCheck is { } last ? T($"Last checked {last.ToLocalTime():g}.") : T("Not checked yet.");
+        _status = LastChecked(settings);
+    }
+
+    private static string LastChecked(AppSettingsData settings) =>
+        settings.LastUpdateCheck is { } last ? T($"Last checked {last.ToLocalTime():g}.") : T("Not checked yet.");
+
+    /// <summary>Another language was picked: says how things stand in that one (a running check or download goes on and says so itself).</summary>
+    public void FollowLanguage()
+    {
+        if (!IsChecking && !IsInstalling)
+        {
+            Status = IsUpdateAvailable ? T($"DeckHost {_result!.Newer[0].Version} is available.") : LastChecked(_loadSettings());
+        }
     }
 
     /// <summary>DeckHost should exit now: Velopack (or the move to it) waits for that, installs and starts the new version.</summary>
@@ -308,7 +320,7 @@ public sealed partial class UpdateViewModel : ViewModelBase, IDisposable
 
         try
         {
-            var result = await _checker.CheckAsync(CurrentVersion, IncludePrereleases);
+            var result = await _checker.CheckAsync(CurrentVersion, IncludePrereleases, AppInfo.CommitDate);
             _result = result;
             if (manual && IsSkipped)
             {

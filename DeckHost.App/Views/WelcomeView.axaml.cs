@@ -4,12 +4,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
-using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using DeckHost.App.ViewModels;
 
 namespace DeckHost.App.Views;
 
+/// <summary>The welcome guide's card; the main window places it and ends it.</summary>
 public partial class WelcomeView : UserControl
 {
     private WelcomeViewModel? _vm;
@@ -24,7 +24,6 @@ public partial class WelcomeView : UserControl
     {
         if (_vm is not null)
         {
-            _vm.Finished -= OnFinished;
             _vm.PropertyChanged -= OnViewModelChanged;
             _vm.StopWatching();
         }
@@ -32,7 +31,6 @@ public partial class WelcomeView : UserControl
         _vm = vm;
         if (vm is not null)
         {
-            vm.Finished += OnFinished;
             vm.PropertyChanged += OnViewModelChanged;
             if (TopLevel.GetTopLevel(this) is not null)
             {
@@ -45,7 +43,7 @@ public partial class WelcomeView : UserControl
     {
         base.OnAttachedToVisualTree(e);
 
-        // Follows plugged-in devices only while shown (a page on top, the device creator, detaches it).
+        // Follows plugged-in devices only while shown (the guide goes when it ends).
         _vm?.StartWatching();
         FocusNext();
     }
@@ -66,8 +64,6 @@ public partial class WelcomeView : UserControl
 
     /// <summary>The keyboard starts on Next, on every step.</summary>
     private void FocusNext() => Dispatcher.UIThread.Post(() => NextButton?.Focus(), DispatcherPriority.Loaded);
-
-    private void OnFinished(object? sender, EventArgs e) => Pages.Close(this);
 
     private async void CopyCommands_OnClick(object? sender, RoutedEventArgs e)
     {
@@ -91,28 +87,5 @@ public partial class WelcomeView : UserControl
         }
 
         _vm.CommandsCopied(copied);
-    }
-
-    private async void ImportProfile_OnClick(object? sender, RoutedEventArgs e)
-    {
-        if (_vm is null || TopLevel.GetTopLevel(this) is not { } top)
-        {
-            return;
-        }
-
-        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = T("Import a Stream Deck profile"),
-            AllowMultiple = false,
-            FileTypeFilter =
-            [
-                new FilePickerFileType(T("Stream Deck profiles")) { Patterns = ["*.streamDeckProfile"] },
-                new FilePickerFileType(T("DeckHost profiles")) { Patterns = ["*.deckhostprofile"] },
-            ],
-        });
-        if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
-        {
-            _vm.ImportProfile(path);
-        }
     }
 }

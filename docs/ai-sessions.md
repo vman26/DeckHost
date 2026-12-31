@@ -2,7 +2,7 @@
 
 See on your deck what your AI coding agents are doing, and answer what they ask for.
 
-Install **AI Sessions** from the store, or its package with **Install plugin…** ([Plugins and the store](plugins.md)).
+Install **AI Sessions** from the store, or its package with **From a file** ([Plugins and the store](plugins.md)).
 
 ![AI Sessions keys: a Codex session that needs you, a finished Claude Code session, and Allow and Deny showing the command](images/ai-sessions.png)
 
@@ -23,7 +23,7 @@ Ordinary chats (claude.ai, ChatGPT, the Gemini app) and sessions that run in the
 3. Put **AI Session** on another key.
 4. Start a new session in the app and ask it something: the key shows **Working** and then **Finished**. Restart sessions that were already open. Codex asks you to review the new hooks when it starts: choose to trust them.
 
-This only shows sessions. To let an AI app change your deck, connect it in DeckHost settings → **Local API and AI**.
+This only shows sessions. To let an AI app change your deck, connect it in Settings → **Local API and AI**.
 
 **Disconnect** takes the hooks out again and leaves the rest of the file as it was. Do that before you uninstall the plugin.
 

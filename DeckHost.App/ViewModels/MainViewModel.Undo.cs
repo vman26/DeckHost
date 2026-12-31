@@ -8,9 +8,9 @@ namespace DeckHost.App.ViewModels;
 
 /// <summary>
 /// Undo and redo for what controls do: every binding change (drops, moves, removes, the editor
-/// below the device, workflows) is recorded with the binding before and after. Quick edits of the
+/// on the right, workflows) is recorded with the binding before and after. Quick edits of the
 /// same control (typing in a field) merge into one step; a move's two changes are one step.
-/// Profiles, pages and settings pages have their own controls and aren't in the history.
+/// Deleting a profile, page or folder is a step too; settings pages keep their own history.
 /// </summary>
 public partial class MainViewModel
 {
@@ -25,6 +25,7 @@ public partial class MainViewModel
     private List<BindingChange>? _group;
     private List<ParentChange>? _parentGroup;
     private List<ProfileItemViewModel>? _removedGroup;
+    private List<ProfileItemViewModel>? _orderGroup;
     private bool _restoring;
 
     /// <summary>The clock for merging quick edits (tests replace it).</summary>
@@ -34,9 +35,9 @@ public partial class MainViewModel
 
     public bool CanRedo => _redo.Count > 0;
 
-    public string UndoTip => _undo.Count > 0 ? T($"Undo {_undo[^1].Description} (Ctrl+Z)") : T("Nothing to undo");
+    public string UndoTip => _undo.Count > 0 ? T($"Undo {_undo[^1].Description} (Ctrl+Z). Right-click for the list.") : T("Nothing to undo");
 
-    public string RedoTip => _redo.Count > 0 ? T($"Redo {_redo[^1].Description} (Ctrl+Y)") : T("Nothing to redo");
+    public string RedoTip => _redo.Count > 0 ? T($"Redo {_redo[^1].Description} (Ctrl+Y). Right-click for the list.") : T("Nothing to redo");
 
     /// <summary>Records the change ApplyBinding is about to make (before it makes it).</summary>
     private static readonly System.Text.Json.JsonSerializerOptions BindingComparison = new()
@@ -87,15 +88,21 @@ public partial class MainViewModel
         var now = UndoClock();
         if (_undo.Count > 0 && _undo[^1] is { Changes: [var last], Parents.Count: 0, Removed.Count: 0 } previous &&
             last.LayoutId == change.LayoutId && string.Equals(last.ControlId, change.ControlId, StringComparison.OrdinalIgnoreCase) &&
-            now - previous.Time < UndoMergeWindow && _redo.Count == 0)
+            SameAction(last.After, after) && now - previous.Time < UndoMergeWindow && _redo.Count == 0)
         {
             // Typing in a field: one step from the first value to the last.
-            _undo[^1] = previous with { Changes = [last with { After = after }], Time = now };
+            _undo[^1] = previous with { Changes = [last with { After = after }], Time = now, DoneAt = now };
             return;
         }
 
         Push(new UndoStep([change], Describe(change), now));
     }
+
+    /// <summary>Another action (or none) is a step of its own, however soon it follows.</summary>
+    private static bool SameAction(ControlBinding? before, ControlBinding? after) =>
+        before is not null && after is not null && before.ActionKind == after.ActionKind &&
+        before.Action.PluginId == after.Action.PluginId && before.Action.ActionId == after.Action.ActionId &&
+        before.StepActions.Select(static step => (step.PluginId, step.ActionId)).SequenceEqual(after.StepActions.Select(static step => (step.PluginId, step.ActionId)));
 
     /// <summary>
     /// Several binding changes as one step (a move, a swap, a starter layout). Quick steps with the same
@@ -112,6 +119,7 @@ public partial class MainViewModel
         _group = [];
         _parentGroup = [];
         _removedGroup = [];
+        _orderGroup = null;
         try
         {
             changes();
@@ -124,13 +132,13 @@ public partial class MainViewModel
             _group = null;
             _parentGroup = null;
             _removedGroup = null;
-            if (group.Count > 0 || parents.Count > 0)
+            if (group.Count > 0 || parents.Count > 0 || removed.Count > 0)
             {
-                var step = new UndoStep(group, description, UndoClock()) { Parents = parents, Removed = removed, MergeKey = mergeKey };
+                var step = new UndoStep(group, description, UndoClock()) { Parents = parents, Removed = removed, Order = _orderGroup ?? [], MergeKey = mergeKey };
                 if (mergeKey is not null && _redo.Count == 0 && _undo.Count > 0 && _undo[^1] is { Removed.Count: 0 } previous &&
                     previous.MergeKey == mergeKey && step.Time - previous.Time < UndoMergeWindow)
                 {
-                    _undo[^1] = previous with { Changes = Merge(previous.Changes, group), Time = step.Time };
+                    _undo[^1] = previous with { Changes = Merge(previous.Changes, group), Time = step.Time, DoneAt = step.Time };
                 }
                 else
                 {
@@ -176,6 +184,30 @@ public partial class MainViewModel
     /// <summary>Puts removed folders back (undo), or takes them away again (redo).</summary>
     private void RestoreRemovedLayouts(UndoStep step, bool undo)
     {
+        if (step.RemovedProfile is { } profile)
+        {
+            if (!undo)
+            {
+                if (SelectedProfile?.RootProfile == profile)
+                {
+                    SelectedProfile = Profiles.First(other => other != profile);
+                }
+
+                Profiles.Remove(profile);
+            }
+            else if (!Profiles.Contains(profile))
+            {
+                Profiles.Insert(Math.Clamp(step.ProfileIndex, 0, Profiles.Count), profile);
+                foreach (var layout in profile.AllLayouts.ToList())
+                {
+                    foreach (var binding in layout.TakeAllBindings().ToList())
+                    {
+                        PutOn(layout, binding.ControlId, binding);
+                    }
+                }
+            }
+        }
+
         foreach (var folder in step.Removed)
         {
             var layouts = folder.RootProfile.Layouts;
@@ -194,18 +226,68 @@ public partial class MainViewModel
                 }
             }
         }
+
+        // Pages go back to the place they had: their order is their number.
+        if (undo && step.Order.Count > 0 && step.Removed.Count > 0)
+        {
+            var layouts = step.Removed[0].RootProfile.Layouts;
+            var place = 0;
+            foreach (var layout in step.Order)
+            {
+                var index = layouts.IndexOf(layout);
+                if (index >= 0)
+                {
+                    layouts.Move(index, place++);
+                }
+            }
+        }
     }
 
     private void Push(UndoStep step)
     {
-        _undo.Add(step);
+        _undo.Add(step with { DoneAt = step.Time });
         if (_undo.Count > UndoLimit)
         {
             _undo.RemoveAt(0);
         }
 
         _redo.Clear();
+        DismissUndoOffer();
         RaiseUndoChanged();
+    }
+
+    /// <summary>What can be undone, the newest first, to go back several steps at once.</summary>
+    public UndoListViewModel UndoSteps() => new(this, isRedo: false, [.. _undo.AsEnumerable().Reverse().Select(Item)]);
+
+    /// <summary>What can be redone, in the order it comes back.</summary>
+    public UndoListViewModel RedoSteps() => new(this, isRedo: true, [.. _redo.AsEnumerable().Reverse().Select(Item)]);
+
+    private UndoListItemViewModel Item(UndoStep step, int index)
+    {
+        var description = step.Description;
+        return new UndoListItemViewModel(index + 1, string.Concat(description[..1].ToUpper(System.Globalization.CultureInfo.CurrentCulture), description.AsSpan(1)), UndoClock() - step.DoneAt);
+    }
+
+    /// <summary>Undoes the last <paramref name="count"/> steps.</summary>
+    public void Undo(int count) => Repeat(count, _undo, _redo, undo: true);
+
+    /// <summary>Redoes the last <paramref name="count"/> undone steps.</summary>
+    public void Redo(int count) => Repeat(count, _redo, _undo, undo: false);
+
+    private void Repeat(int count, List<UndoStep> from, List<UndoStep> to, bool undo)
+    {
+        var steps = Math.Min(count, from.Count);
+        Batched(() =>
+        {
+            for (var step = 0; step < steps; step++)
+            {
+                Restore(from, to, undo);
+            }
+        });
+        if (steps > 1)
+        {
+            StatusMessage = undo ? T($"Undid {steps} steps.") : T($"Redid {steps} steps.");
+        }
     }
 
     [RelayCommand]
@@ -249,9 +331,9 @@ public partial class MainViewModel
                     SelectedProfile = shown.RootProfile;
                 }
 
-                if (step.Parents.Count > 0 || step.Removed.Count > 0)
+                if (step.Parents.Count > 0 || step.Removed.Count > 0 || step.RemovedProfile is not null)
                 {
-                    RefreshPageTabs();
+                    RefreshPages();
                     SyncProfilesToHost();
                 }
             });
@@ -261,6 +343,7 @@ public partial class MainViewModel
             _restoring = false;
         }
 
+        DismissUndoOffer();
         to.Add(step with { Time = DateTimeOffset.MinValue });
         StatusMessage = undo ? T($"Undid {step.Description}.") : T($"Redid {step.Description}.");
         RaiseUndoChanged();
@@ -321,6 +404,7 @@ public partial class MainViewModel
     /// <summary>Forgets the history (profiles replaced, another device shown).</summary>
     private void ClearUndo()
     {
+        DismissUndoOffer();
         _undo.Clear();
         _redo.Clear();
         _group = null;
@@ -354,11 +438,22 @@ public partial class MainViewModel
 
     private sealed record UndoStep(IReadOnlyList<BindingChange> Changes, string Description, DateTimeOffset Time)
     {
+        /// <summary>When it was done, for the list (<see cref="Time"/> only decides what merges).</summary>
+        public DateTimeOffset DoneAt { get; init; }
+
         /// <summary>Folders hung from another layout in this step (a Folder key moved to another page).</summary>
         public IReadOnlyList<ParentChange> Parents { get; init; } = [];
 
         /// <summary>Folders that went with their Folder keys in this step.</summary>
         public IReadOnlyList<ProfileItemViewModel> Removed { get; init; } = [];
+
+        /// <summary>The profile's pages and folders before the step, to put removed ones back in their place.</summary>
+        public IReadOnlyList<ProfileItemViewModel> Order { get; init; } = [];
+
+        /// <summary>A profile deleted in this step, with its pages and folders, and where it stood.</summary>
+        public ProfileItemViewModel? RemovedProfile { get; init; }
+
+        public int ProfileIndex { get; init; }
 
         /// <summary>Quick steps with the same key are one (see <see cref="Grouped"/>).</summary>
         public string? MergeKey { get; init; }

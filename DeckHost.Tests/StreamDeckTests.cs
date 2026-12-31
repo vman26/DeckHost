@@ -407,6 +407,41 @@ public sealed class StreamDeckTests : IDisposable
         host.SimulateInput(new DeviceInputEvent(FakeDevicePlugin.DeviceId, KeyId, InputCapabilities.Press, 1));
 
     [Test]
+    public void Stop_WhileTheEndOfTheProcessIsBeingHandled_LetsGoOfItsLog()
+    {
+        // Arrange
+        Assume.That(NodeJs.IsAvailable, "Node.js isn't installed on this machine; there is no process to stop");
+        const string EndsAtOnce = "process.exit(0);";
+        var patience = TimeSpan.FromSeconds(30);
+        using var ended = new ManualResetEventSlim();
+        using var checkedLog = new ManualResetEventSlim();
+        using var runtime = NewRuntime((_, message) =>
+        {
+            if (message.Contains("stopped (exit code", StringComparison.Ordinal))
+            {
+                ended.Set();
+                checkedLog.Wait(patience);
+            }
+        });
+        using var catalog = NewCatalog(runtime);
+        catalog.Install(PackPlugin(WritePlugin(PluginScriptName, script: EndsAtOnce)));
+        Assume.That(ended.Wait(patience), Is.True, "the process ended");
+
+        // Act
+        runtime.Stop(PluginUuid);
+
+        // Assert
+        try
+        {
+            Assert.That(() => File.Open(Path.Combine(_root, "logs", PluginUuid + ".log"), FileMode.Open, FileAccess.Read, FileShare.None).Dispose(), Throws.Nothing);
+        }
+        finally
+        {
+            checkedLog.Set();
+        }
+    }
+
+    [Test]
     public async Task WillAppear_ANodePlugin_SetsItsTitle()
     {
         // Arrange

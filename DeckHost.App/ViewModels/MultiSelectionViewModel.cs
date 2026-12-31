@@ -8,7 +8,7 @@ using DeckHost.Contracts.Models;
 namespace DeckHost.App.ViewModels;
 
 /// <summary>
-/// The editor below the device while several controls are selected: what they have in common of their
+/// The editor on the right while several controls are selected: what they have in common of their
 /// look (text style, background, picture fit). A field that differs between them says so, and only the
 /// field that is changed goes to all of them; the rest of each control stays its own.
 /// </summary>
@@ -28,15 +28,18 @@ public partial class MultiSelectionViewModel : ViewModelBase
         _styled = selection.Where(static item => item.Control.SupportsAppearance && item.Binding is not null)
             .ToDictionary(static item => item.Control.Id, static item => item.Binding!, StringComparer.OrdinalIgnoreCase);
 
-        Title = $"{selection.Count} controls selected";
-        Names = string.Join(", ", selection.Take(NamesShown).Select(static item => item.Control.DisplayName)) +
-            (selection.Count > NamesShown ? $" and {selection.Count - NamesShown} more" : string.Empty);
+        Title = T($"{selection.Count} controls selected");
+        var names = string.Join(", ", selection.Take(NamesShown).Select(static item => item.Control.DisplayName));
+        Names = selection.Count > NamesShown ? T($"{names} and {selection.Count - NamesShown} more") : names;
         HasActions = selection.Any(static item => item.Binding is not null);
 
         var unstyled = selection.Count - _styled.Count;
-        StyleHint = _styled.Count == 0 ? "Put actions on these controls first; then you can style them together here."
-            : unstyled == 0 ? "What you change here goes to all of them; everything else stays as it is."
-            : $"What you change here goes to the {_styled.Count} of them that {(_styled.Count == 1 ? "has" : "have")} an action and a display; everything else stays as it is.";
+        StyleHint = _styled.Count == 0 ? T("Put actions on these controls first; then you can style them together here.")
+            : unstyled == 0 ? T("What you change here goes to all of them; everything else stays as it is.")
+            : T($"What you change here goes to the ones with an action and a display ({_styled.Count}); everything else stays as it is.");
+
+        BackgroundModes = ControlCustomizationViewModel.AllBackgroundModes(
+            selection.Any(static item => ControlCustomizationViewModel.CanHaveTile(item.Control.Control, item.Control.AssignedBinding?.PrimaryAction)));
 
         var looks = _styled.Values.Select(static binding => binding.Appearance).ToList();
         var texts = looks.Select(static look => look.TextStyle ?? new TextStyle()).ToList();
@@ -114,9 +117,9 @@ public partial class MultiSelectionViewModel : ViewModelBase
     private string? _vertical;
 
     /// <summary>What a choice shows while the controls differ.</summary>
-    public string DiffersText => "Different";
+    public string DiffersText => T("Different");
 
-    public string TextColorLabel => Label("Color", _textColorDiffers);
+    public string TextColorLabel => Label(T("Color"), _textColorDiffers);
 
     public string TextColor
     {
@@ -133,7 +136,7 @@ public partial class MultiSelectionViewModel : ViewModelBase
         }
     }
 
-    public string FontSizeLabel => Label("Size (px)", _fontSizeDiffers);
+    public string FontSizeLabel => Label(T("Size (px)"), _fontSizeDiffers);
 
     public string FontSize
     {
@@ -161,7 +164,7 @@ public partial class MultiSelectionViewModel : ViewModelBase
 
     public IReadOnlyList<string> FontFamilies => ControlCustomizationViewModel.Fonts.Value;
 
-    public string FontLabel => Label("Font", _fontFamilyDiffers);
+    public string FontLabel => Label(T("Font"), _fontFamilyDiffers);
 
     public string FontFamily
     {
@@ -259,12 +262,8 @@ public partial class MultiSelectionViewModel : ViewModelBase
     private double _tileCorner;
     private string? _imageFit;
 
-    public IReadOnlyList<ActionSettingOption> BackgroundModes { get; } =
-    [
-        new(ControlCustomizationViewModel.BackgroundModeTransparent, "Transparent (profile background)"),
-        new(ControlCustomizationViewModel.BackgroundModeTile, "The action's colored tile"),
-        new(ControlCustomizationViewModel.BackgroundModeColor, "A color of my own"),
-    ];
+    /// <summary>With the colored tile when one of them can have it.</summary>
+    public IReadOnlyList<ActionSettingOption> BackgroundModes { get; }
 
     /// <summary>Null while the controls differ.</summary>
     public ActionSettingOption? SelectedBackgroundMode
@@ -296,7 +295,7 @@ public partial class MultiSelectionViewModel : ViewModelBase
 
     public bool ShowTileSettings => _backgroundMode == ControlCustomizationViewModel.BackgroundModeTile;
 
-    public string BackgroundColorLabel => Label("Background color", _backgroundColorDiffers);
+    public string BackgroundColorLabel => Label(T("Background color"), _backgroundColorDiffers);
 
     public string BackgroundColor
     {
@@ -313,7 +312,7 @@ public partial class MultiSelectionViewModel : ViewModelBase
         }
     }
 
-    public string TileFromLabel => Label("Color", _tileFromDiffers);
+    public string TileFromLabel => Label(T("Color"), _tileFromDiffers);
 
     public string TileFrom
     {
@@ -330,7 +329,7 @@ public partial class MultiSelectionViewModel : ViewModelBase
         }
     }
 
-    public string TileToLabel => Label("Fades to", _tileToDiffers);
+    public string TileToLabel => Label(T("Fades to"), _tileToDiffers);
 
     public string TileTo
     {
@@ -365,17 +364,17 @@ public partial class MultiSelectionViewModel : ViewModelBase
 
     public string TileCornerText => _tileCorner switch
     {
-        0 => "Square",
-        >= 50 => "Round",
+        0 => T("Square"),
+        >= 50 => T("Round"),
         _ => $"{_tileCorner:0} %",
     };
 
     public IReadOnlyList<ActionSettingOption> ImageFitOptions { get; } =
     [
-        new(ImageFits.Auto, "Automatic (fill, or whole when the shape differs)"),
-        new(ImageFits.Fill, "Fill the control (crop the edges)"),
-        new(ImageFits.Fit, "Show the whole picture"),
-        new(ImageFits.Stretch, "Stretch to the control's shape"),
+        new(ImageFits.Auto, T("Automatic (fill, or whole when the shape differs)")),
+        new(ImageFits.Fill, T("Fill the control (crop the edges)")),
+        new(ImageFits.Fit, T("Show the whole picture")),
+        new(ImageFits.Stretch, T("Stretch to the control's shape")),
     ];
 
     /// <summary>Null while the controls differ.</summary>
@@ -440,7 +439,7 @@ public partial class MultiSelectionViewModel : ViewModelBase
         : look.ShowTile ? ControlCustomizationViewModel.BackgroundModeTile
         : ControlCustomizationViewModel.BackgroundModeTransparent;
 
-    private static string Label(string name, bool differs) => differs ? $"{name} (different)" : name;
+    private static string Label(string name, bool differs) => differs ? T($"{name} (different)") : name;
 
     private static (T Value, bool Differs) Common<TItem, T>(IReadOnlyList<TItem> items, Func<TItem, T> read, T whenDifferent)
     {

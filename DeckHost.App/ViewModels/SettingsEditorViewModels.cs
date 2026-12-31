@@ -74,6 +74,25 @@ public sealed class SettingsEditorViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Leaves out the options <paramref name="offers"/> says no to (key, value, all settings now); asked by <see cref="ApplyLimits"/> and after each change.</summary>
+    internal void LimitOptions(Func<string, string, ActionSettings, bool> offers) => _offers = offers;
+
+    internal void ApplyLimits()
+    {
+        if (_offers is not { } offers)
+        {
+            return;
+        }
+
+        var settings = ToSettings();
+        foreach (var choice in Fields.OfType<ChoiceSettingField>())
+        {
+            choice.Limit(value => offers(choice.Definition.Key, value, settings));
+        }
+    }
+
+    private Func<string, string, ActionSettings, bool>? _offers;
+
     private void AddField(ActionSettingDefinition definition, string value, InputCapabilities controlInputs, string? sectionTitle)
     {
         SettingFieldViewModel field = definition.Kind switch
@@ -90,7 +109,11 @@ public sealed class SettingsEditorViewModel : ViewModelBase
         };
 
         field.SectionTitle = sectionTitle;
-        field.ValueChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+        field.ValueChanged += (_, _) =>
+        {
+            ApplyLimits();
+            Changed?.Invoke(this, EventArgs.Empty);
+        };
         Fields.Add(field);
     }
 
@@ -156,21 +179,41 @@ public abstract class SettingFieldViewModel(ActionSettingDefinition definition, 
     public bool HasSectionTitle => !string.IsNullOrEmpty(SectionTitle);
 
     /// <summary>False while the setting doesn't apply (<see cref="ActionSettingDefinition.ShowWhen"/>).</summary>
-    public bool IsVisible { get; private set; } = true;
+    public bool IsVisible => _applies && !IsLeftOut;
+
+    private bool _applies = true;
+
+    private event Action? AppliesChanged;
+
+    /// <summary>Hidden because the place of the action already says it (when a step in a list runs).</summary>
+    internal bool IsLeftOut
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(IsVisible));
+            }
+        }
+    }
 
     internal void ShowWhen(SettingFieldViewModel source, SettingCondition condition)
     {
         void Update()
         {
-            var visible = condition.IsMetBy(source.Value);
-            if (visible != IsVisible)
+            // A setting that depends on one that doesn't apply doesn't apply either.
+            var visible = source._applies && condition.IsMetBy(source.Value);
+            if (visible != _applies)
             {
-                IsVisible = visible;
+                _applies = visible;
                 OnPropertyChanged(nameof(IsVisible));
+                AppliesChanged?.Invoke();
             }
         }
 
         source.ValueChanged += (_, _) => Update();
+        source.AppliesChanged += Update;
         Update();
     }
 
@@ -185,7 +228,11 @@ public sealed class SecretSettingField(ActionSettingDefinition definition, strin
 
 /// <summary>A variable's name: typed freely, or picked from the variables DeckHost knows (see <see cref="VariableSuggestions"/>).</summary>
 public sealed class VariableSettingField(ActionSettingDefinition definition, string value)
-    : SuggestionSettingField(definition, value, VariableSuggestions.Names(), T("Pick one of the variables DeckHost knows (or type a new name)"));
+    : SuggestionSettingField(definition, value, [.. VariableSuggestions.Names(), .. (definition.Options ?? []).Select(static option => option.Value)], T("Pick one of the variables DeckHost knows (or type a new name)"))
+{
+    /// <summary>Only a setting that offers DeckHost's own too needs headings.</summary>
+    public override Func<string, string>? GroupOf => Definition.Options is { Count: > 0 } ? VariableSuggestions.GroupOf : null;
+}
 
 /// <summary>An app's name: typed freely, or picked from the apps that play sound and the open ones.</summary>
 public sealed class AudioAppSettingField : SuggestionSettingField
@@ -206,8 +253,10 @@ public sealed class AudioAppSettingField : SuggestionSettingField
     {
         try
         {
+            // The one of now: the list can come after the thread it is for has stopped (another test's application).
+            var ui = Avalonia.Threading.Dispatcher.UIThread;
             var apps = await Task.Run(Source).ConfigureAwait(false);
-            Avalonia.Threading.Dispatcher.UIThread.Post(() => Suggestions = apps);
+            ui.Post(() => Suggestions = apps);
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or System.ComponentModel.Win32Exception)
         {
@@ -228,6 +277,9 @@ public abstract class SuggestionSettingField(ActionSettingDefinition definition,
         get => _suggestions;
         protected set => SetProperty(ref _suggestions, value);
     }
+
+    /// <summary>The heading a suggestion is listed under (<see cref="VariableSuggestions.GroupOf"/>); null for a list without headings.</summary>
+    public virtual Func<string, string>? GroupOf => null;
 
     /// <summary>The tooltip of the button that opens the list.</summary>
     public string PickToolTip { get; } = pickToolTip;
@@ -434,10 +486,11 @@ public sealed class ChoiceSettingField : SettingFieldViewModel
     public ChoiceSettingField(ActionSettingDefinition definition, string value, InputCapabilities controlInputs = InputCapabilities.All)
         : base(definition, value)
     {
-        Options = (definition.Options ?? [])
+        _all = (definition.Options ?? [])
             .Where(option => option.Requires == InputCapabilities.None || (controlInputs & option.Requires) != 0)
             .Select(static option => option with { Label = T(option.Label) })
             .ToList();
+        Options = _all;
 
         // A stored choice this control can't produce (e.g. "press" on the swipe bar) falls back to the first option.
         if (Options.Count > 0 && Options.All(option => option.Value != Value))
@@ -446,7 +499,28 @@ public sealed class ChoiceSettingField : SettingFieldViewModel
         }
     }
 
-    public IReadOnlyList<ActionSettingOption> Options { get; }
+    private readonly List<ActionSettingOption> _all;
+
+    public IReadOnlyList<ActionSettingOption> Options { get; private set; }
+
+    /// <summary>Offers only these options; a value that is no longer offered becomes the default.</summary>
+    internal void Limit(Func<string, bool> offers)
+    {
+        var options = _all.Where(option => offers(option.Value)).ToList();
+        if (options.Count == 0 || options.SequenceEqual(Options))
+        {
+            return;
+        }
+
+        Options = options;
+        OnPropertyChanged(nameof(Options));
+        if (options.All(option => option.Value != Value))
+        {
+            Value = options.FirstOrDefault(option => option.Value == Definition.DefaultValue)?.Value ?? options[0].Value;
+        }
+
+        OnPropertyChanged(nameof(SelectedOption));
+    }
 
     public ActionSettingOption? SelectedOption
     {

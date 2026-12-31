@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -35,7 +36,7 @@ public static class Languages
     public static string UserDirectory { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DeckHost", "languages");
 
-    /// <summary>Shows DeckHost in the language of the settings, from here on. A file that can't be read leaves it in English.</summary>
+    /// <summary>Shows DeckHost in the language of the settings, from here on; what is on the screen already has to be made again. A file that can't be read leaves it in English.</summary>
     public static void Apply()
     {
         var code = Resolve(AppSettings.Load().Language, CultureInfo.CurrentUICulture, [.. Codes(UserDirectory)]);
@@ -126,7 +127,24 @@ public static class Languages
         return PoFile.Parse(reader.ReadToEnd());
     }
 
+    /// <summary>What was said about each file, with when the user's own was written: reading them all takes long enough to feel when the settings open.</summary>
+    private static readonly ConcurrentDictionary<(string Code, string Directory), (DateTime Written, string Text)> Described = new();
+
     private static string Describe(string code, string userDirectory)
+    {
+        // The same fixed time for each file that isn't there: then it is the built-in one, which never changes.
+        var written = File.GetLastWriteTimeUtc(Path.Combine(userDirectory, code + Extension));
+        if (Described.TryGetValue((code, userDirectory), out var known) && known.Written == written)
+        {
+            return known.Text;
+        }
+
+        var text = ReadDescription(code, userDirectory);
+        Described[(code, userDirectory)] = (written, text);
+        return text;
+    }
+
+    private static string ReadDescription(string code, string userDirectory)
     {
         var name = NameOf(code);
         try

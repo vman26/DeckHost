@@ -1,0 +1,76 @@
+<UserControl
+		xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DeckHost.App.ViewModels"
+		xmlns:views="using:DeckHost.App.Views"
+		x:Class="DeckHost.App.Views.StorePluginView"
+		x:DataType="vm:StoreItemViewModel">
+
+	<ScrollViewer HorizontalScrollBarVisibility="Disabled">
+		<StackPanel Margin="24,18" Spacing="16" MaxWidth="980" HorizontalAlignment="Stretch">
+			<views:PluginStatusBar Margin="0,0,40,0" x:Name="Status" />
+			<Grid Margin="0,0,40,0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+				<Border Classes="picture big">
+					<Panel>
+						<TextBlock Text="{Binding Initials}" IsVisible="{Binding !HasIcon}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource C.CBD5E1}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+						<Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" Stretch="Uniform" />
+					</Panel>
+				</Border>
+				<StackPanel Grid.Column="1" Spacing="6">
+					<TextBlock Classes="pageHeading" Text="{Binding Name}" TextWrapping="Wrap" />
+					<TextBlock Classes="hint" Text="{Binding Details}" />
+					<WrapPanel ItemSpacing="8" LineSpacing="6">
+						<Border Classes="badge" Background="{DynamicResource C.1E293B}" ToolTip.Tip="Where it comes from">
+							<TextBlock Text="{Binding Source}" FontSize="12" Foreground="{DynamicResource C.CBD5E1}" />
+						</Border>
+						<!-- Which systems it is made for: green when this one, red when not, grey when nobody listed them. -->
+						<Border Classes="badge" Background="{DynamicResource C.14532D}" IsVisible="{Binding IsMadeForThisSystem}" ToolTip.Tip="{Binding SystemsToolTip}">
+							<TextBlock Text="{Binding SystemsText}" FontSize="12" Foreground="{DynamicResource C.BBF7D0}" />
+						</Border>
+						<Border Classes="badge" Background="{DynamicResource C.7F1D1D}" IsVisible="{Binding IsNotMadeForThisSystem}" ToolTip.Tip="{Binding SystemsToolTip}">
+							<TextBlock Text="{Binding SystemsText}" FontSize="12" Foreground="{DynamicResource C.FECACA}" />
+						</Border>
+						<Border Classes="badge" Background="{DynamicResource C.1E293B}" IsVisible="{Binding HasUnknownSystems}" ToolTip.Tip="{Binding SystemsToolTip}">
+							<TextBlock Text="{Binding SystemsText}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" />
+						</Border>
+					</WrapPanel>
+					<TextBlock Text="{Binding Description}" IsVisible="{Binding HasDescription}" Foreground="{DynamicResource C.CBD5E1}" TextWrapping="Wrap" />
+					<TextBlock Text="{Binding PermissionsText}" IsVisible="{Binding HasPermissions}" FontSize="13" Foreground="{DynamicResource C.FDE68A}" TextWrapping="Wrap" />
+					<TextBlock Classes="error" Text="{Binding NotForThisSystemText}" IsVisible="{Binding IsNotMadeForThisSystem}" />
+					<StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasProgress}">
+						<ProgressBar IsIndeterminate="{Binding IsInstalling}" Width="120" VerticalAlignment="Center" />
+						<TextBlock Classes="hint" Text="{Binding Progress}" />
+					</StackPanel>
+				</StackPanel>
+				<StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Top">
+					<Button Content="Install" Classes="accent" IsVisible="{Binding ShowInstall}" IsEnabled="{Binding CanInstall}" Command="{Binding InstallCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+					<Button Content="Buy" Classes="accent" IsVisible="{Binding CanBuy}" Command="{Binding BuyCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+							ToolTip.Tip="A paid plugin: buy it on its page, then install the file you get with From a file" />
+					<TextBlock Classes="hint" Text="Installed" IsVisible="{Binding IsInstalled}" HorizontalAlignment="Center" />
+					<Button Content="Page" IsVisible="{Binding HasPage}" ToolTip.Tip="{Binding PageToolTip}" Command="{Binding OpenPageCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+					<Button Content="Uninstall…" IsVisible="{Binding ShowUninstall}" Command="{Binding AskUninstallCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+				</StackPanel>
+			</Grid>
+			<Border Classes="question" IsVisible="{Binding ConfirmingUninstall}">
+				<StackPanel Spacing="8">
+					<TextBlock Text="{Binding UninstallQuestion}" TextWrapping="Wrap" Foreground="{DynamicResource C.FECACA}" />
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Button Content="Uninstall" Command="{Binding ConfirmUninstallCommand}" />
+						<Button Content="Keep it" Classes="accent" Command="{Binding CancelUninstallCommand}" />
+					</StackPanel>
+				</StackPanel>
+			</Border>
+
+			<StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasReadmeStatus}">
+				<ProgressBar IsIndeterminate="True" Width="80" IsVisible="{Binding IsLoadingReadme}" VerticalAlignment="Center" />
+				<TextBlock Classes="hint" Text="{Binding ReadmeStatus}" />
+			</StackPanel>
+			<Border Classes="card" IsVisible="{Binding HasReadme}">
+				<views:MarkdownView Markdown="{Binding ReadmeMarkdown}"
+									ImageBase="{Binding ReadmeImageBase}"
+									LinkBase="{Binding ReadmeLinkBase}"
+									ImageLoader="{Binding ImageLoader}" />
+			</Border>
+		</StackPanel>
+	</ScrollViewer>
+</UserControl>

@@ -483,7 +483,7 @@ public partial class MissingPluginItemViewModel : ViewModelBase
         _ => string.Empty,
     };
 
-    private static string InstallTheFile => T("install it with Plugins → Install plugin…");
+    private static string InstallTheFile => T("install it with Plugins → From a file");
 
     public bool HasStatusText => StatusText.Length > 0;
 

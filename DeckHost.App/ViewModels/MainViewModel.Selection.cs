@@ -23,7 +23,7 @@ public partial class MainViewModel
 
     public bool HasMultiSelection => ControlItems.Count(static item => item.IsSelected) > 1;
 
-    /// <summary>The editor below the device while several controls are selected (<see cref="Editor"/> is null then).</summary>
+    /// <summary>The editor on the right while several controls are selected (<see cref="Editor"/> is null then).</summary>
     public MultiSelectionViewModel? MultiEditor
     {
         get => _multiEditor;
@@ -32,6 +32,8 @@ public partial class MainViewModel
             if (SetProperty(ref _multiEditor, value))
             {
                 OnPropertyChanged(nameof(HasEditor));
+                OnPropertyChanged(nameof(ShowsProfile));
+                OnPropertyChanged(nameof(ShowsPage));
             }
         }
     }
@@ -126,6 +128,7 @@ public partial class MainViewModel
         }
 
         OnPropertyChanged(nameof(HasMultiSelection));
+        MarkLinkedControl();
         RebuildEditor();
         OnPropertyChanged(nameof(SelectedControlName));
         OnPropertyChanged(nameof(SelectedControlType));
@@ -162,7 +165,7 @@ public partial class MainViewModel
         }
         else if (Clip(SelectedInUse(), cut: false))
         {
-            StatusMessage = $"Copied {ClipboardName}. Select where the first one goes (on any page or in a folder) and paste with Ctrl+V.";
+            StatusMessage = T($"Copied {ClipboardName}. Select where the first one goes (on any page or in a folder) and paste with Ctrl+V.");
         }
     }
 
@@ -175,7 +178,7 @@ public partial class MainViewModel
         }
         else if (Clip(SelectedInUse(), cut: true))
         {
-            StatusMessage = $"Cut {ClipboardName}. Select where the first one goes (on any page or in a folder) and paste with Ctrl+V; Esc cancels.";
+            StatusMessage = T($"Cut {ClipboardName}. Select where the first one goes (on any page or in a folder) and paste with Ctrl+V; Esc cancels.");
         }
     }
 
@@ -214,7 +217,7 @@ public partial class MainViewModel
         var fitting = targets.Where(item => Resolve(clip.Binding)?.PrimaryAction.FitsControl(item.Control) == true).ToList();
         if (fitting.Count == 0)
         {
-            Warn($"{clip.Name} doesn't fit on any of the selected controls.");
+            Warn(T($"{clip.Name} doesn't fit on any of the selected controls."));
             return;
         }
 
@@ -224,7 +227,7 @@ public partial class MainViewModel
             SetClipboard([clip with { Cut = false }]);
         }
 
-        Batched(() => Grouped($"pasting {clip.Name} on {fitting.Count} controls", () =>
+        Batched(() => Grouped(T($"pasting {clip.Name} on {Count(fitting.Count)}"), () =>
         {
             foreach (var target in fitting)
             {
@@ -232,7 +235,9 @@ public partial class MainViewModel
             }
         }));
         SelectControls(selected);
-        StatusMessage = $"Pasted {clip.Name} on {Count(fitting.Count)}" + (fitting.Count < targets.Count ? $"; it doesn't fit on the other {targets.Count - fitting.Count}." : ".");
+        StatusMessage = fitting.Count < targets.Count
+            ? T($"Pasted {clip.Name} on {Count(fitting.Count)}; it doesn't fit on the other {targets.Count - fitting.Count}.")
+            : T($"Pasted {clip.Name} on {Count(fitting.Count)}.");
     }
 
     /// <summary>Removes what the selected controls do (Delete).</summary>
@@ -263,7 +268,7 @@ public partial class MainViewModel
 
         Batched(() =>
         {
-            Grouped($"removing {Count(models.Count)}", () =>
+            Grouped(T($"removing the actions from {Count(models.Count)}"), () =>
             {
                 foreach (var model in models)
                 {
@@ -277,7 +282,10 @@ public partial class MainViewModel
 
             SyncProfilesToHost();
         });
-        StatusMessage = $"Removed the actions from {Count(models.Count)}{(layout == SelectedProfile ? string.Empty : $" of {LayoutName(layout)}")}.";
+        StatusMessage = layout == SelectedProfile
+            ? T($"Removed the actions from {Count(models.Count)}.")
+            : T($"Removed the actions from {Count(models.Count)} of {LayoutName(layout)}.");
+        OfferUndo(T($"{models.Count} controls cleared"));
     }
 
     /// <summary>Several clips on a layout: the first one of the target's kind goes on <paramref name="target"/>, the others keep their places around it.</summary>
@@ -285,7 +293,7 @@ public partial class MainViewModel
     {
         if (clips.FirstOrDefault(clip => clip.Control.Type == target.Type) is not { } first)
         {
-            Warn($"{NameOf(clips)} don't fit on {target.DisplayName}. Select the same kind of control as you copied.");
+            Warn(T($"{NameOf(clips)} don't fit on {target.DisplayName}. Select the same kind of control as you copied."));
             return;
         }
 
@@ -295,7 +303,7 @@ public partial class MainViewModel
         var places = LayoutTransfer.PlanPlaces(controls, [.. clips.Select(static clip => clip.Control)], sameDevice ? first.Control : null, target.Control, flow: true);
         if (places is null)
         {
-            Warn($"There's no room for {NameOf(clips)} from {target.DisplayName} on. Select an earlier one.");
+            Warn(T($"There's no room for {NameOf(clips)} from {target.DisplayName} on. Select an earlier one."));
             return;
         }
 
@@ -306,7 +314,7 @@ public partial class MainViewModel
         if (pastes.Count == 0)
         {
             CancelCut();
-            StatusMessage = $"{NameOf(clips)} are already there. Select another control, page or folder to paste them.";
+            StatusMessage = T($"{NameOf(clips)} are already there. Select another control, page or folder to paste them.");
             return;
         }
 
@@ -314,7 +322,7 @@ public partial class MainViewModel
         {
             if (!Fits(clip.Binding, place))
             {
-                Warn($"{clip.Name} doesn't fit on {NameOfControl(place)}, so nothing was pasted.");
+                Warn(T($"{clip.Name} doesn't fit on {NameOfControl(place)}, so nothing was pasted."));
                 return;
             }
         }
@@ -327,7 +335,7 @@ public partial class MainViewModel
             .ToHashSet();
         if (movedFolders.Any(id => Nests(id, layout)))
         {
-            Warn("A folder can't go inside itself.");
+            Warn(T("A folder can't go inside itself."));
             return;
         }
 
@@ -335,7 +343,7 @@ public partial class MainViewModel
         var isCut = pastes.Any(static paste => paste.Clip.Cut);
         Batched(() =>
         {
-            Grouped($"{(isCut ? "moving" : "pasting")} {NameOf(clips)}", () =>
+            Grouped(isCut ? T($"moving {NameOf(clips)}") : T($"pasting {NameOf(clips)}"), () =>
             {
                 TransferSettings([.. pastes.Select(paste => (paste.Clip.Source, new ControlSlot(device.Id, layout.Id, paste.Target), !paste.Clip.Cut))]);
                 foreach (var (clip, _, cutFrom) in pastes)
@@ -382,7 +390,7 @@ public partial class MainViewModel
         });
 
         SelectIds(places.Values, target.Id);
-        StatusMessage = $"Pasted {NameOf(clips)} from {target.DisplayName} on.";
+        StatusMessage = T($"Pasted {NameOf(clips)} from {target.DisplayName} on.");
     }
 
     // ---------------------------------------------------------------- moving
@@ -408,8 +416,8 @@ public partial class MainViewModel
         if (places is null)
         {
             Warn(grabbed.Type == over.Type
-                ? $"The {moving.Count} selected controls don't fit around {over.DisplayName}, so they stay where they were."
-                : $"The selected controls don't fit on {over.DisplayName}, so they stay where they were.");
+                ? T($"The {moving.Count} selected controls don't fit around {over.DisplayName}, so they stay where they were.")
+                : T($"The selected controls don't fit on {over.DisplayName}, so they stay where they were."));
             return;
         }
 
@@ -446,7 +454,7 @@ public partial class MainViewModel
             if (place is null)
             {
                 var where = LayoutName(target);
-                Warn($"{char.ToUpperInvariant(where[0])}{where[1..]} has no room for all {moving.Count} controls, so they stay where they were.");
+                Warn(T($"{char.ToUpperInvariant(where[0])}{where[1..]} has no room for all {moving.Count} controls, so they stay where they were."));
                 return;
             }
 
@@ -485,14 +493,14 @@ public partial class MainViewModel
         {
             if (!Fits(model, to))
             {
-                Warn($"{model.Action.ActionName} doesn't fit on {NameOfControl(to)}, so everything stays where it was.");
+                Warn(T($"{T(model.Action.ActionName)} doesn't fit on {NameOfControl(to)}, so everything stays where it was."));
                 return false;
             }
         }
 
         if (!copy && (moves.Any(move => FolderIdOf(move.Model) is { } id && Nests(id, target)) || pushed.Any(move => FolderIdOf(move.Model) is { } id && Nests(id, source))))
         {
-            Warn("A folder can't go inside itself.");
+            Warn(T("A folder can't go inside itself."));
             return false;
         }
 
@@ -500,10 +508,17 @@ public partial class MainViewModel
         var trees = moves.Select(move => FolderIdOf(move.Model)).OfType<string>().Distinct()
             .ToDictionary(static id => id, id => LayoutTransfer.TreeOf(id, source.RootProfile.ToModels()));
         var what = Count(moves.Count);
-        var where = source == target ? string.Empty : $" to {LayoutName(target)}";
+        var toLayout = source == target ? null : LayoutName(target);
+        var description = (copy, toLayout) switch
+        {
+            (true, null) => T($"copying {what}"),
+            (true, _) => T($"copying {what} to {toLayout}"),
+            (false, null) => T($"moving {what}"),
+            _ => T($"moving {what} to {toLayout}"),
+        };
         Batched(() =>
         {
-            Grouped($"{(copy ? "copying" : "moving")} {what}{where}", () =>
+            Grouped(description, () =>
             {
                 TransferSettings(
                 [
@@ -561,7 +576,13 @@ public partial class MainViewModel
 
             SyncProfilesToHost();
         });
-        StatusMessage = $"{(copy ? "Copied" : "Moved")} {what}{where}.";
+        StatusMessage = (copy, toLayout) switch
+        {
+            (true, null) => T($"Copied {what}."),
+            (true, _) => T($"Copied {what} to {toLayout}."),
+            (false, null) => T($"Moved {what}."),
+            _ => T($"Moved {what} to {toLayout}."),
+        };
         return true;
     }
 
@@ -601,7 +622,7 @@ public partial class MainViewModel
         _applyingFromEditor = true;
         try
         {
-            Batched(() => Grouped($"the look of {Count(styled.Count)}", () =>
+            Batched(() => Grouped(T($"the look of {Count(styled.Count)}"), () =>
             {
                 foreach (var (controlId, binding) in styled)
                 {
@@ -651,5 +672,5 @@ public partial class MainViewModel
 
     private string NameOfControl(string controlId) => _controlsById.TryGetValue(controlId, out var control) ? control.DisplayName : controlId;
 
-    private static string Count(int controls) => controls == 1 ? "1 control" : $"{controls} controls";
+    private static string Count(int controls) => Plural(controls, $"{controls} control", $"{controls} controls");
 }

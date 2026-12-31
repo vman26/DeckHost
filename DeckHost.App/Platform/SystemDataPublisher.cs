@@ -43,7 +43,7 @@ internal sealed class SystemDataPublisher(IDeviceHostService host) : IDisposable
         Apply();
     }
 
-    /// <summary>Publishes both values while the Variables page is shown, so it lists them live (and in step with the System Info action).</summary>
+    /// <summary>Publishes both values while the Automations page is shown, so it lists them live (and in step with the System Info action).</summary>
     public void WantWhileShown(bool shown)
     {
         _shown = shown;

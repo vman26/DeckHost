@@ -140,10 +140,15 @@ public sealed class PluginProcessHost : IDisposable
     public event EventHandler? StatusChanged;
 
     /// <summary>"Own process (pid 1234)", "Restarting after a crash…", "Stopped: …".</summary>
-    public string Status { get; private set; } = T("Starting…");
+    public string Status => _status();
+
+    /// <summary>Made when it is read: the plugin keeps running when the user picks another language.</summary>
+    private Func<string> _status = static () => T("Starting…");
 
     /// <summary>Why the plugin stopped for good; null while it runs.</summary>
-    public string? Problem { get; private set; }
+    public string? Problem => _problem?.Invoke();
+
+    private Func<string>? _problem;
 
     public int Restarts => _restarts;
 
@@ -203,7 +208,8 @@ public sealed class PluginProcessHost : IDisposable
 
             Interlocked.Exchange(ref _lastPong, Environment.TickCount64);
             _connectedAt = Environment.TickCount64;
-            Status = process.ProcessId is { } pid ? T($"Runs in its own process (pid {pid})") : T("Runs in its own process");
+            var processId = process.ProcessId;
+            _status = () => processId is { } pid ? T($"Runs in its own process (pid {pid})") : T("Runs in its own process");
             _ = Task.Run(() => ReadLoopAsync(connection));
             return descriptor;
         }
@@ -573,9 +579,9 @@ public sealed class PluginProcessHost : IDisposable
             return false;
         }
 
-        Problem = null;
+        _problem = null;
         _restarts = 0;
-        Status = T("Starting…");
+        _status = static () => T("Starting…");
         StatusChanged?.Invoke(this, EventArgs.Empty);
         Redraw();
         _ = Task.Run(Restart);
@@ -591,16 +597,18 @@ public sealed class PluginProcessHost : IDisposable
 
         if (_restarts >= RestartDelays.Count)
         {
-            Problem = T($"{_manifest.Name} stopped {_restarts + 1} times, so DeckHost stopped restarting it. Use Restart plugin to try again; the log has the details.");
-            Status = T("Stopped");
-            _log("Error", Problem);
+            var stops = _restarts + 1;
+            _problem = () => T($"{_manifest.Name} stopped {stops} times, so DeckHost stopped restarting it. Use Restart plugin to try again; the log has the details.");
+            _status = static () => T("Stopped");
+            _log("Error", Problem!);
             StatusChanged?.Invoke(this, EventArgs.Empty);
             Redraw();
             return;
         }
 
         var delay = RestartDelays[_restarts++];
-        Status = T($"Stopped unexpectedly; restarting ({_restarts} of {RestartDelays.Count})…");
+        var shown = _restarts;
+        _status = () => T($"Stopped unexpectedly; restarting ({shown} of {RestartDelays.Count})…");
         _log("Warning", $"{_manifest.Name}'s process ended unexpectedly; restarting in {delay.TotalSeconds:0} s.");
         StatusChanged?.Invoke(this, EventArgs.Empty);
         Redraw();
@@ -619,7 +627,8 @@ public sealed class PluginProcessHost : IDisposable
             Connect();
             if (_restarts > 0)
             {
-                Status += T($", restarted {_restarts}×");
+                var (running, times) = (_status, _restarts);
+                _status = () => running() + T($", restarted {times}×");
             }
 
             List<(string ActionId, WireContext Context)> appeared;

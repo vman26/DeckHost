@@ -26,7 +26,7 @@ public class PluginActionGroupViewModel : ViewModelBase
             Actions.Add(action);
         }
 
-        Icon = icon is null && Actions.Count > 0 ? Actions[0].Icon : ListIcon.From(icon, 0xFFE2E8F0, Contracts.Icons.Apps);
+        Icon = icon is null && Actions.Count > 0 ? Actions[0].Icon : ListIcon.From(icon, ListIcon.Neutral, Contracts.Icons.Apps);
     }
 
     /// <summary>The plugin's icon (its own, else its first action's).</summary>
@@ -48,8 +48,9 @@ public class PluginActionGroupViewModel : ViewModelBase
 }
 
 /// <summary>
-/// Plugin Manager: lists plugins in sections that fold up (remembered in <c>AppSettingsData.CollapsedPluginSections</c>),
-/// installs, uninstalls, enables and disables. The devices themselves are on the Devices page (<see cref="CreateDeviceManager"/>).
+/// The Plugins page: the installed plugins as cards, the ones that come with DeckHost folded up below them, and
+/// everything there is to do with a plugin (its page is <see cref="PluginPageViewModel"/>). <see cref="Store"/> is Discover.
+/// It follows the catalog while a view shows it (<see cref="Attach"/>, <see cref="Detach"/>).
 /// </summary>
 public partial class PluginManagerViewModel : ViewModelBase
 {
@@ -59,26 +60,22 @@ public partial class PluginManagerViewModel : ViewModelBase
     private bool _statusIsError;
 
     private readonly DeviceSettingsService? _deviceSettings;
+    private readonly MainViewModel? _main;
+    private int _views;
 
     /// <summary>The list icon of a loaded plugin's first action that has one.</summary>
     internal string? FirstActionIcon(string pluginId) =>
         _catalog.EnabledApplicationPlugins.FirstOrDefault(plugin => string.Equals(plugin.Id, pluginId, StringComparison.OrdinalIgnoreCase))?
             .Actions.Select(static action => action.ListIcon).FirstOrDefault(static icon => !string.IsNullOrWhiteSpace(icon));
 
-    public PluginManagerViewModel(PluginCatalog catalog, IDeviceHostService host, DeviceSettingsService? deviceSettings = null, PluginUpdatesViewModel? updates = null)
+    public PluginManagerViewModel(PluginCatalog catalog, IDeviceHostService host, DeviceSettingsService? deviceSettings = null, PluginUpdatesViewModel? updates = null, MainViewModel? main = null, PluginStoreViewModel? store = null)
     {
         _catalog = catalog;
+        _main = main;
         _host = host;
         _deviceSettings = deviceSettings;
         Updates = updates;
-        if (updates is not null)
-        {
-            updates.Changed += OnUpdatesChanged;
-        }
-
-        _catalog.Changed += OnCatalogChanged;
-        _host.DevicesChanged += OnDevicesChanged;
-        Store = new PluginStoreViewModel(catalog);
+        Store = store ?? new PluginStoreViewModel(catalog);
         Store.StatusReported += ShowStatus;
         Refresh();
     }
@@ -106,50 +103,32 @@ public partial class PluginManagerViewModel : ViewModelBase
 
     // ---------------------------------------------------------------- sections that fold up
 
-    public const string DevicePluginsSection = "device-plugins";
-    public const string SystemPluginsSection = "builtin-plugins";
-    public const string InstalledPluginsSection = "installed-plugins";
-    public const string FoldersSection = "folders";
+    private const string SupportSection = "open:support";
+    private const string MorePlacesSection = "open:more-places";
 
-    private readonly HashSet<string> _collapsed = new(Platform.AppSettings.Load().CollapsedPluginSections ?? [], StringComparer.Ordinal);
+    // Both are closed until the user opens them; what they opened is remembered.
+    private readonly HashSet<string> _opened = new(Platform.AppSettings.Load().CollapsedPluginSections ?? [], StringComparer.Ordinal);
 
-    public bool DevicePluginsExpanded
+    /// <summary>The plugins that come with DeckHost are shown; always while a search finds one of them.</summary>
+    public bool SupportExpanded
     {
-        get => IsExpanded(DevicePluginsSection);
-        set => SetExpanded(DevicePluginsSection, value);
+        get => _opened.Contains(SupportSection) || (IsSearching && SupportPlugins.Count > 0);
+        set => SetOpened(SupportSection, value);
     }
 
-    public bool SystemPluginsExpanded
+    /// <summary>Discover's other ways to get plugins (GitHub, other stores, own sources) are shown.</summary>
+    public bool MorePlacesExpanded
     {
-        get => IsExpanded(SystemPluginsSection);
-        set => SetExpanded(SystemPluginsSection, value);
+        get => _opened.Contains(MorePlacesSection);
+        set => SetOpened(MorePlacesSection, value);
     }
 
-    public bool InstalledPluginsExpanded
+    public string SupportHeader => T($"Built in and device support ({SupportPlugins.Count})");
+
+    private void SetOpened(string section, bool opened, [System.Runtime.CompilerServices.CallerMemberName] string? property = null)
     {
-        get => IsExpanded(InstalledPluginsSection);
-        set => SetExpanded(InstalledPluginsSection, value);
-    }
-
-    public bool FoldersExpanded
-    {
-        get => IsExpanded(FoldersSection);
-        set => SetExpanded(FoldersSection, value);
-    }
-
-    public string DevicePluginsHeader => Header(T("DEVICE PLUGINS"), DevicePlugins.Count);
-
-    public string SystemPluginsHeader => Header(T("ACTION PLUGINS: BUILT IN"), SystemPlugins.Count);
-
-    public string InstalledPluginsHeader => Header(T("ACTION PLUGINS: INSTALLED"), InstalledPlugins.Count);
-
-    private static string Header(string title, int count) => $"{title} · {count}";
-
-    private bool IsExpanded(string section) => !_collapsed.Contains(section);
-
-    private void SetExpanded(string section, bool expanded, [System.Runtime.CompilerServices.CallerMemberName] string? property = null)
-    {
-        if (!(expanded ? _collapsed.Remove(section) : _collapsed.Add(section)))
+        // While searching the section is open for what was found; folding it then says nothing about the next time.
+        if ((section == SupportSection && IsSearching) || !(opened ? _opened.Add(section) : _opened.Remove(section)))
         {
             return;
         }
@@ -157,13 +136,113 @@ public partial class PluginManagerViewModel : ViewModelBase
         OnPropertyChanged(property);
         try
         {
-            Platform.AppSettings.Save(Platform.AppSettings.Load() with { CollapsedPluginSections = [.. _collapsed.Order(StringComparer.Ordinal)] });
+            Platform.AppSettings.Save(Platform.AppSettings.Load() with { CollapsedPluginSections = [.. _opened.Order(StringComparer.Ordinal)] });
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Not remembered this time; the page still folds.
         }
     }
+
+    // ---------------------------------------------------------------- Installed or Discover, and the search
+
+    private bool _isDiscover;
+    private string _searchText = string.Empty;
+
+    /// <summary>Discover (the store) is shown instead of the installed plugins. Its catalogs are only read once it is.</summary>
+    public bool IsDiscover
+    {
+        get => _isDiscover;
+        set
+        {
+            if (SetProperty(ref _isDiscover, value))
+            {
+                OnPropertyChanged(nameof(IsInstalled));
+                OnPropertyChanged(nameof(SearchPlaceholder));
+                if (value)
+                {
+                    Store.SearchText = SearchText;
+                    _ = Store.EnsureLoadedAsync();
+                }
+            }
+        }
+    }
+
+    public bool IsInstalled
+    {
+        get => !IsDiscover;
+        set => IsDiscover = !value;
+    }
+
+    /// <summary>One search for both: it stays when you go from Installed to Discover.</summary>
+    public string SearchText
+    {
+        get => _searchText;
+        set
+        {
+            if (SetProperty(ref _searchText, value ?? string.Empty))
+            {
+                if (IsDiscover)
+                {
+                    Store.SearchText = _searchText;
+                }
+
+                ShowMatches();
+            }
+        }
+    }
+
+    private bool IsSearching => !string.IsNullOrWhiteSpace(SearchText);
+
+    public string SearchPlaceholder => IsDiscover ? T("Search all plugins") : T("Search your plugins");
+
+    /// <summary>The installed plugins that match the search.</summary>
+    public ObservableCollection<PluginEntryViewModel> ShownPlugins { get; } = [];
+
+    /// <summary>What comes with DeckHost and matches the search: its own actions, then what connects devices.</summary>
+    public ObservableCollection<PluginEntryViewModel> SupportPlugins { get; } = [];
+
+    public bool HasShownPlugins => ShownPlugins.Count > 0;
+
+    /// <summary>The search found nothing that is installed: Discover may have it.</summary>
+    public bool HasNoMatches => IsSearching && ShownPlugins.Count == 0 && SupportPlugins.Count == 0;
+
+    public string NoMatchesText => T($"None of your plugins match “{SearchText.Trim()}”.");
+
+    [RelayCommand]
+    private void Discover() => IsDiscover = true;
+
+    private void ShowMatches()
+    {
+        Fill(ShownPlugins, InstalledPlugins);
+        Fill(SupportPlugins, SystemPlugins.Concat(DevicePlugins));
+        OnPropertyChanged(nameof(HasShownPlugins));
+        OnPropertyChanged(nameof(HasNoMatches));
+        OnPropertyChanged(nameof(NoMatchesText));
+        OnPropertyChanged(nameof(SupportHeader));
+        OnPropertyChanged(nameof(SupportExpanded));
+
+        void Fill(ObservableCollection<PluginEntryViewModel> shown, IEnumerable<PluginEntryViewModel> plugins)
+        {
+            shown.Clear();
+            foreach (var plugin in plugins.Where(plugin => plugin.Matches(SearchText)))
+            {
+                shown.Add(plugin);
+            }
+        }
+    }
+
+    /// <summary>The plugin with this id, as it is now.</summary>
+    internal PluginEntryViewModel? Find(string id) =>
+        InstalledPlugins.Concat(SystemPlugins).Concat(DevicePlugins).FirstOrDefault(plugin => string.Equals(plugin.Id, id, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The page of a plugin, or null when no plugin with that id is known.</summary>
+    internal PluginPageViewModel? CreatePage(string id) => Find(id) is null ? null : new PluginPageViewModel(this, id, CreateDocs);
+
+    private PluginDocsViewModel? CreateDocs(string id) => new PluginDocsService(_catalog).Create(id);
+
+    /// <summary>The lists were made again: something about a plugin changed.</summary>
+    internal event Action? Refreshed;
 
     public bool HasInstalledPlugins => InstalledPlugins.Count > 0;
 
@@ -257,8 +336,42 @@ public partial class PluginManagerViewModel : ViewModelBase
 
     private void OnUpdatesChanged(object? sender, EventArgs e) => Refresh();
 
+    /// <summary>A view shows this: follow the catalog. Each call needs a <see cref="Detach"/>.</summary>
+    public void Attach()
+    {
+        if (_views++ > 0)
+        {
+            return;
+        }
+
+        if (Updates is not null)
+        {
+            Updates.Changed += OnUpdatesChanged;
+        }
+
+        _catalog.Changed += OnCatalogChanged;
+        _host.DevicesChanged += OnDevicesChanged;
+        if (_main is not null)
+        {
+            _main.LayoutsChanged += OnLayoutsChanged;
+        }
+
+        Refresh();
+        Store.RefreshInstalledState();
+    }
+
     public void Detach()
     {
+        if (_views == 0 || --_views > 0)
+        {
+            return;
+        }
+
+        if (_main is not null)
+        {
+            _main.LayoutsChanged -= OnLayoutsChanged;
+        }
+
         if (Updates is not null)
         {
             Updates.Changed -= OnUpdatesChanged;
@@ -270,6 +383,9 @@ public partial class PluginManagerViewModel : ViewModelBase
 
     [RelayCommand]
     private void OpenPluginFolder() => OpenFolder(Path.GetDirectoryName(_catalog.InstallDirectory)!);
+
+    [RelayCommand]
+    private void OpenStreamDeckFolder() => OpenFolder(StreamDeckDirectory);
 
     [RelayCommand]
     private void OpenLogFolder() => OpenFolder(LogDirectory);
@@ -363,6 +479,9 @@ public partial class PluginManagerViewModel : ViewModelBase
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(folder) { UseShellExecute = true })?.Dispose();
     }
 
+    [RelayCommand]
+    private void DismissStatus() => ShowStatus(string.Empty, isError: false);
+
     private void ShowStatus(string message, bool isError)
     {
         StatusIsError = isError;
@@ -376,6 +495,20 @@ public partial class PluginManagerViewModel : ViewModelBase
         Store.RefreshInstalledState();
     });
 
+    private void OnLayoutsChanged()
+    {
+        _uses = _main?.PluginUses();
+        foreach (var plugin in InstalledPlugins.Concat(SystemPlugins))
+        {
+            plugin.UsesChanged();
+        }
+    }
+
+    private IReadOnlyDictionary<string, int>? _uses;
+
+    /// <summary>On how many controls (of every device, page and folder) a plugin's actions are; null when that isn't known.</summary>
+    internal int? UsesOf(string pluginId) => _uses is null ? null : _uses.GetValueOrDefault(pluginId);
+
     private void OnDevicesChanged() => Dispatcher.UIThread.Post(() => OnPropertyChanged(nameof(DevicesButtonLabel)));
 
     private void Refresh()
@@ -383,6 +516,7 @@ public partial class PluginManagerViewModel : ViewModelBase
         DevicePlugins.Clear();
         SystemPlugins.Clear();
         InstalledPlugins.Clear();
+        _uses = _main?.PluginUses();
         var entries = _catalog.Entries;
         Store.RememberInstalledPlatforms(entries);
         foreach (var entry in entries)
@@ -399,10 +533,9 @@ public partial class PluginManagerViewModel : ViewModelBase
 
         OnPropertyChanged(nameof(HasInstalledPlugins));
         OnPropertyChanged(nameof(HasNoInstalledPlugins));
-        OnPropertyChanged(nameof(DevicePluginsHeader));
-        OnPropertyChanged(nameof(SystemPluginsHeader));
-        OnPropertyChanged(nameof(InstalledPluginsHeader));
+        ShowMatches();
         OnPropertyChanged(nameof(DevicesButtonLabel));
+        Refreshed?.Invoke();
     }
 }
 
@@ -427,7 +560,7 @@ public partial class PluginEntryViewModel : ViewModelBase
     /// The plugin's picture, as in the store: its own icon (Stream Deck manifest, plugin.json), the
     /// icon of a DeckHost system plugin or of its first action; null shows <see cref="Initials"/>.
     /// </summary>
-    public ListIcon? Icon => _icon ??= IconSource() is { } source ? ListIcon.From(source, 0xFFE2E8F0, Contracts.Icons.Apps) : null;
+    public ListIcon? Icon => _icon ??= IconSource() is { } source ? ListIcon.From(source, ListIcon.Neutral, Contracts.Icons.Apps) : null;
 
     private ListIcon? _icon;
 
@@ -454,10 +587,45 @@ public partial class PluginEntryViewModel : ViewModelBase
 
     public string UpdateLabel => Update is { } update ? T($"Update to v{update.ToVersion}") : string.Empty;
 
+    // ---------------------------------------------------------------- its card
+
+    /// <summary>What there is to know at a glance: a problem first, then an update, then how much it is used.</summary>
+    public string CardStatus =>
+        IsBusy ? BusyText
+        : !IsEnabled ? T("Turned off")
+        : HasError ? T("Can't run")
+        : HasStopped ? T("Stopped after a crash")
+        : Update is { } update ? T($"Update to {update.ToVersion} ready")
+        : HasWarnings ? T("Needs a look")
+        : IsDevicePlugin ? Version
+        : _owner.UsesOf(Id) switch
+        {
+            null => Version,
+            0 => T("Not used yet"),
+            var uses => Plural(uses.Value, $"Used {uses.Value} time", $"Used {uses.Value} times"),
+        };
+
+    /// <summary>The status is about something to do (shown in the color of a warning).</summary>
+    public bool NeedsAttention => IsIdle && IsEnabled && (HasError || HasStopped || HasUpdate || HasWarnings);
+
+    public bool IsFine => !NeedsAttention;
+
+    public bool OffersRestart => HasStopped;
+
+    public bool OffersUpdate => HasUpdate && !HasStopped;
+
+    /// <summary>Nothing more pressing: the card's button opens the plugin's page.</summary>
+    public bool OffersOpen => !OffersRestart && !OffersUpdate;
+
+    internal void UsesChanged() => OnPropertyChanged(nameof(CardStatus));
+
+    /// <summary>Every word of the search is in its name, description, author or category.</summary>
+    internal bool Matches(string? search) =>
+        (search ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).All(word =>
+            new[] { Name, Description, Entry.Author, Entry.Id, Details }.Any(text => text?.Contains(word, StringComparison.CurrentCultureIgnoreCase) == true));
+
     /// <summary>Connects devices (a device plugin) rather than adding actions.</summary>
     public bool IsDevicePlugin => Entry.Kind == PluginKind.Device;
-
-    public string KindLabel => IsDevicePlugin ? T("Devices") : T("Actions");
 
     public string Details => string.Join(" · ", new[]
     {
@@ -476,14 +644,6 @@ public partial class PluginEntryViewModel : ViewModelBase
     /// <summary>Where it came from: a store source, "File" or "Built into DeckHost".</summary>
     public string Origin => Entry.Kind == PluginKind.Device && Entry.IsSystem ? "Built into DeckHost" : Entry.Origin ?? "File";
 
-    public string OriginColor => Origin switch
-    {
-        Core.Plugins.PluginStore.OpenActionSource => "#14532D",
-        Core.Plugins.PluginStore.ElgatoArchiveSource => "#1E3A8A",
-        "Built into DeckHost" => "#334155",
-        _ => "#4C1D95",
-    };
-
     public string? InstallDirectory => Entry.InstallDirectory;
 
     public bool HasInstallDirectory => Entry.InstallDirectory is not null;
@@ -500,6 +660,9 @@ public partial class PluginEntryViewModel : ViewModelBase
             {
                 OnPropertyChanged(nameof(IsBusy));
                 OnPropertyChanged(nameof(IsIdle));
+                OnPropertyChanged(nameof(CardStatus));
+                OnPropertyChanged(nameof(NeedsAttention));
+                OnPropertyChanged(nameof(IsFine));
             }
         }
     }
@@ -542,8 +705,24 @@ public partial class PluginEntryViewModel : ViewModelBase
         {
             if (SetProperty(ref _isEnabled, value))
             {
+                OnPropertyChanged(nameof(ToggleLabel));
                 _ = _owner.SetEnabledAsync(this, value);
             }
+        }
+    }
+
+    public string ToggleLabel => IsEnabled ? T("Turn off") : T("Turn on");
+
+    [RelayCommand]
+    private void Toggle() => IsEnabled = !IsEnabled;
+
+    /// <summary>Installs the update from the store.</summary>
+    [RelayCommand]
+    private void InstallUpdate()
+    {
+        if (Update is { } update)
+        {
+            _owner.Updates?.UpdateCommand.Execute(update);
         }
     }
 

@@ -1,0 +1,32 @@
+<UserControl
+		xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DeckHost.App.ViewModels"
+		x:Class="DeckHost.App.Views.WorkflowGuideView"
+		x:DataType="vm:WorkflowGuideViewModel"
+		Width="380">
+
+	<!-- The card of the workflow editor's guide; the editor puts it next to what the step is about. -->
+	<Border Classes="guideCard">
+		<Grid RowDefinitions="Auto,*,Auto">
+			<StackPanel Spacing="2">
+				<TextBlock Text="{Binding StepText}" FontSize="13" Foreground="{DynamicResource C.94A3B8}" />
+				<TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource C.F8FAFC}"
+						   AutomationProperties.HeadingLevel="1" AutomationProperties.LiveSetting="Polite" />
+			</StackPanel>
+			<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" Margin="0,8,0,14">
+				<StackPanel Spacing="10">
+					<TextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="{DynamicResource C.E2E8F0}" />
+					<TextBlock Classes="hint" Text="{Binding More}" />
+				</StackPanel>
+			</ScrollViewer>
+			<Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+				<Button Classes="link" Content="Skip the guide" Command="{Binding FinishCommand}" IsVisible="{Binding !IsLast}" VerticalAlignment="Center" HorizontalAlignment="Left" ToolTip.Tip="The ⋯ menu brings it back (Esc)" />
+				<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+					<Button Content="Back" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" />
+					<Button x:Name="NextButton" Content="{Binding NextLabel}" Classes="accent" Command="{Binding NextCommand}" />
+				</StackPanel>
+			</Grid>
+		</Grid>
+	</Border>
+</UserControl>

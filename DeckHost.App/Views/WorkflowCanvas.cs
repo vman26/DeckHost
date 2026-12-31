@@ -26,13 +26,13 @@ public sealed class WorkflowCanvas : Control
 
     private static readonly Typeface Regular = new(FontFamily.Default);
     private static readonly Typeface Bold = new(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
-    private static readonly IBrush Background = new SolidColorBrush(Color.Parse("#0B1120"));
-    private static readonly IBrush GridDot = new SolidColorBrush(Color.Parse("#1E293B"));
-    private static readonly IBrush NodeFill = new SolidColorBrush(Color.Parse("#111827"));
+    private static readonly IBrush Background = new SolidColorBrush(Color.Parse("#131417"));
+    private static readonly IBrush GridDot = new SolidColorBrush(Color.Parse("#2D2F36"));
+    private static readonly IBrush NodeFill = new SolidColorBrush(Color.Parse("#1F2025"));
     private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#F8FAFC"));
-    private static readonly IBrush HintBrush = new SolidColorBrush(Color.Parse("#94A3B8"));
+    private static readonly IBrush HintBrush = new SolidColorBrush(Color.Parse("#A0A4AF"));
     private static readonly IBrush MissingBrush = new SolidColorBrush(Color.Parse("#FCA5A5"));
-    private static readonly IPen NodeBorder = new Pen(new SolidColorBrush(Color.Parse("#334155")), 1);
+    private static readonly IPen NodeBorder = new Pen(new SolidColorBrush(Color.Parse("#3A3D45")), 1);
     private static readonly IPen SelectedBorder = new Pen(Brushes.White, 2);
     private static readonly IPen PausedBorder = new Pen(new SolidColorBrush(Color.Parse("#F59E0B")), 3.5);
     private static readonly IBrush BreakpointFill = new SolidColorBrush(Color.Parse("#EF4444"));
@@ -117,6 +117,9 @@ public sealed class WorkflowCanvas : Control
     /// <summary>Where a screen point is on the canvas (before pan and zoom).</summary>
     public Point ToCanvas(Point screen) => new((screen.X - _offset.X) / _zoom, (screen.Y - _offset.Y) / _zoom);
 
+    /// <summary>Smaller than this, the words on the nodes can't be read.</summary>
+    private const double MinFitZoom = 0.45;
+
     /// <summary>Pans and zooms so every node is in view.</summary>
     public void FitToView()
     {
@@ -132,7 +135,7 @@ public sealed class WorkflowCanvas : Control
         var top = vm.Workflow.Nodes.Min(static node => node.Y) - 40;
         var right = vm.Workflow.Nodes.Max(static node => node.X + WorkflowEditorViewModel.NodeWidth) + 40;
         var bottom = vm.Workflow.Nodes.Max(static node => node.Y + WorkflowEditorViewModel.HeightOf(node)) + 40;
-        _zoom = Math.Clamp(Math.Min(Bounds.Width / (right - left), Bounds.Height / (bottom - top)), 0.6, 1.25);
+        _zoom = Math.Clamp(Math.Min(Bounds.Width / (right - left), Bounds.Height / (bottom - top)), MinFitZoom, 1.25);
         _offset = new Vector(-left * _zoom, -top * _zoom);
         InvalidateVisual();
     }
