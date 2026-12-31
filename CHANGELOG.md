@@ -10,6 +10,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
 ### Added
 
 - **A new main window.** Your deck is in the middle and grows with the window. On the right is one panel: **Setup** for the key you
@@ -443,7 +445,8 @@ The first public pre-release.
 - Updates from GitHub releases, verified against their checksums.
 - Windows, Linux and macOS (Apple silicon) packages.
 
-[Unreleased]: https://github.com/vman26/DeckHost/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/vman26/DeckHost/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/vman26/DeckHost/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/vman26/DeckHost/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/vman26/DeckHost/compare/v0.1.0-rc.1...v0.1.0
 [0.1.0-rc.1]: https://github.com/vman26/DeckHost/releases/tag/v0.1.0-rc.1
