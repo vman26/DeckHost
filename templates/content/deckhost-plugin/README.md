@@ -23,5 +23,5 @@ https://vman26.github.io/DeckHost/maintainers/plugins/
 
 Push a tag (`git tag v1.0.0 && git push --tags`): the workflow in `.github/workflows/build.yml`
 builds the package, attaches it to a GitHub release and prints its SHA-256. DeckHost can install it
-from there (**Store → Install from GitHub**), and you can list it in the DeckHost plugin catalog:
+from there (**Plugins → Discover → More places to get plugins → From GitHub**), and you can list it in the DeckHost plugin catalog:
 https://github.com/vman26/deckhost-plugins
