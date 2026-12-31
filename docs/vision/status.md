@@ -139,7 +139,7 @@ Where DeckHost stands against the [master plan](master-plan.md), section by sect
 | Versioned format, migrations, backups | ✅ | `ProfileDocument.CurrentVersion`, `ProfileMigrations`, daily backups |
 | Export/import with assets | ✅ | `.deckhostprofile` |
 | Unavailable plugins don't destroy content | ✅ | Unresolved bindings are kept |
-| Declared dependencies, import preview | 🟡 | Stream Deck profiles: preview with missing plugins and what to check; not for `.deckhostprofile` |
+| Declared dependencies, import preview | 🟡 | Stream Deck and StreamDock profiles: preview with missing plugins and what to check; not for `.deckhostprofile` |
 | Runtime state apart from configuration | ✅ | Variables aren't saved in profiles |
 
 ## 12. Marketplace and remote

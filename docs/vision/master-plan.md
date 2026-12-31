@@ -2512,7 +2512,8 @@ product and are kept as it grows.
 **Profiles**
 
 - **Automatic daily backups** and restore; **Stream Deck profile import** (`.streamDeckProfile`) with a
-  preview, hotkeys and the plugins' own settings;
+  preview, hotkeys and the plugins' own settings; **StreamDock profile import** (`.streamDockProfile`, or straight
+  from the MiraBox or Ajazz app's folder) with the same preview;
   **copy a profile to another device** with the layout mapped by rows, columns and dial numbers.
 
 **Plugins**

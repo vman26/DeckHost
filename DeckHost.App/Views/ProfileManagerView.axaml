@@ -24,11 +24,33 @@
 				<Border Classes="card" IsVisible="{Binding !HasImportPreview}">
 					<StackPanel Spacing="10">
 						<TextBlock Text="{Binding Message}" IsVisible="{Binding HasMessage}" Foreground="{DynamicResource C.E2E8F0}" TextWrapping="Wrap" />
-						<TextBlock Classes="hint" Text="You can import a profile of DeckHost (.deckhostprofile) or of the Stream Deck app (.streamDeckProfile). It becomes a new profile, so nothing you have now changes." />
+						<TextBlock Classes="hint" Text="You can import a profile of DeckHost (.deckhostprofile), the Stream Deck app (.streamDeckProfile) or the StreamDock app of MiraBox and Ajazz (.streamDockProfile). It becomes a new profile, so nothing you have now changes." />
 						<StackPanel Orientation="Horizontal" Spacing="8">
 							<Button Content="Show the profile" Classes="accent" Click="ShowImported_OnClick" IsVisible="{Binding HasImported}" />
 							<Button Content="Choose a file…" Click="ImportProfile_OnClick" />
 						</StackPanel>
+					</StackPanel>
+				</Border>
+				<!-- The StreamDock app's own profiles, when it is on this computer. -->
+				<Border Classes="card" IsVisible="{Binding ShowStreamDockProfiles}">
+					<StackPanel Spacing="10">
+						<StackPanel Spacing="2">
+							<TextBlock Classes="section" Text="From the StreamDock app on this computer" />
+							<TextBlock Classes="hint" Text="You see each one on your device before anything is added. The StreamDock app keeps its own." />
+						</StackPanel>
+						<ItemsControl ItemsSource="{Binding StreamDockProfiles}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="vm:StreamDockProfileItem">
+									<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,4">
+										<StackPanel Spacing="2" VerticalAlignment="Center">
+											<TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource C.E2E8F0}" TextTrimming="CharacterEllipsis" />
+											<TextBlock Text="{Binding Details}" FontSize="12" Foreground="{DynamicResource C.94A3B8}" />
+										</StackPanel>
+										<Button Grid.Column="1" Content="Preview" Command="{Binding OpenCommand}" AutomationProperties.HelpText="{Binding Name}" />
+									</Grid>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
 					</StackPanel>
 				</Border>
 				<!-- After a Stream Deck import: the plugins it uses that aren't installed. -->

@@ -226,7 +226,7 @@ msgid "A .wav or .mp3 file"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.axaml
-msgid "A DeckHost profile, or one from the Stream Deck app"
+msgid "A DeckHost profile, or one from the Stream Deck or StreamDock app"
 msgstr ""
 
 #: DeckHost.App/Views/PluginManagerView.axaml
@@ -1024,7 +1024,7 @@ msgid "Brightness, lights, idle screen and firmware of this device"
 msgstr ""
 
 #: DeckHost.App/Views/WelcomeView.axaml
-msgid "Bring your .streamDeckProfile files along: the keys and dials land where they were, and DeckHost says which plugins they need."
+msgid "Bring your .streamDeckProfile or .streamDockProfile files along: the keys and dials land where they were, and DeckHost says which plugins they need."
 msgstr ""
 
 #: DeckHost.App/Views/AppSettingsView.axaml
@@ -3066,7 +3066,7 @@ msgid "From DeckHost"
 msgstr ""
 
 #: DeckHost.App/Views/MainWindow.Search.cs
-msgid "From DeckHost or from the Stream Deck app"
+msgid "From DeckHost, the Stream Deck app or the StreamDock app"
 msgstr ""
 
 #: DeckHost.App/Views/PluginManagerView.axaml
@@ -3075,6 +3075,10 @@ msgstr ""
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "From a file"
+msgstr ""
+
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "From the StreamDock app on this computer"
 msgstr ""
 
 #: DeckHost.App/Views/ControlLooksView.axaml
@@ -3403,7 +3407,7 @@ msgid "Import a profile…"
 msgstr ""
 
 #: DeckHost.App/Views/WelcomeView.axaml
-msgid "Import from the Stream Deck app instead…"
+msgid "Import from the Stream Deck or StreamDock app instead…"
 msgstr ""
 
 #: DeckHost.App/Views/WorkflowEditorView.axaml.cs
@@ -5586,6 +5590,7 @@ msgid "Prev Profile"
 msgstr ""
 
 #: DeckHost.App/Views/LightStyleEditor.axaml
+#: DeckHost.App/Views/ProfileManagerView.axaml
 msgid "Preview"
 msgstr ""
 
@@ -5632,7 +5637,7 @@ msgid "Profiles"
 msgstr ""
 
 #: DeckHost.App/Views/ProfileManagerView.axaml.cs
-msgid "Profiles (DeckHost, Stream Deck)"
+msgid "Profiles (DeckHost, Stream Deck, StreamDock)"
 msgstr ""
 
 #: DeckHost.App/ViewModels/MainViewModel.cs
@@ -9154,7 +9159,7 @@ msgid "You are editing a shared workflow: every change is kept and applies where
 msgstr ""
 
 #: DeckHost.App/Views/ProfileManagerView.axaml
-msgid "You can import a profile of DeckHost (.deckhostprofile) or of the Stream Deck app (.streamDeckProfile). It becomes a new profile, so nothing you have now changes."
+msgid "You can import a profile of DeckHost (.deckhostprofile), the Stream Deck app (.streamDeckProfile) or the StreamDock app of MiraBox and Ajazz (.streamDockProfile). It becomes a new profile, so nothing you have now changes."
 msgstr ""
 
 #. {0} = CurrentVersion
@@ -9165,6 +9170,10 @@ msgstr ""
 #. {0} = CurrentVersion
 #: DeckHost.App/ViewModels/UpdateViewModel.cs
 msgid "You have {0}."
+msgstr ""
+
+#: DeckHost.App/Views/ProfileManagerView.axaml
+msgid "You see each one on your device before anything is added. The StreamDock app keeps its own."
 msgstr ""
 
 #: DeckHost.App/Views/AiAppSetupView.axaml
@@ -10411,6 +10420,13 @@ msgstr ""
 #: DeckHost.App/Assistant/AiAppConnection.cs
 msgid "{0} opens. Add DeckHost there once:"
 msgstr ""
+
+#. {0} = profile.Pages
+#: DeckHost.App/ViewModels/StreamDockProfileItem.cs
+msgid "{0} page"
+msgid_plural "{0} pages"
+msgstr[0] ""
+msgstr[1] ""
 
 #. {0} = _all.Count
 #. {1} = deckHostCount

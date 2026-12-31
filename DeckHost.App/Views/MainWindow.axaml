@@ -282,7 +282,7 @@
 									<Button.Flyout>
 										<MenuFlyout Placement="BottomEdgeAlignedRight">
 											<MenuItem Header="New profile" Click="AddProfile_OnClick" />
-											<MenuItem Header="Import a profile…" Click="ImportProfile_OnClick" ToolTip.Tip="A DeckHost profile, or one from the Stream Deck app" />
+											<MenuItem Header="Import a profile…" Click="ImportProfile_OnClick" ToolTip.Tip="A DeckHost profile, or one from the Stream Deck or StreamDock app" />
 										</MenuFlyout>
 									</Button.Flyout>
 									<Viewbox Width="16" Height="16"><Canvas Width="24" Height="24"><Path Classes="toolIcon" Data="F0 M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7Z" /></Canvas></Viewbox>

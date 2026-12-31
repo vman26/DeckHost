@@ -10,6 +10,10 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
+### Added
+
+- **Import your layouts from the StreamDock app** (MiraBox, Ajazz): **+ → Import a profile…** lists the profiles the app has on this computer, or takes a `.streamDockProfile` file. You see every page on your device first, with what needs a look, and nothing changes until you import it.
+
 ## [0.2.0] - 2026-12-31
 
 ### Added
