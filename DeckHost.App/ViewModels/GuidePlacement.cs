@@ -11,7 +11,11 @@ internal static class GuidePlacement
     {
         var left = target.X - gap - card.Width;
         var right = target.Right + gap;
-        var goesLeft = target.Center.X > area.Width / 2 ? left >= gap : right + card.Width + gap > area.Width;
+        var fitsLeft = left >= gap;
+        var fitsRight = right + card.Width + gap <= area.Width;
+
+        // Where it fits on neither side it lies over the part, on the side where it covers least of it.
+        var goesLeft = target.Center.X > area.Width / 2 ? fitsLeft : !fitsRight && (fitsLeft || target.X > area.Width - target.Right);
         return Inside(new Point(goesLeft ? left : right, target.Y), card, area, gap);
     }
 

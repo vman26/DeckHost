@@ -16,4 +16,6 @@ DeckHost has no account, no analytics and no telemetry. It only goes online for 
 
 **AI assistants** that you connect through the [local API](api.md) see your profiles, action settings, variables and key pictures, and pass what they read on to their maker. Passwords and other secret settings are never given out. DeckHost itself contacts an AI service only when you connect one in [Ask DeckHost](ask-deckhost.md) and ask it something.
 
+**The programs you use:** the [welcome guide](getting-started.md#the-welcome-guide) looks at how often you start your programs, which your system already keeps, to offer them as keys. It does so only when that step opens, and the list is neither kept nor sent.
+
 **Crash reports** stay on your computer. DeckHost offers to report one after a crash, by opening a GitHub issue in your browser that you can read and change first. **Support bundles** are files you save and share yourself.

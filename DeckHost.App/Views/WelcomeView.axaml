@@ -84,11 +84,37 @@
 								ToolTip.Tip="A button box, foot pedal, jog wheel or game controller can become a deck too: press each key and turn each knob once so DeckHost learns them." />
 					</StackPanel>
 
-					<!-- 2: something useful -->
+					<!-- 2: the user's own programs -->
+					<StackPanel Spacing="12" IsVisible="{Binding IsProgramsStep}">
+						<TextBlock Classes="hint" Text="Looking for the programs you use…" IsVisible="{Binding IsLookingForPrograms}" />
+						<TextBlock Classes="hint" IsVisible="{Binding FoundNoPrograms}" Text="DeckHost couldn't tell which programs you use on this computer. Launch App, under Actions, starts any program you choose." />
+						<StackPanel Spacing="12" IsVisible="{Binding HasPrograms}">
+							<ItemsControl ItemsSource="{Binding Programs}">
+								<ItemsControl.ItemsPanel>
+									<ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+								</ItemsControl.ItemsPanel>
+								<ItemsControl.ItemTemplate>
+									<DataTemplate x:DataType="vm:WelcomeProgram">
+										<CheckBox IsChecked="{Binding IsTicked}" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Name}" Margin="0,0,8,0">
+											<Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+												<Image Source="{Binding Icon}" Width="20" Height="20" />
+												<TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+											</Grid>
+										</CheckBox>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
+							<Button Content="{Binding PutProgramsLabel}" Command="{Binding PutProgramsCommand}" IsVisible="{Binding CanPutPrograms}" />
+							<TextBlock Classes="status" Text="{Binding ProgramsStatus}" IsVisible="{Binding HasProgramsStatus}" />
+							<TextBlock Classes="hint" Text="Your computer already keeps track of this. DeckHost only looks at it now, and it stays here." />
+						</StackPanel>
+					</StackPanel>
+
+					<!-- 3: something useful -->
 					<Button Classes="link" IsVisible="{Binding IsStartStep}" Content="Import from the Stream Deck app instead…" Command="{Binding ImportCommand}"
 							ToolTip.Tip="Bring your .streamDeckProfile files along: the keys and dials land where they were, and DeckHost says which plugins they need." />
 
-					<!-- 3: the actions -->
+					<!-- 4: the actions -->
 					<Grid IsVisible="{Binding IsActionsStep}" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
 						<TextBlock Classes="lead" Text="Click" />
 						<TextBlock Grid.Column="1" Classes="way" Text="puts it on the selected key, the one with the white line." />
@@ -100,13 +126,13 @@
 						<TextBlock Grid.Row="3" Grid.Column="1" Classes="way" Text="add more actions: the + next to Search actions." />
 					</Grid>
 
-					<!-- 5: Ask DeckHost -->
+					<!-- 6: Ask DeckHost -->
 					<StackPanel Spacing="8" IsVisible="{Binding IsAskStep}">
 						<TextBlock Classes="way" Text="It works with an AI plan you already have (ChatGPT, Claude and others), with an API key, or with a model on your own computer. Choose one on the right when you want it." />
 						<TextBlock Classes="hint" Text="DeckHost does everything without it too. Nothing goes to an AI until you connect one." />
 					</StackPanel>
 
-					<!-- 6: preferences -->
+					<!-- 7: preferences -->
 					<StackPanel Spacing="8" IsVisible="{Binding IsPreferencesStep}">
 						<CheckBox Content="Start DeckHost when I sign in" IsChecked="{Binding StartAtLogin}" IsEnabled="{Binding CanStartAtLogin}"
 								  ToolTip.Tip="Your device works right after sign-in; DeckHost waits in the tray." />
