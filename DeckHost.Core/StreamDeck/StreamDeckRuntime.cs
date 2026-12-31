@@ -167,17 +167,14 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         process.Exited += (_, _) =>
         {
             _log(running.Stopping ? "Info" : "Warning", $"Stream Deck plugin {manifest.Name} stopped (exit code {SafeExitCode(process)}). Its log: {logPath}");
-            lock (logWriter)
-            {
-                logWriter.Dispose();
-            }
-
+            CloseLog(logWriter);
             OnProcessExited(running, process);
         };
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
 
         running.Process = process;
+        running.Log = logWriter;
         running.Stopping = false;
         running.StartedAt = Environment.TickCount64;
         running.Problem = null;
@@ -291,14 +288,19 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     private void Restart(RunningPlugin running)
     {
-        if (running.Stopping || !_plugins.TryGetValue(running.Manifest.Uuid, out var current) || !ReferenceEquals(current, running))
-        {
-            return;
-        }
-
         try
         {
-            Start(running.Manifest);
+            // Not while it is being stopped: a process started just then would never be ended.
+            lock (running.Gate)
+            {
+                if (running.Stopping || !_plugins.TryGetValue(running.Manifest.Uuid, out var current) || !ReferenceEquals(current, running))
+                {
+                    return;
+                }
+
+                Start(running.Manifest);
+            }
+
             StatusChanged?.Invoke(running.Manifest.Uuid);
         }
         catch (InvalidOperationException ex)
@@ -346,12 +348,20 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     public void Stop(string pluginUuid)
     {
-        if (!_plugins.TryRemove(pluginUuid, out var running))
+        if (!_plugins.TryGetValue(pluginUuid, out var running))
         {
             return;
         }
 
-        running.Stopping = true;
+        lock (running.Gate)
+        {
+            running.Stopping = true;
+            if (!_plugins.TryRemove(new KeyValuePair<string, RunningPlugin>(pluginUuid, running)))
+            {
+                return;
+            }
+        }
+
         if (running.Html is { } html)
         {
             running.Html = null;
@@ -376,6 +386,13 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
+        }
+
+        // The process's Exited event closes it too, but that may come after this returns: until then
+        // the file can't be moved for the next run or deleted on Windows.
+        if (running.Log is { } log)
+        {
+            CloseLog(log);
         }
 
         running.Connection?.Close();
@@ -1785,6 +1802,14 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     /// <summary>Where <see cref="KeepPreviousLog"/> puts the previous run's log.</summary>
     internal static string PreviousLogPath(string logPath) => Path.ChangeExtension(logPath, ".previous.log");
 
+    private static void CloseLog(StreamWriter writer)
+    {
+        lock (writer)
+        {
+            writer.Dispose();
+        }
+    }
+
     private static void WriteProcessLog(StreamWriter writer, string? line)
     {
         if (line is null)
@@ -1905,6 +1930,12 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
 
     private sealed class RunningPlugin(StreamDeckManifest manifest)
     {
+        /// <summary>Held while the plugin is started again or taken out, so the two can't cross.</summary>
+        public Lock Gate { get; } = new();
+
+        /// <summary>What the process prints goes here; closed when it ends.</summary>
+        public StreamWriter? Log { get; set; }
+
         /// <summary>
         /// Start with the arguments by position (port, uuid, register event, language), as MiraBox's
         /// older StreamDock Node.js template reads them, instead of Stream Deck's named ones.
