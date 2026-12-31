@@ -2502,7 +2502,7 @@ product and are kept as it grows.
   and style them together, each as one undo step.
 - **Welcome guide** (cards over the real window, `MainWindow.Guide.cs`), one for the workflow editor and a **debug panel**. The guide follows devices live, explains a missing Linux
   device rule or an app holding the device (`Platform/DeviceSetupHelp`), offers the desktop deck, the
-  phone and the simulator without a device, and has three starter layouts with a preview
+  phone and the simulator without a device, puts the programs the user uses most on keys (`Platform/UsedPrograms`), and has three starter layouts with a preview
   (`StarterLayouts`), which are also on top of the action list as **Ready-made** (`ReadyMadeViewModel`). A hint with the same three on an empty
   layout, a one-time tray question on the first close (`TrayCloseNotice`), **What's new** after an
   update (`WhatsNewViewModel`, the embedded changelog) and the plugins a Stream Deck import needs

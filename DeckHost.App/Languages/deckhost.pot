@@ -2086,6 +2086,10 @@ msgstr ""
 msgid "DeckHost couldn't start your browser. The page's address is copied, so you can paste it there: {0}"
 msgstr ""
 
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "DeckHost couldn't tell which programs you use on this computer. Launch App, under Actions, starts any program you choose."
+msgstr ""
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/LayoutBackgroundEditor.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
@@ -2644,6 +2648,10 @@ msgstr ""
 
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Each press runs all steps in order"
+msgstr ""
+
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Each program you tick gets a key that starts it. These are the ones you use most."
 msgstr ""
 
 #: workflow nodes
@@ -4163,6 +4171,10 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 msgid "Looking for the newest release on GitHub…"
+msgstr ""
+
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "Looking for the programs you use…"
 msgstr ""
 
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
@@ -5691,6 +5703,10 @@ msgstr ""
 msgid "Program"
 msgstr ""
 
+#: DeckHost.App/ViewModels/MainViewModel.Programs.cs
+msgid "Programs"
+msgstr ""
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml.cs
 #: DeckHost.App/Views/WorkflowEditorView.axaml.cs
 msgid "Programs and shortcuts"
@@ -5752,6 +5768,10 @@ msgstr ""
 msgid "Put what was sent in"
 msgstr ""
 
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Put your programs on it"
+msgstr ""
+
 #. {0} = editor.DisplayName
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Put {0} back as it was."
@@ -5766,6 +5786,20 @@ msgstr ""
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Put {0} into a link"
 msgstr ""
+
+#. {0} = _programsPlan.Count
+#: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
+msgid "Put {0} program on a new page"
+msgid_plural "Put {0} programs on a new page"
+msgstr[0] ""
+msgstr[1] ""
+
+#. {0} = _programsPlan.Count
+#: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
+msgid "Put {0} program on your keys"
+msgid_plural "Put {0} programs on your keys"
+msgstr[0] ""
+msgstr[1] ""
 
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Puts back what was there before this answer"
@@ -8019,6 +8053,10 @@ msgstr ""
 msgid "There is no profile to put it in."
 msgstr ""
 
+#: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
+msgid "There isn't room for all of them: the first ones get a key."
+msgstr ""
+
 #. {0} = NameOf(clips)
 #. {1} = target.DisplayName
 #: DeckHost.App/ViewModels/MainViewModel.Selection.cs
@@ -8036,6 +8074,10 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 msgid "These two can't be combined on one control. Hold Ctrl to keep it on its own key too."
+msgstr ""
+
+#: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
+msgid "They are on your keys. Press one to start it."
 msgstr ""
 
 #: DeckHost.App/Views/PluginManagerView.axaml
@@ -9248,6 +9290,10 @@ msgstr ""
 msgid "Your USB devices"
 msgstr ""
 
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "Your computer already keeps track of this. DeckHost only looks at it now, and it stays here."
+msgstr ""
+
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Your device is ready. Everything you set up here works on it right away."
 msgstr ""
@@ -9290,6 +9336,10 @@ msgstr ""
 
 #: DeckHost.App/ViewModels/PluginUpdatesViewModel.cs
 msgid "Your plugins are up to date."
+msgstr ""
+
+#: DeckHost.App/ViewModels/MainViewModel.Programs.cs
+msgid "Your programs are on the empty keys"
 msgstr ""
 
 #: DeckHost.App/Views/AssistantView.axaml

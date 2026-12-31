@@ -140,6 +140,19 @@ public class GuidePlacementTests
     }
 
     [Test]
+    public void Beside_ALargePartWithoutRoomOnEitherSide_CoversTheSideWithMostRoom()
+    {
+        // Arrange
+        var device = new Avalonia.Rect(260, 180, 780, 580);
+
+        // Act
+        var place = GuidePlacement.Beside(device, Card, Window, Gap);
+
+        // Assert
+        Assert.That(place.X, Is.EqualTo(Window.Width - Card.Width - Gap));
+    }
+
+    [Test]
     public void OverTheBottomOf_TheDevice_IsInTheMiddleAtItsBottom()
     {
         // Arrange

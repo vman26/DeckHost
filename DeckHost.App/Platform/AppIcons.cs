@@ -23,20 +23,23 @@ internal static class AppIcons
 
     private static readonly ConcurrentDictionary<string, string?> LinuxIcons = new(StringComparer.Ordinal);
 
-    private static string CacheDirectory => Path.Combine(
+    internal static string CacheDirectory => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeckHost", "cache", "app-icons");
 
     /// <summary>The icon of a program file, or null when it has none.</summary>
     [SupportedOSPlatform("windows")]
-    public static string? ForWindows(string program, string id)
+    public static string? ForWindows(string program, string id) => Keep(Extract(program), id);
+
+    /// <summary>Keeps a picture in the cache and says where; null when there is none.</summary>
+    internal static string? Keep(byte[]? png, string id)
     {
+        if (png is null)
+        {
+            return null;
+        }
+
         try
         {
-            if (Extract(program) is not { } png)
-            {
-                return null;
-            }
-
             Directory.CreateDirectory(CacheDirectory);
             var path = Path.Combine(CacheDirectory, id + ".png");
             var temporary = path + ".tmp";
@@ -80,7 +83,7 @@ internal static class AppIcons
         return null;
     }
 
-    private static IEnumerable<string> DataDirectories()
+    internal static IEnumerable<string> DataDirectories()
     {
         var home = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         var shared = Environment.GetEnvironmentVariable("XDG_DATA_DIRS") is { Length: > 0 } set ? set : "/usr/local/share:/usr/share";
@@ -123,8 +126,22 @@ internal static class AppIcons
         }
     }
 
+    /// <summary>A picture from the shell (<c>IShellItemImageFactory</c>) as PNG; the bitmap is deleted.</summary>
     [SupportedOSPlatform("windows")]
-    private static byte[]? Encode(IntPtr colorBitmap)
+    internal static byte[]? EncodeAndDelete(IntPtr bitmap)
+    {
+        try
+        {
+            return Encode(bitmap, SKAlphaType.Premul);
+        }
+        finally
+        {
+            DeleteObject(bitmap);
+        }
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static byte[]? Encode(IntPtr colorBitmap, SKAlphaType alpha = SKAlphaType.Unpremul)
     {
         // Top-down (negative height) 32-bit rows, which is Skia's BGRA layout.
         var header = new BitmapInfoHeader
@@ -156,7 +173,7 @@ internal static class AppIcons
             hasAlpha = pixels[i] != 0;
         }
 
-        var format = new SKImageInfo(IconSize, IconSize, SKColorType.Bgra8888, hasAlpha ? SKAlphaType.Unpremul : SKAlphaType.Opaque);
+        var format = new SKImageInfo(IconSize, IconSize, SKColorType.Bgra8888, hasAlpha ? alpha : SKAlphaType.Opaque);
         using var image = SKImage.FromPixelCopy(format, pixels);
         using var data = image?.Encode(SKEncodedImageFormat.Png, 100);
         return data?.ToArray();

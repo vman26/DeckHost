@@ -21,6 +21,8 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - **Import your layouts from the StreamDock app** (MiraBox, Ajazz): **+ → Import a profile…** lists the profiles the app has on this computer, or takes a `.streamDockProfile` file. You see every page on your device first, with what needs a look, and nothing changes until you import it.
 - **Find a key you set up**: the search (**Ctrl+K**, ⌘K on macOS) now also looks through the keys and knobs of every profile, page and folder, on all your devices.
   Type a key's text, its action, or what is in its settings, such as a program, a website or a hotkey. **Enter** goes to the key and opens its Setup.
+- **The welcome guide puts your own programs on your keys**: its second step shows the programs you use most on this computer, with the first ones ticked. One click gives each a key with its name and icon that starts it,
+  and **Undo** takes them off again. **More → Show tips** opens the guide again if you have seen it.
 
 ### Fixed
 

@@ -20,6 +20,9 @@ public partial class MainWindow
     private bool _openedReadyMade;
     private string? _openedGroup;
 
+    /// <summary>Finds the programs the guide offers (tests say which there are).</summary>
+    internal Func<IReadOnlyList<Platform.UsedProgram>> FindPrograms { get; set; } = Platform.UsedPrograms.Find;
+
     /// <summary>The guide dims the panel on the right: a plugin's web page there would be drawn over it.</summary>
     private bool GuideCoversPanel => GuideLayer.IsVisible && _guide is not ({ IsKeyStep: true } or { IsActionsStep: true });
 
@@ -32,7 +35,7 @@ public partial class MainWindow
             return;
         }
 
-        var guide = new WelcomeViewModel(DataContext as MainViewModel, TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>(), TryResolve<UpdateViewModel>(), TryResolve<DeviceSettingsService>());
+        var guide = new WelcomeViewModel(DataContext as MainViewModel, TryResolve<DeckHost.Core.Interfaces.IDeviceHostService>(), TryResolve<UpdateViewModel>(), TryResolve<DeviceSettingsService>(), FindPrograms);
         guide.DeviceCreatorRequested += (_, _) => OpenDeviceCreator();
         guide.DesktopDeckRequested += (_, _) => OpenDesktopDeck_OnClick(null, new RoutedEventArgs());
         guide.SimulatorRequested += (_, _) => OpenSimulator_OnClick(null, new RoutedEventArgs());
@@ -180,6 +183,7 @@ public partial class MainWindow
     private IEnumerable<Control[]> PartsFor(GuideStep step) => step switch
     {
         GuideStep.Device => [[DeviceButton]],
+        GuideStep.Programs => [[DeviceArea], .. JustHappened],
         GuideStep.Start => [[DeviceArea], [ReadyMadeArea.IsEffectivelyVisible ? ReadyMadeArea : ActionsArea], .. JustHappened],
         GuideStep.Actions => [[DeviceArea], ActionsPart, [SearchButton], .. JustHappened],
         GuideStep.Key => [[DeviceArea], [ActionsArea.IsVisible && !IsSideBySide ? ActionsArea : SetupArea], .. JustHappened],

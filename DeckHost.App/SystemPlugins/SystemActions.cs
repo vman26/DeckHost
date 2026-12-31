@@ -21,7 +21,7 @@ internal sealed class LaunchAppAction() : DeckActionBase(
 {
     internal const string ActionId = "system.launch";
     internal const string PathKey = "path";
-    private const string ArgumentsKey = "arguments";
+    internal const string ArgumentsKey = "arguments";
     private const string WorkingDirectoryKey = "workingDirectory";
     private const string ShowRunningKey = "showRunning";
     internal const string DoesKey = "does";
@@ -85,7 +85,7 @@ internal sealed class LaunchAppAction() : DeckActionBase(
             {
                 startInfo.WorkingDirectory = workingDirectory;
             }
-            else if (Path.GetDirectoryName(path) is { Length: > 0 } directory)
+            else if (Path.GetDirectoryName(path) is { Length: > 0 } directory && Directory.Exists(directory))
             {
                 startInfo.WorkingDirectory = directory;
             }

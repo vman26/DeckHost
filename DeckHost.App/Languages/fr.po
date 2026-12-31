@@ -2086,6 +2086,10 @@ msgstr "DeckHost s'est fermé de façon inattendue lors des derniers démarrages
 msgid "DeckHost couldn't start your browser. The page's address is copied, so you can paste it there: {0}"
 msgstr "DeckHost n’a pas pu démarrer votre navigateur. L’adresse de la page est copiée, vous pouvez l’y coller : {0}"
 
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "DeckHost couldn't tell which programs you use on this computer. Launch App, under Actions, starts any program you choose."
+msgstr "DeckHost n'a pas pu voir quels programmes vous utilisez sur cet ordinateur. Lancer une application, sous Actions, démarre le programme de votre choix."
+
 #: DeckHost.App/Views/AppSettingsView.axaml
 #: DeckHost.App/Views/LayoutBackgroundEditor.axaml
 #: DeckHost.App/Views/ProfileManagerView.axaml
@@ -2645,6 +2649,10 @@ msgstr "Un effet par molette"
 #: DeckHost.App/Views/ControlCustomizationView.axaml
 msgid "Each press runs all steps in order"
 msgstr "Chaque appui exécute toutes les étapes dans l'ordre"
+
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Each program you tick gets a key that starts it. These are the ones you use most."
+msgstr "Chaque programme coché reçoit une touche qui le démarre. Voici ceux que vous utilisez le plus."
 
 #: workflow nodes
 msgid "Each time"
@@ -4164,6 +4172,10 @@ msgstr "Recherche de DeckHost…"
 #: DeckHost.App/ViewModels/PluginStoreViewModel.cs
 msgid "Looking for the newest release on GitHub…"
 msgstr "Recherche de la version la plus récente sur GitHub…"
+
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "Looking for the programs you use…"
+msgstr "Recherche des programmes que vous utilisez…"
 
 #: DeckHost.App/ViewModels/MissingPluginsViewModel.cs
 msgid "Looking for them in the plugin store…"
@@ -5691,6 +5703,10 @@ msgstr "Profils, pages et dossiers"
 msgid "Program"
 msgstr "Programme"
 
+#: DeckHost.App/ViewModels/MainViewModel.Programs.cs
+msgid "Programs"
+msgstr "Programmes"
+
 #: DeckHost.App/Views/ControlCustomizationView.axaml.cs
 #: DeckHost.App/Views/WorkflowEditorView.axaml.cs
 msgid "Programs and shortcuts"
@@ -5752,6 +5768,10 @@ msgstr "Mettre sur cette page"
 msgid "Put what was sent in"
 msgstr "Mettre ce qui a été envoyé dans"
 
+#: DeckHost.App/ViewModels/WelcomeViewModel.cs
+msgid "Put your programs on it"
+msgstr "Mettez-y vos programmes"
+
 #. {0} = editor.DisplayName
 #: DeckHost.App/ViewModels/MainViewModel.cs
 msgid "Put {0} back as it was."
@@ -5766,6 +5786,20 @@ msgstr "{0} actions courantes placées sur les commandes vides. Glissez-en d'aut
 #: DeckHost.App/ViewModels/WorkflowEditorViewModel.cs
 msgid "Put {0} into a link"
 msgstr "{0} : placé dans un lien"
+
+#. {0} = _programsPlan.Count
+#: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
+msgid "Put {0} program on a new page"
+msgid_plural "Put {0} programs on a new page"
+msgstr[0] "Mettre {0} programme sur une nouvelle page"
+msgstr[1] "Mettre {0} programmes sur une nouvelle page"
+
+#. {0} = _programsPlan.Count
+#: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
+msgid "Put {0} program on your keys"
+msgid_plural "Put {0} programs on your keys"
+msgstr[0] "Mettre {0} programme sur vos touches"
+msgstr[1] "Mettre {0} programmes sur vos touches"
 
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Puts back what was there before this answer"
@@ -8019,6 +8053,10 @@ msgstr "Il n'y a pas de profil à exporter."
 msgid "There is no profile to put it in."
 msgstr "Il n'y a pas de profil où le mettre."
 
+#: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
+msgid "There isn't room for all of them: the first ones get a key."
+msgstr "Il n'y a pas de place pour tous : les premiers reçoivent une touche."
+
 #. {0} = NameOf(clips)
 #. {1} = target.DisplayName
 #: DeckHost.App/ViewModels/MainViewModel.Selection.cs
@@ -8037,6 +8075,10 @@ msgstr "Ces profils ont été enregistrés par un DeckHost plus récent (format 
 #: DeckHost.App/ViewModels/MainViewModel.KeyList.cs
 msgid "These two can't be combined on one control. Hold Ctrl to keep it on its own key too."
 msgstr "Ces deux-là ne peuvent pas se combiner sur une commande. Maintenez Ctrl pour la garder aussi sur sa touche."
+
+#: DeckHost.App/ViewModels/WelcomeViewModel.Programs.cs
+msgid "They are on your keys. Press one to start it."
+msgstr "Ils sont sur vos touches. Appuyez sur l'une d'elles pour démarrer le programme."
 
 #: DeckHost.App/Views/PluginManagerView.axaml
 msgid "They open in your browser. Download a plugin there, then install it with From a file at the top."
@@ -9248,6 +9290,10 @@ msgstr "Votre application d'IA"
 msgid "Your USB devices"
 msgstr "Vos appareils USB"
 
+#: DeckHost.App/Views/WelcomeView.axaml
+msgid "Your computer already keeps track of this. DeckHost only looks at it now, and it stays here."
+msgstr "Votre ordinateur garde déjà ces informations. DeckHost les regarde seulement maintenant, et elles restent ici."
+
 #: DeckHost.App/ViewModels/WelcomeViewModel.cs
 msgid "Your device is ready. Everything you set up here works on it right away."
 msgstr "Votre appareil est prêt. Tout ce que vous configurez ici y fonctionne aussitôt."
@@ -9291,6 +9337,10 @@ msgstr "Vos propres sources"
 #: DeckHost.App/ViewModels/PluginUpdatesViewModel.cs
 msgid "Your plugins are up to date."
 msgstr "Vos plugins sont à jour."
+
+#: DeckHost.App/ViewModels/MainViewModel.Programs.cs
+msgid "Your programs are on the empty keys"
+msgstr "Vos programmes sont sur les touches vides"
 
 #: DeckHost.App/Views/AssistantView.axaml
 msgid "Your question"

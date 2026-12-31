@@ -2794,7 +2794,7 @@ public partial class MainViewModel : ViewModelBase, IDeviceLightSettings, IDispo
 
             if (placement.Action.Settings is { Count: > 0 } settings)
             {
-                ApplyBinding(placement.Control.Id, new ControlBinding(placement.Control.Id, ProfileActionKind.Single, action.ToActionReference(new ActionSettings(settings)), new ControlAppearance(), []));
+                ApplyBinding(placement.Control.Id, new ControlBinding(placement.Control.Id, ProfileActionKind.Single, action.ToActionReference(new ActionSettings(settings)), placement.Action.Appearance ?? new ControlAppearance(), []));
             }
             else
             {

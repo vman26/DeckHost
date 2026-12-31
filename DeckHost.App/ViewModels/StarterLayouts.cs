@@ -12,6 +12,9 @@ namespace DeckHost.App.ViewModels;
 /// <param name="Settings">Settings the action gets (a Hotkey's preset); null for none.</param>
 public sealed record StarterAction(string ActionKey, string? Label = null, IReadOnlyDictionary<string, string>? Settings = null)
 {
+    /// <summary>How its control looks (a program's name and icon); null for the action's own look.</summary>
+    public ControlAppearance? Appearance { get; init; }
+
     public string PluginId => ActionKey.Split(':')[0];
 
     /// <summary>Whether a control's action is this one: the same action with at least the same settings (a Hotkey with this preset).</summary>
