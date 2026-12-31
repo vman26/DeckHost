@@ -33,6 +33,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     private readonly ConcurrentDictionary<string, Connection> _inspectors = new(StringComparer.Ordinal);
     private readonly Lock _settingsLock = new();
     private readonly JsonObject _instanceSettings;
+    private readonly JsonObject _exactNodes;
     private readonly string _logDirectory;
     private readonly KeyPictureCache _pictures;
     private readonly ConcurrentDictionary<string, byte[]?> _svgCache = new(StringComparer.OrdinalIgnoreCase);
@@ -44,6 +45,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         _log = log;
         Directory.CreateDirectory(Path.Combine(dataDirectory, "settings"));
         _instanceSettings = ReadJson(InstanceSettingsPath) as JsonObject ?? [];
+        _exactNodes = ReadJson(ExactNodesPath) as JsonObject ?? [];
         _pictures = new KeyPictureCache(Path.Combine(dataDirectory, "pictures"));
         _ = Task.Run(() => _pictures.Prune(DateTime.UtcNow));
         _server = new StreamDeckServer(HandleWebSocketAsync, HandleGet);
@@ -106,6 +108,52 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     /// <summary>The plugin isn't running because Node.js couldn't be set up; <see cref="ProblemOf"/> says why.</summary>
     public bool LacksNode(string pluginUuid) => _plugins.TryGetValue(pluginUuid, out var running) && running is { LacksNode: true, Problem: not null };
 
+    /// <summary>
+    /// The older Node.js a plugin was made for, when it kept stopping on a newer one: it may need just that
+    /// version (parts compiled for it). Null when that can't be why. <see cref="UseOfferedNode"/> tries it.
+    /// </summary>
+    public int? OfferedNodeOf(string pluginUuid) =>
+        Node is not null && _plugins.TryGetValue(pluginUuid, out var running)
+        && running is { Problem: not null, LacksNode: false, NodeMajor: { } used } && used > MadeForNode(running.Manifest)
+            ? MadeForNode(running.Manifest)
+            : null;
+
+    /// <summary>
+    /// Runs a plugin on the version of <see cref="OfferedNodeOf"/> from now on (also after a restart of
+    /// DeckHost), downloading it first when needed. False when nothing is offered.
+    /// </summary>
+    public bool UseOfferedNode(string pluginUuid)
+    {
+        if (OfferedNodeOf(pluginUuid) is not { } major)
+        {
+            return false;
+        }
+
+        lock (_settingsLock)
+        {
+            _exactNodes[pluginUuid] = major;
+            WriteJson(ExactNodesPath, _exactNodes);
+        }
+
+        return RestartStopped(pluginUuid);
+    }
+
+    /// <summary>The Node.js in the manifest; a plugin that names none is from before that could be chosen.</summary>
+    private static int MadeForNode(StreamDeckManifest manifest) => manifest.NodeMajor ?? NodeRuntime.MinimumMajor;
+
+    private NodeWish NodeWishOf(StreamDeckManifest manifest)
+    {
+        lock (_settingsLock)
+        {
+            // Only while the plugin still asks for that version: an update may have moved to a newer one.
+            return _exactNodes[manifest.Uuid] is JsonValue value && value.TryGetValue<int>(out var major) && major == MadeForNode(manifest)
+                ? new NodeWish(major, Exact: true)
+                : new NodeWish(manifest.NodeMajor);
+        }
+    }
+
+    private string ExactNodesPath => Path.Combine(_dataDirectory, "settings", "node-versions.json");
+
     public int Port => _server.Port;
 
     private string InstanceSettingsPath => Path.Combine(_dataDirectory, "settings", "instances.json");
@@ -138,13 +186,15 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         var program = isNode ? "node" : programPath;
         if (isNode && Node is { } node)
         {
-            if (node.Find(manifest.NodeMajor) is not { } found)
+            var wish = NodeWishOf(manifest);
+            if (node.Find(wish) is not { } found)
             {
-                GetNode(running, node);
+                GetNode(running, node, wish);
                 return;
             }
 
-            program = found;
+            program = found.Path;
+            running.NodeMajor = found.Version.Major;
         }
 
         var startInfo = new ProcessStartInfo(program)
@@ -211,7 +261,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
     /// Downloads Node.js in the background and then starts the plugin. Its keys show as loading until
     /// then; when it fails they show as stopped, and <see cref="RestartStopped"/> tries again.
     /// </summary>
-    private void GetNode(RunningPlugin running, NodeRuntime node)
+    private void GetNode(RunningPlugin running, NodeRuntime node, NodeWish wish)
     {
         if (running.GettingNode)
         {
@@ -235,7 +285,7 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
             try
             {
                 var shown = 0;
-                await node.DownloadAsync(running.Manifest.NodeMajor, percent =>
+                await node.DownloadAsync(wish, percent =>
                 {
                     // Every status is a refresh of the Plugins page: not for every percent.
                     if (percent >= shown + NodeProgressStep)
@@ -368,6 +418,12 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         running.Problem = null;
         running.LacksNode = false;
         running.GotNode = false;
+        if (!running.Registered)
+        {
+            // It never got as far as reading its arguments: both ways are open again.
+            running.TriedPositional = false;
+        }
+
         running.Restarts = 0;
         running.Reappear = true;
         foreach (var instance in VisibleOf(running))
@@ -2074,6 +2130,9 @@ public sealed class StreamDeckRuntime : IDisposable, Plugins.IPluginStateTransfe
         public string? Status { get; set; }
 
         public string? Problem { get; set; }
+
+        /// <summary>The major version of the Node.js it last ran on; null for a plugin that doesn't run on it.</summary>
+        public int? NodeMajor { get; set; }
 
         /// <summary>Node.js is being downloaded for it (<see cref="GetNode"/>).</summary>
         public bool GettingNode { get; set; }

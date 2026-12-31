@@ -14,8 +14,9 @@ public enum PluginKind
 }
 
 /// <summary>A plugin that crashed so often that DeckHost stopped restarting it, and what to tell the user about it.</summary>
+/// <param name="OfferedNode">The older Node.js it was made for and may need (<see cref="PluginCatalog.UseOfferedNode"/>), or null.</param>
 /// <param name="LacksNode">It didn't crash: Node.js, which it runs on, couldn't be downloaded.</param>
-public sealed record StoppedPlugin(string Id, string Name, string Problem, bool LacksNode = false);
+public sealed record StoppedPlugin(string Id, string Name, string Problem, bool LacksNode = false, int? OfferedNode = null);
 
 /// <summary>What the Plugin Manager shows for one plugin.</summary>
 /// <param name="Source">Plugin format: "DeckHost" or "Stream Deck" (Elgato SDK plugins).</param>
@@ -63,6 +64,9 @@ public sealed record PluginEntry(
 
     /// <summary>It <see cref="HasStopped"/> because Node.js couldn't be downloaded, not because it crashed.</summary>
     public bool LacksNode { get; init; }
+
+    /// <summary>The older Node.js it was made for, when it <see cref="HasStopped"/> on a newer one; <see cref="PluginCatalog.UseOfferedNode"/> tries it.</summary>
+    public int? OfferedNode { get; init; }
 
     /// <summary>The plugin's README file in its folder (README.md, any case), or null.</summary>
     public string? ReadmePath => InstallDirectory is { } directory && Directory.Exists(directory)
@@ -197,11 +201,25 @@ public sealed class PluginCatalog : IDisposable
             lock (_sync)
             {
                 return [.. _slots.Where(slot => !_disabled.Contains(slot.Id))
-                    .Select(slot => ProblemOf(slot) is { } problem ? new StoppedPlugin(slot.Id, slot.DisplayName, problem, LacksNode(slot)) : null)
+                    .Select(slot => ProblemOf(slot) is { } problem ? new StoppedPlugin(slot.Id, slot.DisplayName, problem, LacksNode(slot), OfferedNodeOf(slot)) : null)
                     .OfType<StoppedPlugin>()];
             }
         }
     }
+
+    /// <summary>
+    /// Starts a plugin that stopped again, on the older Node.js it was made for (<see cref="PluginEntry.OfferedNode"/>),
+    /// which is downloaded first when needed; it keeps running on that one.
+    /// </summary>
+    public void UseOfferedNode(string id)
+    {
+        if (_streamDeck?.UseOfferedNode(id) == true)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private int? OfferedNodeOf(Slot slot) => slot.Kind == SlotKind.StreamDeck ? _streamDeck?.OfferedNodeOf(slot.Id) : null;
 
     private bool LacksNode(Slot slot) => slot.Kind == SlotKind.StreamDeck && _streamDeck?.LacksNode(slot.Id) == true;
 
@@ -1223,6 +1241,7 @@ public sealed class PluginCatalog : IDisposable
             slot.Manifest?.Repository)
         {
             HasStopped = !_disabled.Contains(slot.Id) && ProblemOf(slot) is not null,
+            OfferedNode = !_disabled.Contains(slot.Id) ? OfferedNodeOf(slot) : null,
             LacksNode = !_disabled.Contains(slot.Id) && LacksNode(slot),
             IsGettingNode = !_disabled.Contains(slot.Id) && slot.Kind == SlotKind.StreamDeck && _streamDeck?.IsGettingNode(slot.Id) == true,
             Platforms = sd is not null ? sd.Platforms : PluginPlatforms.OfDeckHostPlugin(slot.Manifest?.Platforms),

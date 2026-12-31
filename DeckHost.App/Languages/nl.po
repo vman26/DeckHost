@@ -3738,6 +3738,12 @@ msgstr "Hij draait op Node.js, en dat kon DeckHost niet downloaden."
 msgid "It turns off before it would dim: choose a shorter time to dim it first."
 msgstr "Het gaat uit voordat het zou dimmen: kies een kortere tijd om het eerst te dimmen."
 
+#. {0} = major
+#. {1} = major
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "It was made for Node.js {0} but ran on a newer one, which may be why it stops. DeckHost can run it on Node.js {1}, and downloads that if you don't have it. An old version may no longer get security fixes."
+msgstr "Hij is gemaakt voor Node.js {0} maar draaide op een nieuwere versie; misschien stopt hij daardoor. DeckHost kan hem op Node.js {1} draaien en downloadt die versie als je haar niet hebt. Een oude versie krijgt mogelijk geen beveiligingsupdates meer."
+
 #: DeckHost.App/Platform/StartupGuard.cs
 msgid "It was started in safe mode."
 msgstr "Het is in veilige modus gestart."
@@ -8134,20 +8140,20 @@ msgid "This plugin needs Node.js 20 or newer on the PATH (nodejs.org)."
 msgstr "Deze plug-in heeft Node.js 20 of nieuwer op het PATH nodig (nodejs.org)."
 
 #. {0} = reason
-#. {1} = MinimumMajor
+#. {1} = major
 #: DeckHost.Core/StreamDeck/NodeRuntime.cs
-msgid "This plugin runs on Node.js, and DeckHost couldn't download it ({0}). Check your internet connection and restart the plugin, or install Node.js {1} or newer yourself from nodejs.org."
-msgstr "Deze plug-in draait op Node.js, en DeckHost kon dat niet downloaden ({0}). Controleer je internetverbinding en herstart de plug-in, of installeer zelf Node.js {1} of nieuwer van nodejs.org."
+msgid "This plugin runs on Node.js, and DeckHost couldn't download it ({0}). Check your internet connection and restart the plugin, or install Node.js {1} yourself from nodejs.org."
+msgstr "Deze plug-in draait op Node.js, en DeckHost kon dat niet downloaden ({0}). Controleer je internetverbinding en herstart de plug-in, of installeer zelf Node.js {1} van nodejs.org."
 
-#. {0} = MinimumMajor
+#. {0} = major
 #: DeckHost.Core/StreamDeck/NodeRuntime.cs
-msgid "This plugin runs on Node.js, and nodejs.org has no download for this computer. Install Node.js {0} or newer yourself."
-msgstr "Deze plug-in draait op Node.js, en nodejs.org heeft geen download voor deze computer. Installeer zelf Node.js {0} of nieuwer."
+msgid "This plugin runs on Node.js, and nodejs.org has no download for this computer. Install Node.js {0} yourself."
+msgstr "Deze plug-in draait op Node.js, en nodejs.org heeft geen download voor deze computer. Installeer zelf Node.js {0}."
 
-#. {0} = MinimumMajor
+#. {0} = major
 #: DeckHost.Core/StreamDeck/NodeRuntime.cs
-msgid "This plugin runs on Node.js, but the one DeckHost downloaded doesn't run on this computer. Install Node.js {0} or newer yourself from nodejs.org."
-msgstr "Deze plug-in draait op Node.js, maar de versie die DeckHost heeft gedownload werkt niet op deze computer. Installeer zelf Node.js {0} of nieuwer van nodejs.org."
+msgid "This plugin runs on Node.js, but the one DeckHost downloaded doesn't run on this computer. Install Node.js {0} yourself from nodejs.org."
+msgstr "Deze plug-in draait op Node.js, maar de versie die DeckHost heeft gedownload werkt niet op deze computer. Installeer zelf Node.js {0} van nodejs.org."
 
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "This profile"
@@ -8294,6 +8300,11 @@ msgstr "Probeer het hier op het apparaat. De instellingen openen dan rechts."
 #: DeckHost.App/Views/SettingsBrowserHost.cs
 msgid "Try the built-in browser again"
 msgstr "De ingebouwde browser opnieuw proberen"
+
+#. {0} = major
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "Try with Node.js {0}"
+msgstr "Proberen met Node.js {0}"
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
 msgid "Turn"
@@ -10431,6 +10442,12 @@ msgid "{0} node."
 msgid_plural "{0} nodes."
 msgstr[0] "{0} knooppunt."
 msgstr[1] "{0} knooppunten."
+
+#. {0} = plugin.Name
+#. {1} = plugin.Entry.OfferedNode
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "{0} now runs on Node.js {1}. If it has to be downloaded first, that takes a moment."
+msgstr "{0} draait nu op Node.js {1}. Als dat eerst gedownload moet worden, duurt het even."
 
 #. {0} = (int)Step + 1
 #. {1} = StepCount

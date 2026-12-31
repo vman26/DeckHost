@@ -318,6 +318,17 @@ public partial class PluginManagerViewModel : ViewModelBase
             _ => T($"Restarted {plugin.Name}. Its keys come back by themselves."),
             plugin);
 
+    internal async Task UseOfferedNodeAsync(PluginEntryViewModel plugin) =>
+        await RunBusyAsync<object?>(
+            T($"Restarting {plugin.Name}…"),
+            _ =>
+            {
+                _catalog.UseOfferedNode(plugin.Id);
+                return null;
+            },
+            _ => T($"{plugin.Name} now runs on Node.js {plugin.Entry.OfferedNode}. If it has to be downloaded first, that takes a moment."),
+            plugin);
+
     internal async Task RollBackAsync(PluginEntryViewModel plugin)
     {
         await RunBusyAsync(
@@ -817,6 +828,16 @@ public partial class PluginEntryViewModel : ViewModelBase
     public string RollBackLabel => T($"Back to v{Entry.PreviousVersion}");
 
     /// <summary>Its process crashed so often that DeckHost stopped restarting it.</summary>
+    /// <summary>It may need the older Node.js it was made for.</summary>
+    public bool OffersNode => HasStopped && Entry.OfferedNode is not null;
+
+    public string OfferedNodeLabel => StoppedPluginViewModel.NodeLabel(Entry.OfferedNode);
+
+    public string OfferedNodeText => StoppedPluginViewModel.NodeText(Entry.OfferedNode);
+
+    [RelayCommand]
+    private Task UseOfferedNode() => _owner.UseOfferedNodeAsync(this);
+
     /// <summary>Why it stopped, for its page (<see cref="ProcessStatus"/>, further down, has the details).</summary>
     public string StoppedText => Entry.LacksNode
         ? T("It runs on Node.js, which DeckHost couldn't download.")

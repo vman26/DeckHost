@@ -138,7 +138,7 @@ public sealed class NodeRuntimeTests : IDisposable
 
     private void RememberCheckedAt(DateTime when)
     {
-        var file = Path.Combine(NodeDirectory, "last-check");
+        var file = Path.Combine(NodeDirectory, $"last-check-{Older.Major}");
         File.WriteAllText(file, string.Empty);
         File.SetLastWriteTimeUtc(file, when);
     }
@@ -152,7 +152,7 @@ public sealed class NodeRuntimeTests : IDisposable
         var runtime = NewRuntime(installed);
 
         // Act
-        var program = runtime.Find(wanted);
+        var program = runtime.Find(new NodeWish(wanted))?.Path;
 
         // Assert
         Assert.That(program, Is.EqualTo(Path.Combine(_root, "installed", ProgramName)));
@@ -167,10 +167,24 @@ public sealed class NodeRuntimeTests : IDisposable
         var runtime = NewRuntime(installed);
 
         // Act
-        var program = runtime.Find(wanted);
+        var program = runtime.Find(new NodeWish(wanted))?.Path;
 
         // Assert
         Assert.That(program, Is.Null);
+    }
+
+    [TestCase("v20.1.0", true)]
+    [TestCase("v24.1.0", false)]
+    public void Find_ExactlyOneVersion_TakesNoNewerOne(string installed, bool fits)
+    {
+        // Arrange
+        var runtime = NewRuntime(installed);
+
+        // Act
+        var program = runtime.Find(new NodeWish(20, Exact: true));
+
+        // Assert
+        Assert.That(program is not null, Is.EqualTo(fits));
     }
 
     [Test]
@@ -182,10 +196,10 @@ public sealed class NodeRuntimeTests : IDisposable
         var runtime = NewRuntime();
 
         // Act
-        await runtime.DownloadAsync(null, static _ => { });
+        await runtime.DownloadAsync(default, static _ => { });
 
         // Assert
-        var program = runtime.Find(null);
+        var program = runtime.Find(default)?.Path;
         Assert.That(program, Is.EqualTo(Path.Combine(NodeDirectory, $"v{Newest}", ProgramName)));
         Assert.That(File.ReadAllText(program!), Is.EqualTo($"v{Newest}"));
         Assert.That(Directory.GetFiles(Path.GetDirectoryName(program)!).Select(Path.GetFileName), Is.EquivalentTo(new[] { ProgramName, "LICENSE" }));
@@ -200,10 +214,10 @@ public sealed class NodeRuntimeTests : IDisposable
         var runtime = NewRuntime(platform: WindowsPlatform);
 
         // Act
-        await runtime.DownloadAsync(null, static _ => { });
+        await runtime.DownloadAsync(default, static _ => { });
 
         // Assert
-        Assert.That(runtime.Find(null), Is.EqualTo(Path.Combine(NodeDirectory, $"v{Newest}", ProgramName)));
+        Assert.That(runtime.Find(default)?.Path, Is.EqualTo(Path.Combine(NodeDirectory, $"v{Newest}", ProgramName)));
     }
 
     private string ThisPlatform => OperatingSystem.IsWindows() ? WindowsPlatform : Platform;
@@ -216,11 +230,11 @@ public sealed class NodeRuntimeTests : IDisposable
         var runtime = NewRuntime(platform: ThisPlatform);
 
         // Act
-        async Task Act() => await runtime.DownloadAsync(null, static _ => { });
+        async Task Act() => await runtime.DownloadAsync(default, static _ => { });
 
         // Assert
         Assert.That(Act, Throws.TypeOf<NodeSetupException>().With.Message.Contains("checksum"));
-        Assert.That(runtime.Find(null), Is.Null);
+        Assert.That(runtime.Find(default)?.Path, Is.Null);
         Assert.That(Directory.GetDirectories(NodeDirectory), Is.Empty);
     }
 
@@ -232,7 +246,7 @@ public sealed class NodeRuntimeTests : IDisposable
         var runtime = NewRuntime(platform: ThisPlatform, programsRun: false);
 
         // Act
-        async Task Act() => await runtime.DownloadAsync(null, static _ => { });
+        async Task Act() => await runtime.DownloadAsync(default, static _ => { });
 
         // Assert
         Assert.That(Act, Throws.TypeOf<NodeSetupException>().With.Message.Contains("doesn't run on this computer"));
@@ -246,7 +260,7 @@ public sealed class NodeRuntimeTests : IDisposable
         var runtime = NewRuntime();
 
         // Act
-        async Task Act() => await runtime.DownloadAsync(null, static _ => { });
+        async Task Act() => await runtime.DownloadAsync(default, static _ => { });
 
         // Assert
         Assert.That(Act, Throws.TypeOf<NodeSetupException>());
@@ -262,8 +276,8 @@ public sealed class NodeRuntimeTests : IDisposable
         using var hold = new ManualResetEventSlim();
 
         // Act (the first progress holds the download until everyone asked)
-        var first = runtime.DownloadAsync(20, _ => hold.Wait(Patience));
-        var second = runtime.DownloadAsync(null, static _ => { });
+        var first = runtime.DownloadAsync(new NodeWish(20), _ => hold.Wait(Patience));
+        var second = runtime.DownloadAsync(default, static _ => { });
         hold.Set();
         await Task.WhenAll(first, second);
 
@@ -281,9 +295,9 @@ public sealed class NodeRuntimeTests : IDisposable
         var runtime = NewRuntime(platform: ThisPlatform);
 
         // Act
-        var before = runtime.Find(null);
+        var before = runtime.Find(default)?.Path;
         await runtime.Update;
-        var after = runtime.Find(null);
+        var after = runtime.Find(default)?.Path;
 
         // Assert
         Assert.That(before, Is.EqualTo(older));
@@ -299,7 +313,7 @@ public sealed class NodeRuntimeTests : IDisposable
         var runtime = NewRuntime();
 
         // Act
-        runtime.Find(null);
+        runtime.Find(default);
 
         // Assert
         Assert.That(_requests, Is.Empty);
@@ -317,19 +331,21 @@ public sealed class NodeRuntimeTests : IDisposable
         var runtime = NewRuntime();
 
         // Act
-        runtime.Find(null);
+        runtime.Find(default);
 
         // Assert
         Assert.That(Directory.GetDirectories(NodeDirectory).Select(Path.GetFileName), Is.EquivalentTo(new[] { $"v{Newest}", "v26.1.0" }));
     }
 
-    [TestCase(null, 24)]
-    [TestCase(20, 24)]
-    [TestCase(26, 26)]
-    public void MajorFor_TheVersionInAManifest_IsTheSupportedLineOrNewer(int? wanted, int expected)
+    [TestCase(null, false, 24)]
+    [TestCase(20, false, 24)]
+    [TestCase(26, false, 26)]
+    [TestCase(20, true, 20)]
+    [TestCase(18, true, 18)]
+    public void MajorFor_AWish_IsTheSupportedLineOrNewerUnlessExact(int? wanted, bool exact, int expected)
     {
         // Act
-        var major = NodeRuntime.MajorFor(wanted);
+        var major = NodeRuntime.MajorFor(new NodeWish(wanted, exact));
 
         // Assert
         Assert.That(major, Is.EqualTo(expected));
@@ -438,5 +454,106 @@ public sealed class NodeRuntimeTests : IDisposable
         Assert.That(lacksNode, Is.True);
         Assert.That(problem, Does.Contain("Node.js"));
         Assert.That(triesAgain, Is.True);
+    }
+
+    private const int NewerMajor = 24;
+
+    /// <summary>
+    /// A runtime in which each version of Node.js is a script around this machine's own; the plugin stops at once on the
+    /// newer one, like one with parts compiled for the older one.
+    /// </summary>
+    private StreamDeckRuntime RuntimeWithNodes(int[] majors, Action<string>? log = null)
+    {
+        var node = NodeRuntime.FindInstalledPrograms(Environment.GetEnvironmentVariable("PATH"))[0];
+        var programs = majors.Select(major =>
+        {
+            var program = Path.Combine(_root, $"node{major}", ProgramName);
+            Directory.CreateDirectory(Path.GetDirectoryName(program)!);
+            File.WriteAllText(program, $"#!/bin/sh\n[ \"$1\" = --version ] && echo v{major}.0.0 && exit\n{(major == NewerMajor ? "exit 1" : $"exec '{node}' \"$@\"")}\n");
+            File.SetUnixFileMode(program, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            return program;
+        }).ToArray();
+        return new StreamDeckRuntime(Path.Combine(_root, "data"), Path.Combine(_root, "logs"), (_, message) => log?.Invoke(message))
+        {
+            RestartDelays = [TimeSpan.FromMilliseconds(10)],
+            Node = new NodeRuntime(new HttpClient(new Site(this)), NodeDirectory) { InstalledPrograms = () => programs, RetryDelays = [] },
+        };
+    }
+
+    private static async Task<bool> UntilAsync(StreamDeckRuntime runtime, Func<bool> condition)
+    {
+        using var changed = new SemaphoreSlim(0);
+        void OnChanged(string uuid) => changed.Release();
+        runtime.StatusChanged += OnChanged;
+        try
+        {
+            while (!condition())
+            {
+                if (!await changed.WaitAsync(Patience))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+        finally
+        {
+            runtime.StatusChanged -= OnChanged;
+        }
+    }
+
+    private static void AssumeScriptsCanBeNode() =>
+        Assume.That(NodeJs.IsAvailable && !OperatingSystem.IsWindows(), "Needs Node.js, and a system where a script can stand in for it");
+
+    [TestCase(null, 20)]
+    [TestCase("\"20\"", 20)]
+    [TestCase("\"22\"", 22)]
+    [TestCase("\"24\"", null)]
+    public async Task OfferedNodeOf_APluginThatStoppedOnNode24_IsTheOlderOneItWasMadeFor(string? madeFor, int? expected)
+    {
+        // Arrange
+        AssumeScriptsCanBeNode();
+        using var runtime = RuntimeWithNodes([NewerMajor]);
+
+        // Act
+        runtime.Start(WritePlugin(madeFor));
+        var stopped = await UntilAsync(runtime, () => runtime.ProblemOf(PluginUuid) is not null);
+
+        // Assert
+        Assert.That(stopped, Is.True);
+        Assert.That(runtime.OfferedNodeOf(PluginUuid), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public async Task UseOfferedNode_APluginThatStopped_RunsOnTheOlderOneAlsoNextTime()
+    {
+        // Arrange
+        AssumeScriptsCanBeNode();
+        var manifest = WritePlugin("\"20\"");
+        using (var runtime = RuntimeWithNodes([NewerMajor, 20]))
+        {
+            runtime.Start(manifest);
+            await UntilAsync(runtime, () => runtime.ProblemOf(PluginUuid) is not null);
+
+            // Act
+            var used = runtime.UseOfferedNode(PluginUuid);
+
+            // Assert
+            Assert.That(used, Is.True);
+            Assert.That(runtime.ProblemOf(PluginUuid), Is.Null);
+        }
+
+        var connected = new TaskCompletionSource();
+        using var next = RuntimeWithNodes([NewerMajor, 20], message =>
+        {
+            if (message.EndsWith("connected.", StringComparison.Ordinal))
+            {
+                connected.TrySetResult();
+            }
+        });
+        next.Start(manifest);
+        await connected.Task.WaitAsync(Patience);
+        Assert.That(next.OfferedNodeOf(PluginUuid), Is.Null);
     }
 }

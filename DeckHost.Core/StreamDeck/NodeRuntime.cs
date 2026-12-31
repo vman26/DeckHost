@@ -11,6 +11,15 @@ namespace DeckHost.Core.StreamDeck;
 /// <summary>Node.js couldn't be set up; the message is for the user.</summary>
 public sealed class NodeSetupException(string message, Exception? inner = null) : InvalidOperationException(message, inner);
 
+/// <summary>A Node.js to run a plugin with.</summary>
+public sealed record NodeProgram(string Path, Version Version);
+
+/// <summary>
+/// The Node.js that a plugin runs on: <paramref name="Major"/> or newer, or exactly that version for a plugin
+/// that doesn't work on a newer one.
+/// </summary>
+public readonly record struct NodeWish(int? Major, bool Exact = false);
+
 /// <summary>
 /// The Node.js that Stream Deck plugins written in JavaScript run on, as the Stream Deck app brings one
 /// along: the user's own when it is new enough, else a copy from nodejs.org that only DeckHost uses
@@ -45,7 +54,7 @@ public sealed class NodeRuntime
     private readonly Dictionary<(string Program, DateTime Written), Version?> _installedVersions = [];
     private readonly Dictionary<int, Download> _downloads = [];
     private bool _tidied;
-    private bool _lookedForUpdate;
+    private readonly HashSet<int> _lookedForUpdate = [];
 
     /// <param name="log">Receives level and message.</param>
     public NodeRuntime(HttpClient http, string? directory = null, Action<string, string>? log = null)
@@ -81,10 +90,10 @@ public sealed class NodeRuntime
     /// The program to run a plugin with: the user's own Node.js, else the downloaded one; null when it
     /// has to be downloaded first (<see cref="DownloadAsync"/>).
     /// </summary>
-    /// <param name="wantedMajor">The version the plugin's manifest asks for (<see cref="StreamDeckManifest.NodeMajor"/>).</param>
-    public string? Find(int? wantedMajor)
+    public NodeProgram? Find(NodeWish wish)
     {
-        var minimum = Math.Max(MinimumMajor, wantedMajor ?? 0);
+        var minimum = Math.Max(MinimumMajor, wish.Major ?? 0);
+        var major = MajorFor(wish);
         lock (_sync)
         {
             foreach (var program in InstalledPrograms())
@@ -97,21 +106,20 @@ public sealed class NodeRuntime
                     _installedVersions[key] = version;
                 }
 
-                if (version is not null && version.Major >= minimum)
+                if (version is not null && (wish.Exact ? version.Major == major : version.Major >= minimum))
                 {
-                    return program;
+                    return new NodeProgram(program, version);
                 }
             }
 
             Tidy();
-            var major = MajorFor(wantedMajor);
-            var downloaded = Downloaded().Where(copy => copy.Version.Major == major).OrderByDescending(static copy => copy.Version).FirstOrDefault();
-            if (downloaded.Program is not null)
+            var downloaded = Downloaded().Where(copy => copy.Version.Major == major).MaxBy(static copy => copy.Version);
+            if (downloaded is not null)
             {
                 LookForUpdate(major, downloaded.Version);
             }
 
-            return downloaded.Program;
+            return downloaded;
         }
     }
 
@@ -120,9 +128,9 @@ public sealed class NodeRuntime
     /// </summary>
     /// <param name="progress">Called with the percentage, on a background thread.</param>
     /// <exception cref="NodeSetupException">It couldn't be downloaded, or doesn't run here.</exception>
-    public async Task DownloadAsync(int? wantedMajor, Action<int> progress)
+    public async Task DownloadAsync(NodeWish wish, Action<int> progress)
     {
-        var major = MajorFor(wantedMajor);
+        var major = MajorFor(wish);
         Download download;
         lock (_sync)
         {
@@ -155,7 +163,7 @@ public sealed class NodeRuntime
         }
     }
 
-    internal static int MajorFor(int? wantedMajor) => Math.Max(DownloadedMajor, wantedMajor ?? 0);
+    internal static int MajorFor(NodeWish wish) => wish.Exact ? wish.Major ?? MinimumMajor : Math.Max(DownloadedMajor, wish.Major ?? 0);
 
     internal static string? PlatformOf(string? system, Architecture architecture) => (system, architecture) switch
     {
@@ -221,7 +229,7 @@ public sealed class NodeRuntime
                 if (attempt >= RetryDelays.Count)
                 {
                     var reason = ex.Message.TrimEnd('.');
-                    throw new NodeSetupException(T($"This plugin runs on Node.js, and DeckHost couldn't download it ({reason}). Check your internet connection and restart the plugin, or install Node.js {MinimumMajor} or newer yourself from nodejs.org."), ex);
+                    throw new NodeSetupException(T($"This plugin runs on Node.js, and DeckHost couldn't download it ({reason}). Check your internet connection and restart the plugin, or install Node.js {major} yourself from nodejs.org."), ex);
                 }
 
                 await Task.Delay(RetryDelays[attempt]).ConfigureAwait(false);
@@ -234,14 +242,14 @@ public sealed class NodeRuntime
     {
         if (Platform is not { } platform)
         {
-            throw new NodeSetupException(T($"This plugin runs on Node.js, and nodejs.org has no download for this computer. Install Node.js {MinimumMajor} or newer yourself."));
+            throw new NodeSetupException(T($"This plugin runs on Node.js, and nodejs.org has no download for this computer. Install Node.js {major} yourself."));
         }
 
         var version = NewestOf(major, await GetTextAsync(BaseUrl + "index.json").ConfigureAwait(false))
             ?? throw new InvalidDataException($"nodejs.org lists no Node.js {major}.");
         if (olderThan is not null && version <= olderThan)
         {
-            RememberCheck();
+            RememberCheck(major);
             return;
         }
 
@@ -269,7 +277,7 @@ public sealed class NodeRuntime
             File.Delete(packagePath);
             if (!await RunsAsync(program, version).ConfigureAwait(false))
             {
-                throw new NodeSetupException(T($"This plugin runs on Node.js, but the one DeckHost downloaded doesn't run on this computer. Install Node.js {MinimumMajor} or newer yourself from nodejs.org."));
+                throw new NodeSetupException(T($"This plugin runs on Node.js, but the one DeckHost downloaded doesn't run on this computer. Install Node.js {major} yourself from nodejs.org."));
             }
 
             var final = Path.Combine(_directory, "v" + version);
@@ -284,7 +292,7 @@ public sealed class NodeRuntime
                 Directory.Move(unfinished, final);
             }
 
-            RememberCheck();
+            RememberCheck(major);
             _log("Info", $"Node.js {version} is ready in {final}.");
         }
         finally
@@ -397,7 +405,7 @@ public sealed class NodeRuntime
         }
     }
 
-    private IEnumerable<(Version Version, string Program)> Downloaded()
+    private IEnumerable<NodeProgram> Downloaded()
     {
         if (!Directory.Exists(_directory))
         {
@@ -409,7 +417,7 @@ public sealed class NodeRuntime
             var program = Path.Combine(folder, ProgramName);
             if (ParseVersion(Path.GetFileName(folder)) is { } version && File.Exists(program))
             {
-                yield return (version, program);
+                yield return new NodeProgram(program, version);
             }
         }
     }
@@ -428,7 +436,7 @@ public sealed class NodeRuntime
         _tidied = true;
         var old = Downloaded().ToList().GroupBy(static copy => copy.Version.Major)
             .SelectMany(static copies => copies.OrderByDescending(static copy => copy.Version).Skip(1))
-            .Select(static copy => Path.GetDirectoryName(copy.Program)!);
+            .Select(static copy => Path.GetDirectoryName(copy.Path)!);
         foreach (var folder in Directory.GetDirectories(_directory, UnfinishedPrefix + "*").Concat(old))
         {
             TryDelete(folder);
@@ -441,13 +449,12 @@ public sealed class NodeRuntime
     /// </summary>
     private void LookForUpdate(int major, Version current)
     {
-        var lastCheck = File.GetLastWriteTimeUtc(Path.Combine(_directory, LastCheckName)); // The year 1601 when it isn't there.
-        if (_lookedForUpdate || DateTime.UtcNow - lastCheck < UpdateInterval)
+        var lastCheck = File.GetLastWriteTimeUtc(LastCheckPath(major)); // The year 1601 when it isn't there.
+        if (DateTime.UtcNow - lastCheck < UpdateInterval || !_lookedForUpdate.Add(major))
         {
             return;
         }
 
-        _lookedForUpdate = true;
         Update = Task.Run(async () =>
         {
             try
@@ -465,12 +472,14 @@ public sealed class NodeRuntime
     /// <summary>The look for a newer version, for tests to wait for.</summary>
     internal Task Update { get; private set; } = Task.CompletedTask;
 
-    private void RememberCheck()
+    private string LastCheckPath(int major) => Path.Combine(_directory, $"{LastCheckName}-{major}");
+
+    private void RememberCheck(int major)
     {
         try
         {
             Directory.CreateDirectory(_directory);
-            File.WriteAllText(Path.Combine(_directory, LastCheckName), string.Empty);
+            File.WriteAllText(LastCheckPath(major), string.Empty);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

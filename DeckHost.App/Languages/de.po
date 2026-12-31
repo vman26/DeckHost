@@ -3738,6 +3738,12 @@ msgstr "Es läuft auf Node.js, das DeckHost nicht herunterladen konnte."
 msgid "It turns off before it would dim: choose a shorter time to dim it first."
 msgstr "Es geht aus, bevor es dimmen würde: Wähle eine kürzere Zeit, um es zuerst zu dimmen."
 
+#. {0} = major
+#. {1} = major
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "It was made for Node.js {0} but ran on a newer one, which may be why it stops. DeckHost can run it on Node.js {1}, and downloads that if you don't have it. An old version may no longer get security fixes."
+msgstr "Es wurde für Node.js {0} gemacht, lief aber auf einer neueren Version; vielleicht stoppt es deshalb. DeckHost kann es mit Node.js {1} ausführen und lädt diese Version herunter, wenn du sie nicht hast. Eine alte Version bekommt möglicherweise keine Sicherheitsupdates mehr."
+
 #: DeckHost.App/Platform/StartupGuard.cs
 msgid "It was started in safe mode."
 msgstr "Es wurde im abgesicherten Modus gestartet."
@@ -8134,20 +8140,20 @@ msgid "This plugin needs Node.js 20 or newer on the PATH (nodejs.org)."
 msgstr "Dieses Plugin braucht Node.js 20 oder neuer im PATH (nodejs.org)."
 
 #. {0} = reason
-#. {1} = MinimumMajor
+#. {1} = major
 #: DeckHost.Core/StreamDeck/NodeRuntime.cs
-msgid "This plugin runs on Node.js, and DeckHost couldn't download it ({0}). Check your internet connection and restart the plugin, or install Node.js {1} or newer yourself from nodejs.org."
-msgstr "Dieses Plugin läuft auf Node.js, und DeckHost konnte es nicht herunterladen ({0}). Prüfe deine Internetverbindung und starte das Plugin neu, oder installiere Node.js {1} oder neuer selbst von nodejs.org."
+msgid "This plugin runs on Node.js, and DeckHost couldn't download it ({0}). Check your internet connection and restart the plugin, or install Node.js {1} yourself from nodejs.org."
+msgstr "Dieses Plugin läuft auf Node.js, und DeckHost konnte es nicht herunterladen ({0}). Prüfe deine Internetverbindung und starte das Plugin neu, oder installiere Node.js {1} selbst von nodejs.org."
 
-#. {0} = MinimumMajor
+#. {0} = major
 #: DeckHost.Core/StreamDeck/NodeRuntime.cs
-msgid "This plugin runs on Node.js, and nodejs.org has no download for this computer. Install Node.js {0} or newer yourself."
-msgstr "Dieses Plugin läuft auf Node.js, und nodejs.org hat keinen Download für diesen Computer. Installiere Node.js {0} oder neuer selbst."
+msgid "This plugin runs on Node.js, and nodejs.org has no download for this computer. Install Node.js {0} yourself."
+msgstr "Dieses Plugin läuft auf Node.js, und nodejs.org hat keinen Download für diesen Computer. Installiere Node.js {0} selbst."
 
-#. {0} = MinimumMajor
+#. {0} = major
 #: DeckHost.Core/StreamDeck/NodeRuntime.cs
-msgid "This plugin runs on Node.js, but the one DeckHost downloaded doesn't run on this computer. Install Node.js {0} or newer yourself from nodejs.org."
-msgstr "Dieses Plugin läuft auf Node.js, aber die von DeckHost heruntergeladene Version läuft nicht auf diesem Computer. Installiere Node.js {0} oder neuer selbst von nodejs.org."
+msgid "This plugin runs on Node.js, but the one DeckHost downloaded doesn't run on this computer. Install Node.js {0} yourself from nodejs.org."
+msgstr "Dieses Plugin läuft auf Node.js, aber die von DeckHost heruntergeladene Version läuft nicht auf diesem Computer. Installiere Node.js {0} selbst von nodejs.org."
 
 #: DeckHost.App/Views/ProfilePanelView.axaml
 msgid "This profile"
@@ -8294,6 +8300,11 @@ msgstr "Probier es hier auf dem Gerät. Ihre Einstellungen öffnen sich dann rec
 #: DeckHost.App/Views/SettingsBrowserHost.cs
 msgid "Try the built-in browser again"
 msgstr "Den eingebauten Browser noch einmal versuchen"
+
+#. {0} = major
+#: DeckHost.App/ViewModels/StoppedPluginViewModel.cs
+msgid "Try with Node.js {0}"
+msgstr "Mit Node.js {0} versuchen"
 
 #: DeckHost.App/ViewModels/ControlCustomizationViewModel.Steps.cs
 msgid "Turn"
@@ -10431,6 +10442,12 @@ msgid "{0} node."
 msgid_plural "{0} nodes."
 msgstr[0] "{0} Knoten."
 msgstr[1] "{0} Knoten."
+
+#. {0} = plugin.Name
+#. {1} = plugin.Entry.OfferedNode
+#: DeckHost.App/ViewModels/PluginViewModels.cs
+msgid "{0} now runs on Node.js {1}. If it has to be downloaded first, that takes a moment."
+msgstr "{0} läuft jetzt auf Node.js {1}. Wenn das erst heruntergeladen werden muss, dauert es einen Moment."
 
 #. {0} = (int)Step + 1
 #. {1} = StepCount

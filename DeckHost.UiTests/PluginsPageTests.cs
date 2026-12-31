@@ -85,6 +85,22 @@ public sealed class PluginsPageTests
         Assert.That((card.CardStatus, card.OffersRestart, card.NeedsAttention), Is.EqualTo((expected, offersRestart, offersRestart)));
     }
 
+    [TestCase(20, true)]
+    [TestCase(null, false)]
+    [AvaloniaTest]
+    public async Task OffersNode_APluginThatStopped_OnlyWhenAnOlderVersionMayHelp(int? offered, bool expected)
+    {
+        // Arrange
+        await using var editor = await TestEditor.OpenAsync(withStreamDeck: true);
+        var entry = Install(editor, LampId, LampName) with { IsEnabled = true, Error = null, HasStopped = true, OfferedNode = offered };
+
+        // Act
+        var card = new PluginEntryViewModel(PageOf(editor), entry);
+
+        // Assert
+        Assert.That((card.OffersNode, card.OfferedNodeLabel.Contains("Node.js 20", StringComparison.Ordinal)), Is.EqualTo((expected, expected)));
+    }
+
     [AvaloniaTest]
     public async Task SearchText_ASharedWord_ShowsOnlyWhatMatches()
     {

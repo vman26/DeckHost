@@ -27,6 +27,8 @@ DeckHost runs Stream Deck plugins in their own processes and speaks their protoc
   downloads a long-term support version from nodejs.org the first time a plugin needs it (about 60 MB). That copy is only for DeckHost's
   plugins: it isn't added to your PATH, and DeckHost looks for a newer one now and then. It is in `%LocalAppData%/DeckHost/node`
   (Linux: `~/.local/share/DeckHost/node`, macOS: `~/Library/Application Support/DeckHost/node`).
+  A plugin that keeps stopping on a newer Node.js than it was made for offers **Try with Node.js 20** (or whichever version it names):
+  DeckHost then keeps using that version for this plugin, and downloads it if you don't have it.
 - HTML plugins (that run in a web page) run on Windows.
 - MiraBox StreamDock plugins use the same format: install the file you download from MiraBox's
   Space with **From a file**. Their knob actions go on knobs; plugins made with MiraBox's older
