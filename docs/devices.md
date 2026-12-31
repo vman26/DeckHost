@@ -56,7 +56,7 @@ What people have checked on real hardware, from [device reports](https://github.
 
 | Device | Windows | macOS | Linux | Notes |
 |---|---|---|---|---|
-| MiraBox N4 Pro | ✅ | ✅ | ✅ | keys, touch strip, knobs, LED rings, brightness, vibration, idle screen |
+| MiraBox N4 Pro | ✅ |  |  | keys, touch strip, knobs, LED rings, brightness, vibration, idle screen |
 
 ✅ works · 🟡 works with problems (see the notes) · ❌ doesn't work · blank: not reported yet
 

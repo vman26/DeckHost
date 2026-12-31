@@ -16,6 +16,16 @@ DeckHost is a free, open-source host for physical control surfaces (macro pads, 
 - **Languages:** English, Dutch, German and French; [add or improve one](docs/translating.md) without building anything.
 - **Documentation:** [vman26.github.io/DeckHost](https://vman26.github.io/DeckHost/).
 
+## Good to know before you install
+
+- **It's built with AI.** I'm Marco, a software developer. I started DeckHost without AI, until I asked myself what my goal was: learning something new, or creating the one tool I wanted in a shorter time. It became the second one, so I use **Claude** to speed up the development, like an employee on this project. I make all the architecture and design decisions and I review the code. If you don't want software that is made with AI, I get that.
+- **I cannot guarantee that it works on every deck and every OS.** I test on a MiraBox N4 Pro on Windows. Linux and macOS only had automated tests, without a deck, and nobody has confirmed the other decks yet. So I need your feedback: just download it, try it, and [tell me what works and what doesn't](https://github.com/vman26/DeckHost/issues/new?template=device-report.yml). Then we can fix it together.
+- **I made it to be open.** Is your device not supported yet? You can teach DeckHost most simple USB devices [in the app](https://vman26.github.io/DeckHost/devices/#other-usb-devices-device-creator), or [write a device plugin](https://vman26.github.io/DeckHost/maintainers/device-plugins/) for it.
+- **I do this in my spare time, because it's fun.** An answer or a fix can take a while, or not come at all.
+- **There are other good apps for this**, like the one that came with your deck, [OpenDeck](https://github.com/nekename/OpenDeck) or [Bitfocus Companion](https://github.com/bitfocus/companion). If you are happy with yours, just keep using it.
+
+Want to see how it's made? Commits and pull requests say when Claude wrote them, every change runs 3,000+ automated tests on Windows, Linux and macOS, and the [design decisions](docs/maintainers/adr/index.md) are written down. Found something wrong? [Report it](https://github.com/vman26/DeckHost/issues/new/choose). You can also help with a fix, with or without AI, see [CONTRIBUTING](CONTRIBUTING.md).
+
 <p align="center"><img src="docs/images/editor.png" width="860" alt="The DeckHost editor with an N4 Pro profile: the profiles with their pages on the left, the deck in the middle, and what the selected key does on the right"></p>
 
 <table>
@@ -28,12 +38,6 @@ DeckHost is a free, open-source host for physical control surfaces (macro pads, 
     <td width="50%"><a href="docs/images/plugins.png"><img src="docs/images/plugins.png" alt="The Plugins page: your plugins as cards, each with a switch"></a><br><sub><b>Plugins:</b> DeckHost, Stream Deck and OpenAction plugins, with a store.</sub></td>
   </tr>
 </table>
-
-## How DeckHost is made
-
-DeckHost is built by me, Marco, with a lot of help from **Claude**, an AI coding assistant (that's why many commits and pull requests say "Co-Authored-By: Claude" or "Generated with Claude Code"). I decide what DeckHost does and how it's designed, review the changes, and test them, on real hardware where I have it. The safety nets are public: 3,000+ automated tests, CI on Windows, Linux and macOS for every change, and the [design decisions](docs/maintainers/adr/index.md) written down.
-
-I'm saying this up front because you should know how the software you run is made. If something is wrong, it's mine to fix: [report it](https://github.com/vman26/DeckHost/issues/new/choose). Contributions, AI-assisted or not, are welcome under the same rules ([CONTRIBUTING](CONTRIBUTING.md)).
 
 ## Core architecture
 - **Hardware decoupled:** the core only talks to `IDevicePlugin` / `IDeviceOutput`. Everything device-specific (SDK ids, image sizes, LEDs, native calls) lives in the device plugin.
@@ -57,6 +61,8 @@ I'm saying this up front because you should know how the software you run is mad
 `SHA256SUMS.txt` lists the checksums, and every file has a build provenance attestation (`gh attestation verify <file> --repo vman26/DeckHost`). An antivirus program blocks DeckHost? See [what to do](https://vman26.github.io/DeckHost/troubleshooting/#if-your-antivirus-blocks-deckhost). To check that the device support is installed without opening the window, run DeckHost with `--check-native`: it loads the native bridge and lists the StreamDock devices it finds.
 
 ### What works where
+
+✓ means DeckHost supports it. Only the N4 Pro on Windows has been tried with a real deck so far ([tested hardware](https://vman26.github.io/DeckHost/devices/#tested-hardware)).
 
 | | Windows | Linux | macOS |
 |---|---|---|---|
