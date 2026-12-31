@@ -4,13 +4,14 @@
     The dotnet new templates for DeckHost plugins:
       dotnet new install DeckHost.Templates
       dotnet new deckhost-plugin -n MyPlugin
+      dotnet new deckhost-device -n MyDeck
     Packed and published with each release (release.yml), next to DeckHost.Contracts.
   -->
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <PackageId>DeckHost.Templates</PackageId>
     <Title>DeckHost plugin templates</Title>
-    <Description>dotnet new templates for DeckHost plugins: dotnet new deckhost-plugin.</Description>
+    <Description>dotnet new templates for DeckHost plugins: deckhost-plugin (actions) and deckhost-device (a deck).</Description>
     <PackageTags>deckhost;plugin;template;dotnet-new;streamdeck</PackageTags>
     <PackageProjectUrl>https://vman26.github.io/DeckHost/maintainers/plugins/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/vman26/DeckHost</RepositoryUrl>

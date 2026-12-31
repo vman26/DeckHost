@@ -6,7 +6,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0</Version>
+    <!-- plugin.json has the version; the assembly gets the same one. -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)plugin.json')), '"version"\s*:\s*"([^"]+)"').Groups[1].Value)</Version>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <PluginId>you.plugin.example</PluginId>
     <PluginPackageDirectory>$(MSBuildThisFileDirectory)bin\plugin\</PluginPackageDirectory>

@@ -10,8 +10,7 @@ Make a new, public repository on GitHub and push your project to its `main` bran
 
 ## 2. Release a version
 
-1. Set the version, such as `1.0.0`. It's in **three places**, and they should be the same: `plugin.json`, `<Version>` in the
-   `.csproj`, and for an action plugin `Version` in your plugin class. The store uses the one in `plugin.json`.
+1. Set `version` in `plugin.json`, such as `1.0.0`. DeckHost and the store use that one.
 2. Commit and push that.
 3. Push a tag with the same version:
 

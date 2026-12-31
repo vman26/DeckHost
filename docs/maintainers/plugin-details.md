@@ -17,7 +17,11 @@ The version is the oldest DeckHost your plugin needs. The template takes the new
 fill in the version you tested with.
 
 Do you use other NuGet packages? Their `.dll` files have to be in your package. The project copies them with a line that has
-`ReferenceCopyLocalPaths`; older templates don't have it ([the line to add](device-plugins.md#4-connect-the-real-deck)).
+`ReferenceCopyLocalPaths`; older templates don't have it. Add it above the line with `MakeDir`:
+
+```xml
+<Copy SourceFiles="@(ReferenceCopyLocalPaths->WithMetadataValue('Extension', '.dll'))" DestinationFolder="$(PluginStagingDirectory)" />
+```
 
 ## Which controls an action fits
 

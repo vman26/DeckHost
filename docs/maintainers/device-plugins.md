@@ -16,26 +16,42 @@ You need:
 
 You can do steps 1 to 3 without the deck.
 
-## 1. Create the project
+!!! note "You need the templates from after DeckHost 0.2.0"
+    Does `dotnet new` say that it doesn't know `deckhost-device`? Then run `dotnet new update`.
 
-There's no template for device plugins yet, so start from the one for actions:
+## 1. Create the project
 
 ```
 dotnet new install DeckHost.Templates
-dotnet new deckhost-plugin -n AcmeDeck --pluginId you.device.acmedeck --authorName "You"
+dotnet new deckhost-device -n AcmeDeck --pluginId you.device.acmedeck --authorName "You"
 cd AcmeDeck
 ```
 
-Delete `AcmeDeck.cs`, the example action, and add this line to `plugin.json`, above `"permissions"`:
+You get a complete plugin for the Acme Deck 6:
 
-```json
-"kind": "device",
-```
+| File | What it's for |
+|---|---|
+| `AcmeDeckModel.cs` | What the deck looks like |
+| `AcmeDeckProtocol.cs` | The bytes the deck sends and takes |
+| `AcmeDeckPlugin.cs` | Connects the deck to DeckHost |
+| `plugin.json` | The name, version and author, for DeckHost and the store ([all fields](plugin-json.md)) |
 
-## 2. Describe the deck
+## 2. Try it without a deck
 
-DeckHost needs to know which controls the deck has, where they are and how big their pictures are. Make a file
-`AcmeDeckModel.cs`:
+1. Run `dotnet build`.
+2. In DeckHost, go to **Plugins → From a file** and pick `bin/plugin/you.device.acmedeck.zip`.
+3. Turn on **Settings → Developer → Device simulator**.
+4. Open **More → Device simulator** and choose **Acme Deck 6**. Was the simulator already open? Close it and open it again: it reads the
+   list of decks when it starts.
+5. Choose **Simulated Acme Deck 6** with the device button (top left), put an action on a key, and click that key in the simulator.
+
+![The Acme Deck 6 in the device simulator, with actions on three keys](../images/plugin-try.png)
+
+Now you know that everything works. Next, make it your deck.
+
+## 3. Describe your deck
+
+DeckHost needs to know which controls the deck has, where they are and how big their pictures are. That's `AcmeDeckModel.cs`:
 
 ```csharp
 using DeckHost.Contracts.Enums;
@@ -73,79 +89,15 @@ public static class AcmeDeckModel
 
 A knob, touch strip or light? See [Controls](device-plugin-details.md#controls).
 
-Now the plugin itself. Make `AcmeDeckPlugin.cs`. It does nothing with USB yet:
+Build, install the zip again and open the simulator again. Are the keys in the right place, and do the pictures fit? Then the description is right.
 
-```csharp
-using DeckHost.Contracts.Interfaces;
-using DeckHost.Contracts.Models;
-
-namespace AcmeDeck;
-
-public sealed class AcmeDeckPlugin : IDevicePlugin, IDeviceOutput, IDeviceModelCatalog
-{
-    public string Id => "you.device.acmedeck";   // the same as in plugin.json
-    public string Name => "Acme decks";
-    public IReadOnlyCollection<DeviceDefinition> Devices { get; } = [AcmeDeckModel.Describe(isConnected: false)];
-    public IDeviceOutput Output => this;
-    public event EventHandler? DevicesChanged;
-
-    // The models the device simulator offers.
-    public IReadOnlyList<DeviceDefinition> DescribeModels() => [AcmeDeckModel.Describe(isConnected: false)];
-
-    public Task InitializeAsync(IDevicePluginContext context, CancellationToken cancellationToken) => Task.CompletedTask;
-
-    public bool TryPushImage(string deviceId, string controlId, ReadOnlySpan<byte> rgba, int width, int height, out string? error)
-    {
-        error = null;
-        return true;
-    }
-
-    public bool TrySetLight(string deviceId, string controlId, byte red, byte green, byte blue, out string? error)
-    {
-        error = null;
-        return true;
-    }
-
-    public void Clear(string deviceId) { }
-    public void Dispose() { }
-}
-```
-
-`DescribeModels` puts your deck in the device simulator. Leave it out and the simulator doesn't show your deck.
-
-## 3. Try it without the deck
-
-1. Run `dotnet build`. A warning that `DevicesChanged` is never used is fine: step 4 uses it.
-2. In DeckHost, go to **Plugins → From a file** and pick `bin/plugin/you.device.acmedeck.zip`.
-3. Turn on **Settings → Developer → Device simulator**.
-4. Open **More → Device simulator** and choose **Acme Deck 6**. Was the simulator already open? Close it and open it again: it reads the
-   list of decks when it starts.
-5. Choose **Simulated Acme Deck 6** with the device button (top left), put an action on a key, and click that key in the simulator.
-
-![The Acme Deck 6 in the device simulator, with actions on three keys](../images/plugin-try.png)
-
-Are the keys in the right place, and do the pictures fit? Then the description is right.
+The simulator gets its list from `DescribeModels()` in `AcmeDeckPlugin.cs`. Do you support several decks? Return them all there.
 
 ## 4. Connect the real deck
 
-The plugin needs two libraries: **HidSharp** to talk to USB devices and **SkiaSharp** to make JPEG pictures. Add them to
-`AcmeDeck.csproj`, below `DeckHost.Contracts`:
-
-```xml
-<PackageReference Include="HidSharp" Version="2.6.4" />
-<PackageReference Include="SkiaSharp" Version="4.151.1" ExcludeAssets="runtime;native" PrivateAssets="all" />
-```
-
-DeckHost brings its own SkiaSharp, so that one stays out of your package. HidSharp has to go in. Look in the same file
-for a line with `ReferenceCopyLocalPaths`. Older templates don't have it: add it above the line with `MakeDir`.
-
-```xml
-<Copy SourceFiles="@(ReferenceCopyLocalPaths->WithMetadataValue('Extension', '.dll'))" DestinationFolder="$(PluginStagingDirectory)" />
-```
-
-Next, your deck's language. Keep it apart from the USB code, so you can test it without the deck. The Acme deck sends
-one byte per key, and takes a picture in parts of 1024 bytes. **This is the file that is different for every deck.**
-`AcmeDeckProtocol.cs`:
+First, your deck's language: which bytes mean "key 3 is down", and which bytes put a picture on it. The Acme deck sends
+one byte per key, and takes a picture in parts of 1024 bytes. **This is the file that is different for every deck.** It has no USB
+code, so you can test it without the deck. `AcmeDeckProtocol.cs`:
 
 ```csharp
 using DeckHost.Contracts.Enums;
@@ -191,177 +143,7 @@ public static class AcmeDeckProtocol
 }
 ```
 
-Last, replace `AcmeDeckPlugin.cs` with the version that uses the deck:
-
-??? example "AcmeDeckPlugin.cs, complete"
-
-    ```csharp
-    using DeckHost.Contracts.Enums;
-    using DeckHost.Contracts.Interfaces;
-    using DeckHost.Contracts.Models;
-    using HidSharp;
-    using SkiaSharp;
-
-    namespace AcmeDeck;
-
-    public sealed class AcmeDeckPlugin : IDevicePlugin, IDeviceOutput, IDeviceModelCatalog
-    {
-        private const int VendorId = 0x1234;    // your device's USB ids
-        private const int ProductId = 0x5678;
-
-        private readonly Lock _sync = new();
-        private IDevicePluginContext? _context;
-        private DeviceDefinition _device = AcmeDeckModel.Describe(isConnected: false);
-        private HidStream? _stream;
-        private bool _disposed;
-
-        public string Id => "you.device.acmedeck";
-        public string Name => "Acme decks";
-        public IReadOnlyCollection<DeviceDefinition> Devices => [_device];
-        public IDeviceOutput Output => this;
-        public event EventHandler? DevicesChanged;
-
-        public IReadOnlyList<DeviceDefinition> DescribeModels() => [AcmeDeckModel.Describe(isConnected: false)];
-
-        // 1. DeckHost starts the plugin: look for the deck now, and again when something is plugged in.
-        public Task InitializeAsync(IDevicePluginContext context, CancellationToken cancellationToken)
-        {
-            _context = context;
-            DeviceList.Local.Changed += OnUsbChanged;
-            Connect();
-            return Task.CompletedTask;
-        }
-
-        private void OnUsbChanged(object? sender, DeviceListChangedEventArgs e) => ThreadPool.QueueUserWorkItem(_ => Connect());
-
-        private void Connect()
-        {
-            lock (_sync)
-            {
-                if (_disposed || _stream is not null ||
-                    DeviceList.Local.GetHidDeviceOrNull(VendorId, ProductId) is not { } deck)
-                {
-                    return;
-                }
-
-                if (!deck.TryOpen(out var stream))
-                {
-                    _context?.ReportConnectionStatus(AcmeDeckModel.DeviceId, "Error", "Can't open the deck. Does another program use it?");
-                    return;
-                }
-
-                stream.ReadTimeout = Timeout.Infinite;
-                _stream = stream;
-                new Thread(() => ReadInput(stream)) { IsBackground = true, Name = "Acme Deck" }.Start();
-            }
-
-            SetConnected(true);
-        }
-
-        private void SetConnected(bool connected)
-        {
-            _device = AcmeDeckModel.Describe(connected);
-            _context?.ReportConnectionStatus(AcmeDeckModel.DeviceId, connected ? "Connected" : "Disconnected", _device.Name);
-            DevicesChanged?.Invoke(this, EventArgs.Empty);
-        }
-
-        // 2. The user presses keys: tell DeckHost. It doesn't time a long press for you, so do that here.
-        private void ReadInput(HidStream stream)
-        {
-            var down = new bool[AcmeDeckModel.KeyCount];
-            var holds = Enumerable.Range(0, down.Length)
-                .Select(key => new Timer(_ => Report(key, InputCapabilities.LongPress)))
-                .ToArray();
-            try
-            {
-                while (true)
-                {
-                    foreach (var (key, change) in AcmeDeckProtocol.ReadKeys(stream.Read(), down))
-                    {
-                        holds[key].Change(change == InputCapabilities.Press ? 500 : Timeout.Infinite, Timeout.Infinite);
-                        Report(key, change);
-                    }
-                }
-            }
-            catch (Exception ex) when (ex is IOException or ObjectDisposedException or TimeoutException)
-            {
-                // Unplugged, or DeckHost is closing.
-            }
-
-            foreach (var hold in holds)
-            {
-                hold.Dispose();
-            }
-
-            lock (_sync)
-            {
-                stream.Dispose();
-                _stream = null;
-            }
-
-            if (!_disposed)
-            {
-                SetConnected(false);
-            }
-        }
-
-        private void Report(int key, InputCapabilities change) =>
-            _context?.ReportInputEvent(AcmeDeckModel.DeviceId, $"key.{key}", change, change == InputCapabilities.Release ? 0 : 1);
-
-        // 3. DeckHost has a new picture for a key: send it.
-        public bool TryPushImage(string deviceId, string controlId, ReadOnlySpan<byte> rgba, int width, int height, out string? error)
-        {
-            error = null;
-            if (_stream is not { } stream)
-            {
-                error = "The deck isn't connected.";
-                return false;
-            }
-
-            using var image = SKImage.FromPixelCopy(new SKImageInfo(width, height, SKColorType.Rgba8888), rgba);
-            using var jpeg = image.Encode(SKEncodedImageFormat.Jpeg, 90);
-            try
-            {
-                foreach (var report in AcmeDeckProtocol.ImageReports(int.Parse(controlId.AsSpan("key.".Length)), jpeg.ToArray()))
-                {
-                    stream.Write(report);
-                }
-
-                return true;
-            }
-            catch (Exception ex) when (ex is IOException or ObjectDisposedException or TimeoutException)
-            {
-                error = ex.Message;
-                return false;
-            }
-        }
-
-        public bool TrySetLight(string deviceId, string controlId, byte red, byte green, byte blue, out string? error)
-        {
-            error = null;    // This deck has no lights.
-            return true;
-        }
-
-        // 4. DeckHost closes, or the plugin is turned off: leave black keys and let go of the deck.
-        public void Clear(string deviceId)
-        {
-            var black = new byte[72 * 72 * 4];
-            for (var key = 0; key < AcmeDeckModel.KeyCount; key++)
-            {
-                TryPushImage(deviceId, $"key.{key}", black, 72, 72, out _);
-            }
-        }
-
-        public void Dispose()
-        {
-            _disposed = true;
-            DeviceList.Local.Changed -= OnUsbChanged;
-            _stream?.Dispose();
-        }
-    }
-    ```
-
-It has four parts, and every device plugin has them:
+Then `AcmeDeckPlugin.cs`, which opens the deck with HidSharp. It has four parts, and every device plugin has them:
 
 | Part | What you do | What you call or get |
 |---|---|---|

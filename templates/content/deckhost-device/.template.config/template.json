@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "DeckHost",
+  "classifications": [
+    "DeckHost",
+    "Plugin"
+  ],
+  "identity": "DeckHost.Templates.Device",
+  "name": "DeckHost device plugin",
+  "description": "A DeckHost plugin for a USB deck: an example deck that works in the device simulator, its plugin.json and a build that makes the installable .zip.",
+  "shortName": "deckhost-device",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "MyDeck",
+  "preferNameDirectory": true,
+  "symbols": {
+    "pluginId": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The plugin's id: lowercase letters, digits, dots, dashes (you.device.name).",
+      "defaultValue": "you.device.example",
+      "replaces": "you.device.example"
+    },
+    "authorName": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Your name, shown in DeckHost and the store.",
+      "defaultValue": "You",
+      "replaces": "PLUGIN_AUTHOR"
+    },
+    "contractsVersion": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The DeckHost.Contracts version to build against (the oldest DeckHost your plugin needs).",
+      "defaultValue": "*-*",
+      "replaces": "CONTRACTS_VERSION"
+    }
+  }
+}

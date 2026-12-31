@@ -1,0 +1,11 @@
+{
+  "id": "you.device.example",
+  "name": "MyDeck",
+  "version": "1.0.0",
+  "author": "PLUGIN_AUTHOR",
+  "description": "Which decks it supports, in a sentence.",
+  "assembly": "MyDeck.dll",
+  "hostApiVersion": 1,
+  "kind": "device",
+  "permissions": []
+}

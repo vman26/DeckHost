@@ -15,8 +15,7 @@ writes `bin/plugin/you.plugin.example.zip`. Check it, then install it in DeckHos
 DeckHost --check-plugin bin/plugin/you.plugin.example.zip
 ```
 
-Change `plugin.json` (name, description, `permissions`, `url`, `repository`) and the version in both
-`plugin.json` and the project file when you release. The guide:
+Everything people see is in `plugin.json`: the name, description, `version`, `permissions`, `url` and `repository`. The guide:
 https://vman26.github.io/DeckHost/maintainers/plugins/
 
 ## Release and publish

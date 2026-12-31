@@ -121,6 +121,13 @@ jobs:
           dotnet nuget add source "$RUNNER_TEMP/feed" --name local --configfile nuget.config
           dotnet build -c Release -warnaserror
           unzip -l bin/plugin/ci.plugin.sample.zip
+          cd "$RUNNER_TEMP"
+          dotnet new deckhost-device -n SampleDeck --pluginId ci.device.sample --authorName CI
+          cp SamplePlugin/nuget.config SampleDeck/
+          cd SampleDeck
+          dotnet build -c Release -warnaserror
+          unzip -l bin/plugin/ci.device.sample.zip | grep HidSharp.dll
       - name: Check the plugin with DeckHost's checker
         run: |
           dotnet run --project DeckHost.App -c Release -p:EnableMiraBoxNativeBuild=false -- --check-plugin "$RUNNER_TEMP/SamplePlugin/bin/plugin/ci.plugin.sample.zip"
+          dotnet run --project DeckHost.App -c Release --no-build -p:EnableMiraBoxNativeBuild=false -- --check-plugin "$RUNNER_TEMP/SampleDeck/bin/plugin/ci.device.sample.zip"
