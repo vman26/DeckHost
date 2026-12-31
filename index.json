@@ -4,6 +4,7 @@
       "tag": "v0.2.0-rc.2",
       "systems": {
         "linux": "releases/v0.2.0-rc.2/linux.json",
+        "macos": "releases/v0.2.0-rc.2/macos.json",
         "windows": "releases/v0.2.0-rc.2/windows.json"
       }
     },
