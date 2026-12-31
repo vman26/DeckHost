@@ -19,7 +19,7 @@ DeckHost is a free, open-source host for physical control surfaces (macro pads, 
 ## Good to know before you install
 
 - **It's written by AI.** The code comes from **Claude**, an AI coding assistant. I'm Marco, I decide what DeckHost does and how it should work, and I test it on my own deck. If you don't want to run AI-written software, I get that, and then this one is not for you.
-- **Most decks are not really tested.** I test on a MiraBox N4 Pro on Windows. The other decks should work, but nobody has confirmed that yet, so expect some bugs. If you try one, please [tell me what works and what doesn't](https://github.com/vman26/DeckHost/issues/new?template=device-report.yml).
+- **Most decks are not really tested.** I test on a MiraBox N4 Pro on Windows. Linux and macOS only had automated tests, without a deck. The other decks should work, but nobody has confirmed that yet, so expect some bugs. If you try one, please [tell me what works and what doesn't](https://github.com/vman26/DeckHost/issues/new?template=device-report.yml).
 - **I do this in my spare time, because it's fun.** An answer or a fix can take a while, or not come at all.
 - **There are other good apps for this**, like the one that came with your deck, [OpenDeck](https://github.com/nekename/OpenDeck) or [Bitfocus Companion](https://github.com/bitfocus/companion). If you are happy with yours, just keep using it.
 
@@ -60,6 +60,8 @@ Want to see how it's made? Commits and pull requests say when Claude wrote them,
 `SHA256SUMS.txt` lists the checksums, and every file has a build provenance attestation (`gh attestation verify <file> --repo vman26/DeckHost`). An antivirus program blocks DeckHost? See [what to do](https://vman26.github.io/DeckHost/troubleshooting/#if-your-antivirus-blocks-deckhost). To check that the device support is installed without opening the window, run DeckHost with `--check-native`: it loads the native bridge and lists the StreamDock devices it finds.
 
 ### What works where
+
+✓ means DeckHost supports it. Only the N4 Pro on Windows has been tried with a real deck so far ([tested hardware](https://vman26.github.io/DeckHost/devices/#tested-hardware)).
 
 | | Windows | Linux | macOS |
 |---|---|---|---|
