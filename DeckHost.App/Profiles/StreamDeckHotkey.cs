@@ -62,28 +62,27 @@ internal static class StreamDeckHotkey
         ['\''] = "Quote",
     };
 
+    /// <summary>One place for a combination: null when it is empty, or set to a key DeckHost can't send (<paramref name="IsUnreadable"/>).</summary>
+    public sealed record Slot(string? Keys, bool IsUnreadable);
+
     /// <summary>The combinations in the action's settings, and how many are set but have no key DeckHost can send.</summary>
     public static (IReadOnlyList<string> Keys, int Unreadable) Read(JsonObject? settings)
     {
-        var keys = new List<string>();
-        var unreadable = 0;
-        foreach (var slot in (settings?["Hotkeys"] as JsonArray ?? []).OfType<JsonObject>())
+        var slots = ReadSlots(settings);
+        return ([.. slots.Select(static slot => slot.Keys).OfType<string>()], slots.Count(static slot => slot.IsUnreadable));
+    }
+
+    /// <summary>The action's places for a combination, in order and with the empty ones.</summary>
+    public static IReadOnlyList<Slot> ReadSlots(JsonObject? settings) =>
+        [.. (settings?["Hotkeys"] as JsonArray ?? []).OfType<JsonObject>().Select(static slot =>
         {
             var qt = Number(slot, "QTKeyCode") ?? QtNoKey;
             var virtualKey = Number(slot, "VKeyCode") ?? -1;
             var modifiers = Modifiers(slot);
-            if (KeyName(qt, virtualKey) is { } key)
-            {
-                keys.Add(string.Concat(modifiers.Select(static modifier => modifier + "+")) + key);
-            }
-            else if (modifiers.Count > 0 || virtualKey > 0 || (qt > 0 && qt != QtNoKey))
-            {
-                unreadable++;
-            }
-        }
-
-        return (keys, unreadable);
-    }
+            return KeyName(qt, virtualKey) is { } key
+                ? new Slot(string.Concat(modifiers.Select(static modifier => modifier + "+")) + key, IsUnreadable: false)
+                : new Slot(null, modifiers.Count > 0 || virtualKey > 0 || (qt > 0 && qt != QtNoKey));
+        })];
 
     private static string? KeyName(int qt, int virtualKey)
     {
@@ -115,7 +114,9 @@ internal static class StreamDeckHotkey
         // The named flags are clear; the bits only count for a file without them.
         void Add(string flag, int bit, string name)
         {
-            if (slot[flag] is JsonValue value && value.TryGetValue<bool>(out var on) ? on : (bits & bit) != 0)
+            // The StreamDock app has the modifiers on the right of the keyboard apart (RKeyCtrl, …).
+            if (slot["R" + flag] is JsonValue right && right.TryGetValue<bool>(out var onRight) && onRight ||
+                (slot[flag] is JsonValue value && value.TryGetValue<bool>(out var on) ? on : (bits & bit) != 0))
             {
                 result.Add(name);
             }
