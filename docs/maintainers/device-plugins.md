@@ -16,7 +16,7 @@ You need:
 
 You can do steps 1 to 3 without the deck.
 
-!!! note "You need the templates from after DeckHost 0.2.0"
+!!! note "You need the templates of DeckHost 0.2.0 or newer"
     Does `dotnet new` say that it doesn't know `deckhost-device`? Then run `dotnet new update`.
 
 ## 1. Create the project

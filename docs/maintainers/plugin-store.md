@@ -28,7 +28,7 @@ new version: author ──GitHub release──▶ update workflow (every 6 h, ch
 ## Setting it up (once)
 
 1. **Create the repository** `vman26/deckhost-plugins` (public), and copy everything from
-   [`packaging/plugins-repo/`](https://github.com/vman26/DeckHost/tree/main/packaging/plugins-repo)
+   [`packaging/plugins-repo/`](https://github.com/vman26/DeckHost/tree/develop/packaging/plugins-repo)
    in the DeckHost repository into it (README, `plugins/`, `tools/`, `.github/`).
 2. **Pages:** Settings → Pages → Source: **GitHub Actions**.
 3. **Workflows that open pull requests** (submit, discover): Settings → Actions → General →

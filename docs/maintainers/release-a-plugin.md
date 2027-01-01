@@ -66,6 +66,6 @@ Is your package not on GitHub, or do you want to choose the category? Add `plugi
 
 The catalog lists paid plugins like free ones; payment and delivery are up to the author (a shop
 such as Gumroad, Lemon Squeezy or Ko-fi, or your own site). The plugin API is MIT and DeckHost's
-license explicitly allows plugins of any license ([NOTICE](https://github.com/vman26/DeckHost/blob/main/NOTICE.md)),
+license explicitly allows plugins of any license ([NOTICE](https://github.com/vman26/DeckHost/blob/develop/NOTICE.md)),
 so a paid, closed plugin is fine. If DeckHost later sells plugins itself, the same `purchase_url`
 field is where its checkout goes.
