@@ -1,223 +1,170 @@
-# Writing a plugin
+# Make an action plugin
 
-A DeckHost plugin adds **actions**: things a key, knob or touch zone can do and show. It's a .NET
-library built against `DeckHost.Contracts` (MIT, so your plugin can use any license, free or paid),
-packaged as a `.zip` with a `plugin.json`, and listed in the
-[plugin catalog](plugin-store.md) so people find it in **Plugins → Discover**.
+In this guide you make a plugin with an action that checks whether a website is up. At the end it runs on
+a key, and you know where to put your own idea.
 
-Plugins for new **hardware** are different: see [Device plugins](device-plugins.md). Stream Deck and
-OpenAction plugins (`.sdPlugin`) also run in DeckHost as they are; this guide is for DeckHost's own format.
+You need DeckHost and the .NET 10 SDK: see [What you need](make-a-plugin.md#what-you-need).
 
-## Start from the template
+## 1. Create the project
 
 ```
 dotnet new install DeckHost.Templates
 dotnet new deckhost-plugin -n MyPlugin --pluginId you.plugin.myplugin --authorName "You"
 cd MyPlugin
+```
+
+Choose the `pluginId` well: it's your plugin's name for DeckHost, and it can't change later. Use
+lowercase letters, digits, dots and dashes.
+
+| File | What it's for |
+|---|---|
+| `MyPlugin.cs` | The plugin, with one action: **Say hello** |
+| `plugin.json` | Its name, version and author, for DeckHost and the store ([all fields](plugin-json.md)) |
+| `MyPlugin.csproj` | The project. Building it also makes the package |
+| `.github/workflows/build.yml` | Makes a release on GitHub when you push a tag |
+
+## 2. Try it
+
+```
 dotnet build
 ```
 
-That's a working plugin with one action, its `plugin.json`, a README and a GitHub workflow that
-builds it, prints its SHA-256 and releases it on a tag. `dotnet build` also writes the installable
-package, `bin/plugin/<id>.zip`. The project references the plugin API from NuGet, without copying it
-into the package (DeckHost supplies it):
+This makes the package `bin/plugin/you.plugin.myplugin.zip`. In DeckHost:
 
-```xml
-<PackageReference Include="DeckHost.Contracts" Version="0.2.0" ExcludeAssets="runtime" PrivateAssets="all" />
-```
+1. Go to **Plugins** and click **From a file**. Pick the zip.
+2. Go back to your deck and click a key.
+3. Open **Actions** and click **Say hello**.
+4. Press the key, or click **Try** under **Setup**. The number on the key goes up.
 
-Pin the version you test with: it's the oldest DeckHost your plugin needs. `--contractsVersion`
-sets it when you create the project (the template takes the newest by default).
+Now you know that everything works. The rest is your own code.
 
-`plugins/DeckHost.Plugin.Obs` in the DeckHost repository is a larger example (OBS Studio over
-obs-websocket); inside the repository it references the Contracts project instead of the package.
+## 3. Write your own action
 
-## plugin.json
+An action answers three questions: what can the user set (`Settings`), what happens on a press
+(`Execute`), and what does the key show (`Render`)?
 
-```json
-{
-  "id": "you.plugin.example",
-  "name": "Example",
-  "version": "1.0.0",
-  "author": "You",
-  "description": "What it does, in a sentence.",
-  "assembly": "You.Plugin.Example.dll",
-  "hostApiVersion": 1,
-  "icon": "icon.png",
-  "permissions": ["network"],
-  "url": "https://example.com/docs",
-  "repository": "https://github.com/you/plugin"
-}
-```
-
-| Field | |
-|---|---|
-| `id` | 3–64 characters: lowercase letters, digits, `.`, `-`, `_`. Must match `IApplicationPlugin.Id`. |
-| `version` | `1.2.0` style; the store and updates compare it. |
-| `assembly` | The `.dll` at the package root with your `IApplicationPlugin`. |
-| `hostApiVersion` | The plugin API version you built against (now 1). |
-| `icon` | Optional image in the package, shown in the Plugins page and the store. |
-| `url`, `repository` | Optional: your website or documentation, and your source code. They're on the plugin's documentation page in DeckHost, which also shows a `README.md` from your package (pictures in the package work) or else the README of a GitHub `repository`. |
-| `permissions` | What the plugin does beyond drawing and reacting to input: `network`, `processes` (starts programs), `files`, `input` (presses keys, moves the mouse), `system` (volume, power, displays), `clipboard`. Shown to the user; not a sandbox. |
-
-## The plugin and its actions
+Make a file `SiteCheckAction.cs`:
 
 ```csharp
-public sealed class ExamplePlugin : IApplicationPlugin
+using DeckHost.Contracts;
+using DeckHost.Contracts.Enums;
+using DeckHost.Contracts.Interfaces;
+using DeckHost.Contracts.Models;
+
+namespace MyPlugin;
+
+public sealed class SiteCheckAction : IDeckAction
 {
-    public string Id => "you.plugin.example";
-    public string Name => "Example";
-    public string Version => "1.0.0";
-    public string? Author => "You";
-    public IReadOnlyCollection<IDeckAction> Actions { get; } = [new HelloAction()];
-}
-```
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
 
-DeckHost creates it with its public parameterless constructor. If it implements `IDisposable`,
-`Dispose` runs when the plugin is disabled, updated or removed.
-
-An action:
-
-```csharp
-public sealed class HelloAction : IDeckAction
-{
-    public string Id => "hello";                                   // unique within the plugin
-    public string Name => "Say hello";                             // shown in the action list
-    public string? Description => "Shows a greeting and counts presses.";
+    public string Id => "site-check";
+    public string Name => "Check a website";
+    public string? Description => "Shows whether a website answers.";
     public InputCapabilities RequiredInputs => InputCapabilities.Press;
     public OutputCapabilities RequiredOutputs => OutputCapabilities.None;
 
+    // The fields the user fills in under Setup.
     public IReadOnlyList<ActionSettingDefinition> Settings { get; } =
     [
-        new("name", "Name", Placeholder: "World"),
+        new("address", "Address", Placeholder: "https://example.com"),
     ];
 
+    // Something happened on the control.
     public void Execute(ActionContext context)
     {
-        if (context.EventType != InputCapabilities.Press) return;
-        var key = VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.Counter);
-        context.Variables.TryGetValue<int>(key, out var count);
-        context.Variables.Publish(key, count + 1);
-        context.Host.RequestRender(context.DeviceId);
+        if (context.EventType == InputCapabilities.Press)
+        {
+            _ = Task.Run(() => CheckAsync(context));
+        }
     }
 
+    // Draw the control.
     public void Render(IRenderContext context)
     {
-        context.Variables.TryGetValue<int>(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.Counter), out var count);
-        context.DrawLabel($"Hello {context.Settings.Get("name", "World")}\n{count}");
+        var key = VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.Status);
+        context.Variables.TryGetValue<string>(key, out var status);
+        context.DrawLabel($"Website\n{status ?? "Press me"}");
+    }
+
+    private static async Task CheckAsync(ActionContext context)
+    {
+        Show(context, "Checking…");
+        try
+        {
+            using var response = await Http.GetAsync(context.Settings.Get("address", "https://example.com"));
+            Show(context, response.IsSuccessStatusCode ? "Up" : $"Error {(int)response.StatusCode}");
+        }
+        catch (Exception)
+        {
+            Show(context, "Down");
+        }
+    }
+
+    private static void Show(ActionContext context, string status)
+    {
+        context.Variables.Publish(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.Status), status);
+        context.Host.RequestRender(context.DeviceId);
     }
 }
 ```
 
-`RequiredInputs` / `RequiredOutputs` decide which controls the action fits: `Press` for keys,
-`Rotate` for knobs, `Swipe` for touch strips; `OutputCapabilities.None` for actions that work
-without a screen, `ColorImage` when they need one of their own.
-
-Everything else on `IDeckAction` has a default: `Settings`, `ShowInPalette`, `ListIcon` (SVG path
-data for the action list), `CanBeMultiActionStep`, `RefreshInterval` (redraw every so often, for
-clocks and readings), `OnAppear`/`OnDisappear` (the action came on or left a visible page) and a
-settings page (`HasSettingsPage`, `GetSettingsPageUri`) for a web page instead of generated fields.
-
-## Execute: fast, and slow work elsewhere
-
-`Execute` (and `Render`) run on DeckHost's worker, one call at a time, and must return quickly.
-Network calls, process starts and anything that waits go on a background task, which then asks for
-a redraw:
+Then add it to the list in `MyPlugin.cs`:
 
 ```csharp
-public void Execute(ActionContext context)
-{
-    _ = Task.Run(async () =>
-    {
-        try
-        {
-            await DoTheSlowThingAsync(context.Settings);
-            context.Variables.Publish(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.LastError), "");
-        }
-        catch (Exception ex)
-        {
-            // Errors show on the control.
-            context.Variables.Publish(VariableKeys.For(context.DeviceId, context.ControlId, VariableKeys.LastError), ex.Message);
-        }
-
-        context.Host.RequestRender(context.DeviceId);
-    });
-}
+public IReadOnlyCollection<IDeckAction> Actions { get; } = [new HelloAction(), new SiteCheckAction()];
 ```
 
-`context.EventType` is what happened: `Press`, `Release`, `LongPress`, `Rotate` (with
-`context.Value` the steps, negative to the left) or `Swipe` (`Value` -1 left, 1 right).
-`context.Host` (`IActionHost`) also switches profiles and pages and opens folders.
+and change `permissions` in `plugin.json`: your plugin uses the network now, and DeckHost shows that to the user.
 
-## Settings
+```json
+"permissions": ["network"]
+```
 
-`ActionSettingDefinition(key, label, kind, defaultValue, description, options, placeholder)` adds a
-field to the control's editor; the user's values come back in `context.Settings`
-(`Get`, `GetInt`, `GetDouble`, `GetBool`).
+Three rules to remember:
 
-| Kind | |
+- **Be quick.** `Execute` and `Render` must return right away. Slow work, such as the web request here, goes in a `Task`.
+- **Store what you know in `context.Variables`**, then call `RequestRender`. DeckHost then calls `Render` to draw the key again.
+- **One action, many keys.** The same action object serves every key it's on, so don't keep a key's state in a field.
+
+## 4. Try it again
+
+Run `dotnet build` and install the zip again with **From a file**: it replaces the version you had, and your keys keep
+their settings. Put **Check a website** on a key, fill in an address under **Setup** and press the key.
+
+![A deck with three keys: Hello Marco 2, Website Up and Website Down](../images/plugin-try.png)
+
+Something wrong? **⋯** on the Plugins page opens the log folder. What your plugin writes with `Console.WriteLine` is in
+there too. You can also attach your debugger: your plugin runs in a `DeckHost.App` process of its own, started with `--plugin-host`.
+
+## 5. Check the package
+
+```
+DeckHost --check-plugin bin/plugin/you.plugin.myplugin.zip
+```
+
+`DeckHost` stands for the program on your system:
+
+| | |
 |---|---|
-| `Text`, `Secret` | A text box; `Secret` hides what's typed (passwords, tokens). |
-| `Number` | Give it a `Range` (`new NumberRange(0, 100) { Unit = "%" }`): a slider and a number box. |
-| `Toggle` | A check box (`"true"`/`"false"`). |
-| `Choice` | A drop-down of `ActionSettingOption(value, label)`; an option's `Requires` hides it on controls without that input. |
-| `FilePath` | A text box with **Browse…**. |
-| `Hotkey` | Records a key combination. |
+| Windows | `& "$env:LocalAppData\DeckHost\current\DeckHost.App.exe"` in PowerShell |
+| macOS | `/Applications/DeckHost.app/Contents/MacOS/DeckHost.App` |
+| Linux | `deckhost` after `install.sh`, or the path of the AppImage |
 
-- `ShowWhen = new SettingCondition("mode", "custom")` shows a field only when another field has one of those values.
-- `PerInput = true` lets a field differ per input on a control that has several (press, hold, turn left/right, swipe): `context.Settings` then holds the value for the input that happened. `InputDefaults` gives per-input defaults.
-
-## Render: draw through the context
-
-Draw only with the `IRenderContext` you get; it's sized to the control (`Width`, `Height`). Useful calls:
-
-- `DrawLabel(text)`: the title, in the user's text style (`TextStyle`). Use it for anything that is the action's name.
-- `DrawCenteredText`, `DrawText`, `DrawRightAlignedText`, `FillRoundedRect`, `FillGradientRect`, `Clear`.
-- `DrawIcon(svgPathData, x, y, size, color)`: icons as SVG path data on a 24×24 grid (`DeckHost.Contracts.Icons` has DeckHost's own).
-- `DrawImageFile(path)`, `DrawEncodedImage(bytes)` (PNG, JPEG, GIF), `DrawImage(rgba, w, h)`.
-- From `RenderContextExtensions`: `DrawTile` (an icon on a colored tile, like DeckHost's own actions) and `DrawReading` (a label, a value and a bar, laid out for keys and touch strips).
-- `IsCompact` is true when the action is drawn as one line on a strip (a knob's action on the touch strip above it): draw a single line then.
-
-The user's own text, image and background for the control are in the variable store under
-`VariableKeys.AppearanceText`, `AppearanceImage` and `AppearanceBackground`; respect them.
-
-## Variables
-
-`context.Variables` is DeckHost's shared store. Build keys with `VariableKeys`, never by hand:
-`VariableKeys.For(deviceId, controlId, suffix)` for a control (`LastError`, `Status`, `Counter`, …)
-and `VariableKeys.UserVariable(name)` for the variables workflows set and check.
-
-## Your plugin runs in its own process
-
-DeckHost runs each plugin in a process of its own ([decision 0007](adr/0007-in-process-plugins.md)).
-You don't need to do anything for it, but:
-
-- `Render` is recorded and replayed in DeckHost. It's asked for again when the settings, the size or
-  the control's variables change, when you call `RequestRender`, and at your `RefreshInterval`. Don't
-  keep the context.
-- Variables cross to DeckHost as strings, numbers, booleans and `DateTimeOffset`s; other objects stay
-  in your process.
-- A crash or an unhandled exception on a background thread ends your process; DeckHost restarts it
-  and calls `OnAppear` again for what's on the devices. Don't rely on state only `Execute` built.
-- Console output goes to DeckHost's log.
-
-## Check, test and publish
+It loads your plugin without installing it, and tells you what is wrong. When it's fine, it says:
 
 ```
-DeckHost --check-plugin artifacts/plugins/you.plugin.example.zip
+ok: MyPlugin 1.0.0 loads with 2 action(s). It can use the network.
+  hello: Say hello
+  site-check: Check a website
 ```
 
-checks `plugin.json`, the files it names, the version and permissions, then loads the plugin in a
-scratch folder (nothing is installed) and lists its actions. It exits with 1 on errors, so put it
-in your plugin's CI. To try it for real: **Plugins → From a file** and pick the zip; the Plugins
-page shows warnings and lets you go **Back** to the previous version after an update.
+## 6. Release it
 
-To publish: release the zip (a GitHub release of your repository is best) and add it to the
-[DeckHost plugin catalog](plugin-store.md#for-plugin-authors).
+Before you share it, remove `HelloAction` and write a real description in `plugin.json` and `README.md`: people see both in
+DeckHost. Then follow [Release your plugin](release-a-plugin.md).
 
-## Compatibility
+## What next
 
-A plugin built for host API version 1 keeps loading in every DeckHost that supports version 1: the
-plugin API only grows ([decision 0003](adr/0003-plugin-api.md)). When it can't, DeckHost raises the
-version and refuses older plugins with a clear message. The full surface is in the
-[API reference](../reference/api.md).
+- [Action plugins in detail](plugin-details.md): choices, sliders and other settings, icons and drawing, knobs, live values.
+- [OBS Studio](https://github.com/vman26/DeckHost/tree/develop/plugins/DeckHost.Plugin.Obs) and
+  [AI Sessions](https://github.com/vman26/DeckHost/tree/develop/plugins/DeckHost.Plugin.AiSessions): two complete plugins to look at.

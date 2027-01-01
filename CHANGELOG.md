@@ -10,6 +10,18 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
+### Added
+
+- **For plugin makers:** the guides for [action plugins](https://vman26.github.io/DeckHost/maintainers/plugins/) and
+  [device plugins](https://vman26.github.io/DeckHost/maintainers/device-plugins/) now go step by step, from an empty folder to a plugin in the store.
+  `--check-plugin` lists a device plugin's devices and says what is wrong with their descriptions.
+- `dotnet new deckhost-device` makes a plugin for a USB deck, with an example deck that works in the device simulator right away.
+  A new plugin project has its version in one place: `plugin.json`.
+
+### Fixed
+
+- A plugin made with `dotnet new deckhost-plugin` now has the NuGet libraries it uses in its package.
+
 ## [0.2.0] - 2026-12-31
 
 ### Added

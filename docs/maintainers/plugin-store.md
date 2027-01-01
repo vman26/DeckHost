@@ -1,5 +1,8 @@
 # The plugin catalog (the DeckHost store)
 
+!!! tip "Do you want to list your plugin?"
+    See [Release your plugin](release-a-plugin.md). This page is for the maintainers of the catalog.
+
 DeckHost's own plugins are listed in a public GitHub repository, **`vman26/deckhost-plugins`**. Each
 plugin is one JSON file there; a workflow checks every submission and publishes all of them as one
 `catalog.json` on that repository's GitHub Pages. DeckHost reads it as the **DeckHost** source in
@@ -113,30 +116,4 @@ until they uninstall it.
 
 ## For plugin authors
 
-1. Write and check the plugin ([guide](plugins.md)): `DeckHost --check-plugin your.plugin.zip`.
-2. Release the zip (a GitHub release of your repository is best).
-3. Open an **Add a plugin** issue in [`vman26/deckhost-plugins`](https://github.com/vman26/deckhost-plugins)
-   with your repository's address (a pull request with the entry is made for you), or add
-   `plugins/<your plugin id>.json` in a pull request yourself, following its README. The template
-   (`dotnet new deckhost-plugin`) releases the package with its checksum on every tag.
-4. After that, every release is listed within about six hours; nothing to submit.
-
-| Field | |
-|---|---|
-| `id`, `name`, `author`, `description`, `version` | Required; `id` and `version` must match the package's `plugin.json`. |
-| `download_url`, `sha256` | Where the zip is (https) and its SHA-256: DeckHost refuses a download that doesn't match. |
-| `repository`, `page`, `icon` | Optional links (https); the store shows the icon and opens the page. |
-| `category` | Optional: Audio, Streaming, Smart home, Productivity, … (DeckHost guesses one otherwise). |
-| `permissions` | What the plugin does beyond drawing and reacting to input; shown in the store. |
-| `platforms` | Optional: the systems it runs on, `windows`, `macos`, `linux`. Leave it out for a DeckHost plugin that runs everywhere; a Stream Deck package's systems are read from its manifest (`tools/platforms.py`, the `platforms.json` DeckHost reads). The store's systems filter uses them. |
-| `license` | The plugin's license, e.g. `MIT`, `GPL-3.0-or-later`, `Proprietary`. |
-| `auto_update` | Optional, `false` to update only through pull requests. |
-| `purchase_url`, `price` | For a **paid** plugin, instead of `download_url`/`sha256`: the store shows **Buy**, which opens the page; buyers install the file they get with **From a file**. |
-
-## Selling plugins
-
-The catalog lists paid plugins like free ones; payment and delivery are up to the author (a shop
-such as Gumroad, Lemon Squeezy or Ko-fi, or your own site). The plugin API is MIT and DeckHost's
-license explicitly allows plugins of any license ([NOTICE](https://github.com/vman26/DeckHost/blob/main/NOTICE.md)),
-so a paid, closed plugin is fine. If DeckHost later sells plugins itself, the same `purchase_url`
-field is where its checkout goes.
+This page is about running the catalog. To get your own plugin in it, see [Release your plugin](release-a-plugin.md).
