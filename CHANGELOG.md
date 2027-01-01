@@ -10,7 +10,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-31
+## [0.2.0] - 2027-01-01
 
 ### Added
 
@@ -73,7 +73,6 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   - On a knob, turn to change the volume and press to mute.
   - Settings → **Sound apps** has what a key shows (the app's icon, its name, a volume bar, a border that fills with the volume, and the percentage, in any
     combination) and the hidden apps. A profile can have a look of its own (click the profile in the list, then Keys with sound apps).
-  - Release candidate 1 had a second action for this, **Sound App**. Its keys keep working and are App Volume now.
 - Importing a Stream Deck profile shows a preview first: each page and folder on your device, and a list of the keys that
   aren't ready yet with the reason. Nothing is added until you click **Import**.
 - Steps of a Multi Action that run a Stream Deck plugin have a **Plugin settings…** button, so you can set up each step's plugin
@@ -105,6 +104,10 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
   You choose which AI answers: Claude, DeepSeek, Gemini, Grok, Mistral, OpenAI, OpenRouter or another service with your own
   API key, or a model on your computer (Ollama, LM Studio). With a ChatGPT, Claude, GitHub Copilot or Google AI plan,
   DeckHost connects that company's own app, shows the steps that are left and says when it works, so you can ask there.
+- **For plugin makers:** the guides for [action plugins](https://vman26.github.io/DeckHost/maintainers/plugins/) and
+  [device plugins](https://vman26.github.io/DeckHost/maintainers/device-plugins/) now go step by step, from an empty folder to a plugin in the store.
+- **For plugin makers:** `dotnet new deckhost-device` makes a plugin for a USB deck, with an example deck that works in the device simulator right away.
+  A new plugin project has its version in one place: `plugin.json`.
 
 ### Changed
 
@@ -132,6 +135,7 @@ Add a line under **Unreleased** in the same pull request as the change, in the g
 - An Elgato Stream Deck or USB device that briefly lost its connection works again by itself instead of only after plugging it in again.
 - Undo after removing a Folder key brings its folder back with everything in it; before, the key came back without its folder.
 - Linux: `install.sh` no longer says that giflib is missing for device support. DeckHost doesn't need it.
+- A plugin made with `dotnet new deckhost-plugin` now has the NuGet libraries it uses in its package.
 
 ## [0.1.1] - 2026-12-29
 

@@ -36,24 +36,10 @@ before announcing it:
 - [ ] **macOS:** with the Apple Developer Program (99 USD/year) the existing `MACOS_*` secrets sign
       and notarize; without it, users right-click → Open the first time.
 - [ ] **Fill in the OBS entry** in the plugin catalog with the release's package and checksum.
-- [ ] **Announce**, with screenshots and a short video of the device creator and a workflow:
-      - r/streamdeck, r/StreamDock (or the MiraBox community), r/opensource, r/selfhosted (the Web Deck)
-      - the OpenAction / OpenDeck community (DeckHost runs their plugins)
-      - MiraBox: ask whether they'd link DeckHost for the N4 Pro
-      - a "Show HN" post on Hacker News
-
-### A first announcement
-
-> **DeckHost: a free, open-source host for Stream Decks, the MiraBox N4 Pro and any USB button box**
->
-> DeckHost drives your control surfaces on Windows, Linux and macOS: the MiraBox N4 Pro (keys, touch
-> strip, knobs and their lights), Elgato Stream Decks (including the + and the Mini), a Web Deck on
-> your phone, and USB button boxes, pedals and jog wheels you teach it by pressing their keys.
->
-> - Thousands of Stream Deck and OpenAction plugins work as they are; plugins run in their own process.
-> - Multi Actions, Key Logic and a visual workflow editor (triggers, conditions, waits, loops).
-> - Profiles per app, pages, folders, an icon library, light effects, undo, light and dark themes.
->
-> It's GPL-3.0, built by me with a lot of help from an AI coding assistant (the README says how), and
-> tested with 600+ automated tests. Feedback and bug reports are very welcome: Help and support →
-> Report a problem in the app. Download: github.com/vman26/DeckHost/releases
+- [ ] **Announce** small: one post in one place, asking for a few testers. Not a launch.
+      - Read the community's own rules on the day you post, also about AI-made projects. When they don't
+        say, ask a moderator first.
+      - Say in the post that DeckHost is built with AI and which deck it was tested on.
+      - Not in r/opensource: since October 2026 it doesn't allow projects made with AI.
+      - Not in the communities of other deck apps, such as OpenDeck.
+      - Hacker News doesn't want generated text, so a post there has to be your own words.

@@ -1,12 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- A DeckHost plugin. "dotnet build" also writes bin/plugin/you.plugin.example.zip, which you
-       install in DeckHost (Plugins → Install plugin…) or publish (see README.md). -->
+       install in DeckHost (Plugins → From a file) or publish (see README.md). -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0</Version>
+    <!-- plugin.json has the version; the assembly gets the same one. -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)plugin.json')), '"version"\s*:\s*"([^"]+)"').Groups[1].Value)</Version>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <PluginId>you.plugin.example</PluginId>
     <PluginPackageDirectory>$(MSBuildThisFileDirectory)bin\plugin\</PluginPackageDirectory>
@@ -30,6 +31,8 @@
     </PropertyGroup>
     <RemoveDir Directories="$(PluginStagingDirectory)" />
     <Copy SourceFiles="$(TargetPath);$(OutDir)plugin.json;$(OutDir)README.md" DestinationFolder="$(PluginStagingDirectory)" />
+    <!-- The libraries (NuGet packages) your plugin uses go along. -->
+    <Copy SourceFiles="@(ReferenceCopyLocalPaths->WithMetadataValue('Extension', '.dll'))" DestinationFolder="$(PluginStagingDirectory)" />
     <MakeDir Directories="$(PluginPackageDirectory)" />
     <ZipDirectory SourceDirectory="$(PluginStagingDirectory)" DestinationFile="$(PluginPackagePath)" Overwrite="true" />
     <Message Importance="high" Text="Plugin package: $(PluginPackagePath)" />
