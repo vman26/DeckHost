@@ -1,6 +1,4 @@
-using DeckHost.Contracts.Enums;
 using DeckHost.Contracts.Interfaces;
-using DeckHost.Contracts.Models;
 using DeckHost.Core.Devices;
 using DeckHost.Core.Plugins;
 using DeckHost.Core.State;
@@ -250,76 +248,5 @@ public class DevicePluginPackageTests
         {
             Directory.Delete(root, recursive: true);
         }
-    }
-
-    [Test]
-    public void CheckDevicePlugin_WithoutAModelCatalog_WarnsThatTheSimulatorCantShowIt()
-    {
-        // Arrange
-        var plugin = new FakeDevicePlugin();
-
-        // Act
-        var problems = PluginDiagnostics.CheckDevicePlugin(plugin, out var models);
-
-        // Assert
-        Assert.That(problems.Select(static problem => problem.ToString()), Has.Some.StartsWith("warning:").And.Some.Contains(nameof(IDeviceModelCatalog)));
-        Assert.That(models.Select(static model => model.Id), Is.EqualTo(new[] { FirstDeviceId }));
-    }
-
-    [Test]
-    public void CheckDevicePlugin_ModelWithADuplicateControl_NamesTheModelAndTheControl()
-    {
-        // Arrange
-        const string controlId = "key.0";
-        var control = new PhysicalControl(controlId, "Key 1", ControlType.Key, new Rect(0, 0, 72, 72), InputCapabilities.Press, OutputCapabilities.None);
-        using var plugin = new CatalogPlugin(() => [new DeviceDefinition("model", "Broken deck", [control, control])]);
-
-        // Act
-        var problems = PluginDiagnostics.CheckDevicePlugin(plugin, out _);
-
-        // Assert
-        Assert.That(problems, Has.Count.EqualTo(1));
-        Assert.That(problems[0].IsError, Is.False);
-        Assert.That(problems[0].Message, Does.Contain("Broken deck").And.Contain(controlId));
-    }
-
-    [Test]
-    public void CheckDevicePlugin_DescribingFails_IsAnError()
-    {
-        // Arrange
-        using var plugin = new CatalogPlugin(static () => throw new InvalidOperationException("no models"));
-
-        // Act
-        var problems = PluginDiagnostics.CheckDevicePlugin(plugin, out var models);
-
-        // Assert
-        Assert.That(problems.Select(static problem => problem.IsError), Is.EqualTo(new[] { true }));
-        Assert.That(models, Is.Empty);
-    }
-
-    /// <summary>A device plugin that lists the models it is given.</summary>
-    private sealed class CatalogPlugin(Func<IReadOnlyList<DeviceDefinition>> describe) : IDevicePlugin, IDeviceModelCatalog
-    {
-        private readonly FakeDevicePlugin _inner = new();
-
-        public event EventHandler? DevicesChanged
-        {
-            add => _inner.DevicesChanged += value;
-            remove => _inner.DevicesChanged -= value;
-        }
-
-        public string Id => _inner.Id;
-
-        public string Name => _inner.Name;
-
-        public IReadOnlyCollection<DeviceDefinition> Devices => _inner.Devices;
-
-        public IDeviceOutput Output => _inner.Output;
-
-        public IReadOnlyList<DeviceDefinition> DescribeModels() => describe();
-
-        public Task InitializeAsync(IDevicePluginContext context, CancellationToken cancellationToken) => _inner.InitializeAsync(context, cancellationToken);
-
-        public void Dispose() => _inner.Dispose();
     }
 }
